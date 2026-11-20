@@ -3118,5 +3118,7 @@
   "nutri2_toast_saved_deleted": "Saved meal deleted",
   "nutri2_toast_saved_delete_error": "Could not delete the meal",
   "nutri2_ml_note": "1 ml ≈ 1 g (approximate)",
-  "nutri2_unit_weight_g": "WEIGHT OF 1 UNIT (g)"
+  "nutri2_unit_weight_g": "WEIGHT OF 1 UNIT (g)",
+  "nav_minimized_semantics": "Navigation, current tab: {tab}",
+  "nav_expand_hint": "Double tap to expand navigation"
 }

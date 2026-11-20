@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -479,7 +480,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           onRefresh: _loadData,
           color: BldrColors.goldBright,
           backgroundColor: BldrColors.surface,
-          child: CustomScrollView(
+          child: BldrNavScrollSource(child: CustomScrollView(
             physics: const BouncingScrollPhysics(
                 parent: AlwaysScrollableScrollPhysics()),
             slivers: [
@@ -550,7 +551,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                           BldrWorkoutLibraryFab.size +
                           _fabGap * 2)),
             ],
-          ),
+          )),
         ),
       ),
     );

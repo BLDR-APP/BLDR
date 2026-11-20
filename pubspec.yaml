@@ -115,6 +115,7 @@ dependencies:
 
   # OAuth via ASWebAuthenticationSession — funciona em simulador e device real
   flutter_web_auth_2: ^4.0.0
+  ios_liquid_glass: ^0.10.0
 
 
 dev_dependencies:
@@ -146,6 +147,7 @@ flutter:
     - assets/images/launch/
     - assets/videos/
     - assets/images/whoop/
+    - assets/images/v2/
     - assets/images/v2/icons/
     - assets/images/garmin/
     - assets/models/

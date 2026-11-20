@@ -13336,6 +13336,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'PESO DE 1 UNIDADE (g)'**
   String get nutri2_unit_weight_g;
+
+  /// No description provided for @nav_minimized_semantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegação, aba atual: {tab}'**
+  String nav_minimized_semantics(String tab);
+
+  /// No description provided for @nav_expand_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque duas vezes para expandir a navegação'**
+  String get nav_expand_hint;
 }
 
 class _AppLocalizationsDelegate

@@ -21,6 +21,7 @@ import 'package:bldr_fitness/features/profile/presentation/profile_drawer/profil
 import 'package:bldr_fitness/features/subscription/presentation/paywall/club_paywall_sheet.dart';
 import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/workouts_screen.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_sheet.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -58,6 +59,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   int _activeWorkoutCardRevision = 0;
   int _workoutsScreenRevision = 0;
 
+  /// NAVBAR_V2.md §10 — interruptor da NavBar nova; a v2 fica até o QA.
+  static const bool _useNavBarV3 = true;
+  final BldrNavBarController _navController = BldrNavBarController();
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +75,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   @override
   void dispose() {
     _tabController.dispose();
+    _navController.dispose();
     super.dispose();
   }
 
@@ -191,6 +197,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       if (index == 1) _workoutsScreenRevision++;
     });
     _tabController.animateTo(index);
+    _navController.expand();
   }
 
   /// Paywall do BLDR Club — bottom sheet único (substitui o antigo popup
@@ -426,7 +433,9 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       key: _scaffoldKey,
       backgroundColor: BldrColors.bgBase,
       extendBody: true,
-      body: Stack(
+      body: BldrNavBarScope(
+        controller: _navController,
+        child: Stack(
         children: [
           TabBarView(
             controller: _tabController,
@@ -443,14 +452,23 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           const BldrMiniPlayer(),
         ],
       ),
-      // Rebranding v2 (Figma 57:388): pílula dourada + botão do HAVOK.
-      // Usada em todas as abas — é uma única navbar no Scaffold (decisão 1).
-      bottomNavigationBar: BldrNavBarV2(
-        selectedIndex: _navIndex,
-        onChanged: (i) => _onTabSelected(_tabFromNav(i)),
-        onHavokTap: () =>
-            showHavokSheet(context, originScreen: _havokOriginScreen),
       ),
+      // NavBar v3 (Figma 101:236, NAVBAR_V2.md): Liquid Glass, minimiza no
+      // scroll. A v2 (Figma 57:388) continua atrás do interruptor até o QA.
+      bottomNavigationBar: _useNavBarV3
+          ? BldrNavBarV3(
+              selectedIndex: _navIndex,
+              controller: _navController,
+              onChanged: (i) => _onTabSelected(_tabFromNav(i)),
+              onHavokTap: () =>
+                  showHavokSheet(context, originScreen: _havokOriginScreen),
+            )
+          : BldrNavBarV2(
+              selectedIndex: _navIndex,
+              onChanged: (i) => _onTabSelected(_tabFromNav(i)),
+              onHavokTap: () =>
+                  showHavokSheet(context, originScreen: _havokOriginScreen),
+            ),
     );
   }
 
@@ -486,7 +504,8 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                 },
                 color: BldrColors.goldBright,
                 backgroundColor: BldrColors.surface,
-                child: SingleChildScrollView(
+                child: BldrNavScrollSource(
+                  child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(
                     bottom: BldrSpacing.navClearance,
@@ -581,6 +600,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                       ),
                     ],
                   ),
+                ),
                 ),
               );
   }

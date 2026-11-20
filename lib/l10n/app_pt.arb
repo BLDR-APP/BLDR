@@ -3250,5 +3250,8 @@
   "nutri2_toast_saved_deleted": "Refeição salva excluída",
   "nutri2_toast_saved_delete_error": "Não foi possível excluir a refeição",
   "nutri2_ml_note": "1 ml ≈ 1 g (cálculo aproximado)",
-  "nutri2_unit_weight_g": "PESO DE 1 UNIDADE (g)"
+  "nutri2_unit_weight_g": "PESO DE 1 UNIDADE (g)",
+  "nav_minimized_semantics": "Navegação, aba atual: {tab}",
+  "@nav_minimized_semantics": {"placeholders": {"tab": {"type": "String"}}},
+  "nav_expand_hint": "Toque duas vezes para expandir a navegação"
 }

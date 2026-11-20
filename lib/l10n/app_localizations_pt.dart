@@ -7440,4 +7440,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nutri2_unit_weight_g => 'PESO DE 1 UNIDADE (g)';
+
+  @override
+  String nav_minimized_semantics(String tab) {
+    return 'Navegação, aba atual: $tab';
+  }
+
+  @override
+  String get nav_expand_hint => 'Toque duas vezes para expandir a navegação';
 }

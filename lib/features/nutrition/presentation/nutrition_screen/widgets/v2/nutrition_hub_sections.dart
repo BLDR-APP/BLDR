@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
@@ -671,7 +672,7 @@ class NutritionHubView extends StatelessWidget {
             onRefresh: onRefresh,
             color: BldrColors.goldBright,
             backgroundColor: BldrColors.surface,
-            child: ListView(
+            child: BldrNavScrollSource(child: ListView(
               padding: EdgeInsets.fromLTRB(pageX, 10, pageX, bottomInset + 110),
               children: [
                 NutritionHubHeader(
@@ -700,7 +701,7 @@ class NutritionHubView extends StatelessWidget {
                   onCopy: onCopyMeal,
                 ),
               ],
-            ),
+            )),
           ),
         ),
         Positioned(

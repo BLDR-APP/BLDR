@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -1501,7 +1502,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
+                child: BldrNavScrollSource(child: SingleChildScrollView(
                   child: Column(
                     children: [
                       _buildIdentityBlock(),
@@ -1514,7 +1515,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 40),
                     ],
                   ),
-                ),
+                )),
               ),
             ],
           ),

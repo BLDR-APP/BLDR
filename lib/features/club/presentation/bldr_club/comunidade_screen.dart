@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/design_system/bldr_challenge_v2_components.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -489,7 +490,7 @@ class _FeedList extends StatelessWidget {
         color: BldrCommunityColorsV2.gold,
         backgroundColor: BldrCommunityColorsV2.surface,
         onRefresh: onRefresh,
-        child: CustomScrollView(
+        child: BldrNavScrollSource(child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const SliverToBoxAdapter(child: SizedBox(height: 22)),
@@ -537,7 +538,7 @@ class _FeedList extends StatelessWidget {
             const SliverToBoxAdapter(
                 child: SizedBox(height: BldrSpacing.navClearance + 40)),
           ],
-        ),
+        )),
       ),
     );
   }

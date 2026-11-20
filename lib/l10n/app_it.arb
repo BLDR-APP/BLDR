@@ -3118,5 +3118,7 @@
   "nutri2_toast_saved_deleted": "Pasto salvato eliminato",
   "nutri2_toast_saved_delete_error": "Impossibile eliminare il pasto",
   "nutri2_ml_note": "1 ml ≈ 1 g (calcolo approssimato)",
-  "nutri2_unit_weight_g": "PESO DI 1 UNITÀ (g)"
+  "nutri2_unit_weight_g": "PESO DI 1 UNITÀ (g)",
+  "nav_minimized_semantics": "Navigazione, scheda attuale: {tab}",
+  "nav_expand_hint": "Tocca due volte per espandere la navigazione"
 }

@@ -339,6 +339,12 @@ abstract final class BldrColorsV2 {
   // Navbar
   static const navIcon = Color(0xFF939393);
 
+  // NavBar v3 — Liquid Glass (Figma 101:236). Fallback Flutter do vidro.
+  static const navGlassTint = Color(0x99101010); // #101010 60%
+  static const navGlassSheen = Color(0x0AFFFFFF); // branco 4%
+  static const navGlassEdge = Color(0x33D0D0D0); // brilho de borda
+  static const navGlassEdgeLow = Color(0x14CCCCCC);
+
   // Gradientes
   static const levelFillGradient = LinearGradient(
     begin: Alignment.centerLeft,
@@ -579,6 +585,14 @@ abstract final class BldrSpacingV2 {
   // Navbar
   static const double navHeight = 42;
   static const double navBottom = 22;
+
+  // NavBar v3 (Figma 101:236 + NAVBAR_V2.md §5/§7).
+  static const double navV3Height = 56;
+  static const double navV3PillMax = 244;
+  static const double navV3Gap = 12;
+  static const double navV3SideMargin = 16;
+  static const double navV3Havok = 56;
+  static const double navV3Mascot = 51;
 }
 
 abstract final class BldrRadiusV2 {
@@ -590,6 +604,7 @@ abstract final class BldrRadiusV2 {
   static const double levelStrip = 27;
   static const double navPill = 60;
   static const double navHavok = 15;
+  static const double navV3 = 28;
   static const double tileBar = 2;
   static const double weekBar = 5;
   static const double levelBar = 4;
