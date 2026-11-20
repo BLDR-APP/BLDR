@@ -1463,6 +1463,8 @@ PODS:
   - in_app_purchase_storekit (0.0.1):
     - Flutter
     - FlutterMacOS
+  - ios_liquid_glass (0.10.0):
+    - Flutter
   - leveldb-library (1.22.6)
   - libwebp (1.6.0):
     - libwebp/demux (= 1.6.0)
@@ -1604,6 +1606,7 @@ DEPENDENCIES:
   - home_widget (from `.symlinks/plugins/home_widget/ios`)
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - in_app_purchase_storekit (from `.symlinks/plugins/in_app_purchase_storekit/darwin`)
+  - ios_liquid_glass (from `.symlinks/plugins/ios_liquid_glass/ios`)
   - live_activities (from `.symlinks/plugins/live_activities/ios`)
   - mobile_scanner (from `.symlinks/plugins/mobile_scanner/darwin`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
@@ -1710,6 +1713,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/image_picker_ios/ios"
   in_app_purchase_storekit:
     :path: ".symlinks/plugins/in_app_purchase_storekit/darwin"
+  ios_liquid_glass:
+    :path: ".symlinks/plugins/ios_liquid_glass/ios"
   live_activities:
     :path: ".symlinks/plugins/live_activities/ios"
   mobile_scanner:
@@ -1792,6 +1797,7 @@ SPEC CHECKSUMS:
   home_widget: f169fc41fd807b4d46ab6615dc44d62adbf9f64f
   image_picker_ios: 7fe1ff8e34c1790d6fff70a32484959f563a928a
   in_app_purchase_storekit: 22cca7d08eebca9babdf4d07d0baccb73325d3c8
+  ios_liquid_glass: 0c8c2da3f6234b5d12e1c564d60e036927801766
   leveldb-library: cc8b8f8e013647a295ad3f8cd2ddf49a6f19be19
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
   live_activities: 4dfa736d0736e1c77866a2f9c056a76513cc9e7b
@@ -1833,6 +1839,6 @@ SPEC CHECKSUMS:
   watch_connectivity: 88e5bea25b473e66ef8d3f960954d154ed0356d6
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
 
-PODFILE CHECKSUM: ae58a1fb98ebd6a475ecc0b4b93cc75c654524ff
+PODFILE CHECKSUM: 5f5d534985ace03ae0fe868b20b0a6e424de14e9
 
 COCOAPODS: 1.16.2

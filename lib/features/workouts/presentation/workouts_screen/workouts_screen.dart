@@ -996,8 +996,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
         onTap: () => _selectLibraryItem(_openBldrLibrary),
       ),
       BldrLibraryMenuItem(
-        icon: const Icon(TablerIcons.tic_tac,
-            size: 24, color: BldrWorkoutColorsV2.goldBrand),
+        icon: SvgPicture.asset('assets/images/v2/icons/hub_tic_tac.svg'),
         title: l10n.hub_menu_programs_title,
         description: l10n.hub_menu_programs_sub,
         locked: !_isPro,
@@ -1005,8 +1004,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
             () => _openClubDestination((_) => const ClubProgramsPage())),
       ),
       BldrLibraryMenuItem(
-        icon: const Icon(TablerIcons.barbell,
-            size: 24, color: BldrWorkoutColorsV2.goldBrand),
+        icon: SvgPicture.asset('assets/images/v2/icons/hub_barbell.svg'),
         title: l10n.hub_menu_create_title,
         description: l10n.hub_menu_create_sub,
         onTap: () => _selectLibraryItem(_openCreateWorkout),
@@ -1017,8 +1015,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                 padding: EdgeInsets.all(4),
                 child: CircularProgressIndicator(
                     strokeWidth: 1.5, color: BldrWorkoutColorsV2.goldBrand))
-            : const Icon(TablerIcons.camera,
-                size: 24, color: BldrWorkoutColorsV2.goldBrand),
+            : SvgPicture.asset('assets/images/v2/icons/hub_camera.svg'),
         title: l10n.hub_menu_photo_title,
         description: l10n.hub_menu_photo_sub,
         onTap: () => _selectLibraryItem(_onCreateFromPhoto),

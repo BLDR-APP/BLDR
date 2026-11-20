@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -40,8 +41,11 @@ class BldrWorkoutLibraryFab extends StatelessWidget {
             border: Border.all(color: BldrWorkoutColorsV2.goldBrand),
           ),
           alignment: Alignment.center,
-          child: const Icon(TablerIcons.layout_grid_add,
-              size: 24, color: BldrWorkoutColorsV2.goldBrand),
+          // Traço 1 do mockup (310:456); a fonte Tabler só tem traço 2.
+          child: SvgPicture.asset(
+              'assets/images/v2/icons/hub_layout_grid_add.svg',
+              width: 24,
+              height: 24),
         ),
       ),
     );

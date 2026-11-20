@@ -387,59 +387,14 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
 
   void _showError(String message) => context.toast.error(message);
 
-  /// Snackbar "Semana atualizada" + "Desfazer" (Figma 291:76). Mantido:
-  /// visual próprio do mockup de Treinos (exceção da T5).
+  /// Confirmação de alteração da semana — toast v2 (T5). Com [onUndo],
+  /// variante "Desfazer"; sem, sucesso simples.
   void _showSaved(String message, {VoidCallback? onUndo}) {
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.fromLTRB(_px, 0, _px, 16),
-        duration: const Duration(seconds: 5),
-        content: Container(
-          constraints: const BoxConstraints(minHeight: 70),
-          padding: const EdgeInsets.fromLTRB(17, 12, 12, 12),
-          decoration: BoxDecoration(
-            color: BldrWeekColorsV2.snackBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: BldrWeekColorsV2.gold),
-          ),
-          child: Row(children: [
-            const Icon(TablerIcons.check,
-                size: 20, color: BldrWeekColorsV2.gold),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.ms_saved_title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: BldrWeekTextV2.snackTitle),
-                  const SizedBox(height: 4),
-                  Text(message,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: BldrWeekTextV2.snackSub),
-                ],
-              ),
-            ),
-            if (onUndo != null)
-              TextButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  onUndo();
-                },
-                child: Text(l10n.ms_undo, style: BldrWeekTextV2.undo),
-              ),
-          ]),
-        ),
-      ));
+    if (onUndo != null) {
+      context.toast.undo(message, onUndo: onUndo, dedupeKey: 'ms_saved');
+    } else {
+      context.toast.success(message, dedupeKey: 'ms_saved');
+    }
   }
 
   // ── toques ────────────────────────────────────────────────────────────────
