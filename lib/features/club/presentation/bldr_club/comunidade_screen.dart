@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/design_system/bldr_challenge_v2_components.dart';
@@ -41,6 +43,7 @@ class _ComunidadeScreenState extends State<ComunidadeScreen> {
 
   // ── Explorar / Seguindo: feed compartilhado ────────────────────────────────
   List<CommunityPost> _posts = [];
+  static const _feedKey = 'community/feed_first_page';
   bool _loading = true;
   bool _loadingMore = false;
   Failure? _feedError;
@@ -65,6 +68,12 @@ class _ComunidadeScreenState extends State<ComunidadeScreen> {
   void initState() {
     super.initState();
     _repo = getIt<CommunityFeedRepository>();
+    // Redacted Loading v1.0: revisita mostra a última 1ª página e revalida.
+    final cached = getIt<SwrCache>().peek<List<CommunityPost>>(_feedKey);
+    if (cached != null && cached.isNotEmpty) {
+      _posts = [...cached];
+      _loading = false;
+    }
     _loadFeed();
     _loadFollowingFeed();
     _loadSquads();
@@ -114,11 +123,19 @@ class _ComunidadeScreenState extends State<ComunidadeScreen> {
         _hasNewPosts = false;
       });
     }
+    final firstPage = _cursor == null;
     final result = await _repo.fetchFeed(limit: 20, before: _cursor);
     if (!mounted) return;
     result.fold(
       onSuccess: (posts) => setState(() {
-        _posts.addAll(posts);
+        // 1ª página substitui o snapshot do cache (SWR); as demais anexam.
+        if (firstPage) {
+          _posts = [...posts];
+          getIt<SwrCache>().put(_feedKey, List<CommunityPost>.of(posts),
+              ttl: SwrTtl.short);
+        } else {
+          _posts.addAll(posts);
+        }
         if (posts.isNotEmpty) _cursor = posts.last.createdAt;
         _hasMore = posts.length == 20;
         _feedError = null;
@@ -458,6 +475,21 @@ typedef _CardBuilder = Widget Function(CommunityPost post);
 
 // ── Lista de posts (Explorar / Seguindo) ─────────────────────────────────────
 
+/// Posts de forma para o redacted (nunca exibidos como dado).
+final _placeholderPosts = List.generate(
+  3,
+  (i) => CommunityPost(
+    id: '__placeholder_$i',
+    userId: '__placeholder',
+    userFullName: 'Atleta BLDR',
+    username: 'atleta',
+    eventType: CommunityEventType.manual,
+    payload: const {'text': 'Treino concluído hoje, foco total na execução.'},
+    visibility: 'public',
+    createdAt: DateTime(2026),
+  ),
+);
+
 class _FeedList extends StatelessWidget {
   final List<CommunityPost> posts;
   final bool loading;
@@ -499,12 +531,17 @@ class _FeedList extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const SliverToBoxAdapter(child: SizedBox(height: 22)),
+            // Redacted Loading v1.0: 1ª carga mostra posts-placeholder com a
+            // forma real do card (inertes: sem toque, sem requisição).
             if (loading && posts.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(
-                      color: BldrCommunityColorsV2.gold, strokeWidth: 2),
+              SliverToBoxAdapter(
+                child: BldrRedacted(
+                  loading: true,
+                  child: Column(
+                    children: [
+                      for (final p in _placeholderPosts) cardBuilder(p),
+                    ],
+                  ),
                 ),
               )
             else if (err != null && posts.isEmpty)

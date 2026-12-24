@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/features/achievements/presentation/achievements/widgets/achievement_badge.dart';
@@ -21,7 +24,7 @@ class AchievementsGalleryWidget extends StatefulWidget {
       _AchievementsGalleryWidgetState();
 }
 
-class _AchievementsGalleryWidgetState extends State<AchievementsGalleryWidget> {
+class _AchievementsGalleryWidgetState extends State<AchievementsGalleryWidget> with SwrStateMixin {
   List<Map<String, dynamic>> _catalog        = [];
   Set<String>                _unlockedNames  = {};
   Map<String, dynamic>       _workoutContext = {};
@@ -42,47 +45,51 @@ class _AchievementsGalleryWidgetState extends State<AchievementsGalleryWidget> {
     _load();
   }
 
-  Future<void> _load() async {
+  /// Redacted Loading v1.0 — cache SWR por usuário (`progress/achievements`).
+  /// Desbloqueios novos marcam o prefixo como vencido via refresh do pai.
+  void _load() {
     final userId = getIt<AuthRepository>().currentUser?.id;
     if (userId == null) {
-      if (mounted) setState(() => _isLoading = false);
+      _isLoading = false;
       return;
     }
-    try {
-      final catalogResult  = await getIt<GetAchievementCatalog>()();
-      final unlockedResult = await getIt<GetUserAchievements>()(userId);
-      final contextResult  =
-          await getIt<GetWorkoutAchievementContext>()(userId);
-
-      final catalog = (catalogResult.valueOrNull ?? [])
-          .map(achievementToLegacyMap)
-          .toList();
-      final unlocked = unlockedResult.valueOrNull ?? [];
-      final workoutContext = contextResult.valueOrNull ?? <String, dynamic>{};
-      if (mounted) {
-        setState(() {
-          _catalog        = catalog;
-          _unlockedNames  = unlocked.map((a) => a.achievementName).toSet();
-          _workoutContext = workoutContext;
-          _isLoading      = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    swrLoadValue<(List<Map<String, dynamic>>, Set<String>, Map<String, dynamic>)>(
+      section: 'achievements',
+      key: 'progress/achievements',
+      ttl: SwrTtl.medium,
+      compute: () async {
+        final catalogResult = await getIt<GetAchievementCatalog>()();
+        final unlockedResult = await getIt<GetUserAchievements>()(userId);
+        final contextResult =
+            await getIt<GetWorkoutAchievementContext>()(userId);
+        return (
+          (catalogResult.valueOrNull ?? []).map(achievementToLegacyMap).toList(),
+          (unlockedResult.valueOrNull ?? [])
+              .map((a) => a.achievementName)
+              .toSet(),
+          contextResult.valueOrNull ?? <String, dynamic>{},
+        );
+      },
+      onData: (v) {
+        _catalog = v.$1;
+        _unlockedNames = v.$2;
+        _workoutContext = v.$3;
+        _isLoading = false;
+      },
+      onError: (_, hadData) {
+        if (!hadData && mounted) setState(() => _isLoading = false);
+      },
+    );
   }
 
   bool _isUnlocked(Map<String, dynamic> a) =>
       _unlockedNames.contains(a['name'] as String);
 
   @override
-  Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: BldrColors.goldBright),
-      );
-    }
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: _isLoading, child: _buildContent(context));
 
+  Widget _buildContent(BuildContext context) {
     final total    = _catalog.length;
     final unlocked = _unlockedNames.length;
     final progress = total > 0 ? unlocked / total : 0.0;

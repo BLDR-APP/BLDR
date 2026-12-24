@@ -237,3 +237,24 @@ offset quando a aba é descartada e o restaura ao voltar. Teste:
 - Estados: loading = redacted só na 1ª carga; refreshing = conteúdo +
   RefreshIndicator; empty = estados vazios existentes (inalterados); error =
   telas/toasts existentes.
+
+### F3 — Comunidade, Perfil, Conquistas e telas secundárias
+- **Comunidade**: spinner da 1ª carga → 3 posts-placeholder com o próprio
+  `CommunityPostTileV2` em `BldrRedacted` (sem toque; o tile não faz
+  requisição no build). Primeira página do feed em cache
+  (`community/feed_first_page`, short): revisita mostra na hora e a
+  revalidação **substitui** a 1ª página (paginação seguinte só anexa).
+  Realtime, reações, comentários e "novos posts" intactos. "Seguindo"
+  continua sem cache (lista pequena, depende de follows recém-alterados).
+- **Perfil**: snapshot `(perfil, assinatura, acesso Club)` em
+  `profile/screen` (realtime), aplicado só se a tela ainda não tem perfil;
+  **sempre revalida** (pagamentos/assinatura). 1ª carga a frio mantém o
+  spinner existente (sem placeholder de `UserProfile`; decisão para não
+  simular dados de assinatura). Erro com dado → toast, sem tela de erro.
+- **Conquistas** (galeria em Progresso): `progress/achievements`
+  (medium) + redacted. O overlay de desbloqueio não mudou.
+- **Mantidos de propósito (não são carregamento de tela)**: upload de foto
+  de progresso, registro de medida, modais de geração, botões com
+  progresso. Metas, medidas e nutrição analítica mantêm o indicador local
+  da própria seção (sem flicker de tela; candidatos a v1.1).
+- Validação: analyze 889 (sem novos); testes 608 ✅.

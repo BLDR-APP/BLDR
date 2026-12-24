@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
@@ -58,6 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   UserProfile? _userProfile;
   UserSubscription? _userSubscription;
   bool _hasClubAccess = false;
+  static const _snapshotKey = 'profile/screen';
   bool _isLoading = true;
   String? _error;
 
@@ -156,8 +158,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadUserProfile() async {
     if (!mounted) return;
+    // Redacted Loading v1.0: revisita mostra o último perfil (snapshot em
+    // memória, por usuário) e sempre revalida — assinatura e acesso ao Club
+    // nunca ficam presos no cache.
+    final snap = getIt<SwrCache>()
+        .peek<(UserProfile?, UserSubscription?, bool)>(_snapshotKey);
     setState(() {
-      _isLoading = true;
+      if (snap != null && _userProfile == null) {
+        _userProfile = snap.$1;
+        _userSubscription = snap.$2;
+        _hasClubAccess = snap.$3;
+        _notificationsEnabled = snap.$1?.notificationsEnabled ?? false;
+      }
+      _isLoading = _userProfile == null;
       _error = null;
     });
 
@@ -180,11 +193,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _notificationsEnabled = profile?.notificationsEnabled ?? false;
         _isLoading = false;
       });
+      getIt<SwrCache>().put(
+          _snapshotKey, (profile, subscription, hasClubAccess),
+          ttl: SwrTtl.realtime);
 
       // Load gamification data in background
       _loadGamificationData(profile?.id);
     } catch (e) {
       if (!mounted) return;
+      if (_userProfile != null) {
+        // Erro de revalidação com dado em tela: mantém o conteúdo.
+        setState(() => _isLoading = false);
+        context.toast.error(AppLocalizations.of(context).common_load_error,
+            dedupeKey: 'profile.refresh_error');
+        return;
+      }
       setState(() {
         _error = 'Erro ao carregar perfil: $e';
         _isLoading = false;
