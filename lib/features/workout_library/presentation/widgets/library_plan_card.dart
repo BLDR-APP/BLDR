@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/design_system/bldr_logo_mark.dart';
 import 'package:bldr_fitness/features/workout_library/domain/entities/library_plan.dart';
+import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_divider.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_tokens.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -34,13 +36,17 @@ abstract final class WlibLabels {
       ].join(' • ');
 }
 
-/// Card de ficha (Figma 13:326). Tipografia mínima 11 (escala v2); a
-/// hierarquia vem de peso, cor e caixa, como no mockup.
+/// Card de ficha (Figma 13:326). Mínimo 11 (escala v2); a hierarquia do
+/// mockup vem de cor, peso, caixa, opacidade e espaçamento:
+/// objetivo (ouro, caixa alta, espaçado, 600) → nome (branco, 700) →
+/// descrição (cinza #9A9BA0, 400) → metadados (ouro, 500).
 class LibraryPlanCard extends StatelessWidget {
   const LibraryPlanCard({super.key, required this.plan, this.onTap});
 
   final LibraryPlan plan;
   final VoidCallback? onTap;
+
+  static const _textRight = WlibSizes.logoBox - 8;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,12 @@ class LibraryPlanCard extends StatelessWidget {
           onTap: onTap,
           child: Stack(
             children: [
-              const Positioned(top: -2, right: 2, child: _Logo()),
+              const Positioned(
+                top: WlibSizes.logoTop,
+                right: WlibSizes.logoRight,
+                child: ExcludeSemantics(
+                    child: BldrLogoMark(height: WlibSizes.logoMark)),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                     WlibSizes.cardPadX, 7, WlibSizes.cardPadX, 7),
@@ -69,7 +80,7 @@ class LibraryPlanCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(right: WlibSizes.logo),
+                      padding: const EdgeInsets.only(right: _textRight),
                       child: Row(
                         children: [
                           Flexible(
@@ -77,10 +88,12 @@ class LibraryPlanCard extends StatelessWidget {
                               WlibLabels.goal(l, plan.goal).toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: BldrTextV2.scale(
-                                  BldrTextV2.s11, FontWeight.w700,
-                                  WlibColors.gold,
-                                  letterSpacing: 0.4),
+                              style: BldrTextV2.scale(BldrTextV2.s11,
+                                      FontWeight.w600, WlibColors.gold,
+                                      letterSpacing: 0.9)
+                                  .copyWith(
+                                      color: WlibColors.gold
+                                          .withValues(alpha: 0.8)),
                             ),
                           ),
                           if (plan.isDevFixture) ...[
@@ -90,20 +103,22 @@ class LibraryPlanCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 1),
                     Padding(
-                      padding: const EdgeInsets.only(right: WlibSizes.logo),
+                      padding: const EdgeInsets.only(right: _textRight),
                       child: Text(
                         plan.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        // Figma 10 → 11 (mínimo); hierarquia por peso e cor.
+                        // Figma 10 → 11 (mínimo).
                         style: BldrTextV2.scale(BldrTextV2.s11,
-                            FontWeight.w700, BldrColorsV2.textWhite),
+                            FontWeight.w700, BldrColorsV2.textWhite,
+                            letterSpacing: 0.1),
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Padding(
-                      padding: const EdgeInsets.only(right: WlibSizes.logo),
+                      padding: const EdgeInsets.only(right: _textRight),
                       child: Text(
                         plan.description,
                         maxLines: 2,
@@ -114,24 +129,9 @@ class LibraryPlanCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    const Divider(
-                        height: 1, thickness: 0.5, color: WlibColors.divider),
+                    const WlibDivider(),
                     const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            info,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: BldrTextV2.scale(BldrTextV2.s11,
-                                FontWeight.w400, WlibColors.gold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        SplitDots(keys: plan.sessionKeys),
-                      ],
-                    ),
+                    _InfoRow(info: info, keys: plan.sessionKeys),
                   ],
                 ),
               ),
@@ -143,11 +143,61 @@ class LibraryPlanCard extends StatelessWidget {
   }
 }
 
+/// Metadados + pontos. Se não couberem numa linha (5–7 sessões, 320 px,
+/// textScaler alto), os pontos descem para uma linha própria alinhada à
+/// direita — os metadados nunca são truncados por causa dos pontos.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.info, required this.keys});
+  final String info;
+  final List<String> keys;
+
+  @override
+  Widget build(BuildContext context) {
+    final style =
+        BldrTextV2.scale(BldrTextV2.s11, FontWeight.w500, WlibColors.gold);
+    return LayoutBuilder(builder: (context, c) {
+      final tp = TextPainter(
+        text: TextSpan(text: info, style: style),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      final dotsW = SplitDots.widthFor(keys.length);
+      // Folga de 6 px: arredondamento de glifos não pode gerar reticências.
+      final fits = tp.width.ceilToDouble() + 8 + dotsW + 6 <= c.maxWidth;
+      final text = Text(info,
+          maxLines: fits ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: style);
+      if (fits) {
+        return Row(children: [
+          Expanded(child: text),
+          const SizedBox(width: 8),
+          SplitDots(keys: keys),
+        ]);
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          text,
+          const SizedBox(height: 4),
+          Align(
+              alignment: Alignment.centerRight,
+              child: SplitDots(keys: keys)),
+        ],
+      );
+    });
+  }
+}
+
 /// Pontos A–G das sessões (Figma 13:327). Decorativos para leitores de tela:
 /// a contagem já está no detalhe.
 class SplitDots extends StatelessWidget {
   const SplitDots({super.key, required this.keys});
   final List<String> keys;
+
+  static double widthFor(int n) =>
+      n == 0 ? 0 : n * WlibSizes.dot + (n - 1) * WlibSizes.dotGap;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +213,7 @@ class SplitDots extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: WlibColors.dotRing, width: 0.6),
+                border: Border.all(color: WlibColors.dotRing, width: 0.75),
               ),
               child: Text(
                 keys[i],
@@ -178,19 +228,6 @@ class SplitDots extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo();
-  @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
-        child: Image(
-          image: AssetImage('assets/images/BLDR_CLEAN_BGLESS.png'),
-          width: WlibSizes.logo,
-          height: WlibSizes.logo,
-          fit: BoxFit.contain,
-        ),
-      );
 }
 
 class _DevBadge extends StatelessWidget {

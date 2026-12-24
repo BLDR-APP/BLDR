@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:ios_liquid_glass/ios_liquid_glass.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bldr_fitness/core/async/swr_cache.dart';
@@ -202,14 +203,14 @@ void main() {
                   icon: TablerIcons.adjustments_alt,
                   semanticLabel: 'off',
                   onPressed: () {},
-                  forceFallback: true),
+                  forceTier: GlassTier.plain),
               const SizedBox(width: 24),
               WlibGlassButton(
                   icon: TablerIcons.adjustments_alt,
                   semanticLabel: 'on',
                   showDot: true,
                   onPressed: () {},
-                  forceFallback: true),
+                  forceTier: GlassTier.plain),
             ]),
           ),
         ),

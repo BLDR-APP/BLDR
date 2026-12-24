@@ -115,13 +115,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
                     child: _Subtitle(
                       view: view,
                       filterActive: _filter.isActive,
-                      onFilter: null, // B3
+                      onFilter: () {}, // popover na B3
                     ),
                   ),
                 ),
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(WlibSizes.pageX, 0,
-                      WlibSizes.pageX, 24 + MediaQuery.paddingOf(context).bottom),
+                  padding: EdgeInsets.fromLTRB(WlibSizes.pageX(context), 0,
+                      WlibSizes.pageX(context), 24 + MediaQuery.paddingOf(context).bottom),
                   sliver: SliverToBoxAdapter(
                     child: BldrRedacted(
                       loading: loading,
@@ -149,11 +149,11 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          WlibSizes.pageX - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2,
-          8, WlibSizes.pageX, 0),
-      child: SizedBox(
-        height: WlibSizes.glassHit,
+      padding: EdgeInsets.fromLTRB(
+          WlibSizes.pageX(context) - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2,
+          8, WlibSizes.pageX(context), 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: WlibSizes.glassHit),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -171,7 +171,7 @@ class _Header extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: BldrTextV2.scale(
@@ -195,7 +195,7 @@ class _Subtitle extends StatelessWidget {
 
   final LibraryView view;
   final bool filterActive;
-  final VoidCallback? onFilter;
+  final VoidCallback onFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -204,8 +204,8 @@ class _Subtitle extends StatelessWidget {
         ? l.wlib_count_filtered(view.visible, view.total)
         : l.wlib_count_available(view.total);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(WlibSizes.pageX, 10,
-          WlibSizes.pageX - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2, 10),
+      padding: EdgeInsets.fromLTRB(WlibSizes.pageX(context), 10,
+          WlibSizes.pageX(context) - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2, 10),
       child: Row(
         children: [
           Expanded(
@@ -322,7 +322,7 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: WlibSizes.pageX),
+      padding: EdgeInsets.symmetric(horizontal: WlibSizes.pageX(context)),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

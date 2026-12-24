@@ -9,7 +9,7 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 |---|---|
 | A — Auditoria | ✅ aprovada (GO B1–B7) |
 | B1 — Foundation | ✅ concluída |
-| B2 — Tela principal | ✅ implementada — ⏸ CHECKPOINT aguardando aprovação |
+| B2 — Tela principal | 🔁 refinada após 1ª validação no iPhone — ⏸ aguardando 2ª validação |
 | B3–B7 | ⏸ pendentes |
 
 ## Decisões vigentes (aprovação da Etapa A)
@@ -99,6 +99,32 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 **Testes**: 29 da feature ✅; `flutter test test/features test/core` 637 ✅
 (608 baseline + 29 novos); `dart analyze lib` 889 (= baseline).
 Screenshots fora do repo: `~/Desktop/wlib_checkpoint/`.
+
+### 2026-12-24 — B2 refinamentos (1ª validação no iPhone físico)
+Retorno do Gabriel: estrutura aprovada como direção; altura de 93 aceita
+provisoriamente; pedidos 1–6 abaixo. B3 só após aprovação expressa.
+1–2. **Liquid Glass e cores**: o vidro passou a ser o `LiquidGlassIconButton`
+   oficial do pacote `ios_liquid_glass` (mesmo `UIGlassEffect` regular/dark da
+   NavBar v3; fosco do pacote com borda e reflexo no Android/iOS < 26), com
+   press e háptico do pacote. Ícone Tabler 24 branco (`textWhite`), como no
+   Figma 8:168/8:183. Sem cores próprias. Toque 44, visual 29.
+3. **Monograma**: `BldrLogoMark` oficial (BL/DR empilhado, asset do splash),
+   18 de altura no canto superior direito; não é texto.
+4. **Divider**: o componente 27:31 não existia no Flutter → variante local
+   `WlibDivider` com o gradiente exato do SVG oficial (#353535 0% → #D4AF37 em
+   49% → #353535 0%, traço 1). `BldrGoldDivider` não foi usado (largura fixa
+   202 e cores diferentes).
+5. **Hierarquia**: objetivo ouro 80%, 600, caixa alta, espaçamento 0,9 →
+   nome branco 700 → descrição #9A9BA0 400 → metadados ouro 500.
+6. **Responsividade**: margem lateral proporcional abaixo de 440 (46 → 33,5
+   em 320); metadados nunca truncam por causa dos pontos — quando não cabem,
+   os pontos descem para linha própria à direita; título do header em até 2
+   linhas (320 + 1,3).
+7. Altura: 94 em 440 (cards com 5–7 sessões e metadados longos podem ganhar
+   uma linha; em 320 + 1,3 todos ganham, de forma consistente).
+
+Arquivos: `wlib_glass_button.dart` (reescrito), `wlib_divider.dart` (novo),
+`library_plan_card.dart`, `library_screen.dart`, `wlib_tokens.dart`, teste.
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`
