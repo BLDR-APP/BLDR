@@ -42,3 +42,9 @@ abstract class LibraryImportRepository {
   Future<Result<LibraryImportRecord>> import(
       LibraryPlan plan, PlanEdition edition);
 }
+
+/// Mídia demonstrativa do exercício (GIF do ExerciseDB). Só consulta IDs
+/// validados; sem ID → sem mídia (nunca inventar IDs).
+abstract class ExerciseMediaRepository {
+  Future<Result<String?>> gifUrl(String exerciseDbId);
+}

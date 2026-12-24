@@ -70,10 +70,12 @@ abstract final class LibraryDevFixtures {
 
   static LibrarySession _push(String key, {bool simple = false}) =>
       LibrarySession(key: key, name: 'Push', estimatedMinutes: 50, exercises: [
-        _x('Supino reto', [_w(3, 8)], [_chest], secondary: [_tri, _front],
-            equipment: simple ? const [] : ['Máquina', 'Barra'], rest: 90),
-        _x('Supino inclinado', [_w(3, 10)], [_chest], secondary: [_front],
+        _x('Supino reto', [_w(3, 8)], [_chest],
+            secondary: [_tri, _front],
+            equipment: simple ? const [] : ['Máquina', 'Barra'],
             rest: 90),
+        _x('Supino inclinado', [_w(3, 10)], [_chest],
+            secondary: [_front], rest: 90),
         _x('Desenvolvimento', [_w(3, 10)], [_front, _side],
             secondary: [_tri], rest: 90),
         _x('Tríceps na polia', [_w(3, 12)], [_tri], rest: 60),
@@ -90,8 +92,8 @@ abstract final class LibraryDevFixtures {
 
   static LibrarySession _legs(String key) =>
       LibrarySession(key: key, name: 'Legs', estimatedMinutes: 45, exercises: [
-        _x('Leg press 45°', [_w(4, 8)], [_quads], secondary: [_glutes],
-            rest: 120),
+        _x('Leg press 45°', [_w(4, 8)], [_quads],
+            secondary: [_glutes], rest: 120),
         _x('Mesa flexora', [_w(3, 10)], [_hams], rest: 90),
         _x('Panturrilha em pé', [_w(4, 12)], [_calves], rest: 60),
       ]);
@@ -128,19 +130,29 @@ abstract final class LibraryDevFixtures {
         howToUse: _howShort,
         sessions: [
           _push('A', simple: true),
-          LibrarySession(key: 'B', name: 'Pull', estimatedMinutes: 40,
+          LibrarySession(
+              key: 'B',
+              name: 'Pull',
+              estimatedMinutes: 40,
               exercises: [
                 _x('Puxada frontal', [_w(3, 10)], [_lats], rest: 90),
                 _x('Rosca direta', [_w(3, 10)], [_bi], rest: 60),
               ]),
-          LibrarySession(key: 'C', name: 'Legs', estimatedMinutes: 40,
+          LibrarySession(
+              key: 'C',
+              name: 'Legs',
+              estimatedMinutes: 40,
               exercises: [
                 _x('Agachamento livre', [_w(3, 8)], [_quads, _glutes],
                     rest: 120),
-                _x('Prancha', [
-                  const Prescription(
-                      sets: 3, min: 30, unit: PrescriptionUnit.seconds),
-                ], [_abs], rest: 45),
+                _x(
+                    'Prancha',
+                    [
+                      const Prescription(
+                          sets: 3, min: 30, unit: PrescriptionUnit.seconds),
+                    ],
+                    [_abs],
+                    rest: 45),
               ]),
         ],
       ),
@@ -203,18 +215,26 @@ abstract final class LibraryDevFixtures {
               estimatedMinutes: 55,
               exercises: k == 'A' || k == 'C'
                   ? [
-                      _x('Supino reto', [
-                        const Prescription(
-                            sets: 2, min: 12, role: SetRole.warmup),
-                        _r(3, 6, 10, rir: '1–2'),
-                      ], [_chest], rest: 120),
+                      _x(
+                          'Supino reto',
+                          [
+                            const Prescription(
+                                sets: 2, min: 12, role: SetRole.warmup),
+                            _r(3, 6, 10, rir: '1–2'),
+                          ],
+                          [_chest],
+                          rest: 120),
                       _x('Remada curvada', [_r(3, 8, 12)], [_lats, _traps],
                           rest: 90),
                     ]
                   : [
-                      _x('Agachamento búlgaro', [
-                        const Prescription(sets: 3, min: 10, perSide: true),
-                      ], [_quads, _glutes], rest: 90),
+                      _x(
+                          'Agachamento búlgaro',
+                          [
+                            const Prescription(sets: 3, min: 10, perSide: true),
+                          ],
+                          [_quads, _glutes],
+                          rest: 90),
                       _x('Stiff', [_r(3, 8, 12)], [_hams, _low], rest: 90),
                     ],
             ),
@@ -287,14 +307,19 @@ abstract final class LibraryDevFixtures {
         version: '0.1.0-dev',
         howToUse: _howShort,
         sessions: [
-          LibrarySession(key: 'A', name: 'Full', estimatedMinutes: 30,
+          LibrarySession(
+              key: 'A',
+              name: 'Full',
+              estimatedMinutes: 30,
               exercises: [
                 _x('Levantamento terra', [_w(5, 5)], [_hams, _low, _glutes],
                     rest: 180),
                 _x('Bicicleta ergométrica', [
                   const Prescription(
                       sets: 1, min: 10, unit: PrescriptionUnit.minutes),
-                ], [_quads]),
+                ], [
+                  _quads
+                ]),
               ]),
         ],
       ),
@@ -322,12 +347,18 @@ abstract final class LibraryDevFixtures {
           _push('A'),
           _pull('B'),
           _legs('C'),
-          LibrarySession(key: 'D', name: 'Ombros', estimatedMinutes: 50,
+          LibrarySession(
+              key: 'D',
+              name: 'Ombros',
+              estimatedMinutes: 50,
               exercises: [
-                _x('Elevação lateral', [_w(4, 12)], [_side], rest: 60,
-                    technique: 'Drop set'),
+                _x('Elevação lateral', [_w(4, 12)], [_side],
+                    rest: 60, technique: 'Drop set'),
               ]),
-          LibrarySession(key: 'E', name: 'Core', estimatedMinutes: 30,
+          LibrarySession(
+              key: 'E',
+              name: 'Core',
+              estimatedMinutes: 30,
               exercises: [
                 _x('Abdominal oblíquo', [_w(3, 15)], [_obl, _abs], rest: 45),
               ]),
@@ -367,11 +398,18 @@ abstract final class LibraryDevFixtures {
           _push('D'),
           _pull('E'),
           _legs('F'),
-          LibrarySession(key: 'G', name: 'Braços', estimatedMinutes: 45,
+          LibrarySession(
+              key: 'G',
+              name: 'Braços',
+              estimatedMinutes: 45,
               exercises: [
-                _x('Rosca alternada', [
-                  const Prescription(sets: 3, min: 10, perSide: true),
-                ], [_bi], rest: 60),
+                _x(
+                    'Rosca alternada',
+                    [
+                      const Prescription(sets: 3, min: 10, perSide: true),
+                    ],
+                    [_bi],
+                    rest: 60),
                 _x('Tríceps francês', [_r(3, 10, 12)], [_tri], rest: 60),
               ]),
         ],
@@ -424,7 +462,10 @@ abstract final class LibraryDevFixtures {
         sessions: [
           _push('A'),
           _pull('B'),
-          LibrarySession(key: 'C', name: 'Legs', estimatedMinutes: 60,
+          LibrarySession(
+              key: 'C',
+              name: 'Legs',
+              estimatedMinutes: 60,
               exercises: [
                 _x('Agachamento livre', [_r(5, 6, 10)], [_quads, _glutes],
                     rest: 150),
@@ -489,15 +530,25 @@ abstract final class LibraryDevFixtures {
         version: '0.1.0-dev',
         howToUse: _howShort,
         sessions: [
-          LibrarySession(key: 'A', name: 'Circuito', estimatedMinutes: 30,
+          LibrarySession(
+              key: 'A',
+              name: 'Circuito',
+              estimatedMinutes: 30,
               exercises: [
                 _x('Flexão de braço', [_w(3, 12)], [_chest, _tri], rest: 45),
-                _x('Prancha', [
-                  const Prescription(
-                      sets: 3, min: 40, unit: PrescriptionUnit.seconds),
-                ], [_abs], rest: 30),
+                _x(
+                    'Prancha',
+                    [
+                      const Prescription(
+                          sets: 3, min: 40, unit: PrescriptionUnit.seconds),
+                    ],
+                    [_abs],
+                    rest: 30),
               ]),
-          LibrarySession(key: 'B', name: 'Pernas', estimatedMinutes: 30,
+          LibrarySession(
+              key: 'B',
+              name: 'Pernas',
+              estimatedMinutes: 30,
               exercises: [
                 _x('Agachamento livre', [_w(3, 15)], [_quads, _glutes],
                     rest: 45),
@@ -526,12 +577,19 @@ abstract final class LibraryDevFixtures {
         howToUse: _howShort,
         sessions: [
           for (final k in ['A', 'B', 'C', 'D'])
-            LibrarySession(key: k, name: 'Halteres $k', estimatedMinutes: 45,
+            LibrarySession(
+                key: k,
+                name: 'Halteres $k',
+                estimatedMinutes: 45,
                 exercises: [
-                  _x('Remada unilateral', [
-                    const Prescription(
-                        sets: 3, min: 8, max: 12, perSide: true),
-                  ], [_lats], rest: 75),
+                  _x(
+                      'Remada unilateral',
+                      [
+                        const Prescription(
+                            sets: 3, min: 8, max: 12, perSide: true),
+                      ],
+                      [_lats],
+                      rest: 75),
                 ]),
         ],
       ),
@@ -557,7 +615,10 @@ abstract final class LibraryDevFixtures {
         howToUse: _howShort,
         sessions: [
           for (final k in ['A', 'B', 'C', 'D', 'E', 'F'])
-            LibrarySession(key: k, name: 'Elástico $k', estimatedMinutes: 25,
+            LibrarySession(
+                key: k,
+                name: 'Elástico $k',
+                estimatedMinutes: 25,
                 exercises: [
                   _x('Remada com elástico', [_w(3, 15)], [_lats, _rear],
                       rest: 45),

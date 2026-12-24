@@ -11,7 +11,8 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 | B1 — Foundation | ✅ concluída |
 | B2 — Tela principal | ✅ refinada (validação visual consolidada após B7) |
 | B3 — Filtros | ✅ |
-| B4–B7 | ⏳ execução contínua autorizada |
+| B4 — Detalhe, GIF e Muscle Map | ✅ |
+| B5–B7 | ⏳ execução contínua autorizada |
 
 ## Decisões vigentes (aprovação da Etapa A)
 - Tipografia: só textos < 11 sobem para 11; ≥ 11 preservados; crescimento
@@ -155,6 +156,40 @@ Arquivos: `wlib_glass_button.dart` (reescrito), `wlib_divider.dart` (novo),
 - Limitação: chips com 29 de altura (Figma) — alvo de toque abaixo de 44;
   aumentar exigiria crescer o popover. Registrado para a validação final.
 - Validação: 645 testes ✅; analyze 889.
+
+### 2026-12-24 — B4 Detalhe, GIF e Muscle Map
+- `presentation/plan_detail_screen.dart` — cabeçalho FIXO (sem colapso):
+  vidro ‹, título em caixa alta (até 2 linhas), monograma `BldrLogoMark` 22,
+  metadados (agenda • nível • min) e (equipamento • objetivo). Descrição
+  centralizada 13 e card "Como usar" (borda ouro, raio 16) rolam por baixo.
+  Cards de sessão (raio 18, letra 30/15, nome 12, meta "N exercícios •
+  grupos" e ~min). Botão "Adicionar a Meus Treinos" 265×52 (raio 20) aparece
+  após 120 px de rolagem e permanece; respeita safe area e reduz movimento.
+- `widgets/wlib_exercise_row.dart` — nome 11 + prescrição (ouro negrito +
+  complemento cinza) com faixa, unidade, por lado, aquecimento, alternativas,
+  descanso, RIR e técnica — sem conversão (`wlib_exercise_labels.dart`).
+- **GIF + Muscle Map (evolução autorizada)**: duas caixas gêmeas 28×24, raio 7,
+  borda ouro 0,5, vão 4. GIF via `GetExerciseGif` →
+  `ExerciseMediaRepositoryImpl` → `ExerciseDbRapidService.getById`
+  (integração existente, só leitura); sem `exerciseDbId` validado mostra o
+  rótulo "GIF" do Figma. Mini silhueta = `BldrMuscleMap` oficial (tamanho
+  card) reduzido com `FittedBox`; vista por `MuscleNormalizer.viewScores`/
+  `dominantView` (oficiais), BOTH quando a face menor ≥ 60% da maior.
+  Toque na silhueta → `BldrV2Sheet` com o mapa oficial `hero` em BOTH e
+  legenda primários/secundários; toque no GIF → sheet com o GIF ampliado
+  (ou "Demonstração indisponível").
+- Domínio: `ExerciseMediaRepository` + `GetExerciseGif` (registrados no DI da
+  feature). Nenhum ID do ExerciseDB inventado (fixtures continuam `null`).
+- l10n: grupos musculares, contagem de exercícios, prescrição.
+- Ajuste dimensional: textos 7/8/10 → 11; linhas de exercício ~34 px
+  (Figma ~29). Alvo de toque das mídias ~34 (não 44) para não dobrar a
+  altura das linhas — registrar na validação final.
+- Testes: `library_detail_test.dart` (vista anatômica, prescrição, cabeçalho
+  fixo, botão com limiar persistente, mapa ampliado, 12 renders).
+- Evidências: `checkpoints/B4/auto_detail_{DEV-CL02,DEV-GT01,DEV-CL03}_
+  {440,320,440_ts13,320_ts13}.png`, `auto_detail_scrolled_440.png`,
+  `auto_muscle_map_enlarged_440.png`.
+- Validação: 664 testes ✅ (feature 56); analyze 889.
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`

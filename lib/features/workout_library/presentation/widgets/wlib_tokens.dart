@@ -64,4 +64,21 @@ abstract final class WlibSizes {
   static const dayChipWidth = 53.0;
   static const actionHeight = 39.0;
   static const radio = 14.0;
+
+  // Detalhe (Figma 27:251 / 31:251).
+  static const detailPageX = 53.0; // card 333 em 440
+  static const sessionRadius = 18.0;
+  static const sessionLetter = 30.0;
+  static const howToRadius = 16.0;
+  static const mediaW = 28.0;
+  static const mediaH = 24.0;
+  static const mediaRadius = 7.0;
+  static const mediaGap = 4.0;
+  static const headerLogo = 22.0; // caixa 55 no Figma
+  static const addButtonW = 265.0;
+  static const addButtonH = 52.0;
+  static const addButtonRadius = 20.0;
+
+  /// Rolagem a partir da qual o botão flutuante aparece (e fica).
+  static const addButtonThreshold = 120.0;
 }

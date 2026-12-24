@@ -162,7 +162,8 @@ class WeeklyPattern extends SchedulePattern {
 
 /// Ciclo rotativo de [cycleLengthDays] dias, independente da semana.
 class RotatingPattern extends SchedulePattern {
-  const RotatingPattern({required this.cycleLengthDays, required this.sequence});
+  const RotatingPattern(
+      {required this.cycleLengthDays, required this.sequence});
   final int cycleLengthDays;
 
   /// Chaves das sessões e descansos (null) na ordem do ciclo.

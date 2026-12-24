@@ -10,6 +10,7 @@ import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/workout_library/domain/entities/library_filter.dart';
 import 'package:bldr_fitness/features/workout_library/domain/entities/library_plan.dart';
 import 'package:bldr_fitness/features/workout_library/domain/usecases/library_usecases.dart';
+import 'package:bldr_fitness/features/workout_library/presentation/plan_detail_screen.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/library_plan_card.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_filter_popover.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_glass_button.dart';
@@ -43,6 +44,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
     final next = await showWlibFilterPopover(anchor, current: _filter);
     if (next != null && mounted) setState(() => _filter = next);
   }
+
+  void _openDetail(LibraryPlan plan) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => PlanDetailScreen(plan: plan)));
 
   void _clearFilter() => setState(() => _filter = LibraryFilter.none);
 
@@ -150,7 +154,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
                         loading: loading,
                         child: _Sections(
                           view: view,
-                          onOpen: loading ? null : widget.onOpenPlan,
+                          onOpen: loading
+                              ? null
+                              : (widget.onOpenPlan ?? _openDetail),
                         ),
                       ),
                     ),

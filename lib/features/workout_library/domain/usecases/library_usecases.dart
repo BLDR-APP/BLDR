@@ -37,7 +37,8 @@ abstract final class FilterLibraryPlans {
         visible += sections[c]!.length;
       }
     }
-    return LibraryView(sections: sections, visible: visible, total: plans.length);
+    return LibraryView(
+        sections: sections, visible: visible, total: plans.length);
   }
 }
 
@@ -75,5 +76,17 @@ class ImportLibraryPlan {
               : 'Ficha ainda não compatível com Meus Treinos.'));
     }
     return _repo.import(plan, edition!);
+  }
+}
+
+class GetExerciseGif {
+  const GetExerciseGif(this._repo);
+  final ExerciseMediaRepository _repo;
+
+  Future<Result<String?>> call(String? exerciseDbId) async {
+    if (exerciseDbId == null || exerciseDbId.isEmpty) {
+      return const Result.success(null);
+    }
+    return _repo.gifUrl(exerciseDbId);
   }
 }

@@ -7570,4 +7570,116 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wlib_no_results_body =>
       'Adjust or clear the filters to see more plans.';
+
+  @override
+  String get wlib_muscle_chest => 'Chest';
+
+  @override
+  String get wlib_muscle_back => 'Back';
+
+  @override
+  String get wlib_muscle_shoulders => 'Shoulders';
+
+  @override
+  String get wlib_muscle_rear_delts => 'Rear delts';
+
+  @override
+  String get wlib_muscle_biceps => 'Biceps';
+
+  @override
+  String get wlib_muscle_triceps => 'Triceps';
+
+  @override
+  String get wlib_muscle_forearms => 'Forearms';
+
+  @override
+  String get wlib_muscle_quads => 'Quads';
+
+  @override
+  String get wlib_muscle_hamstrings => 'Hamstrings';
+
+  @override
+  String get wlib_muscle_glutes => 'Glutes';
+
+  @override
+  String get wlib_muscle_calves => 'Calves';
+
+  @override
+  String get wlib_muscle_core => 'Core';
+
+  @override
+  String get wlib_muscle_adductors => 'Adductors';
+
+  @override
+  String wlib_exercise_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wlib_how_to_use => 'How to use this plan';
+
+  @override
+  String get wlib_add_to_my_workouts => 'Add to My Workouts';
+
+  @override
+  String get wlib_gif => 'GIF';
+
+  @override
+  String get wlib_gif_unavailable => 'Demo unavailable';
+
+  @override
+  String get wlib_or => 'or';
+
+  @override
+  String get wlib_per_side => '/side';
+
+  @override
+  String wlib_rir(String value) {
+    return 'RIR $value';
+  }
+
+  @override
+  String wlib_warmup_sets(int count) {
+    return '+$count warm-up';
+  }
+
+  @override
+  String wlib_seconds(int value) {
+    return '${value}s';
+  }
+
+  @override
+  String wlib_minutes_short(int value) {
+    return '${value}min';
+  }
+
+  @override
+  String get wlib_muscles_worked => 'Muscles worked';
+
+  @override
+  String get wlib_primary => 'Primary';
+
+  @override
+  String get wlib_secondary => 'Secondary';
+
+  @override
+  String get wlib_open_muscle_map => 'View muscles worked';
+
+  @override
+  String get wlib_equipment_label_gym => 'Gym';
+
+  @override
+  String get wlib_equipment_label_bodyweight => 'Bodyweight';
+
+  @override
+  String get wlib_equipment_label_dumbbells => 'Dumbbells';
+
+  @override
+  String get wlib_equipment_label_bands => 'Bands';
 }

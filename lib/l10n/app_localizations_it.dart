@@ -7595,4 +7595,116 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get wlib_no_results_body =>
       'Modifica o cancella i filtri per vedere altre schede.';
+
+  @override
+  String get wlib_muscle_chest => 'Petto';
+
+  @override
+  String get wlib_muscle_back => 'Schiena';
+
+  @override
+  String get wlib_muscle_shoulders => 'Spalle';
+
+  @override
+  String get wlib_muscle_rear_delts => 'Deltoidi posteriori';
+
+  @override
+  String get wlib_muscle_biceps => 'Bicipiti';
+
+  @override
+  String get wlib_muscle_triceps => 'Tricipiti';
+
+  @override
+  String get wlib_muscle_forearms => 'Avambracci';
+
+  @override
+  String get wlib_muscle_quads => 'Quadricipiti';
+
+  @override
+  String get wlib_muscle_hamstrings => 'Femorali';
+
+  @override
+  String get wlib_muscle_glutes => 'Glutei';
+
+  @override
+  String get wlib_muscle_calves => 'Polpacci';
+
+  @override
+  String get wlib_muscle_core => 'Core';
+
+  @override
+  String get wlib_muscle_adductors => 'Adduttori';
+
+  @override
+  String wlib_exercise_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi',
+      one: '1 esercizio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wlib_how_to_use => 'Come usare questa scheda';
+
+  @override
+  String get wlib_add_to_my_workouts => 'Aggiungi ai Miei allenamenti';
+
+  @override
+  String get wlib_gif => 'GIF';
+
+  @override
+  String get wlib_gif_unavailable => 'Dimostrazione non disponibile';
+
+  @override
+  String get wlib_or => 'o';
+
+  @override
+  String get wlib_per_side => '/lato';
+
+  @override
+  String wlib_rir(String value) {
+    return 'RIR $value';
+  }
+
+  @override
+  String wlib_warmup_sets(int count) {
+    return '+$count riscald.';
+  }
+
+  @override
+  String wlib_seconds(int value) {
+    return '${value}s';
+  }
+
+  @override
+  String wlib_minutes_short(int value) {
+    return '${value}min';
+  }
+
+  @override
+  String get wlib_muscles_worked => 'Muscoli coinvolti';
+
+  @override
+  String get wlib_primary => 'Primari';
+
+  @override
+  String get wlib_secondary => 'Secondari';
+
+  @override
+  String get wlib_open_muscle_map => 'Vedi muscoli coinvolti';
+
+  @override
+  String get wlib_equipment_label_gym => 'Palestra';
+
+  @override
+  String get wlib_equipment_label_bodyweight => 'Corpo libero';
+
+  @override
+  String get wlib_equipment_label_dumbbells => 'Manubri';
+
+  @override
+  String get wlib_equipment_label_bands => 'Elastici';
 }

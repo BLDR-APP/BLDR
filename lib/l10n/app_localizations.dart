@@ -13624,6 +13624,198 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ajuste ou limpe os filtros para ver mais fichas.'**
   String get wlib_no_results_body;
+
+  /// No description provided for @wlib_muscle_chest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peito'**
+  String get wlib_muscle_chest;
+
+  /// No description provided for @wlib_muscle_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Costas'**
+  String get wlib_muscle_back;
+
+  /// No description provided for @wlib_muscle_shoulders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ombros'**
+  String get wlib_muscle_shoulders;
+
+  /// No description provided for @wlib_muscle_rear_delts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posterior de ombro'**
+  String get wlib_muscle_rear_delts;
+
+  /// No description provided for @wlib_muscle_biceps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bíceps'**
+  String get wlib_muscle_biceps;
+
+  /// No description provided for @wlib_muscle_triceps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tríceps'**
+  String get wlib_muscle_triceps;
+
+  /// No description provided for @wlib_muscle_forearms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antebraços'**
+  String get wlib_muscle_forearms;
+
+  /// No description provided for @wlib_muscle_quads.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadríceps'**
+  String get wlib_muscle_quads;
+
+  /// No description provided for @wlib_muscle_hamstrings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posteriores'**
+  String get wlib_muscle_hamstrings;
+
+  /// No description provided for @wlib_muscle_glutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Glúteos'**
+  String get wlib_muscle_glutes;
+
+  /// No description provided for @wlib_muscle_calves.
+  ///
+  /// In pt, this message translates to:
+  /// **'Panturrilhas'**
+  String get wlib_muscle_calves;
+
+  /// No description provided for @wlib_muscle_core.
+  ///
+  /// In pt, this message translates to:
+  /// **'Core'**
+  String get wlib_muscle_core;
+
+  /// No description provided for @wlib_muscle_adductors.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adutores'**
+  String get wlib_muscle_adductors;
+
+  /// No description provided for @wlib_exercise_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 exercício} other{{count} exercícios}}'**
+  String wlib_exercise_count(int count);
+
+  /// No description provided for @wlib_how_to_use.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como usar essa ficha'**
+  String get wlib_how_to_use;
+
+  /// No description provided for @wlib_add_to_my_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar a Meus Treinos'**
+  String get wlib_add_to_my_workouts;
+
+  /// No description provided for @wlib_gif.
+  ///
+  /// In pt, this message translates to:
+  /// **'GIF'**
+  String get wlib_gif;
+
+  /// No description provided for @wlib_gif_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Demonstração indisponível'**
+  String get wlib_gif_unavailable;
+
+  /// No description provided for @wlib_or.
+  ///
+  /// In pt, this message translates to:
+  /// **'ou'**
+  String get wlib_or;
+
+  /// No description provided for @wlib_per_side.
+  ///
+  /// In pt, this message translates to:
+  /// **'/lado'**
+  String get wlib_per_side;
+
+  /// No description provided for @wlib_rir.
+  ///
+  /// In pt, this message translates to:
+  /// **'RIR {value}'**
+  String wlib_rir(String value);
+
+  /// No description provided for @wlib_warmup_sets.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{count} aquec.'**
+  String wlib_warmup_sets(int count);
+
+  /// No description provided for @wlib_seconds.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}s'**
+  String wlib_seconds(int value);
+
+  /// No description provided for @wlib_minutes_short.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}min'**
+  String wlib_minutes_short(int value);
+
+  /// No description provided for @wlib_muscles_worked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Músculos trabalhados'**
+  String get wlib_muscles_worked;
+
+  /// No description provided for @wlib_primary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primários'**
+  String get wlib_primary;
+
+  /// No description provided for @wlib_secondary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Secundários'**
+  String get wlib_secondary;
+
+  /// No description provided for @wlib_open_muscle_map.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver músculos trabalhados'**
+  String get wlib_open_muscle_map;
+
+  /// No description provided for @wlib_equipment_label_gym.
+  ///
+  /// In pt, this message translates to:
+  /// **'Academia'**
+  String get wlib_equipment_label_gym;
+
+  /// No description provided for @wlib_equipment_label_bodyweight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso corporal'**
+  String get wlib_equipment_label_bodyweight;
+
+  /// No description provided for @wlib_equipment_label_dumbbells.
+  ///
+  /// In pt, this message translates to:
+  /// **'Halteres'**
+  String get wlib_equipment_label_dumbbells;
+
+  /// No description provided for @wlib_equipment_label_bands.
+  ///
+  /// In pt, this message translates to:
+  /// **'Elásticos'**
+  String get wlib_equipment_label_bands;
 }
 
 class _AppLocalizationsDelegate

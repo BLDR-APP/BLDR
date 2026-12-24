@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:bldr_fitness/features/workout_library/data/repositories/exercise_media_repository_impl.dart';
 import 'package:bldr_fitness/features/workout_library/data/repositories/library_catalog_repositories.dart';
 import 'package:bldr_fitness/features/workout_library/domain/repositories/library_repositories.dart';
 import 'package:bldr_fitness/features/workout_library/domain/usecases/library_usecases.dart';
+import 'package:bldr_fitness/services/exercise_db_rapid_service.dart';
 
 /// Dependências da Biblioteca de Treinos.
 ///
@@ -19,4 +21,8 @@ void registerWorkoutLibrary(GetIt getIt, {bool? debug}) {
       : const EmptyLibraryCatalogRepository());
   getIt.registerLazySingleton<GetLibraryPlans>(
       () => GetLibraryPlans(getIt<LibraryCatalogRepository>()));
+  getIt.registerLazySingleton<ExerciseMediaRepository>(
+      () => ExerciseMediaRepositoryImpl(getIt<ExerciseDbRapidService>()));
+  getIt.registerLazySingleton<GetExerciseGif>(
+      () => GetExerciseGif(getIt<ExerciseMediaRepository>()));
 }
