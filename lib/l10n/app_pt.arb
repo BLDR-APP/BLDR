@@ -3292,5 +3292,18 @@
   "wlib_no_results_title": "Nenhuma ficha com esses filtros",
   "wlib_clear_filters": "Limpar filtros",
   "wlib_dev_badge": "DEV",
-  "wlib_card_open_hint": "Abrir detalhes"
+  "wlib_card_open_hint": "Abrir detalhes",
+  "wlib_filter_title": "Filtrar fichas",
+  "wlib_filter_subtitle": "Refine sua busca",
+  "wlib_filter_days": "Dias por semana",
+  "wlib_filter_goal": "Objetivo",
+  "wlib_filter_level": "Nível",
+  "wlib_filter_equipment": "Equipamentos",
+  "wlib_equipment_all": "Todos os equipamentos",
+  "wlib_equipment_gym": "Academia completa",
+  "wlib_equipment_home": "Em casa / equipamentos limitados",
+  "wlib_filter_clear": "Limpar",
+  "wlib_filter_apply": "Aplicar filtros",
+  "wlib_close": "Fechar",
+  "wlib_no_results_body": "Ajuste ou limpe os filtros para ver mais fichas."
 }

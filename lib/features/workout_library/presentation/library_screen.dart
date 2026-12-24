@@ -11,6 +11,7 @@ import 'package:bldr_fitness/features/workout_library/domain/entities/library_fi
 import 'package:bldr_fitness/features/workout_library/domain/entities/library_plan.dart';
 import 'package:bldr_fitness/features/workout_library/domain/usecases/library_usecases.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/library_plan_card.dart';
+import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_filter_popover.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_glass_button.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_tokens.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -36,7 +37,14 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
   List<LibraryPlan>? _plans;
   bool _error = false;
-  final LibraryFilter _filter = LibraryFilter.none;
+  LibraryFilter _filter = LibraryFilter.none;
+
+  Future<void> _openFilter(BuildContext anchor) async {
+    final next = await showWlibFilterPopover(anchor, current: _filter);
+    if (next != null && mounted) setState(() => _filter = next);
+  }
+
+  void _clearFilter() => setState(() => _filter = LibraryFilter.none);
 
   @override
   void initState() {
@@ -115,23 +123,38 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
                     child: _Subtitle(
                       view: view,
                       filterActive: _filter.isActive,
-                      onFilter: () {}, // popover na B3
+                      onFilter: loading ? null : _openFilter,
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(WlibSizes.pageX(context), 0,
-                      WlibSizes.pageX(context), 24 + MediaQuery.paddingOf(context).bottom),
-                  sliver: SliverToBoxAdapter(
-                    child: BldrRedacted(
-                      loading: loading,
-                      child: _Sections(
-                        view: view,
-                        onOpen: loading ? null : widget.onOpenPlan,
+                if (!loading && view.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _Message(
+                      icon: TablerIcons.filter_off,
+                      title: l.wlib_no_results_title,
+                      body: l.wlib_no_results_body,
+                      action: l.wlib_clear_filters,
+                      onAction: _clearFilter,
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                        WlibSizes.pageX(context),
+                        0,
+                        WlibSizes.pageX(context),
+                        24 + MediaQuery.paddingOf(context).bottom),
+                    sliver: SliverToBoxAdapter(
+                      child: BldrRedacted(
+                        loading: loading,
+                        child: _Sections(
+                          view: view,
+                          onOpen: loading ? null : widget.onOpenPlan,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ],
           ),
@@ -150,8 +173,11 @@ class _Header extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          WlibSizes.pageX(context) - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2,
-          8, WlibSizes.pageX(context), 0),
+          WlibSizes.pageX(context) -
+              (WlibSizes.glassHit - WlibSizes.glassVisual) / 2,
+          8,
+          WlibSizes.pageX(context),
+          0),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: WlibSizes.glassHit),
         child: Stack(
@@ -166,7 +192,8 @@ class _Header extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: WlibSizes.glassHit),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: WlibSizes.glassHit),
               child: Semantics(
                 header: true,
                 child: Text(
@@ -195,7 +222,7 @@ class _Subtitle extends StatelessWidget {
 
   final LibraryView view;
   final bool filterActive;
-  final VoidCallback onFilter;
+  final void Function(BuildContext anchor)? onFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -204,8 +231,12 @@ class _Subtitle extends StatelessWidget {
         ? l.wlib_count_filtered(view.visible, view.total)
         : l.wlib_count_available(view.total);
     return Padding(
-      padding: EdgeInsets.fromLTRB(WlibSizes.pageX(context), 10,
-          WlibSizes.pageX(context) - (WlibSizes.glassHit - WlibSizes.glassVisual) / 2, 10),
+      padding: EdgeInsets.fromLTRB(
+          WlibSizes.pageX(context),
+          10,
+          WlibSizes.pageX(context) -
+              (WlibSizes.glassHit - WlibSizes.glassVisual) / 2,
+          10),
       child: Row(
         children: [
           Expanded(
@@ -230,12 +261,14 @@ class _Subtitle extends StatelessWidget {
               ],
             ),
           ),
-          WlibGlassButton(
-            icon: TablerIcons.adjustments_alt,
-            semanticLabel:
-                filterActive ? l.wlib_filter_active : l.wlib_filter_button,
-            showDot: filterActive,
-            onPressed: onFilter,
+          Builder(
+            builder: (anchor) => WlibGlassButton(
+              icon: TablerIcons.adjustments_alt,
+              semanticLabel:
+                  filterActive ? l.wlib_filter_active : l.wlib_filter_button,
+              showDot: filterActive,
+              onPressed: () => onFilter?.call(anchor),
+            ),
           ),
         ],
       ),
@@ -361,8 +394,8 @@ class _Message extends StatelessWidget {
 
 /// Placeholder constante e inerte do skeleton (não é fixture: existe em
 /// release, nunca é exibido como dado).
-const _phSession = LibrarySession(
-    key: 'A', name: '', estimatedMinutes: 0, exercises: []);
+const _phSession =
+    LibrarySession(key: 'A', name: '', estimatedMinutes: 0, exercises: []);
 LibraryPlan _ph(String id, LibraryCollection c, List<String> keys) =>
     LibraryPlan(
       id: id,
@@ -383,7 +416,9 @@ LibraryPlan _ph(String id, LibraryCollection c, List<String> keys) =>
           sessions: [
             for (final k in keys)
               LibrarySession(
-                  key: k, name: '', estimatedMinutes: 0,
+                  key: k,
+                  name: '',
+                  estimatedMinutes: 0,
                   exercises: _phSession.exercises),
           ],
         ),

@@ -16,6 +16,16 @@ abstract final class WlibColors {
   /// #D4AF37 em 49% → #353535 0%, traço 1, pontas arredondadas.
   static const dividerEdge = Color(0x00353535);
   static const dividerCenter = BldrColorsV2.gold;
+
+  // Popover de filtros (Figma 16:46).
+  static const popoverBorder = Color(0xFFC9A227);
+  static const popoverRule = Color(0xFF303030);
+  static const popoverText = Color(0xFFF5F5F5);
+  static const popoverMuted = Color(0xFF9B9B9B);
+  static const chipBorder = Color(0xFF383838);
+  static const chipText = Color(0xFFC4C4C4);
+  static const clearBorder = Color(0xFF555555);
+  static const scrim = Color(0x66000000);
 }
 
 abstract final class WlibSizes {
@@ -26,6 +36,7 @@ abstract final class WlibSizes {
     final w = MediaQuery.sizeOf(c).width;
     return w >= 440 ? pageXFrame : pageXFrame * w / 440;
   }
+
   static const cardRadius = 17.0;
   static const cardPadX = 16.0;
 
@@ -44,4 +55,13 @@ abstract final class WlibSizes {
   /// Ponto de sessão: 12 no Figma; 14 para caber a letra em 11.
   static const dot = 14.0;
   static const dotGap = 2.0;
+
+  // Popover de filtros (Figma 16:46).
+  static const popoverWidth = 342.0;
+  static const popoverRadius = 24.0;
+  static const chipHeight = 29.0;
+  static const chipRadius = 20.0;
+  static const dayChipWidth = 53.0;
+  static const actionHeight = 39.0;
+  static const radio = 14.0;
 }

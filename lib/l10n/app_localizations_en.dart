@@ -7530,4 +7530,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wlib_card_open_hint => 'Open details';
+
+  @override
+  String get wlib_filter_title => 'Filter plans';
+
+  @override
+  String get wlib_filter_subtitle => 'Refine your search';
+
+  @override
+  String get wlib_filter_days => 'Days per week';
+
+  @override
+  String get wlib_filter_goal => 'Goal';
+
+  @override
+  String get wlib_filter_level => 'Level';
+
+  @override
+  String get wlib_filter_equipment => 'Equipment';
+
+  @override
+  String get wlib_equipment_all => 'All equipment';
+
+  @override
+  String get wlib_equipment_gym => 'Full gym';
+
+  @override
+  String get wlib_equipment_home => 'At home / limited equipment';
+
+  @override
+  String get wlib_filter_clear => 'Clear';
+
+  @override
+  String get wlib_filter_apply => 'Apply filters';
+
+  @override
+  String get wlib_close => 'Close';
+
+  @override
+  String get wlib_no_results_body =>
+      'Adjust or clear the filters to see more plans.';
 }

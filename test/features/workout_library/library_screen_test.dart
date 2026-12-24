@@ -35,7 +35,8 @@ class _FakeCatalog implements LibraryCatalogRepository {
   }
 }
 
-/// Screenshots do checkpoint: `WLIB_SHOTS=<dir> flutter test <este arquivo>`.
+/// Screenshots de checkpoint (testes automatizados → prefixo `auto_`):
+/// `WLIB_SHOTS=docs/workout_library/checkpoints/<fase> flutter test <arquivo>`.
 final _shotsDir = Platform.environment['WLIB_SHOTS'];
 
 Future<void> _loadFonts() async {
@@ -86,7 +87,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
     final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await ro.toImage(pixelRatio: 2);
     final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-    await File('$dir/$name.png').writeAsBytes(bytes!.buffer.asUint8List());
+    await File('$dir/auto_$name.png').writeAsBytes(bytes!.buffer.asUint8List());
   });
 }
 

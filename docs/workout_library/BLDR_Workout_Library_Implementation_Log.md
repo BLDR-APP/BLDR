@@ -9,8 +9,9 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 |---|---|
 | A — Auditoria | ✅ aprovada (GO B1–B7) |
 | B1 — Foundation | ✅ concluída |
-| B2 — Tela principal | 🔁 refinada após 1ª validação no iPhone — ⏸ aguardando 2ª validação |
-| B3–B7 | ⏸ pendentes |
+| B2 — Tela principal | ✅ refinada (validação visual consolidada após B7) |
+| B3 — Filtros | ✅ |
+| B4–B7 | ⏳ execução contínua autorizada |
 
 ## Decisões vigentes (aprovação da Etapa A)
 - Tipografia: só textos < 11 sobem para 11; ≥ 11 preservados; crescimento
@@ -125,6 +126,35 @@ provisoriamente; pedidos 1–6 abaixo. B3 só após aprovação expressa.
 
 Arquivos: `wlib_glass_button.dart` (reescrito), `wlib_divider.dart` (novo),
 `library_plan_card.dart`, `library_screen.dart`, `wlib_tokens.dart`, teste.
+
+### 2026-12-24 — Autorização de continuidade B3–B7
+- Checkpoints visuais passam a ser versionados em
+  `docs/workout_library/checkpoints/<fase>/` (substitui a regra anterior).
+  Prefixo `auto_` = gerado por teste automatizado; `device_`/`sim_` ficam
+  reservados para capturas em aparelho/simulador.
+- B2: 17 arquivos movidos de `~/Desktop/wlib_checkpoint/` para
+  `checkpoints/B2/` (SHA-1 conferido arquivo a arquivo antes de apagar a origem).
+- Push para `origin/main` autorizado ao fim da B7.
+- Mapeamento da Biblioteca anterior: ver matriz de paridade (B7).
+
+### 2026-12-24 — B3 Filtros
+- `presentation/widgets/wlib_filter_popover.dart` — popover ancorado ao
+  botão (Figma 16:46): largura 342, raio 24, borda #C9A227; seções Dias
+  (2–6), Objetivo, Nível (chips locais 29/20, borda #383838 ou ouro) e
+  Equipamentos (rádio 14); Limpar / Aplicar filtros (39). Edição em
+  rascunho: × e toque fora descartam; "Limpar" zera o rascunho. Chips em
+  `Wrap` (quebram em 320/1,3). Título 16 → 17 e × → Tabler `x` 20.
+- Tela: P-U3 funcional (ponto dourado e rótulo "Filtros ativos"), P-U4 "X de
+  N", estado "sem resultados" com "Limpar filtros".
+- `BldrFilterChipV2` não reutilizado: visual diferente do Figma.
+- Testes: `library_filter_ui_test.dart` (8) + `wlib_harness.dart`
+  (utilitários compartilhados; screenshots via `WLIB_SHOTS`).
+- Evidências: `checkpoints/B3/auto_popover_{440,320,440_ts13,320_ts13}.png`,
+  `auto_popover_empty_440.png`, `auto_popover_selected_440.png`,
+  `auto_filtered_440.png`, `auto_no_results_440.png`.
+- Limitação: chips com 29 de altura (Figma) — alvo de toque abaixo de 44;
+  aumentar exigiria crescer o popover. Registrado para a validação final.
+- Validação: 645 testes ✅; analyze 889.
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`

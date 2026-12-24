@@ -111,8 +111,8 @@ class LibraryPlanCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         // Figma 10 → 11 (mínimo).
-                        style: BldrTextV2.scale(BldrTextV2.s11,
-                            FontWeight.w700, BldrColorsV2.textWhite,
+                        style: BldrTextV2.scale(BldrTextV2.s11, FontWeight.w700,
+                            BldrColorsV2.textWhite,
                             letterSpacing: 0.1),
                       ),
                     ),
@@ -123,8 +123,8 @@ class LibraryPlanCard extends StatelessWidget {
                         plan.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: BldrTextV2.scale(BldrTextV2.s11,
-                                FontWeight.w400, WlibColors.textMuted)
+                        style: BldrTextV2.scale(BldrTextV2.s11, FontWeight.w400,
+                                WlibColors.textMuted)
                             .copyWith(height: 1.15),
                       ),
                     ),
@@ -181,9 +181,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           text,
           const SizedBox(height: 4),
-          Align(
-              alignment: Alignment.centerRight,
-              child: SplitDots(keys: keys)),
+          Align(alignment: Alignment.centerRight, child: SplitDots(keys: keys)),
         ],
       );
     });

@@ -7555,4 +7555,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wlib_card_open_hint => 'Apri dettagli';
+
+  @override
+  String get wlib_filter_title => 'Filtra schede';
+
+  @override
+  String get wlib_filter_subtitle => 'Affina la ricerca';
+
+  @override
+  String get wlib_filter_days => 'Giorni a settimana';
+
+  @override
+  String get wlib_filter_goal => 'Obiettivo';
+
+  @override
+  String get wlib_filter_level => 'Livello';
+
+  @override
+  String get wlib_filter_equipment => 'Attrezzatura';
+
+  @override
+  String get wlib_equipment_all => 'Tutta l\'attrezzatura';
+
+  @override
+  String get wlib_equipment_gym => 'Palestra completa';
+
+  @override
+  String get wlib_equipment_home => 'A casa / attrezzatura limitata';
+
+  @override
+  String get wlib_filter_clear => 'Cancella';
+
+  @override
+  String get wlib_filter_apply => 'Applica filtri';
+
+  @override
+  String get wlib_close => 'Chiudi';
+
+  @override
+  String get wlib_no_results_body =>
+      'Modifica o cancella i filtri per vedere altre schede.';
 }

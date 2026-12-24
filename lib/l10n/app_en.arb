@@ -3153,5 +3153,18 @@
   "wlib_no_results_title": "No plans match these filters",
   "wlib_clear_filters": "Clear filters",
   "wlib_dev_badge": "DEV",
-  "wlib_card_open_hint": "Open details"
+  "wlib_card_open_hint": "Open details",
+  "wlib_filter_title": "Filter plans",
+  "wlib_filter_subtitle": "Refine your search",
+  "wlib_filter_days": "Days per week",
+  "wlib_filter_goal": "Goal",
+  "wlib_filter_level": "Level",
+  "wlib_filter_equipment": "Equipment",
+  "wlib_equipment_all": "All equipment",
+  "wlib_equipment_gym": "Full gym",
+  "wlib_equipment_home": "At home / limited equipment",
+  "wlib_filter_clear": "Clear",
+  "wlib_filter_apply": "Apply filters",
+  "wlib_close": "Close",
+  "wlib_no_results_body": "Adjust or clear the filters to see more plans."
 }

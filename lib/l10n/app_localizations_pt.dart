@@ -7575,4 +7575,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wlib_card_open_hint => 'Abrir detalhes';
+
+  @override
+  String get wlib_filter_title => 'Filtrar fichas';
+
+  @override
+  String get wlib_filter_subtitle => 'Refine sua busca';
+
+  @override
+  String get wlib_filter_days => 'Dias por semana';
+
+  @override
+  String get wlib_filter_goal => 'Objetivo';
+
+  @override
+  String get wlib_filter_level => 'Nível';
+
+  @override
+  String get wlib_filter_equipment => 'Equipamentos';
+
+  @override
+  String get wlib_equipment_all => 'Todos os equipamentos';
+
+  @override
+  String get wlib_equipment_gym => 'Academia completa';
+
+  @override
+  String get wlib_equipment_home => 'Em casa / equipamentos limitados';
+
+  @override
+  String get wlib_filter_clear => 'Limpar';
+
+  @override
+  String get wlib_filter_apply => 'Aplicar filtros';
+
+  @override
+  String get wlib_close => 'Fechar';
+
+  @override
+  String get wlib_no_results_body =>
+      'Ajuste ou limpe os filtros para ver mais fichas.';
 }

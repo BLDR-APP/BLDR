@@ -13546,6 +13546,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir detalhes'**
   String get wlib_card_open_hint;
+
+  /// No description provided for @wlib_filter_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar fichas'**
+  String get wlib_filter_title;
+
+  /// No description provided for @wlib_filter_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refine sua busca'**
+  String get wlib_filter_subtitle;
+
+  /// No description provided for @wlib_filter_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias por semana'**
+  String get wlib_filter_days;
+
+  /// No description provided for @wlib_filter_goal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Objetivo'**
+  String get wlib_filter_goal;
+
+  /// No description provided for @wlib_filter_level.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nível'**
+  String get wlib_filter_level;
+
+  /// No description provided for @wlib_filter_equipment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipamentos'**
+  String get wlib_filter_equipment;
+
+  /// No description provided for @wlib_equipment_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os equipamentos'**
+  String get wlib_equipment_all;
+
+  /// No description provided for @wlib_equipment_gym.
+  ///
+  /// In pt, this message translates to:
+  /// **'Academia completa'**
+  String get wlib_equipment_gym;
+
+  /// No description provided for @wlib_equipment_home.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em casa / equipamentos limitados'**
+  String get wlib_equipment_home;
+
+  /// No description provided for @wlib_filter_clear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get wlib_filter_clear;
+
+  /// No description provided for @wlib_filter_apply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar filtros'**
+  String get wlib_filter_apply;
+
+  /// No description provided for @wlib_close.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get wlib_close;
+
+  /// No description provided for @wlib_no_results_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuste ou limpe os filtros para ver mais fichas.'**
+  String get wlib_no_results_body;
 }
 
 class _AppLocalizationsDelegate

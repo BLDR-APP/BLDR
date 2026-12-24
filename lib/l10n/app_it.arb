@@ -3153,5 +3153,18 @@
   "wlib_no_results_title": "Nessuna scheda con questi filtri",
   "wlib_clear_filters": "Cancella filtri",
   "wlib_dev_badge": "DEV",
-  "wlib_card_open_hint": "Apri dettagli"
+  "wlib_card_open_hint": "Apri dettagli",
+  "wlib_filter_title": "Filtra schede",
+  "wlib_filter_subtitle": "Affina la ricerca",
+  "wlib_filter_days": "Giorni a settimana",
+  "wlib_filter_goal": "Obiettivo",
+  "wlib_filter_level": "Livello",
+  "wlib_filter_equipment": "Attrezzatura",
+  "wlib_equipment_all": "Tutta l'attrezzatura",
+  "wlib_equipment_gym": "Palestra completa",
+  "wlib_equipment_home": "A casa / attrezzatura limitata",
+  "wlib_filter_clear": "Cancella",
+  "wlib_filter_apply": "Applica filtri",
+  "wlib_close": "Chiudi",
+  "wlib_no_results_body": "Modifica o cancella i filtri per vedere altre schede."
 }
