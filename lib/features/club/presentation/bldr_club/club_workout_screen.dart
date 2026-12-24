@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/features/club/club_service.dart';
 import 'package:bldr_fitness/features/club/models.dart';
 import 'package:bldr_fitness/features/club/program_detail_page.dart';
@@ -139,6 +140,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
   void initState() {
     super.initState();
     _myWorkoutsTabCtrl = TabController(length: 2, vsync: this);
+    _applySnapshots();
     _loadAll();
   }
 
@@ -146,6 +148,28 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
   void dispose() {
     _myWorkoutsTabCtrl.dispose();
     super.dispose();
+  }
+
+  // Redacted Loading v1.0: último catálogo/listas em memória (por usuário).
+  // Revisita mostra na hora; os loaders sempre revalidam e regravam.
+  SwrCache get _cache => getIt<SwrCache>();
+
+  void _applySnapshots() {
+    final my = _cache.peek<List<Map<String, dynamic>>>('club/my_workouts');
+    if (my != null) {
+      _myWorkouts = my;
+      _myWorkoutsLoading = false;
+    }
+    final lib = _cache.peek<List<WorkoutCardData>>('club/library');
+    if (lib != null) {
+      _library = lib;
+      _loadingLibrary = false;
+    }
+    final progs = _cache.peek<List<ClubProgram>>('club/programs');
+    if (progs != null) {
+      _programs = progs;
+      _programsLoading = false;
+    }
   }
 
   Future<void> _loadAll() async {
@@ -178,6 +202,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
         _myWorkouts = all;
         _myWorkoutsLoading = false;
       });
+      _cache.put('club/my_workouts', all, ttl: SwrTtl.medium);
     } catch (_) {
       if (mounted) setState(() => _myWorkoutsLoading = false);
     }
@@ -193,6 +218,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
         _library = templates.map(_templateToCard).toList();
         _loadingLibrary = false;
       });
+      _cache.put('club/library', _library, ttl: SwrTtl.long);
     } catch (e, st) {
       debugPrint('_loadLibrary error: $e\n$st');
       if (mounted) setState(() => _loadingLibrary = false);
@@ -208,6 +234,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
         _programs = programs;
         _programsLoading = false;
       });
+      _cache.put('club/programs', programs, ttl: SwrTtl.long);
     } catch (_) {
       if (mounted) setState(() => _programsLoading = false);
     }

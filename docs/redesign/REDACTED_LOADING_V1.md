@@ -258,3 +258,23 @@ offset quando a aba é descartada e o restaura ao voltar. Teste:
   progresso. Metas, medidas e nutrição analítica mantêm o indicador local
   da própria seção (sem flicker de tela; candidatos a v1.1).
 - Validação: analyze 889 (sem novos); testes 608 ✅.
+
+### F4 — Club, Portal Profissional, HAVOK e Active Workout
+- **Club (treinos)**: já carregava por seção (sem spinner de tela). Agora
+  "Criados por mim" (`club/my_workouts`, medium), Biblioteca
+  (`club/library`, long) e Programas (`club/programs`, long) aplicam o
+  último valor no `initState` e **sempre revalidam** (os loaders existentes
+  regravam o cache; criar/editar/excluir já chamava o loader). Treinos
+  pausados e semana atual não usam cache (estado operacional).
+- **Portal Profissional**: com assinatura **ativa** conhecida, a lista de
+  clientes aparece na hora (`pro/dashboard`, realtime) e o status é sempre
+  revalidado; status inativo invalida o snapshot e mostra o paywall.
+  **O paywall nunca é decidido pelo cache.** Sem snapshot, mantém o
+  indicador existente (não dá para saber se é paywall ou lista).
+- **HAVOK — sem redacted (decisão)**: "pensando"/streaming e o indicador da
+  sheet representam trabalho do agente em andamento, não layout por chegar;
+  skeleton simularia uma resposta. Mascote e animações intactos.
+- **Active Workout — sem redacted (decisão)**: timers, séries, prefetch de
+  GIFs e salvamento são operacionais/tempo real. Nenhuma alteração; o único
+  vínculo é indireto (Home/Treinos sempre revalidam o treino de hoje).
+- Validação: analyze 889 (sem novos); testes 608 ✅.

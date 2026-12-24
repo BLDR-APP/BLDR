@@ -1,5 +1,7 @@
 // lib/features/professional_portal/presentation/screens/professional_dashboard_screen.dart
 
+import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/features/professional_portal/data/repositories/professional_repository.dart';
 import 'package:bldr_fitness/services/auth_service.dart'; // Ajuste o caminho se necessário
 import 'package:flutter/material.dart';
@@ -37,6 +39,17 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
   @override
   void initState() {
     super.initState();
+    // Redacted Loading v1.0: com assinatura ATIVA conhecida, a lista de
+    // clientes aparece na hora e o status é sempre revalidado (paywall nunca
+    // é decidido pelo cache). Sem snapshot ativo → indicador existente.
+    final snap = getIt<SwrCache>()
+        .peek<(String?, List<Map<String, dynamic>>)>('pro/dashboard');
+    if (snap != null) {
+      _professionalRole = snap.$1;
+      _subscriptionStatus = 'active';
+      _clients = snap.$2;
+      _isLoading = false;
+    }
     _loadInitialData();
   }
 
@@ -51,6 +64,7 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
 
       // 2. Se o status for inativo, não precisamos carregar os clientes.
       if (status != 'active') {
+        getIt<SwrCache>().invalidate('pro/dashboard');
         if (mounted) {
           setState(() {
             _professionalRole = role;
@@ -80,8 +94,12 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
           }).toList();
           _isLoading = false;
         });
+        getIt<SwrCache>().put('pro/dashboard', (role, _clients),
+            ttl: SwrTtl.realtime);
       }
     } catch (e) {
+      // Revalidação falhou com clientes em tela: mantém o conteúdo.
+      if (mounted && _clients.isNotEmpty && !_isLoading) return;
       if (mounted) {
         setState(() {
           _errorMessage = e.toString().replaceFirst("Exception: ", "");
