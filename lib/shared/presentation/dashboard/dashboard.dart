@@ -516,6 +516,8 @@ class _DashboardState extends State<Dashboard>
                 backgroundColor: BldrColors.surface,
                 child: BldrNavScrollSource(
                   child: SingleChildScrollView(
+                  // R4: posição de scroll preservada entre abas.
+                  key: const PageStorageKey('tab_home_scroll'),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(
                     bottom: BldrSpacing.navClearance,

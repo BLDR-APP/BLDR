@@ -205,4 +205,35 @@ renders; um commit por fase, sem push.
 - Primeira abertura a frio ainda mostra redacted (cache só em memória, R2).
 - WHOOP na primeira carga continua sem placeholder (comportamento anterior).
 - Posição de scroll das abas ainda se perde (R4, pendente).
-- **Parado aqui** — F2+ aguardam validação em aparelho.
+- F0/F1 validadas em aparelho (11 critérios de QA) em 2026-12-24; tokens visuais aprovados em definitivo.
+
+### R4 — Scroll preservado entre abas (aprovada e concluída)
+`PageStorageKey` no scroll principal de cada aba: `tab_home_scroll`,
+`tab_workouts_scroll`, `tab_nutrition_scroll`, `tab_profile_scroll` e
+`tab_community_feed|following`. O `PageStorage` do `TabBarView` guarda o
+offset quando a aba é descartada e o restaura ao voltar. Teste:
+`test/core/async/tab_scroll_storage_test.dart`.
+
+### F2 — Treinos, Esportes e Progresso
+- **Treinos (hub)**: spinner de tela inteira → o próprio hub em
+  `BldrRedacted`. Snapshot do hub (`workouts/hub`, TTL realtime) aplicado
+  no `initState`: revisita mostra na hora e **sempre revalida** (treino do
+  dia, treino ativo e concluído são operacionais). Erro com dado em tela →
+  toast; sem dado → `CustomErrorWidget` existente. Sem mudança em Active
+  Workout, plano semanal ou prefetch do ExerciseDB.
+- **Esportes**: `sports/profile` (medium) via `swrLoadValue`; o
+  `TrackerStorage.saveActiveSports` continua rodando dentro do loader (o
+  rastreamento esportivo lê dele). Placeholder de forma inerte. Gerar/
+  remover protocolo marca `sports/` como vencido. SnackBar com exceção crua
+  → toast `common_load_error`. Modal "gerando protocolo" mantido
+  (operação explícita, não é carregamento de tela).
+- **Progresso**: removido o atraso fixo de 300 ms com spinner de tela
+  inteira. Visão geral (`progress/overview/<período>`) e Treinos
+  (`progress/workouts/<período>`) com SWR + redacted; trocar de período usa
+  o cache do período. Pull-to-refresh marca `progress/` vencido e remonta
+  as abas. Metas, medidas, fotos (upload), conquistas e nutrição analítica
+  ficam na F3 (telas secundárias).
+- Validação: analyze 889 (abaixo da base 893, sem novos); testes 608 ✅.
+- Estados: loading = redacted só na 1ª carga; refreshing = conteúdo +
+  RefreshIndicator; empty = estados vazios existentes (inalterados); error =
+  telas/toasts existentes.

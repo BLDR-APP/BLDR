@@ -2,6 +2,8 @@ import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -100,6 +102,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   @override
   void initState() {
     super.initState();
+    _applySnapshot();
     _loadData();
     _checkLibraryTip();
     // Prefetch ExerciseDB catalog in the background so ActiveWorkoutScreen
@@ -116,6 +119,42 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   }
 
   // ── data ──────────────────────────────────────────────────────────────────
+
+  // ── Redacted Loading v1.0 ───────────────────────────────────────────────
+  // Último estado do hub em memória (por usuário): voltar à aba mostra na
+  // hora e revalida sempre (treino do dia / ativo são operacionais).
+  static const _snapshotKey = 'workouts/hub';
+
+  void _applySnapshot() {
+    final s = getIt<SwrCache>().peek<_HubSnapshot>(_snapshotKey);
+    if (s == null) return;
+    _bldrWorkouts = s.bldrWorkouts;
+    _myWorkouts = s.myWorkouts;
+    _muscleDataByTemplateId = s.muscleData;
+    _todayWorkout = s.todayWorkout;
+    _todayMuscleData = s.todayMuscleData;
+    _templatesById = s.templatesById;
+    _todayTemplateEntity = s.todayTemplate;
+    _completedTodayWorkout = s.completedToday;
+    _hasActiveWorkout = s.hasActiveWorkout;
+    _isLoading = false;
+  }
+
+  void _saveSnapshot() => getIt<SwrCache>().put(
+        _snapshotKey,
+        _HubSnapshot(
+          bldrWorkouts: _bldrWorkouts,
+          myWorkouts: _myWorkouts,
+          muscleData: _muscleDataByTemplateId,
+          todayWorkout: _todayWorkout,
+          todayMuscleData: _todayMuscleData,
+          templatesById: _templatesById,
+          todayTemplate: _todayTemplateEntity,
+          completedToday: _completedTodayWorkout,
+          hasActiveWorkout: _hasActiveWorkout,
+        ),
+        ttl: SwrTtl.realtime,
+      );
 
   Future<void> _loadData() async {
     try {
@@ -228,13 +267,23 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
         _completedTodayWorkout = completedToday;
         _hasActiveWorkout = isActive;
         _isLoading = false;
+        _hasError = false;
       });
+      _saveSnapshot();
     } catch (_) {
       if (!mounted) return;
+      final hasData = _myWorkouts.isNotEmpty ||
+          _bldrWorkouts.isNotEmpty ||
+          _todayWorkout != null;
       setState(() {
-        _hasError = true;
+        // Com dado em tela, mantém o conteúdo (erro de revalidação).
+        _hasError = !hasData;
         _isLoading = false;
       });
+      if (hasData) {
+        context.toast.error(AppLocalizations.of(context).nutri2_refresh_error,
+            dedupeKey: 'workouts.refresh_error');
+      }
     }
   }
 
@@ -417,14 +466,6 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: BldrColors.bgBase,
-        body: Center(
-            child: CircularProgressIndicator(color: BldrColors.goldBright)),
-      );
-    }
-
     if (_hasError) {
       return const Scaffold(
         backgroundColor: BldrColors.bgBase,
@@ -464,7 +505,14 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
         backgroundColor: BldrColors.bgBase,
         body: Stack(
           children: [
-            Positioned.fill(child: _buildHubScroll()),
+            // Redacted Loading v1.0: primeira carga sem cache mostra o
+            // próprio hub em redacted (sem spinner de tela inteira).
+            Positioned.fill(
+              child: BldrRedacted(
+                loading: _isLoading,
+                child: _buildHubScroll(),
+              ),
+            ),
             ..._buildLibraryOverlay(),
           ],
         ),
@@ -481,6 +529,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           color: BldrColors.goldBright,
           backgroundColor: BldrColors.surface,
           child: BldrNavScrollSource(child: CustomScrollView(
+            key: const PageStorageKey('tab_workouts_scroll'),
             physics: const BouncingScrollPhysics(
                 parent: AlwaysScrollableScrollPhysics()),
             slivers: [
@@ -1283,4 +1332,30 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       ],
     );
   }
+}
+
+
+/// Último estado conhecido do hub de Treinos (cache SWR, TTL realtime).
+class _HubSnapshot {
+  const _HubSnapshot({
+    required this.bldrWorkouts,
+    required this.myWorkouts,
+    required this.muscleData,
+    required this.todayWorkout,
+    required this.todayMuscleData,
+    required this.templatesById,
+    required this.todayTemplate,
+    required this.completedToday,
+    required this.hasActiveWorkout,
+  });
+
+  final List<Map<String, dynamic>> bldrWorkouts;
+  final List<Map<String, dynamic>> myWorkouts;
+  final Map<String, BldrMuscleMapData> muscleData;
+  final Map<String, dynamic>? todayWorkout;
+  final BldrMuscleMapData? todayMuscleData;
+  final Map<String, WorkoutTemplate> templatesById;
+  final WorkoutTemplate? todayTemplate;
+  final WorkoutSession? completedToday;
+  final bool hasActiveWorkout;
 }

@@ -684,6 +684,7 @@ class NutritionHubView extends StatelessWidget {
             color: BldrColors.goldBright,
             backgroundColor: BldrColors.surface,
             child: BldrNavScrollSource(child: ListView(
+              key: const PageStorageKey('tab_nutrition_scroll'),
               padding: EdgeInsets.fromLTRB(pageX, 10, pageX, bottomInset + 110),
               children: [
                 NutritionHubHeader(

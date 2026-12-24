@@ -3122,5 +3122,6 @@
   "nav_minimized_semantics": "Navigazione, scheda attuale: {tab}",
   "nav_expand_hint": "Tocca due volte per espandere la navigazione",
   "home_load_error": "Impossibile caricare la Home. Trascina per aggiornare.",
-  "nutri2_refresh_error": "Impossibile aggiornare. Mostro gli ultimi dati."
+  "nutri2_refresh_error": "Impossibile aggiornare. Mostro gli ultimi dati.",
+  "common_load_error": "Impossibile caricare i dati. Riprova."
 }

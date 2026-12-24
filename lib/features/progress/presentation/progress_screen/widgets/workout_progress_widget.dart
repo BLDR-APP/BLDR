@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:intl/intl.dart'; // Importante para manipulação de datas
 
@@ -20,7 +23,7 @@ class WorkoutProgressWidget extends StatefulWidget {
   State<WorkoutProgressWidget> createState() => _WorkoutProgressWidgetState();
 }
 
-class _WorkoutProgressWidgetState extends State<WorkoutProgressWidget> {
+class _WorkoutProgressWidgetState extends State<WorkoutProgressWidget> with SwrStateMixin {
   Map<String, dynamic>? _workoutProgress;
   List<Map<String, dynamic>> _recentWorkouts = [];
 
@@ -43,10 +46,31 @@ class _WorkoutProgressWidgetState extends State<WorkoutProgressWidget> {
     }
   }
 
-  Future<void> _loadWorkoutData() async {
-    setState(() => _isLoading = true);
+  void _loadWorkoutData() {
+    final key = 'progress/workouts/${widget.selectedPeriod}';
+    if (!swrCache.contains(key)) setState(() => _isLoading = true);
+    // Redacted Loading v1.0 — cache SWR por período.
+    swrLoadValue<(Map<String, dynamic>?, List<Map<String, dynamic>>, Map<String, int>)>(
+      section: 'workouts',
+      key: key,
+      ttl: SwrTtl.medium,
+      compute: _fetchWorkoutData,
+      onData: (v) {
+        _workoutProgress = v.$1;
+        _recentWorkouts = v.$2;
+        _heatmapData = v.$3;
+        _isLoading = false;
+      },
+      onError: (f, hadData) {
+        debugPrint('Erro ao carregar dados dos treinos: ${f.message}');
+        if (!hadData && mounted) setState(() => _isLoading = false);
+      },
+    );
+  }
 
-    try {
+  Future<(Map<String, dynamic>?, List<Map<String, dynamic>>, Map<String, int>)>
+      _fetchWorkoutData() async {
+    {
       final workoutProgressData = await ProgressService.instance
           .getWorkoutProgress(daysPeriod: widget.selectedPeriod);
 
@@ -81,19 +105,7 @@ class _WorkoutProgressWidgetState extends State<WorkoutProgressWidget> {
       // Processamento para o Heatmap
       final heatmapData = _generateHeatmapData(allWorkouts);
 
-      if (mounted) {
-        setState(() {
-          _workoutProgress = workoutProgressData;
-          _recentWorkouts = recentWorkoutsData;
-          _heatmapData = heatmapData;
-          _isLoading = false;
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        print('Erro ao carregar dados dos treinos: $error');
-      }
+      return (workoutProgressData, recentWorkoutsData, heatmapData);
     }
   }
 
@@ -117,14 +129,11 @@ class _WorkoutProgressWidgetState extends State<WorkoutProgressWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: BldrColors.goldBright),
-      );
-    }
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: _isLoading, child: _buildContent(context));
 
+  Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final completedWorkouts = _workoutProgress?['completed_workouts'] ?? 0;
     final avgDuration =
         _workoutProgress?['average_workout_duration_minutes'] ?? 0;

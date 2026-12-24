@@ -292,6 +292,7 @@ class _ComunidadeScreenState extends State<ComunidadeScreen> {
                 index: _activeTab,
                 children: [
                   _FeedList(
+                    storageKey: 'feed',
                     posts: _posts,
                     loading: _loading,
                     loadingMore: _loadingMore,
@@ -305,6 +306,7 @@ class _ComunidadeScreenState extends State<ComunidadeScreen> {
                     ),
                   ),
                   _FeedList(
+                    storageKey: 'following',
                     posts: _followingPosts,
                     loading: _followingLoading,
                     loadingMore: false,
@@ -465,8 +467,10 @@ class _FeedList extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final _CardBuilder cardBuilder;
   final Widget empty;
+  final String storageKey;
 
   const _FeedList({
+    required this.storageKey,
     required this.posts,
     required this.loading,
     required this.loadingMore,
@@ -491,6 +495,7 @@ class _FeedList extends StatelessWidget {
         backgroundColor: BldrCommunityColorsV2.surface,
         onRefresh: onRefresh,
         child: BldrNavScrollSource(child: CustomScrollView(
+          key: PageStorageKey('tab_community_$storageKey'),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const SliverToBoxAdapter(child: SizedBox(height: 22)),

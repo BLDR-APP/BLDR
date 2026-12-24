@@ -3255,5 +3255,6 @@
   "@nav_minimized_semantics": {"placeholders": {"tab": {"type": "String"}}},
   "nav_expand_hint": "Toque duas vezes para expandir a navegação",
   "home_load_error": "Não foi possível carregar a Home. Puxe para atualizar.",
-  "nutri2_refresh_error": "Não foi possível atualizar. Mostrando os últimos dados."
+  "nutri2_refresh_error": "Não foi possível atualizar. Mostrando os últimos dados.",
+  "common_load_error": "Não foi possível carregar os dados. Tente novamente."
 }

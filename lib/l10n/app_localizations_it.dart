@@ -7437,4 +7437,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get nutri2_refresh_error =>
       'Impossibile aggiornare. Mostro gli ultimi dati.';
+
+  @override
+  String get common_load_error => 'Impossibile caricare i dati. Riprova.';
 }

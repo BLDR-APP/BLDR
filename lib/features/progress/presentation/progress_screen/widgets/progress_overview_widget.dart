@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/services/progress_service.dart';
@@ -18,7 +21,7 @@ class ProgressOverviewWidget extends StatefulWidget {
   State<ProgressOverviewWidget> createState() => _ProgressOverviewWidgetState();
 }
 
-class _ProgressOverviewWidgetState extends State<ProgressOverviewWidget> {
+class _ProgressOverviewWidgetState extends State<ProgressOverviewWidget> with SwrStateMixin {
   Map<String, dynamic>? _userStats;
   Map<String, dynamic>? _workoutProgress;
   Map<String, dynamic>? _streakData;
@@ -38,48 +41,46 @@ class _ProgressOverviewWidgetState extends State<ProgressOverviewWidget> {
     }
   }
 
-  Future<void> _loadOverviewData() async {
-    setState(() => _isLoading = true);
-
-    try {
-      final userProfile = await UserService.instance.getCurrentUserProfile();
-      if (userProfile != null) {
-        final userStatsData = await UserService.instance.getUserStatistics(
-          userProfile.id,
-        );
+  void _loadOverviewData() {
+    // Redacted Loading v1.0 — cache SWR por período.
+    swrLoadValue<(Map<String, dynamic>?, Map<String, dynamic>?, Map<String, dynamic>)>(
+      section: 'overview',
+      key: 'progress/overview/${widget.selectedPeriod}',
+      ttl: SwrTtl.medium,
+      compute: () async {
+        final userProfile = await UserService.instance.getCurrentUserProfile();
+        if (userProfile == null) throw StateError('perfil indisponível');
+        final userStatsData =
+            await UserService.instance.getUserStatistics(userProfile.id);
         final workoutProgressData = await ProgressService.instance
             .getWorkoutProgress(daysPeriod: widget.selectedPeriod);
-
         final streakResult = await getIt<GetCurrentStreak>()();
-        final streakData = {
-          'current_streak': streakResult.valueOrNull ?? 0,
-        };
-
-        if (mounted) {
-          setState(() {
-            _userStats = userStatsData;
-            _workoutProgress = workoutProgressData;
-            _streakData = streakData;
-            _isLoading = false;
-          });
-        }
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+        return (
+          userStatsData,
+          workoutProgressData,
+          {'current_streak': streakResult.valueOrNull ?? 0},
+        );
+      },
+      onData: (v) {
+        _userStats = v.$1;
+        _workoutProgress = v.$2;
+        _streakData = v.$3;
+        _isLoading = false;
+      },
+      onError: (_, hadData) {
+        if (!hadData && mounted) setState(() => _isLoading = false);
+      },
+    );
+    if (!swrCache.contains('progress/overview/${widget.selectedPeriod}')) {
+      setState(() => _isLoading = true);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const SizedBox(
-        height: 140,
-        child: Center(child: CircularProgressIndicator(color: BldrColors.goldBright)),
-      );
-    }
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: _isLoading, child: _buildContent(context));
 
+  Widget _buildContent(BuildContext context) {
     final totalWorkouts = _userStats?['total_workouts'] ?? 0;
     final achievements = _userStats?['achievements'] ?? 0;
     final workoutTime = _workoutProgress?['total_workout_time_hours'] ?? '0.0';

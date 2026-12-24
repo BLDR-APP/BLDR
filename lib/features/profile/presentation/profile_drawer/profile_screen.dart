@@ -1503,6 +1503,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               Expanded(
                 child: BldrNavScrollSource(child: SingleChildScrollView(
+                  key: const PageStorageKey('tab_profile_scroll'),
                   child: Column(
                     children: [
                       _buildIdentityBlock(),

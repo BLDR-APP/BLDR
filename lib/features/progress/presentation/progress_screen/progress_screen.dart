@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 
@@ -36,7 +37,6 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen>
     with TickerProviderStateMixin {
-  bool _isLoading = true;
   String _selectedPeriod = '30';
   late TabController _tabController;
 
@@ -62,19 +62,13 @@ class _ProgressScreenState extends State<ProgressScreen>
     super.dispose();
   }
 
-  Future<void> _loadProgressData() async {
-    setState(() => _isLoading = true);
+  /// Redacted Loading v1.0: refresh marca o cache de Progresso como vencido
+  /// e remonta as seções, que mostram o último dado e revalidam.
+  int _revision = 0;
 
-    try {
-      // Simulação de carregamento inicial da tela (os widgets filhos carregam seus próprios dados)
-      await Future.delayed(const Duration(milliseconds: 300));
-    } catch (_) {
-      if (mounted) {
-        context.toast.error(AppLocalizations.of(context)!.progress_load_error);
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  Future<void> _loadProgressData() async {
+    getIt<SwrCache>().markStalePrefix('progress/');
+    if (mounted) setState(() => _revision++);
   }
 
   // Lógica do Sono mantida (comentada)
@@ -193,9 +187,10 @@ class _ProgressScreenState extends State<ProgressScreen>
             ),
           ];
         },
-        body: _isLoading
-            ? _buildLoadingState()
-            : TabBarView(
+        // Redacted Loading v1.0: sem spinner de tela inteira (era um atraso
+        // fixo de 300 ms); cada widget carrega a própria seção.
+        body: TabBarView(
+          key: ValueKey(_revision),
           controller: _tabController,
           children: [
             _buildGeneralTab(),
@@ -288,24 +283,6 @@ class _ProgressScreenState extends State<ProgressScreen>
             selectedPeriod: int.parse(_selectedPeriod),
           ),
           SizedBox(height: 5.h),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(color: AppTheme.accentGold, strokeWidth: 3),
-          SizedBox(height: 3.h),
-          Text(
-            AppLocalizations.of(context)!.progress_loading,
-            style: AppTheme.darkTheme.textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
         ],
       ),
     );

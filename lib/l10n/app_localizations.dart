@@ -13360,6 +13360,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível atualizar. Mostrando os últimos dados.'**
   String get nutri2_refresh_error;
+
+  /// No description provided for @common_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os dados. Tente novamente.'**
+  String get common_load_error;
 }
 
 class _AppLocalizationsDelegate

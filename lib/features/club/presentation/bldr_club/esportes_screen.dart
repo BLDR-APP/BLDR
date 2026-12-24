@@ -3,6 +3,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
@@ -69,7 +73,8 @@ class EsportesScreen extends StatefulWidget {
   State<EsportesScreen> createState() => _EsportesScreenState();
 }
 
-class _EsportesScreenState extends State<EsportesScreen> {
+class _EsportesScreenState extends State<EsportesScreen>
+    with SwrStateMixin {
   bool _isLoading = true;
   bool _isGeneratingPlan = false;
 
@@ -88,62 +93,73 @@ class _EsportesScreenState extends State<EsportesScreen> {
   // ===================================================================
   // Lógica de Carregamento (Mantida)
   // ===================================================================
-  Future<void> _loadDataFromSupabase() async {
-    if (mounted) setState(() => _isLoading = true);
+  /// Redacted Loading v1.0: cache SWR por usuário (`sports/profile`);
+  /// voltar à aba mostra na hora e revalida. Sem dado → redacted.
+  void _loadDataFromSupabase({bool force = false}) {
+    swrLoadValue<(List<String>, List<PerformancePlan>, Map<String, int>)>(
+      section: 'sports',
+      key: 'sports/profile',
+      ttl: SwrTtl.medium,
+      force: force,
+      compute: _fetchSports,
+      onData: (v) {
+        _userSports = v.$1;
+        _generatedPlans = v.$2;
+        _protocolDays.addAll(v.$3);
+        _isLoading = false;
+      },
+      onError: (f, hadData) {
+        debugPrint('Erro loadData: ${f.message}');
+        if (!mounted) return;
+        if (!hadData) setState(() => _isLoading = false);
+        context.toast.error(AppLocalizations.of(context).common_load_error,
+            dedupeKey: 'sports.load_error');
+      },
+    );
+  }
 
-    try {
-      final user = getIt<GetCurrentUser>()();
-      if (user == null) throw Exception('Nenhum usuário logado.');
+  Future<(List<String>, List<PerformancePlan>, Map<String, int>)>
+      _fetchSports() async {
+    final user = getIt<GetCurrentUser>()();
+    if (user == null) throw Exception('Nenhum usuário logado.');
 
-      final profileData = await getIt<UserService>().getSportsProfileData();
-      if (profileData == null) throw Exception('Perfil não encontrado.');
+    final profileData = await getIt<UserService>().getSportsProfileData();
+    if (profileData == null) throw Exception('Perfil não encontrado.');
 
-      List<String> sports = [];
-      if (profileData['onboarding_data'] != null) {
-        final onboardingData = profileData['onboarding_data'] as Map<String, dynamic>;
-        if (onboardingData.containsKey('activity_details')) {
-          final activityDetailsMap = onboardingData['activity_details'] as Map<String, dynamic>?;
-          if (activityDetailsMap != null) {
-            sports = activityDetailsMap.keys
-                .where((s) => s.toLowerCase() != 'musculação')
-                .toList();
-          }
+    List<String> sports = [];
+    if (profileData['onboarding_data'] != null) {
+      final onboardingData =
+          profileData['onboarding_data'] as Map<String, dynamic>;
+      if (onboardingData.containsKey('activity_details')) {
+        final activityDetailsMap =
+            onboardingData['activity_details'] as Map<String, dynamic>?;
+        if (activityDetailsMap != null) {
+          sports = activityDetailsMap.keys
+              .where((s) => s.toLowerCase() != 'musculação')
+              .toList();
         }
       }
-
-      List<PerformancePlan> savedPlans = [];
-      if (profileData['performance_plans'] != null) {
-        final plansData = profileData['performance_plans'] as List;
-        savedPlans = plansData
-            .map((planJson) => PerformancePlan.fromJson(planJson as Map<String, dynamic>))
-            .toList();
-      }
-
-      // Cache active sports so trackers can check without Supabase
-      await TrackerStorage.saveActiveSports(
-          savedPlans.map((p) => p.sport).toList());
-
-      // Load protocol days for all plans
-      final Map<String, int> days = {};
-      for (final plan in savedPlans) {
-        days[plan.id] = await TrackerStorage.getProtocolCurrentDay(plan.id);
-      }
-
-      if (mounted) {
-        setState(() {
-          _userSports = sports;
-          _generatedPlans = savedPlans;
-          _protocolDays.addAll(days);
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      debugPrint('Erro loadData: $e');
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: $e')));
-      }
     }
+
+    List<PerformancePlan> savedPlans = [];
+    if (profileData['performance_plans'] != null) {
+      final plansData = profileData['performance_plans'] as List;
+      savedPlans = plansData
+          .map((planJson) =>
+              PerformancePlan.fromJson(planJson as Map<String, dynamic>))
+          .toList();
+    }
+
+    // Cache active sports so trackers can check without Supabase
+    await TrackerStorage.saveActiveSports(
+        savedPlans.map((p) => p.sport).toList());
+
+    // Load protocol days for all plans
+    final Map<String, int> days = {};
+    for (final plan in savedPlans) {
+      days[plan.id] = await TrackerStorage.getProtocolCurrentDay(plan.id);
+    }
+    return (sports, savedPlans, days);
   }
 
   // ===================================================================
@@ -161,6 +177,7 @@ class _EsportesScreenState extends State<EsportesScreen> {
 
       final newPlan = PerformancePlan.fromJson(data);
       await _savePlanToSupabase(newPlan);
+      swrCache.markStalePrefix('sports/'); // escrita → revalida na próxima
 
       if (mounted) {
         setState(() {
@@ -210,10 +227,9 @@ class _EsportesScreenState extends State<EsportesScreen> {
         child: Stack(
           children: [
             SafeArea(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: BldrColors.goldBright))
-                  : CustomScrollView(
+              child: BldrRedacted(
+                  loading: _isLoading,
+                  child: CustomScrollView(
                       physics: const BouncingScrollPhysics(),
                       slivers: [
                         // Header — logo mantida como está (asset), só o
@@ -229,9 +245,13 @@ class _EsportesScreenState extends State<EsportesScreen> {
                           ),
                         ),
                         // Conteúdo
-                        ..._buildContentSlivers(_userSports),
+                        // Placeholder de forma enquanto carrega (inerte).
+                        ..._buildContentSlivers(_isLoading
+                            ? const ['Corrida', 'Ciclismo']
+                            : _userSports),
                       ],
                     ),
+                  ),
             ),
             if (_isGeneratingPlan) _buildLoadingModal(),
           ],
@@ -432,6 +452,7 @@ class _EsportesScreenState extends State<EsportesScreen> {
       _generatedPlans.removeWhere((p) => p.id == plan.id);
       _protocolDays.remove(plan.id);
     });
+    swrCache.markStalePrefix('sports/');
     await Future.wait([
       getIt<UserService>().updatePerformancePlans(
         _generatedPlans.map((p) => p.toJson()).toList(),
