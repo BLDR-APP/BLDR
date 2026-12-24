@@ -3198,5 +3198,21 @@
   "wlib_equipment_label_gym": "Palestra",
   "wlib_equipment_label_bodyweight": "Corpo libero",
   "wlib_equipment_label_dumbbells": "Manubri",
-  "wlib_equipment_label_bands": "Elastici"
+  "wlib_equipment_label_bands": "Elastici",
+  "wlib_edition_adapted": "Adattata",
+  "wlib_edition_historical": "Storica",
+  "wlib_editions_title": "Edizioni",
+  "wlib_edition_unavailable": "non disponibile",
+  "wlib_edition_select_hint": "Cambia edizione",
+  "wlib_edition_adapted_desc": "Adattata da BLDR per l'allenamento attuale.",
+  "wlib_edition_historical_desc": "Come documentata all'epoca.",
+  "wlib_references": "Riferimenti",
+  "wlib_source_documented": "Documentata",
+  "wlib_source_editorial": "Ricostruzione editoriale",
+  "wlib_source_adaptation": "Adattamento BLDR",
+  "wlib_source_unavailable": "Fonte non disponibile",
+  "wlib_source_primary": "Fonte primaria",
+  "wlib_source_secondary": "Fonte secondaria",
+  "wlib_source_editorial_kind": "Editoriale",
+  "wlib_selected": "Selezionata"
 }

@@ -3198,5 +3198,21 @@
   "wlib_equipment_label_gym": "Gym",
   "wlib_equipment_label_bodyweight": "Bodyweight",
   "wlib_equipment_label_dumbbells": "Dumbbells",
-  "wlib_equipment_label_bands": "Bands"
+  "wlib_equipment_label_bands": "Bands",
+  "wlib_edition_adapted": "Adapted",
+  "wlib_edition_historical": "Historical",
+  "wlib_editions_title": "Editions",
+  "wlib_edition_unavailable": "unavailable",
+  "wlib_edition_select_hint": "Change edition",
+  "wlib_edition_adapted_desc": "Adjusted by BLDR for today's training.",
+  "wlib_edition_historical_desc": "As documented at the time.",
+  "wlib_references": "References",
+  "wlib_source_documented": "Documented",
+  "wlib_source_editorial": "Editorial reconstruction",
+  "wlib_source_adaptation": "BLDR adaptation",
+  "wlib_source_unavailable": "Source unavailable",
+  "wlib_source_primary": "Primary source",
+  "wlib_source_secondary": "Secondary source",
+  "wlib_source_editorial_kind": "Editorial",
+  "wlib_selected": "Selected"
 }

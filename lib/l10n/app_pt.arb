@@ -3342,5 +3342,21 @@
   "wlib_equipment_label_gym": "Academia",
   "wlib_equipment_label_bodyweight": "Peso corporal",
   "wlib_equipment_label_dumbbells": "Halteres",
-  "wlib_equipment_label_bands": "Elásticos"
+  "wlib_equipment_label_bands": "Elásticos",
+  "wlib_edition_adapted": "Adaptada",
+  "wlib_edition_historical": "Histórica",
+  "wlib_editions_title": "Edições",
+  "wlib_edition_unavailable": "indisponível",
+  "wlib_edition_select_hint": "Trocar edição",
+  "wlib_edition_adapted_desc": "Ajustada pela BLDR para treino atual.",
+  "wlib_edition_historical_desc": "Como documentada na época.",
+  "wlib_references": "Referências",
+  "wlib_source_documented": "Documentada",
+  "wlib_source_editorial": "Reconstrução editorial",
+  "wlib_source_adaptation": "Adaptação BLDR",
+  "wlib_source_unavailable": "Fonte indisponível",
+  "wlib_source_primary": "Fonte primária",
+  "wlib_source_secondary": "Fonte secundária",
+  "wlib_source_editorial_kind": "Editorial",
+  "wlib_selected": "Selecionada"
 }

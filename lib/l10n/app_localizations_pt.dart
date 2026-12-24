@@ -7727,4 +7727,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wlib_equipment_label_bands => 'Elásticos';
+
+  @override
+  String get wlib_edition_adapted => 'Adaptada';
+
+  @override
+  String get wlib_edition_historical => 'Histórica';
+
+  @override
+  String get wlib_editions_title => 'Edições';
+
+  @override
+  String get wlib_edition_unavailable => 'indisponível';
+
+  @override
+  String get wlib_edition_select_hint => 'Trocar edição';
+
+  @override
+  String get wlib_edition_adapted_desc =>
+      'Ajustada pela BLDR para treino atual.';
+
+  @override
+  String get wlib_edition_historical_desc => 'Como documentada na época.';
+
+  @override
+  String get wlib_references => 'Referências';
+
+  @override
+  String get wlib_source_documented => 'Documentada';
+
+  @override
+  String get wlib_source_editorial => 'Reconstrução editorial';
+
+  @override
+  String get wlib_source_adaptation => 'Adaptação BLDR';
+
+  @override
+  String get wlib_source_unavailable => 'Fonte indisponível';
+
+  @override
+  String get wlib_source_primary => 'Fonte primária';
+
+  @override
+  String get wlib_source_secondary => 'Fonte secundária';
+
+  @override
+  String get wlib_source_editorial_kind => 'Editorial';
+
+  @override
+  String get wlib_selected => 'Selecionada';
 }

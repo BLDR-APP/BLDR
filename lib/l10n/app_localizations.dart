@@ -13816,6 +13816,102 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Elásticos'**
   String get wlib_equipment_label_bands;
+
+  /// No description provided for @wlib_edition_adapted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adaptada'**
+  String get wlib_edition_adapted;
+
+  /// No description provided for @wlib_edition_historical.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórica'**
+  String get wlib_edition_historical;
+
+  /// No description provided for @wlib_editions_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Edições'**
+  String get wlib_editions_title;
+
+  /// No description provided for @wlib_edition_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'indisponível'**
+  String get wlib_edition_unavailable;
+
+  /// No description provided for @wlib_edition_select_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar edição'**
+  String get wlib_edition_select_hint;
+
+  /// No description provided for @wlib_edition_adapted_desc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustada pela BLDR para treino atual.'**
+  String get wlib_edition_adapted_desc;
+
+  /// No description provided for @wlib_edition_historical_desc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como documentada na época.'**
+  String get wlib_edition_historical_desc;
+
+  /// No description provided for @wlib_references.
+  ///
+  /// In pt, this message translates to:
+  /// **'Referências'**
+  String get wlib_references;
+
+  /// No description provided for @wlib_source_documented.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documentada'**
+  String get wlib_source_documented;
+
+  /// No description provided for @wlib_source_editorial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconstrução editorial'**
+  String get wlib_source_editorial;
+
+  /// No description provided for @wlib_source_adaptation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adaptação BLDR'**
+  String get wlib_source_adaptation;
+
+  /// No description provided for @wlib_source_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fonte indisponível'**
+  String get wlib_source_unavailable;
+
+  /// No description provided for @wlib_source_primary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fonte primária'**
+  String get wlib_source_primary;
+
+  /// No description provided for @wlib_source_secondary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fonte secundária'**
+  String get wlib_source_secondary;
+
+  /// No description provided for @wlib_source_editorial_kind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editorial'**
+  String get wlib_source_editorial_kind;
+
+  /// No description provided for @wlib_selected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionada'**
+  String get wlib_selected;
 }
 
 class _AppLocalizationsDelegate

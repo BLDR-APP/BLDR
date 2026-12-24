@@ -7682,4 +7682,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wlib_equipment_label_bands => 'Bands';
+
+  @override
+  String get wlib_edition_adapted => 'Adapted';
+
+  @override
+  String get wlib_edition_historical => 'Historical';
+
+  @override
+  String get wlib_editions_title => 'Editions';
+
+  @override
+  String get wlib_edition_unavailable => 'unavailable';
+
+  @override
+  String get wlib_edition_select_hint => 'Change edition';
+
+  @override
+  String get wlib_edition_adapted_desc =>
+      'Adjusted by BLDR for today\'s training.';
+
+  @override
+  String get wlib_edition_historical_desc => 'As documented at the time.';
+
+  @override
+  String get wlib_references => 'References';
+
+  @override
+  String get wlib_source_documented => 'Documented';
+
+  @override
+  String get wlib_source_editorial => 'Editorial reconstruction';
+
+  @override
+  String get wlib_source_adaptation => 'BLDR adaptation';
+
+  @override
+  String get wlib_source_unavailable => 'Source unavailable';
+
+  @override
+  String get wlib_source_primary => 'Primary source';
+
+  @override
+  String get wlib_source_secondary => 'Secondary source';
+
+  @override
+  String get wlib_source_editorial_kind => 'Editorial';
+
+  @override
+  String get wlib_selected => 'Selected';
 }

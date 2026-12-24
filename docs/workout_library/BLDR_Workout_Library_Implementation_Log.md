@@ -12,7 +12,8 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 | B2 — Tela principal | ✅ refinada (validação visual consolidada após B7) |
 | B3 — Filtros | ✅ |
 | B4 — Detalhe, GIF e Muscle Map | ✅ |
-| B5–B7 | ⏳ execução contínua autorizada |
+| B5 — Edições (P-U1) e Referências (P-U2) | ✅ |
+| B6–B7 | ⏳ execução contínua autorizada |
 
 ## Decisões vigentes (aprovação da Etapa A)
 - Tipografia: só textos < 11 sobem para 11; ≥ 11 preservados; crescimento
@@ -190,6 +191,25 @@ Arquivos: `wlib_glass_button.dart` (reescrito), `wlib_divider.dart` (novo),
   {440,320,440_ts13,320_ts13}.png`, `auto_detail_scrolled_440.png`,
   `auto_muscle_map_enlarged_440.png`.
 - Validação: 664 testes ✅ (feature 56); analyze 889.
+
+### 2026-12-24 — B5 Edições e Referências
+- `presentation/library_plan_route.dart` (`LibraryPlanRoute`) guarda a
+  edição selecionada e alimenta o `PlanDetailScreen` (sessões, prescrições,
+  "Como usar" e referências seguem a edição).
+- P-U1: "Adaptada ▾" (negrito, chevron Tabler) ao fim da 2ª linha de
+  metadados, só quando há mais de uma edição. Abre `BldrV2Sheet` "Edições"
+  com cards (borda ouro na selecionada + check); edição indisponível mostra
+  "• indisponível", fica desabilitada e não fecha o sheet.
+- P-U2: linha "Referências ›" abaixo do "Como usar", só quando a edição tem
+  fontes. Abre `BldrV2Sheet` com título, tipo (primária/secundária/editorial)
+  e classificação (documentada/reconstrução/adaptação/indisponível).
+- Testes: `library_editions_test.dart` (troca de edição muda sessões e
+  referências; indisponível bloqueada; ausência quando não se aplica; 4
+  renders).
+- Evidências: `checkpoints/B5/auto_pu1_header_adapted_440.png`,
+  `auto_pu1_sheet_440.png`, `auto_pu1_header_historical_440.png`,
+  `auto_pu2_sheet_historical_440.png`, `auto_pu1_sheet_unavailable_440.png`,
+  `auto_pu1_pu2_detail_{440,320,440_ts13,320_ts13}.png`.
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`
