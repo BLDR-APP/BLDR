@@ -3358,5 +3358,19 @@
   "wlib_source_primary": "Fonte primária",
   "wlib_source_secondary": "Fonte secundária",
   "wlib_source_editorial_kind": "Editorial",
-  "wlib_selected": "Selecionada"
+  "wlib_selected": "Selecionada",
+  "wlib_import_added": "Adicionada",
+  "wlib_import_add_again": "Adicionar novamente",
+  "wlib_import_adding": "Adicionando…",
+  "wlib_import_success": "Ficha adicionada a Meus Treinos",
+  "wlib_import_error": "Não foi possível adicionar a ficha",
+  "wlib_import_dup_title": "Ficha já adicionada",
+  "wlib_import_dup_message": "Você já adicionou esta ficha. Adicionar uma nova cópia independente?",
+  "wlib_import_dup_confirm": "Adicionar cópia",
+  "wlib_cancel": "Cancelar",
+  "wlib_import_unavailable": "Edição indisponível",
+  "wlib_import_incompatible": "Em breve em Meus Treinos",
+  "wlib_import_incompatible_hint": "Esta ficha usa recursos que Meus Treinos ainda não suporta.",
+  "wlib_import_unavailable_hint": "Selecione uma edição disponível.",
+  "wlib_added_badge": "ADICIONADA"
 }

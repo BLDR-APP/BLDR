@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import 'package:bldr_fitness/features/workout_library/data/repositories/exercise_media_repository_impl.dart';
 import 'package:bldr_fitness/features/workout_library/data/repositories/library_catalog_repositories.dart';
+import 'package:bldr_fitness/features/workout_library/data/repositories/library_import_repositories.dart';
 import 'package:bldr_fitness/features/workout_library/domain/repositories/library_repositories.dart';
 import 'package:bldr_fitness/features/workout_library/domain/usecases/library_usecases.dart';
 import 'package:bldr_fitness/services/exercise_db_rapid_service.dart';
@@ -25,4 +26,10 @@ void registerWorkoutLibrary(GetIt getIt, {bool? debug}) {
       () => ExerciseMediaRepositoryImpl(getIt<ExerciseDbRapidService>()));
   getIt.registerLazySingleton<GetExerciseGif>(
       () => GetExerciseGif(getIt<ExerciseMediaRepository>()));
+  // Importação simulada em memória só em debug; release = indisponível.
+  getIt.registerLazySingleton<LibraryImportRepository>(() => isDebug
+      ? InMemoryLibraryImportRepository()
+      : const UnavailableLibraryImportRepository());
+  getIt.registerLazySingleton<ImportLibraryPlan>(
+      () => ImportLibraryPlan(getIt<LibraryImportRepository>()));
 }

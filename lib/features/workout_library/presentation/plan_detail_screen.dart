@@ -48,11 +48,20 @@ class PlanDetailScreen extends StatefulWidget {
 class _PlanDetailScreenState extends State<PlanDetailScreen> {
   bool _showAdd = false;
 
-  bool _onScroll(ScrollNotification n) {
-    if (!_showAdd &&
-        n.metrics.axis == Axis.vertical &&
-        n.metrics.pixels > WlibSizes.addButtonThreshold) {
-      setState(() => _showAdd = true);
+  /// Mostra após o limiar; em fichas curtas (rolagem máxima abaixo do
+  /// limiar) mostra de imediato, senão o botão nunca apareceria.
+  bool _onScroll(Notification n) {
+    final m = switch (n) {
+      ScrollNotification(:final metrics) => metrics,
+      ScrollMetricsNotification(:final metrics) => metrics,
+      _ => null,
+    };
+    if (_showAdd || m == null || m.axis != Axis.vertical) return false;
+    if (m.pixels > WlibSizes.addButtonThreshold ||
+        m.maxScrollExtent <= WlibSizes.addButtonThreshold) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_showAdd) setState(() => _showAdd = true);
+      });
     }
     return false;
   }
@@ -77,7 +86,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
               children: [
                 _DetailHeader(plan: plan, extras: widget.headerExtras),
                 Expanded(
-                  child: NotificationListener<ScrollNotification>(
+                  child: NotificationListener<Notification>(
                     onNotification: _onScroll,
                     child: CustomScrollView(
                       key: PageStorageKey('workout_library/detail/${plan.id}'),

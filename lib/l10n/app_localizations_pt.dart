@@ -7776,4 +7776,48 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wlib_selected => 'Selecionada';
+
+  @override
+  String get wlib_import_added => 'Adicionada';
+
+  @override
+  String get wlib_import_add_again => 'Adicionar novamente';
+
+  @override
+  String get wlib_import_adding => 'Adicionando…';
+
+  @override
+  String get wlib_import_success => 'Ficha adicionada a Meus Treinos';
+
+  @override
+  String get wlib_import_error => 'Não foi possível adicionar a ficha';
+
+  @override
+  String get wlib_import_dup_title => 'Ficha já adicionada';
+
+  @override
+  String get wlib_import_dup_message =>
+      'Você já adicionou esta ficha. Adicionar uma nova cópia independente?';
+
+  @override
+  String get wlib_import_dup_confirm => 'Adicionar cópia';
+
+  @override
+  String get wlib_cancel => 'Cancelar';
+
+  @override
+  String get wlib_import_unavailable => 'Edição indisponível';
+
+  @override
+  String get wlib_import_incompatible => 'Em breve em Meus Treinos';
+
+  @override
+  String get wlib_import_incompatible_hint =>
+      'Esta ficha usa recursos que Meus Treinos ainda não suporta.';
+
+  @override
+  String get wlib_import_unavailable_hint => 'Selecione uma edição disponível.';
+
+  @override
+  String get wlib_added_badge => 'ADICIONADA';
 }

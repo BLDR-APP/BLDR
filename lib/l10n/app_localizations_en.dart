@@ -7731,4 +7731,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wlib_selected => 'Selected';
+
+  @override
+  String get wlib_import_added => 'Added';
+
+  @override
+  String get wlib_import_add_again => 'Add again';
+
+  @override
+  String get wlib_import_adding => 'Adding…';
+
+  @override
+  String get wlib_import_success => 'Plan added to My Workouts';
+
+  @override
+  String get wlib_import_error => 'Couldn\'t add the plan';
+
+  @override
+  String get wlib_import_dup_title => 'Plan already added';
+
+  @override
+  String get wlib_import_dup_message =>
+      'You already added this plan. Add a new independent copy?';
+
+  @override
+  String get wlib_import_dup_confirm => 'Add copy';
+
+  @override
+  String get wlib_cancel => 'Cancel';
+
+  @override
+  String get wlib_import_unavailable => 'Edition unavailable';
+
+  @override
+  String get wlib_import_incompatible => 'Coming soon to My Workouts';
+
+  @override
+  String get wlib_import_incompatible_hint =>
+      'This plan uses features My Workouts doesn\'t support yet.';
+
+  @override
+  String get wlib_import_unavailable_hint => 'Select an available edition.';
+
+  @override
+  String get wlib_added_badge => 'ADDED';
 }

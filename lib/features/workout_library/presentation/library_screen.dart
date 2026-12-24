@@ -12,6 +12,7 @@ import 'package:bldr_fitness/features/workout_library/domain/entities/library_pl
 import 'package:bldr_fitness/features/workout_library/domain/usecases/library_usecases.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/library_plan_route.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/library_plan_card.dart';
+import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_import_button.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_filter_popover.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_glass_button.dart';
 import 'package:bldr_fitness/features/workout_library/presentation/widgets/wlib_tokens.dart';
@@ -40,13 +41,27 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
   bool _error = false;
   LibraryFilter _filter = LibraryFilter.none;
 
+  /// Fichas já importadas nesta sessão (só exibição na Biblioteca).
+  final Set<String> _added = {};
+
   Future<void> _openFilter(BuildContext anchor) async {
     final next = await showWlibFilterPopover(anchor, current: _filter);
     if (next != null && mounted) setState(() => _filter = next);
   }
 
-  void _openDetail(LibraryPlan plan) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => LibraryPlanRoute(plan: plan)));
+  Future<void> _openDetail(LibraryPlan plan) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => LibraryPlanRoute(
+              plan: plan,
+              addButtonBuilder: (ctx, edition) => WlibImportButton(
+                plan: plan,
+                edition: edition,
+                onImported: () {
+                  if (mounted) setState(() => _added.add(plan.id));
+                },
+              ),
+            )));
+  }
 
   void _clearFilter() => setState(() => _filter = LibraryFilter.none);
 
@@ -154,6 +169,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SwrStateMixin {
                         loading: loading,
                         child: _Sections(
                           view: view,
+                          added: _added,
                           onOpen: loading
                               ? null
                               : (widget.onOpenPlan ?? _openDetail),
@@ -283,8 +299,10 @@ class _Subtitle extends StatelessWidget {
 }
 
 class _Sections extends StatelessWidget {
-  const _Sections({required this.view, required this.onOpen});
+  const _Sections(
+      {required this.view, required this.onOpen, this.added = const {}});
   final LibraryView view;
+  final Set<String> added;
   final void Function(LibraryPlan plan)? onOpen;
 
   @override
@@ -330,6 +348,7 @@ class _Sections extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 10),
           child: LibraryPlanCard(
             plan: p,
+            added: added.contains(p.id),
             onTap: onOpen == null ? null : () => onOpen!(p),
           ),
         ));

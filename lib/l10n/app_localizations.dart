@@ -13912,6 +13912,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Selecionada'**
   String get wlib_selected;
+
+  /// No description provided for @wlib_import_added.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionada'**
+  String get wlib_import_added;
+
+  /// No description provided for @wlib_import_add_again.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar novamente'**
+  String get wlib_import_add_again;
+
+  /// No description provided for @wlib_import_adding.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionando…'**
+  String get wlib_import_adding;
+
+  /// No description provided for @wlib_import_success.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficha adicionada a Meus Treinos'**
+  String get wlib_import_success;
+
+  /// No description provided for @wlib_import_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível adicionar a ficha'**
+  String get wlib_import_error;
+
+  /// No description provided for @wlib_import_dup_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficha já adicionada'**
+  String get wlib_import_dup_title;
+
+  /// No description provided for @wlib_import_dup_message.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já adicionou esta ficha. Adicionar uma nova cópia independente?'**
+  String get wlib_import_dup_message;
+
+  /// No description provided for @wlib_import_dup_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar cópia'**
+  String get wlib_import_dup_confirm;
+
+  /// No description provided for @wlib_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get wlib_cancel;
+
+  /// No description provided for @wlib_import_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Edição indisponível'**
+  String get wlib_import_unavailable;
+
+  /// No description provided for @wlib_import_incompatible.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve em Meus Treinos'**
+  String get wlib_import_incompatible;
+
+  /// No description provided for @wlib_import_incompatible_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta ficha usa recursos que Meus Treinos ainda não suporta.'**
+  String get wlib_import_incompatible_hint;
+
+  /// No description provided for @wlib_import_unavailable_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione uma edição disponível.'**
+  String get wlib_import_unavailable_hint;
+
+  /// No description provided for @wlib_added_badge.
+  ///
+  /// In pt, this message translates to:
+  /// **'ADICIONADA'**
+  String get wlib_added_badge;
 }
 
 class _AppLocalizationsDelegate

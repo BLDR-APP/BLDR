@@ -3214,5 +3214,19 @@
   "wlib_source_primary": "Primary source",
   "wlib_source_secondary": "Secondary source",
   "wlib_source_editorial_kind": "Editorial",
-  "wlib_selected": "Selected"
+  "wlib_selected": "Selected",
+  "wlib_import_added": "Added",
+  "wlib_import_add_again": "Add again",
+  "wlib_import_adding": "Adding…",
+  "wlib_import_success": "Plan added to My Workouts",
+  "wlib_import_error": "Couldn't add the plan",
+  "wlib_import_dup_title": "Plan already added",
+  "wlib_import_dup_message": "You already added this plan. Add a new independent copy?",
+  "wlib_import_dup_confirm": "Add copy",
+  "wlib_cancel": "Cancel",
+  "wlib_import_unavailable": "Edition unavailable",
+  "wlib_import_incompatible": "Coming soon to My Workouts",
+  "wlib_import_incompatible_hint": "This plan uses features My Workouts doesn't support yet.",
+  "wlib_import_unavailable_hint": "Select an available edition.",
+  "wlib_added_badge": "ADDED"
 }

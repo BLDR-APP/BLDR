@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/design_system/bldr_logo_mark.dart';
 import 'package:bldr_fitness/features/workout_library/domain/entities/library_plan.dart';
@@ -41,10 +42,14 @@ abstract final class WlibLabels {
 /// objetivo (ouro, caixa alta, espaçado, 600) → nome (branco, 700) →
 /// descrição (cinza #9A9BA0, 400) → metadados (ouro, 500).
 class LibraryPlanCard extends StatelessWidget {
-  const LibraryPlanCard({super.key, required this.plan, this.onTap});
+  const LibraryPlanCard(
+      {super.key, required this.plan, this.onTap, this.added = false});
 
   final LibraryPlan plan;
   final VoidCallback? onTap;
+
+  /// Já importada nesta sessão (estado só da Biblioteca; B6).
+  final bool added;
 
   static const _textRight = WlibSizes.logoBox - 8;
 
@@ -99,6 +104,10 @@ class LibraryPlanCard extends StatelessWidget {
                           if (plan.isDevFixture) ...[
                             const SizedBox(width: 6),
                             _DevBadge(label: l.wlib_dev_badge),
+                          ],
+                          if (added) ...[
+                            const SizedBox(width: 6),
+                            _AddedBadge(label: l.wlib_added_badge),
                           ],
                         ],
                       ),
@@ -243,5 +252,25 @@ class _DevBadge extends StatelessWidget {
           style: BldrTextV2.scale(
               BldrTextV2.s11, FontWeight.w700, WlibColors.gold),
         ),
+      );
+}
+
+class _AddedBadge extends StatelessWidget {
+  const _AddedBadge({required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: WlibColors.gold, width: 0.5),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(TablerIcons.check, size: 11, color: WlibColors.gold),
+          const SizedBox(width: 2),
+          Text(label,
+              style: BldrTextV2.scale(
+                  BldrTextV2.s11, FontWeight.w700, WlibColors.gold)),
+        ]),
       );
 }

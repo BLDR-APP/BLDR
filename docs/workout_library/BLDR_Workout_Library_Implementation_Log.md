@@ -13,7 +13,8 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 | B3 — Filtros | ✅ |
 | B4 — Detalhe, GIF e Muscle Map | ✅ |
 | B5 — Edições (P-U1) e Referências (P-U2) | ✅ |
-| B6–B7 | ⏳ execução contínua autorizada |
+| B6 — Importação simulada em memória | ✅ |
+| B7 — QA, paridade e fechamento | ✅ |
 
 ## Decisões vigentes (aprovação da Etapa A)
 - Tipografia: só textos < 11 sobem para 11; ≥ 11 preservados; crescimento
@@ -210,6 +211,46 @@ Arquivos: `wlib_glass_button.dart` (reescrito), `wlib_divider.dart` (novo),
   `auto_pu1_sheet_440.png`, `auto_pu1_header_historical_440.png`,
   `auto_pu2_sheet_historical_440.png`, `auto_pu1_sheet_unavailable_440.png`,
   `auto_pu1_pu2_detail_{440,320,440_ts13,320_ts13}.png`.
+
+### 2026-12-24 — B6 Importação simulada
+- `data/repositories/library_import_repositories.dart`:
+  `InMemoryLibraryImportRepository` (debug) com cópia profunda campo a campo
+  (`deepCopySession`): faixa, unidade, por lado, papel, RIR, alternativas,
+  descanso, técnica, notas, `exerciseDbId`. `UnavailableLibraryImportRepository`
+  (release) sempre devolve falha "Importação disponível em breve." e nunca
+  grava. Registro no DI pelo mesmo `kDebugMode` das fixtures.
+- `ImportLibraryPlan` (B1) mantém as regras: edição indisponível e ficha não
+  representável no engine → `ValidationFailure`, sem gravação.
+- `widgets/wlib_import_button.dart`: rótulos Adicionar / Adicionando… /
+  Adicionada / Edição indisponível (cadeado) / Em breve em Meus Treinos
+  (relógio, opacidade .6, toque explica por toast info). Duplicata →
+  `BldrV2ConfirmDialog` ("Adicionar cópia" cria cópia independente). Trava de
+  toque duplo durante diálogo e importação. `context.toast.success` sem ação
+  "Ver"; erro → `context.toast.error` com a mensagem do Failure.
+- Estado "Adicionada" só na Biblioteca (selo ✓ ADICIONADA no card; set em
+  memória da tela). Nada aparece em Meus Treinos.
+- Botão flutuante: em fichas curtas (rolagem máxima < limiar) aparece de
+  imediato — senão nunca apareceria.
+- Testes: `library_import_test.dart` (cópia profunda, bloqueios sem
+  gravação, DI release/debug, fluxo completo com toque duplo e duplicata,
+  incompatível, erro).
+- Evidências: `checkpoints/B6/auto_import_ready_440.png`,
+  `auto_import_added_button_440.png`, `auto_library_added_badge_440.png`,
+  `auto_import_duplicate_confirm_440.png`, `auto_import_incompatible_440.png`.
+
+### 2026-12-24 — B7 QA, paridade e fechamento
+Ver `docs/workout_library/PARIDADE_FUNCIONAL.md` (matriz). Renders 320/440 e
+textScaler 1,3 cobertos por B2–B5 (`auto_*_{320,440}{,_ts13}.png`), sem
+overflow. Navegação: o item "Biblioteca BLDR" do FAB abre a nova tela; os
+demais atalhos do FAB e a seção do hub ficaram intactos (diff restrito a
+`_openBldrLibrary`). Isolamento: testes de DI release/debug para catálogo e
+importação. Nenhuma escrita em Supabase/Firestore (nenhum datasource novo;
+importação só em memória).
+
+**Veredito: GO CONDICIONAL** — condicionado à validação visual de Gabriel no
+iPhone físico (glass nativo, GIF real com ID validado na Frente 2, toques nas
+mídias de ~34 px) e a não publicar release antes da Frente 2 (em release a
+Biblioteca mostra "Em breve").
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`

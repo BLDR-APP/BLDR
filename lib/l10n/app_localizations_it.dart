@@ -7756,4 +7756,49 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wlib_selected => 'Selezionata';
+
+  @override
+  String get wlib_import_added => 'Aggiunta';
+
+  @override
+  String get wlib_import_add_again => 'Aggiungi di nuovo';
+
+  @override
+  String get wlib_import_adding => 'Aggiunta in corso…';
+
+  @override
+  String get wlib_import_success => 'Scheda aggiunta ai Miei allenamenti';
+
+  @override
+  String get wlib_import_error => 'Impossibile aggiungere la scheda';
+
+  @override
+  String get wlib_import_dup_title => 'Scheda già aggiunta';
+
+  @override
+  String get wlib_import_dup_message =>
+      'Hai già aggiunto questa scheda. Aggiungere una nuova copia indipendente?';
+
+  @override
+  String get wlib_import_dup_confirm => 'Aggiungi copia';
+
+  @override
+  String get wlib_cancel => 'Annulla';
+
+  @override
+  String get wlib_import_unavailable => 'Edizione non disponibile';
+
+  @override
+  String get wlib_import_incompatible => 'Presto nei Miei allenamenti';
+
+  @override
+  String get wlib_import_incompatible_hint =>
+      'Questa scheda usa funzioni non ancora supportate dai Miei allenamenti.';
+
+  @override
+  String get wlib_import_unavailable_hint =>
+      'Seleziona un\'edizione disponibile.';
+
+  @override
+  String get wlib_added_badge => 'AGGIUNTA';
 }

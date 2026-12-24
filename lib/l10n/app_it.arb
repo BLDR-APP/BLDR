@@ -3214,5 +3214,19 @@
   "wlib_source_primary": "Fonte primaria",
   "wlib_source_secondary": "Fonte secondaria",
   "wlib_source_editorial_kind": "Editoriale",
-  "wlib_selected": "Selezionata"
+  "wlib_selected": "Selezionata",
+  "wlib_import_added": "Aggiunta",
+  "wlib_import_add_again": "Aggiungi di nuovo",
+  "wlib_import_adding": "Aggiunta in corso…",
+  "wlib_import_success": "Scheda aggiunta ai Miei allenamenti",
+  "wlib_import_error": "Impossibile aggiungere la scheda",
+  "wlib_import_dup_title": "Scheda già aggiunta",
+  "wlib_import_dup_message": "Hai già aggiunto questa scheda. Aggiungere una nuova copia indipendente?",
+  "wlib_import_dup_confirm": "Aggiungi copia",
+  "wlib_cancel": "Annulla",
+  "wlib_import_unavailable": "Edizione non disponibile",
+  "wlib_import_incompatible": "Presto nei Miei allenamenti",
+  "wlib_import_incompatible_hint": "Questa scheda usa funzioni non ancora supportate dai Miei allenamenti.",
+  "wlib_import_unavailable_hint": "Seleziona un'edizione disponibile.",
+  "wlib_added_badge": "AGGIUNTA"
 }
