@@ -9,7 +9,7 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 |---|---|
 | A — Auditoria | ✅ aprovada (GO B1–B7) |
 | B1 — Foundation | ✅ concluída |
-| B2 — Tela principal | ⏳ em andamento → checkpoint obrigatório |
+| B2 — Tela principal | ✅ implementada — ⏸ CHECKPOINT aguardando aprovação |
 | B3–B7 | ⏸ pendentes |
 
 ## Decisões vigentes (aprovação da Etapa A)
@@ -63,6 +63,42 @@ aprovação "Aprovação da Etapa A e Diretrizes" (prevalece). Figma
 
 **Testes**: `flutter test test/features/workout_library` 17 ✅;
 `dart analyze lib` 889 (= baseline).
+
+### 2026-12-24 — B2 Tela principal (checkpoint)
+**Criados**
+- `presentation/library_screen.dart` — header fixo (vidro ‹ + título),
+  subtítulo + contador real P-U4 + botão de filtro, seções Clássicos → GOAT →
+  Em casa (seção vazia some), skeleton `BldrRedacted` com placeholder
+  constante inerte, vazio "Em breve", erro com "Tentar novamente", erro com
+  dado → toast; SWR `workout_library/catalog` (medium); `PageStorageKey`.
+- `presentation/widgets/library_plan_card.dart` — card, `SplitDots`, badge DEV,
+  `WlibLabels` (rótulos 100% derivados do domínio; P-U5 "Ciclo de N dias").
+- `presentation/widgets/wlib_glass_button.dart` — vidro local 29 visual / 44
+  de toque; nativo no iOS, fallback blur+gradiente (tokens da NavBar v3, sem
+  alterá-la) no Android; ponto P-U3.
+- `presentation/widgets/wlib_tokens.dart` — tokens locais (ver B1).
+- `test/features/workout_library/library_screen_test.dart` (12 testes +
+  geração de screenshots com `WLIB_SHOTS=<dir>`).
+
+**Modificados**
+- `workouts_screen.dart` — `_openBldrLibrary()` passa a abrir `LibraryScreen`
+  (mesmo item do menu do FAB). Corpo antigo (tela empilhada) removido; a seção
+  legada `_buildBldrSection`, `BldrCarousel`, `BldrWorkoutCard` e
+  `BldrSectionHeader` seguem intactos e em uso.
+
+**Divergências / ajustes dimensionais (pedem aprovação)**
+- Card: 77 → **93 px (+20,8%)**, acima do gatilho de 15%. Causa: 5/7/10 → 11.
+  Compensado com padding vertical 7, entrelinha 1,15 na descrição, divisória
+  com 5 px de folga e descrição limitada a 2 linhas.
+- Pontos A–G: 12 → 15 px para a letra em 11. Na ficha de 7 sessões a linha de
+  info trunca ("~7…") em 440; em 320 trunca mais.
+- Logo: o asset `BLDR_CLEAN_BGLESS.png` é o wordmark horizontal, não o
+  monograma empilhado do Figma. Não há asset equivalente no repo.
+- Título em 320 + textScaler 1,3 trunca ("BIBLIOTECA DE…").
+
+**Testes**: 29 da feature ✅; `flutter test test/features test/core` 637 ✅
+(608 baseline + 29 novos); `dart analyze lib` 889 (= baseline).
+Screenshots fora do repo: `~/Desktop/wlib_checkpoint/`.
 
 ## Pendências e riscos
 - 🔐 Chave RapidAPI hardcoded em `lib/services/exercise_db_rapid_service.dart`

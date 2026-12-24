@@ -13,6 +13,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/features/workout_library/presentation/library_screen.dart';
 import 'package:bldr_fitness/features/workouts/domain/usecases/week_plan_usecases.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/week_override.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
@@ -1129,90 +1130,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     ];
   }
 
+  /// Biblioteca BLDR → nova Biblioteca de Treinos (Frente 1). Mesmo ponto
+  /// de entrada do menu do FAB; sem flag de navegação.
   void _openBldrLibrary() {
-    final workouts = _filtered(_bldrWorkouts);
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (libraryContext) => Scaffold(
-          backgroundColor: BldrColors.bgBase,
-          body: BldrBackground(
-            child: SafeArea(
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                        BldrSpacing.pageX, 14, BldrSpacing.pageX, 18),
-                    sliver: SliverToBoxAdapter(
-                      child: Row(
-                        children: [
-                          BldrCircleButton(
-                            icon: Icons.arrow_back_rounded,
-                            size: 38,
-                            filled: false,
-                            onPressed: () => Navigator.pop(libraryContext),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text('Biblioteca BLDR',
-                                style: BldrText.screenTitle),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (workouts.isEmpty)
-                    SliverPadding(
-                      padding: BldrSpacing.pageInsets,
-                      sliver: SliverToBoxAdapter(
-                        child: BldrEmptyState(
-                          icon: Icons.auto_awesome_outlined,
-                          title:
-                              AppLocalizations.of(context).workouts_bldr_empty,
-                        ),
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: BldrSpacing.pageInsets,
-                      sliver: SliverGrid(
-                        delegate: SliverChildBuilderDelegate(
-                          (_, i) {
-                            final workout = workouts[i];
-                            final mapData = _muscleDataForLegacy(workout,
-                                consumer: 'Biblioteca');
-                            return BldrWorkoutCard(
-                              title: workout['name'] as String? ?? 'Treino',
-                              subtitle: workout['description'] as String?,
-                              metaLeft:
-                                  '${workout['estimated_duration_minutes'] ?? 30} min',
-                              metaRight:
-                                  'Nível ${workout['difficulty_level'] ?? 1}',
-                              muscles: mapData.muscles,
-                              view: mapData.view,
-                              onTap: () => _viewWorkoutDetails(workout),
-                              onStart: () => _startWorkout(workout),
-                            );
-                          },
-                          childCount: workouts.length,
-                        ),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: BldrSpacing.gapCard,
-                          crossAxisSpacing: BldrSpacing.gapCard,
-                          childAspectRatio: .60,
-                        ),
-                      ),
-                    ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 36)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const LibraryScreen()),
     );
   }
 
