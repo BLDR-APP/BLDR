@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get_it/get_it.dart';
 import 'package:bldr_fitness/features/nutrition/data/repositories/daily_flags_repository_impl.dart';
@@ -140,6 +141,14 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       () => SupabaseAuthDatasource(SupabaseService.instance.client));
   getIt.registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(getIt<SupabaseAuthDatasource>()));
+  // BLDR Redacted Loading System v1.0 — cache SWR por usuário; limpa no
+  // logout e na troca de conta.
+  getIt.registerLazySingleton<SwrCache>(() {
+    final auth = getIt<AuthRepository>();
+    return SwrCache()
+      ..bindAuth(auth.authStateChanges.map((u) => u?.id),
+          initialUserId: auth.currentUser?.id);
+  });
   getIt.registerFactory(() => GetCurrentUser(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignIn(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignUp(getIt<AuthRepository>()));

@@ -339,6 +339,11 @@ abstract final class BldrColorsV2 {
   // Navbar
   static const navIcon = Color(0xFF939393);
 
+  // BLDR Redacted Loading v1.0 — ossos neutros (dourado fica reservado a
+  // ação/seleção/marca).
+  static const redactedBone = Color(0xFF1C1C1C);
+  static const redactedHighlight = Color(0xFF2A2A2A);
+
   // NavBar v3 — Liquid Glass (Figma 101:236). Fallback Flutter do vidro.
   static const navGlassTint = Color(0x99101010); // #101010 60%
   static const navGlassSheen = Color(0x0AFFFFFF); // branco 4%

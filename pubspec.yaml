@@ -116,6 +116,7 @@ dependencies:
   # OAuth via ASWebAuthenticationSession — funciona em simulador e device real
   flutter_web_auth_2: ^4.0.0
   ios_liquid_glass: ^0.10.0
+  skeletonizer: ^3.0.0
 
 
 dev_dependencies:
