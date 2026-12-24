@@ -7416,4 +7416,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_load_error => 'Couldn\'t load the data. Please try again.';
+
+  @override
+  String get wlib_title => 'WORKOUT LIBRARY';
+
+  @override
+  String get wlib_subtitle => 'Find your next workout';
+
+  @override
+  String wlib_count_available(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plans available',
+      one: '1 plan available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_count_filtered(int visible, int total) {
+    return '$visible of $total plans';
+  }
+
+  @override
+  String get wlib_section_classic => 'Classics';
+
+  @override
+  String get wlib_section_goat => 'GOAT';
+
+  @override
+  String get wlib_section_home => 'At home';
+
+  @override
+  String get wlib_tap_hint => 'Tap a card for details';
+
+  @override
+  String get wlib_goal_hypertrophy => 'Hypertrophy';
+
+  @override
+  String get wlib_goal_strength => 'Strength';
+
+  @override
+  String get wlib_goal_conditioning => 'Conditioning';
+
+  @override
+  String get wlib_level_beginner => 'Beginner';
+
+  @override
+  String get wlib_level_intermediate => 'Intermediate';
+
+  @override
+  String get wlib_level_advanced => 'Advanced';
+
+  @override
+  String wlib_days_per_week(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days a week',
+      one: '1 day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_cycle_days(int count) {
+    return '$count-day cycle';
+  }
+
+  @override
+  String wlib_split(String label) {
+    return 'Split $label';
+  }
+
+  @override
+  String wlib_minutes(int minutes) {
+    return '~${minutes}min';
+  }
+
+  @override
+  String get wlib_filter_button => 'Filter plans';
+
+  @override
+  String get wlib_filter_active => 'Filters active';
+
+  @override
+  String get wlib_back => 'Back';
+
+  @override
+  String get wlib_empty_title => 'Coming soon';
+
+  @override
+  String get wlib_empty_body => 'BLDR Library plans are being prepared.';
+
+  @override
+  String get wlib_error_title => 'Couldn\'t load the Library';
+
+  @override
+  String get wlib_error_body => 'Check your connection and try again.';
+
+  @override
+  String get wlib_retry => 'Try again';
+
+  @override
+  String get wlib_no_results_title => 'No plans match these filters';
+
+  @override
+  String get wlib_clear_filters => 'Clear filters';
+
+  @override
+  String get wlib_dev_badge => 'DEV';
+
+  @override
+  String get wlib_card_open_hint => 'Open details';
 }

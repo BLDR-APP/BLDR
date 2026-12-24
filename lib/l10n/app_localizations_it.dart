@@ -7440,4 +7440,119 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get common_load_error => 'Impossibile caricare i dati. Riprova.';
+
+  @override
+  String get wlib_title => 'LIBRERIA ALLENAMENTI';
+
+  @override
+  String get wlib_subtitle => 'Trova il tuo prossimo allenamento';
+
+  @override
+  String wlib_count_available(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schede disponibili',
+      one: '1 scheda disponibile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_count_filtered(int visible, int total) {
+    return '$visible di $total schede';
+  }
+
+  @override
+  String get wlib_section_classic => 'Classici';
+
+  @override
+  String get wlib_section_goat => 'GOAT';
+
+  @override
+  String get wlib_section_home => 'A casa';
+
+  @override
+  String get wlib_tap_hint => 'Tocca una scheda per i dettagli';
+
+  @override
+  String get wlib_goal_hypertrophy => 'Ipertrofia';
+
+  @override
+  String get wlib_goal_strength => 'Forza';
+
+  @override
+  String get wlib_goal_conditioning => 'Condizionamento';
+
+  @override
+  String get wlib_level_beginner => 'Principiante';
+
+  @override
+  String get wlib_level_intermediate => 'Intermedio';
+
+  @override
+  String get wlib_level_advanced => 'Avanzato';
+
+  @override
+  String wlib_days_per_week(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni a settimana',
+      one: '1 giorno a settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_cycle_days(int count) {
+    return 'Ciclo di $count giorni';
+  }
+
+  @override
+  String wlib_split(String label) {
+    return 'Divisione $label';
+  }
+
+  @override
+  String wlib_minutes(int minutes) {
+    return '~${minutes}min';
+  }
+
+  @override
+  String get wlib_filter_button => 'Filtra schede';
+
+  @override
+  String get wlib_filter_active => 'Filtri attivi';
+
+  @override
+  String get wlib_back => 'Indietro';
+
+  @override
+  String get wlib_empty_title => 'In arrivo';
+
+  @override
+  String get wlib_empty_body =>
+      'Le schede della Libreria BLDR sono in preparazione.';
+
+  @override
+  String get wlib_error_title => 'Impossibile caricare la Libreria';
+
+  @override
+  String get wlib_error_body => 'Controlla la connessione e riprova.';
+
+  @override
+  String get wlib_retry => 'Riprova';
+
+  @override
+  String get wlib_no_results_title => 'Nessuna scheda con questi filtri';
+
+  @override
+  String get wlib_clear_filters => 'Cancella filtri';
+
+  @override
+  String get wlib_dev_badge => 'DEV';
+
+  @override
+  String get wlib_card_open_hint => 'Apri dettagli';
 }

@@ -13366,6 +13366,186 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível carregar os dados. Tente novamente.'**
   String get common_load_error;
+
+  /// No description provided for @wlib_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'BIBLIOTECA DE TREINOS'**
+  String get wlib_title;
+
+  /// No description provided for @wlib_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontre seu próximo treino'**
+  String get wlib_subtitle;
+
+  /// No description provided for @wlib_count_available.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 ficha disponível} other{{count} fichas disponíveis}}'**
+  String wlib_count_available(int count);
+
+  /// No description provided for @wlib_count_filtered.
+  ///
+  /// In pt, this message translates to:
+  /// **'{visible} de {total} fichas'**
+  String wlib_count_filtered(int visible, int total);
+
+  /// No description provided for @wlib_section_classic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clássicos'**
+  String get wlib_section_classic;
+
+  /// No description provided for @wlib_section_goat.
+  ///
+  /// In pt, this message translates to:
+  /// **'GOAT'**
+  String get wlib_section_goat;
+
+  /// No description provided for @wlib_section_home.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em casa'**
+  String get wlib_section_home;
+
+  /// No description provided for @wlib_tap_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clique no card para ver detalhes'**
+  String get wlib_tap_hint;
+
+  /// No description provided for @wlib_goal_hypertrophy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hipertrofia'**
+  String get wlib_goal_hypertrophy;
+
+  /// No description provided for @wlib_goal_strength.
+  ///
+  /// In pt, this message translates to:
+  /// **'Força'**
+  String get wlib_goal_strength;
+
+  /// No description provided for @wlib_goal_conditioning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condicionamento'**
+  String get wlib_goal_conditioning;
+
+  /// No description provided for @wlib_level_beginner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciante'**
+  String get wlib_level_beginner;
+
+  /// No description provided for @wlib_level_intermediate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intermediário'**
+  String get wlib_level_intermediate;
+
+  /// No description provided for @wlib_level_advanced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançado'**
+  String get wlib_level_advanced;
+
+  /// No description provided for @wlib_days_per_week.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 dia na semana} other{{count} dias na semana}}'**
+  String wlib_days_per_week(int count);
+
+  /// No description provided for @wlib_cycle_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciclo de {count} dias'**
+  String wlib_cycle_days(int count);
+
+  /// No description provided for @wlib_split.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisão {label}'**
+  String wlib_split(String label);
+
+  /// No description provided for @wlib_minutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'~{minutes}min'**
+  String wlib_minutes(int minutes);
+
+  /// No description provided for @wlib_filter_button.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar fichas'**
+  String get wlib_filter_button;
+
+  /// No description provided for @wlib_filter_active.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtros ativos'**
+  String get wlib_filter_active;
+
+  /// No description provided for @wlib_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get wlib_back;
+
+  /// No description provided for @wlib_empty_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get wlib_empty_title;
+
+  /// No description provided for @wlib_empty_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fichas da Biblioteca BLDR estão sendo preparadas.'**
+  String get wlib_empty_body;
+
+  /// No description provided for @wlib_error_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a Biblioteca'**
+  String get wlib_error_title;
+
+  /// No description provided for @wlib_error_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique sua conexão e tente novamente.'**
+  String get wlib_error_body;
+
+  /// No description provided for @wlib_retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get wlib_retry;
+
+  /// No description provided for @wlib_no_results_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma ficha com esses filtros'**
+  String get wlib_no_results_title;
+
+  /// No description provided for @wlib_clear_filters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar filtros'**
+  String get wlib_clear_filters;
+
+  /// No description provided for @wlib_dev_badge.
+  ///
+  /// In pt, this message translates to:
+  /// **'DEV'**
+  String get wlib_dev_badge;
+
+  /// No description provided for @wlib_card_open_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir detalhes'**
+  String get wlib_card_open_hint;
 }
 
 class _AppLocalizationsDelegate

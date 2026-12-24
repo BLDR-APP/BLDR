@@ -7460,4 +7460,119 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get common_load_error =>
       'Não foi possível carregar os dados. Tente novamente.';
+
+  @override
+  String get wlib_title => 'BIBLIOTECA DE TREINOS';
+
+  @override
+  String get wlib_subtitle => 'Encontre seu próximo treino';
+
+  @override
+  String wlib_count_available(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichas disponíveis',
+      one: '1 ficha disponível',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_count_filtered(int visible, int total) {
+    return '$visible de $total fichas';
+  }
+
+  @override
+  String get wlib_section_classic => 'Clássicos';
+
+  @override
+  String get wlib_section_goat => 'GOAT';
+
+  @override
+  String get wlib_section_home => 'Em casa';
+
+  @override
+  String get wlib_tap_hint => 'Clique no card para ver detalhes';
+
+  @override
+  String get wlib_goal_hypertrophy => 'Hipertrofia';
+
+  @override
+  String get wlib_goal_strength => 'Força';
+
+  @override
+  String get wlib_goal_conditioning => 'Condicionamento';
+
+  @override
+  String get wlib_level_beginner => 'Iniciante';
+
+  @override
+  String get wlib_level_intermediate => 'Intermediário';
+
+  @override
+  String get wlib_level_advanced => 'Avançado';
+
+  @override
+  String wlib_days_per_week(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias na semana',
+      one: '1 dia na semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wlib_cycle_days(int count) {
+    return 'Ciclo de $count dias';
+  }
+
+  @override
+  String wlib_split(String label) {
+    return 'Divisão $label';
+  }
+
+  @override
+  String wlib_minutes(int minutes) {
+    return '~${minutes}min';
+  }
+
+  @override
+  String get wlib_filter_button => 'Filtrar fichas';
+
+  @override
+  String get wlib_filter_active => 'Filtros ativos';
+
+  @override
+  String get wlib_back => 'Voltar';
+
+  @override
+  String get wlib_empty_title => 'Em breve';
+
+  @override
+  String get wlib_empty_body =>
+      'As fichas da Biblioteca BLDR estão sendo preparadas.';
+
+  @override
+  String get wlib_error_title => 'Não foi possível carregar a Biblioteca';
+
+  @override
+  String get wlib_error_body => 'Verifique sua conexão e tente novamente.';
+
+  @override
+  String get wlib_retry => 'Tentar novamente';
+
+  @override
+  String get wlib_no_results_title => 'Nenhuma ficha com esses filtros';
+
+  @override
+  String get wlib_clear_filters => 'Limpar filtros';
+
+  @override
+  String get wlib_dev_badge => 'DEV';
+
+  @override
+  String get wlib_card_open_hint => 'Abrir detalhes';
 }
