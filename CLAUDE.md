@@ -102,6 +102,27 @@ ser um widget genérico que recebe o card ativo, para o Garmin encaixar depois.
 Fora do escopo: Garmin (`57:383`, integração não existe) e os frames ocultos
 `2:5` e `19:297`.
 
+## Carregamento (Redacted Loading v1.0) — obrigatório
+
+Toda tela/feature nova que carrega dados de leitura segue
+**[docs/redesign/REDACTED_LOADING_V1.md](docs/redesign/REDACTED_LOADING_V1.md)
+§0**:
+
+- Seções com `BldrRedacted` (`lib/design_system/redacted/`) usando o widget
+  real + placeholder constante e inerte. **Sem spinner de tela inteira**
+  para leitura.
+- Estado via `SwrStateMixin` + `SwrCache` (`lib/core/async/`): chave
+  `'<feature>/<seção>'`, `SwrTtl` adequado, `markStalePrefix`/`invalidate`
+  após escritas, erro com dado em tela → toast.
+- Estados operacionais (treino ativo, assinatura, paywall, HAVOK,
+  rastreamento) nunca decididos pelo cache: snapshot `realtime` e sempre
+  revalidar. Ações explícitas (salvar, upload, pagamento) mantêm indicador
+  próprio.
+- Tokens fixos: `BldrColorsV2.redactedBone`/`redactedHighlight`, shimmer
+  1.600 ms. Não alterar sem aprovação.
+- Scroll principal de aba com `PageStorageKey`. Teste de revisita sem
+  skeleton e placeholder inerte em `test/`.
+
 ## Regras inegociáveis
 
 1. **Telas nunca acessam dados diretamente.** Proibido `Supabase.instance`,

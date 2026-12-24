@@ -1,8 +1,45 @@
-# BLDR Redacted Loading System v1.0 — Diagnóstico e plano
+# BLDR Redacted Loading System v1.0
 
-> Status: **aprovado** (2026-12-24) — R1, R2, R3 aprovados. Fases
-> autorizadas: **F0** e **F1** (Home + Nutrição). Expansão (F2+) só após
-> validação em aparelho.
+> Status: **definitivo** (2026-12-24). F0–F5 concluídas; F0/F1 validadas
+> em aparelho (11 critérios de QA). Tokens aprovados em definitivo:
+> osso `#1C1C1C`, brilho `#2A2A2A`, shimmer 1.600 ms. **Padrão obrigatório
+> para telas e features novas** (ver §0 e `CLAUDE.md`).
+
+## 0. Guia de uso (obrigatório para código novo)
+
+**Quando usar redacted**: conteúdo de leitura cuja forma é conhecida e que
+chega da rede/banco (cards, listas, números, perfis).
+
+**Quando NÃO usar** (mantém indicador próprio): ação explícita do usuário
+(salvar, enviar, gerar, upload, pagamento), estado operacional/tempo real
+(Active Workout, timers, rastreamento esportivo, HAVOK pensando/streaming),
+gates de decisão (paywall, autenticação), paginação ("carregar mais") e
+botões com progresso.
+
+**Receita** (seção de tela):
+1. `State` com `SwrStateMixin`; flag `_loading` por **seção** (nunca tela
+   inteira).
+2. Carregar com `swrLoad` (use case que devolve `Result<T>`) ou
+   `swrLoadValue` (loader legado), chave `'<feature>/<seção>[/<param>]'` e
+   `SwrTtl` adequado: `realtime` 30 s · `short` 2 min · `medium` 10 min ·
+   `long` 1 h.
+3. Envolver a seção em `BldrRedacted(loading: _loading, child: …)` usando o
+   **próprio widget real** com placeholder constante de forma (nunca exibido
+   como dado; nunca dispara requisição, analytics ou navegação).
+4. Escrita → `swrCache.markStalePrefix('<feature>/')` (ou `invalidate`) e
+   revalidar; refresh → `markStalePrefix` + remontar/forçar.
+5. Erro sem dado → estado de erro da tela; erro com dado em tela → toast
+   (`context.toast.error`), conteúdo mantido.
+6. Estado operacional (treino de hoje/ativo, assinatura, paywall): snapshot
+   com TTL `realtime` e **sempre revalidar**; nunca decidir pelo cache.
+7. Scroll principal de aba com `PageStorageKey('tab_<nome>_scroll')`.
+8. Teste: revisita sem skeleton/sem fetch, placeholder inerte e mesmo
+   tamanho redacted × dado (modelos em `test/core/async/` e
+   `test/features/nutrition/nutrition_redacted_test.dart`).
+
+Não fazer: spinner de tela inteira para leitura, ouro nos ossos, cache
+persistente em disco (fora da v1.0), chave sem prefixo de feature, chamar
+`Supabase`/services direto em widget novo (regra 1 do projeto).
 
 ## 1. Diagnóstico do carregamento atual
 
@@ -128,7 +165,7 @@ renders; um commit por fase, sem push.
 | R1 | ✅ Híbrida com `skeletonizer ^3.0.0`. |
 | R2 | ✅ Cache só em memória na v1.0. |
 | R3 | ✅ Ossos neutros, shimmer 1600 ms. |
-| R4 | ⏳ Preservar scroll das abas com `PageStorageKey` (proposto, fora da F1). |
+| R4 | ✅ Scroll das abas preservado com `PageStorageKey` (concluído na F2). |
 
 ## 8. Execução
 
@@ -278,3 +315,31 @@ offset quando a aba é descartada e o restaura ao voltar. Teste:
   GIFs e salvamento são operacionais/tempo real. Nenhuma alteração; o único
   vínculo é indireto (Home/Treinos sempre revalidam o treino de hoje).
 - Validação: analyze 889 (sem novos); testes 608 ✅.
+
+### F5 — Documentação definitiva
+- §0 (guia obrigatório) adicionado; status definitivo; R4 ✅.
+- `CLAUDE.md`: nova seção "Carregamento (Redacted Loading v1.0)" tornando o
+  padrão obrigatório para features novas.
+
+## 9. Cobertura final por módulo
+| Módulo | Redacted | Cache SWR | Observação |
+|---|---|---|---|
+| Home | ✅ seções | ✅ `home/*` | WHOOP só snapshot (guidelines) |
+| Nutrição | ✅ 4 seções | ✅ `nutrition/*` | escritas marcam vencido |
+| Treinos (hub) | ✅ 1ª carga | ✅ snapshot realtime | sempre revalida |
+| Esportes | ✅ | ✅ `sports/profile` | trackers intactos |
+| Progresso | ✅ visão geral, treinos, conquistas | ✅ `progress/*` | metas/medidas/fotos: v1.1 |
+| Comunidade | ✅ feed | ✅ 1ª página | realtime intacto |
+| Perfil | — (spinner a frio) | ✅ snapshot realtime | assinatura sempre revalida |
+| Club (treinos) | — (já por seção) | ✅ `club/*` | pausados/semana sem cache |
+| Portal Profissional | — | ✅ só se ativo | paywall nunca via cache |
+| HAVOK | ❌ por decisão | — | operacional |
+| Active Workout | ❌ por decisão | — | operacional |
+
+## 10. Limitações e próximos passos (v1.1)
+- Cache só em memória: abertura a frio mostra redacted (R2).
+- Widgets legados da Home/Progresso ainda chamam services no `initState`
+  (dívida anterior) → sem teste de widget; validados em aparelho.
+- Candidatos: metas/medidas/nutrição analítica em Progresso, Perfil com
+  placeholder a frio, telas do Club de desafios/programas, persistência
+  opcional (R2 v2).
