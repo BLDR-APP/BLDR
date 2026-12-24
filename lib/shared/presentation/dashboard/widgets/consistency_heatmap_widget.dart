@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/services/auth_service.dart';
@@ -21,7 +24,7 @@ class ConsistencyHeatmapWidget extends StatefulWidget {
   State<ConsistencyHeatmapWidget> createState() => _ConsistencyHeatmapWidgetState();
 }
 
-class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> {
+class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> with SwrStateMixin {
   Map<DateTime, int> _dayCount = {};
   Map<DateTime, int> _dayDurationMinutes = {}; // F4: duração por dia
   int _totalSecondsLast7Days = 0;
@@ -33,12 +36,30 @@ class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> {
     _load();
   }
 
-  Future<void> _load() async {
+  void _load() {
     if (!AuthService.instance.isAuthenticated) {
-      if (mounted) setState(() => _isLoading = false);
+      _isLoading = false;
       return;
     }
-    try {
+    swrLoadValue<(Map<DateTime, int>, Map<DateTime, int>, int)>(
+      section: 'week',
+      key: 'home/heatmap',
+      ttl: SwrTtl.medium,
+      compute: _compute,
+      onData: (v) {
+        _dayCount = v.$1;
+        _dayDurationMinutes = v.$2;
+        _totalSecondsLast7Days = v.$3;
+        _isLoading = false;
+      },
+      onError: (_, hadData) {
+        if (!hadData && mounted) setState(() => _isLoading = false);
+      },
+    );
+  }
+
+  Future<(Map<DateTime, int>, Map<DateTime, int>, int)> _compute() async {
+    {
       // Histórico consolidado (pessoal + clube) — antes só via GetWorkoutHistory,
       // o heatmap ficava incompleto para quem treina pelo Club.
       final workoutsResult = await getIt<GetConsolidatedWorkoutHistory>()(
@@ -67,16 +88,7 @@ class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> {
           durMinutes[day] = (durMinutes[day] ?? 0) + (sec ~/ 60);
         }
       }
-      if (mounted) {
-        setState(() {
-          _dayCount = counts;
-          _dayDurationMinutes = durMinutes;
-          _totalSecondsLast7Days = totalSeconds;
-          _isLoading = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+      return (counts, durMinutes, totalSeconds);
     }
   }
 
@@ -106,7 +118,10 @@ class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> {
   /// Tile "7 dias" v2 (Figma): barras de 13 px (máx. 36), dourado nos dias
   /// com treino e #383838 nos demais; letra do dia e total de treinos.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: _isLoading, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Corrigido: antes somava MINUTOS e exibia como "N treinos".
     final workoutsInWindow =
@@ -134,7 +149,7 @@ class _ConsistencyHeatmapWidgetState extends State<ConsistencyHeatmapWidget> {
             ),
           ),
           Text(
-            _isLoading ? '—' : l10n.dashboard_workouts_count(workoutsInWindow),
+            l10n.dashboard_workouts_count(_isLoading ? 3 : workoutsInWindow),
             style: BldrTextV2.tileLabel,
           ),
         ],

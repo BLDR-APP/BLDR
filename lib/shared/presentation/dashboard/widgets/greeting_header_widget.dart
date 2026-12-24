@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/models/user_profile.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
-import 'package:bldr_fitness/services/user_service.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/home_profile_loader.dart';
 
 class GreetingHeaderWidget extends StatefulWidget {
   const GreetingHeaderWidget({Key? key}) : super(key: key);
@@ -14,7 +17,7 @@ class GreetingHeaderWidget extends StatefulWidget {
   State<GreetingHeaderWidget> createState() => _GreetingHeaderWidgetState();
 }
 
-class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
+class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> with SwrStateMixin {
   UserProfile? userProfile;
   bool isLoading = true;
   bool hasError = false;
@@ -25,24 +28,33 @@ class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
     _loadUserProfile();
   }
 
-  Future<void> _loadUserProfile() async {
-    try {
-      if (!getIt<AuthRepository>().isAuthenticated) {
-        if (mounted) setState(() { isLoading = false; hasError = false; });
-        return;
-      }
-      final profile = await UserService.instance.getCurrentUserProfile();
-      if (mounted) {
-        setState(() {
-          userProfile = profile;
-          isLoading = false;
-          hasError = false;
-        });
-      }
-    } catch (error) {
-      debugPrint('Error loading user profile: $error');
-      if (mounted) setState(() { isLoading = false; hasError = true; });
+  void _loadUserProfile() {
+    if (!getIt<AuthRepository>().isAuthenticated) {
+      isLoading = false;
+      hasError = false;
+      return;
     }
+    // Mesma chave do dashboard: uma única busca de perfil (deduplicada).
+    swrLoadValue<UserProfile>(
+      section: 'profile',
+      key: homeProfileKey,
+      ttl: SwrTtl.medium,
+      compute: fetchHomeProfile,
+      onData: (profile) {
+        userProfile = profile;
+        isLoading = false;
+        hasError = false;
+      },
+      onError: (f, hadData) {
+        debugPrint('Error loading user profile: ${f.message}');
+        if (!hadData && mounted) {
+          setState(() {
+            isLoading = false;
+            hasError = true;
+          });
+        }
+      },
+    );
   }
 
   String _getGreeting(AppLocalizations l10n) {
@@ -66,7 +78,7 @@ class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
   }
 
   String _getDisplayName(AppLocalizations l10n) {
-    if (isLoading) return l10n.common_loading;
+    if (isLoading) return BoneMock.fullName;
     if (!getIt<AuthRepository>().isAuthenticated) return l10n.dashboard_guest_user;
     if (hasError || userProfile == null) {
       return getIt<AuthRepository>().currentUser?.email?.split('@')[0] ?? 'User';
@@ -77,7 +89,7 @@ class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
   }
 
   String _getInitials() {
-    if (isLoading) return '...';
+    if (isLoading) return 'B';
     if (!getIt<AuthRepository>().isAuthenticated) return 'G';
     if (hasError || userProfile == null) {
       return getIt<AuthRepository>().currentUser?.email?[0].toUpperCase() ?? 'U';
@@ -91,7 +103,10 @@ class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
   /// usuário 31/700 (o "BLDR" do mockup simula o `fullName`) e avatar de 36.
   /// O ícone do HAVOK saiu daqui e foi para a navbar v2 (decisão 3).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: isLoading, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final authenticated = getIt<AuthRepository>().isAuthenticated;
     final avatarUrl = userProfile?.avatarUrl;
@@ -108,7 +123,9 @@ class _GreetingHeaderWidgetState extends State<GreetingHeaderWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Dinâmico: hora do dispositivo.
-                Text(_getGreeting(l10n), style: BldrTextV2.greeting),
+                Skeleton.keep(
+                  child: Text(_getGreeting(l10n), style: BldrTextV2.greeting),
+                ),
                 const SizedBox(height: 7),
                 Text(
                   _getDisplayName(l10n),

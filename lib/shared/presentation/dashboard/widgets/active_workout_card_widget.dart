@@ -3,11 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/workouts/domain/usecases/week_plan_usecases.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/week_override.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/core/app_export.dart';
-import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -73,10 +74,43 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
 
   WorkoutSession? _completedToday; // não nulo → exibe card "concluído"
 
+  static const _snapshotKey = 'home/today_workout';
+
   @override
   void initState() {
     super.initState();
+    // Redacted Loading v1.0: mostra o último estado conhecido na hora e
+    // SEMPRE revalida (estado operacional — treino em andamento/concluído).
+    final snap = getIt<SwrCache>().peek<_TodayCardSnapshot>(_snapshotKey);
+    if (snap != null) {
+      activeWorkout = snap.activeWorkout;
+      pausedSummaries = snap.pausedSummaries;
+      _todayTemplate = snap.todayTemplate;
+      _rawPaused = snap.rawPaused;
+      _todayIsRest = snap.todayIsRest;
+      _completedToday = snap.completedToday;
+      _todayDetails = snap.todayDetails;
+      _inProgressDetails = snap.inProgressDetails;
+      isLoading = false;
+    }
     _loadActiveWorkout();
+  }
+
+  void _saveSnapshot() {
+    getIt<SwrCache>().put(
+      _snapshotKey,
+      _TodayCardSnapshot(
+        activeWorkout: activeWorkout,
+        pausedSummaries: pausedSummaries,
+        todayTemplate: _todayTemplate,
+        rawPaused: _rawPaused,
+        todayIsRest: _todayIsRest,
+        completedToday: _completedToday,
+        todayDetails: _todayDetails,
+        inProgressDetails: _inProgressDetails,
+      ),
+      ttl: SwrTtl.realtime,
+    );
   }
 
   Future<void> _loadActiveWorkout() async {
@@ -196,6 +230,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
           isLoading = false;
           hasError = false;
         });
+        _saveSnapshot();
         _loadTodayDetails(todayTemplate);
         _loadInProgressDetails();
       }
@@ -224,6 +259,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
         : await getIt<uc.GetTemplateWithExercises>()(id);
     if (!mounted || _todayTemplate?['id'] != id) return;
     setState(() => _todayDetails = result.valueOrNull);
+    _saveSnapshot();
   }
 
   /// Treino não concluído mostrado no card v2: o ativo, senão o pausado
@@ -261,6 +297,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
         : await getIt<uc.GetWorkoutDetails>()(u.id);
     if (!mounted || _unfinished?.id != u.id) return;
     setState(() => _inProgressDetails = result.valueOrNull);
+    _saveSnapshot();
   }
 
   Future<void> _openWeeklyPlan() async {
@@ -362,7 +399,10 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: isLoading, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     if (isLoading) {
       return _buildLoadingCard();
     }
@@ -529,30 +569,18 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
     );
   }
 
-  /// D4 — placeholder do hero enquanto carrega. Mesma família visual do card
-  /// final (BldrHeroCard), altura equivalente — nunca uma tela vazia.
+  /// Redacted Loading v1.0 — mesmo card v2 do estado "planejado", com
+  /// textos fictícios de forma e CTA inerte (sem onPressed).
   Widget _buildLoadingCard() {
-    return Padding(
-      padding: BldrSpacing.pageInsets,
-      child: BldrHeroCard(
-        cornerGlow: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context).dashboard_workout_today_title,
-                style: BldrText.label),
-            const SizedBox(height: 6),
-            Text(AppLocalizations.of(context).common_loading,
-                style: BldrText.kpiMd),
-            const SizedBox(height: BldrSpacing.padCard),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                  color: BldrColors.goldBright, strokeWidth: 2),
-            ),
-          ],
-        ),
+    final l10n = AppLocalizations.of(context);
+    return _v2Card(
+      label: l10n.dashboard_v2_workout_today_label,
+      title: 'PUSH A',
+      detail: 'Peito · Ombros · Tríceps',
+      meta: '6 exercícios    ·    ~58 min',
+      cta: BldrOutlineCta(
+        label: l10n.dashboard_v2_start_workout_cta,
+        onPressed: null,
       ),
     );
   }
@@ -789,4 +817,28 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
     final result = await getIt<uc.DeletePausedWorkout>()(workoutId, source);
     if (result.isFailure && mounted) _loadActiveWorkout();
   }
+}
+
+
+/// Último estado conhecido do card (cache SWR em memória, TTL realtime).
+class _TodayCardSnapshot {
+  const _TodayCardSnapshot({
+    required this.activeWorkout,
+    required this.pausedSummaries,
+    required this.todayTemplate,
+    required this.rawPaused,
+    required this.todayIsRest,
+    required this.completedToday,
+    required this.todayDetails,
+    required this.inProgressDetails,
+  });
+
+  final Map<String, dynamic>? activeWorkout;
+  final List<Map<String, dynamic>> pausedSummaries;
+  final Map<String, dynamic>? todayTemplate;
+  final List<PausedWorkoutSummary> rawPaused;
+  final bool todayIsRest;
+  final WorkoutSession? completedToday;
+  final WorkoutTemplate? todayDetails;
+  final WorkoutSession? inProgressDetails;
 }

@@ -7406,4 +7406,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_expand_hint => 'Double tap to expand navigation';
+
+  @override
+  String get home_load_error => 'Couldn\'t load Home. Pull to refresh.';
+
+  @override
+  String get nutri2_refresh_error =>
+      'Couldn\'t refresh. Showing the latest data.';
 }

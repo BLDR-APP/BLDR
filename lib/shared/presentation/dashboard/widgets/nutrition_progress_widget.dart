@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/services/auth_service.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -31,7 +34,7 @@ class NutritionProgressWidget extends StatefulWidget {
       _NutritionProgressWidgetState();
 }
 
-class _NutritionProgressWidgetState extends State<NutritionProgressWidget> {
+class _NutritionProgressWidgetState extends State<NutritionProgressWidget> with SwrStateMixin {
   Map<String, dynamic>? nutritionData;
   NutritionGoals _goals = NutritionGoals.defaults;
   // Linha "kcal gastas" saiu da Home v2 (decisão 4); a consulta ao
@@ -47,64 +50,64 @@ class _NutritionProgressWidgetState extends State<NutritionProgressWidget> {
     _loadNutritionData();
   }
 
-  Future<void> _loadNutritionData() async {
-    try {
-      if (!AuthService.instance.isAuthenticated) {
-        if (mounted) {
+  void _loadNutritionData() {
+    if (!AuthService.instance.isAuthenticated) {
+      isLoading = false;
+      return;
+    }
+    final now = DateTime.now();
+    final day = '${now.year}-${now.month}-${now.day}';
+    // As duas tiles (calorias e macros) usam a mesma chave: uma única
+    // requisição, deduplicada pelo SwrCache.
+    swrLoadValue<(Map<String, dynamic>, NutritionGoals)>(
+      section: 'nutrition',
+      key: 'home/nutrition/$day',
+      ttl: SwrTtl.short,
+      compute: _fetchNutrition,
+      onData: (v) {
+        nutritionData = v.$1;
+        _goals = v.$2;
+        isLoading = false;
+        hasError = false;
+      },
+      onError: (f, hadData) {
+        debugPrint('Erro ao carregar dados de nutrição: ${f.message}');
+        if (!hadData && mounted) {
           setState(() {
             isLoading = false;
-            hasError = false;
+            hasError = true;
           });
         }
-        return;
-      }
-
-      final userId = AuthService.instance.currentUser?.id;
-
-      // 1. AUTENTICAÇÃO NO FIREBASE (Custom Token)
-      if (userId != null) {
-        // Obtém o token (se não estiver em cache) e faz login no Firebase Auth.
-        final token = await FirebaseAuthService().getFirebaseCustomToken();
-        if (token != null) {
-          await FirebaseAuthService().signInWithCustomToken(token);
-        }
-      }
-
-      // 2. BUSCA DE DADOS (USANDO O USE CASE)
-      final result = await getIt<GetDailySummary>()(DateTime.now());
-      final data = result.fold(
-        onSuccess: summaryToLegacyMap,
-        onFailure: (failure) => throw Exception(failure.message),
-      );
-
-      // 3. BUSCA DE METAS (mesma fonte usada pela tela de Nutrição)
-      NutritionGoals goals = NutritionGoals.defaults;
-      if (userId != null) {
-        final goalsResult = await getIt<GetNutritionGoals>()(userId);
-        goals = goalsResult.valueOrNull ?? NutritionGoals.defaults;
-      }
-
-      if (mounted) {
-        setState(() {
-          nutritionData = data;
-          _goals = goals;
-          isLoading = false;
-          hasError = false;
-        });
-      }
-      // Calorias gastas do dia via HealthKit (fire-and-forget — falha silenciosa)
-      final burned = await getIt<HealthKitService>().fetchTodayCaloriesBurned();
+      },
+    );
+    // Calorias gastas via HealthKit (fire-and-forget — falha silenciosa).
+    getIt<HealthKitService>().fetchTodayCaloriesBurned().then((burned) {
       if (mounted && burned > 0) setState(() => _caloriesBurned = burned);
-    } catch (error) {
-      // Captura erros de permissão ou falhas na Edge Function
-      debugPrint('Erro ao carregar dados de nutrição: $error');
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-          hasError = true;
-        });
+    }).catchError((_) {});
+  }
+
+  Future<(Map<String, dynamic>, NutritionGoals)> _fetchNutrition() async {
+    final userId = AuthService.instance.currentUser?.id;
+    // 1. Sessão Firebase (custom token).
+    if (userId != null) {
+      final token = await FirebaseAuthService().getFirebaseCustomToken();
+      if (token != null) {
+        await FirebaseAuthService().signInWithCustomToken(token);
       }
     }
+    // 2. Resumo do dia.
+    final result = await getIt<GetDailySummary>()(DateTime.now());
+    final data = result.fold(
+      onSuccess: summaryToLegacyMap,
+      onFailure: (failure) => throw Exception(failure.message),
+    );
+    // 3. Metas (mesma fonte da tela de Nutrição).
+    NutritionGoals goals = NutritionGoals.defaults;
+    if (userId != null) {
+      final goalsResult = await getIt<GetNutritionGoals>()(userId);
+      goals = goalsResult.valueOrNull ?? NutritionGoals.defaults;
+    }
+    return (data, goals);
   }
 
   num get _calories => nutritionData?['total_calories'] ?? 0;
@@ -113,7 +116,10 @@ class _NutritionProgressWidgetState extends State<NutritionProgressWidget> {
   num get _fat => nutritionData?['total_fat'] ?? 0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: isLoading, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     return widget.variant == NutritionTile.calories
         ? _buildCaloriesTile()
         : _buildMacrosTile();
@@ -129,9 +135,8 @@ class _NutritionProgressWidgetState extends State<NutritionProgressWidget> {
 
     return BldrTileV2(
       label: l10n.dashboard_calories_label,
-      value: isLoading
-          ? '—'
-          : '${HomeV2Format.thousands(_calories, locale)} kcal',
+      value:
+          '${HomeV2Format.thousands(isLoading ? 1250 : _calories, locale)} kcal',
       caption: l10n.dashboard_v2_calories_of_target(
           HomeV2Format.thousands(target, locale)),
       progress: isLoading ? 0 : progress,
@@ -178,7 +183,7 @@ class _NutritionProgressWidgetState extends State<NutritionProgressWidget> {
           SizedBox(
             width: 59,
             child: Text(
-              isLoading ? '—' : '${value.round()}/$target',
+              isLoading ? '120/$target' : '${value.round()}/$target',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: BldrTextV2.macroValue,

@@ -3120,5 +3120,7 @@
   "nutri2_ml_note": "1 ml ≈ 1 g (approximate)",
   "nutri2_unit_weight_g": "WEIGHT OF 1 UNIT (g)",
   "nav_minimized_semantics": "Navigation, current tab: {tab}",
-  "nav_expand_hint": "Double tap to expand navigation"
+  "nav_expand_hint": "Double tap to expand navigation",
+  "home_load_error": "Couldn't load Home. Pull to refresh.",
+  "nutri2_refresh_error": "Couldn't refresh. Showing the latest data."
 }

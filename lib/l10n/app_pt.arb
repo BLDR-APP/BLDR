@@ -3253,5 +3253,7 @@
   "nutri2_unit_weight_g": "PESO DE 1 UNIDADE (g)",
   "nav_minimized_semantics": "Navegação, aba atual: {tab}",
   "@nav_minimized_semantics": {"placeholders": {"tab": {"type": "String"}}},
-  "nav_expand_hint": "Toque duas vezes para expandir a navegação"
+  "nav_expand_hint": "Toque duas vezes para expandir a navegação",
+  "home_load_error": "Não foi possível carregar a Home. Puxe para atualizar.",
+  "nutri2_refresh_error": "Não foi possível atualizar. Mostrando os últimos dados."
 }

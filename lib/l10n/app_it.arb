@@ -3120,5 +3120,7 @@
   "nutri2_ml_note": "1 ml ≈ 1 g (calcolo approssimato)",
   "nutri2_unit_weight_g": "PESO DI 1 UNITÀ (g)",
   "nav_minimized_semantics": "Navigazione, scheda attuale: {tab}",
-  "nav_expand_hint": "Tocca due volte per espandere la navigazione"
+  "nav_expand_hint": "Tocca due volte per espandere la navigazione",
+  "home_load_error": "Impossibile caricare la Home. Trascina per aggiornare.",
+  "nutri2_refresh_error": "Impossibile aggiornare. Mostro gli ultimi dati."
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/features/club/domain/entities/challenges.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
@@ -29,7 +33,7 @@ class LevelXpStripWidget extends StatefulWidget {
   State<LevelXpStripWidget> createState() => _LevelXpStripWidgetState();
 }
 
-class _LevelXpStripWidgetState extends State<LevelXpStripWidget> {
+class _LevelXpStripWidgetState extends State<LevelXpStripWidget> with SwrStateMixin {
   static const Map<int, int> _levelThresholds = {
     1: 0,
     2: 1000,
@@ -39,6 +43,7 @@ class _LevelXpStripWidgetState extends State<LevelXpStripWidget> {
   };
 
   ClubRankingEntry? _entry;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -46,13 +51,34 @@ class _LevelXpStripWidgetState extends State<LevelXpStripWidget> {
     _load();
   }
 
-  Future<void> _load() async {
-    final result = await getIt<GetMyRankingEntry>()();
-    if (mounted) setState(() => _entry = result.valueOrNull);
+  void _load() {
+    // Lista de 0 ou 1 item: "sem entrada de ranking" também é cacheável.
+    swrLoad<List<ClubRankingEntry>>(
+      section: 'level',
+      key: 'home/ranking_entry',
+      ttl: SwrTtl.medium,
+      fetch: () async {
+        final r = await getIt<GetMyRankingEntry>()();
+        final f = r.failureOrNull;
+        if (f != null) return Result.failure(f);
+        final e = r.valueOrNull;
+        return Result.success(e == null ? const [] : [e]);
+      },
+      onData: (list) {
+        _entry = list.isEmpty ? null : list.first;
+        _loading = false;
+      },
+      onError: (_, hadData) {
+        if (!hadData && mounted) setState(() => _loading = false);
+      },
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BldrRedacted(loading: _loading, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final entry = _entry;
@@ -60,6 +86,12 @@ class _LevelXpStripWidgetState extends State<LevelXpStripWidget> {
     String levelText = '—';
     double progress = 0;
     String xpFractionText = '—';
+    if (_loading) {
+      // Placeholder de forma (redacted), nunca exibido como dado.
+      levelText = '3';
+      progress = 0.4;
+      xpFractionText = l10n.dashboard_v2_level_xp('2,1k', '5k');
+    }
 
     if (entry != null) {
       final level = entry.currentLevel;

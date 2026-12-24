@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -632,6 +633,12 @@ class NutritionHubView extends StatelessWidget {
   final VoidCallback onFab;
   final ValueChanged<NutritionMealSlot>? onCopyMeal;
 
+  /// Redacted Loading v1.0 — estado de cada seção (sem dado ainda).
+  final bool loadingDay;
+  final bool loadingGoals;
+  final bool loadingIqd;
+  final bool loadingWater;
+
   const NutritionHubView({
     super.key,
     required this.date,
@@ -656,6 +663,10 @@ class NutritionHubView extends StatelessWidget {
     required this.onRemoveFood,
     required this.onFab,
     this.onCopyMeal,
+    this.loadingDay = false,
+    this.loadingGoals = false,
+    this.loadingIqd = false,
+    this.loadingWater = false,
   });
 
   @override
@@ -678,17 +689,28 @@ class NutritionHubView extends StatelessWidget {
                 NutritionHubHeader(
                     date: date, today: today, onDateTap: onDateTap),
                 const SizedBox(height: 4),
-                NutritionHubRings(summary: summary, goals: goals),
+                BldrRedacted(
+                  loading: loadingDay || loadingGoals,
+                  child: NutritionHubRings(summary: summary, goals: goals),
+                ),
                 const SizedBox(height: 10),
-                NutritionIqdCard(
-                    iqd: iqd, locked: iqdLocked, onUnlock: onUnlockIqd),
+                BldrRedacted(
+                  loading: loadingIqd,
+                  child: NutritionIqdCard(
+                      iqd: iqd, locked: iqdLocked, onUnlock: onUnlockIqd),
+                ),
                 const SizedBox(height: 14),
-                NutritionHydrationCard(
-                    intakeMl: waterMl,
-                    goalMl: goals.waterMl,
-                    onAdd: onAddWater),
+                BldrRedacted(
+                  loading: loadingWater || loadingGoals,
+                  child: NutritionHydrationCard(
+                      intakeMl: waterMl,
+                      goalMl: goals.waterMl,
+                      onAdd: onAddWater),
+                ),
                 const SizedBox(height: 26),
-                NutritionMealsSection(
+                BldrRedacted(
+                  loading: loadingDay,
+                  child: NutritionMealsSection(
                   isToday: _isSameDay(date, today),
                   entries: entries,
                   expandedKey: expandedKey,
@@ -699,6 +721,7 @@ class NutritionHubView extends StatelessWidget {
                   onEditFood: onEditFood,
                   onRemoveFood: onRemoveFood,
                   onCopy: onCopyMeal,
+                ),
                 ),
               ],
             )),

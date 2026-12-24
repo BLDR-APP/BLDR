@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
+import 'package:bldr_fitness/shared/presentation/dashboard/home_profile_loader.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/core/errors/result.dart';
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/app_export.dart';
 import 'package:bldr_fitness/models/user_profile.dart';
 import 'package:bldr_fitness/services/popup_service.dart';
-import 'package:bldr_fitness/services/user_service.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart'
@@ -48,7 +52,8 @@ class Dashboard extends StatefulWidget {
   State<Dashboard> createState() => _DashboardState();
 }
 
-class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
+class _DashboardState extends State<Dashboard>
+    with TickerProviderStateMixin, SwrStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedIndex = 0;
   late TabController _tabController;
@@ -58,6 +63,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   bool _isLoading = true;
   int _activeWorkoutCardRevision = 0;
   int _workoutsScreenRevision = 0;
+  int _homeRevision = 0;
 
   /// NAVBAR_V2.md §10 — interruptor da NavBar nova; a v2 fica até o QA.
   static const bool _useNavBarV3 = true;
@@ -88,47 +94,53 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   // FUNÇÃO ATUALIZADA PARA BUSCAR PERFIL E ASSINATURA
-  Future<void> _loadUserData() async {
-    if (!_isLoading) {
-      setState(() => _isLoading = true);
-    }
-    try {
-      // Busca o perfil e o acesso canônico em paralelo para mais performance.
-      // Timeout de 8s POR CHAMADA (não no Future.wait): se uma travar, a
-      // outra continua valendo e a tela renderiza com o que chegou — nunca
-      // fica presa no spinner esperando uma chamada que nunca retorna.
-      final results = await Future.wait([
-        UserService.instance
-            .getCurrentUserProfile()
-            .timeout(const Duration(seconds: 8), onTimeout: () => null),
-        getIt<ResolveClubAccess>()()
-            .then((r) => r.valueOrNull)
-            .timeout(const Duration(seconds: 8), onTimeout: () => false),
-      ]);
+  /// Perfil e acesso ao Club em segundo plano (SWR). A Home não bloqueia
+  /// mais a tela inteira: cada seção tem o próprio estado (Redacted Loading
+  /// v1.0). O perfil compartilha a chave com a saudação.
+  Future<void> _loadUserData({bool force = false}) async {
+    swrLoadValue<UserProfile>(
+      section: 'profile',
+      key: homeProfileKey,
+      ttl: SwrTtl.medium,
+      force: force,
+      compute: fetchHomeProfile,
+      onData: (p) => _userProfile = p,
+    );
+    final done = Completer<void>();
+    final cached = swrLoad<bool>(
+      section: 'club',
+      key: 'home/club_access',
+      ttl: SwrTtl.medium,
+      force: force,
+      fetch: () => getIt<ResolveClubAccess>()()
+          .timeout(const Duration(seconds: 8),
+              onTimeout: () => const Result.success(false)),
+      onData: (v) {
+        _hasClubAccess = v;
+        _isLoading = false;
+        if (!done.isCompleted) done.complete();
+      },
+      onError: (_, hadData) {
+        if (!hadData && mounted) {
+          setState(() => _isLoading = false);
+          context.toast.error(AppLocalizations.of(context).home_load_error);
+        }
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    if (!cached || force) await done.future;
+    // Verifica critérios do pop-up de avaliação após carregamento
+    Future.delayed(const Duration(seconds: 2), _checkReviewCriteria);
+  }
 
-      if (mounted) {
-        setState(() {
-          _userProfile = results[0] as UserProfile?;
-          _hasClubAccess = results[1] as bool? ?? false;
-          _isLoading = false;
-        });
-      }
-
-      // Verifica critérios do pop-up de avaliação após carregamento
-      Future.delayed(const Duration(seconds: 2), _checkReviewCriteria);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erro ao carregar dados: $e'),
-            backgroundColor: AppTheme.errorRed,
-          ),
-        );
-      }
-    }
+  /// Pull-to-refresh: mantém o que está em tela e revalida todas as seções.
+  Future<void> _refreshHome() async {
+    swrCache.markStalePrefix('home/');
+    setState(() {
+      _activeWorkoutCardRevision++;
+      _homeRevision++;
+    });
+    await _loadUserData(force: true);
   }
 
   Future<void> _checkReviewCriteria() async {
@@ -193,7 +205,12 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
     setState(() {
       _selectedIndex = index;
-      if (index == 0) _activeWorkoutCardRevision++;
+      if (index == 0) {
+        _activeWorkoutCardRevision++;
+        // SWR: volta à Home mostra o cache na hora e revalida em segundo
+        // plano (sem skeleton) — cobre treinos concluídos em outras telas.
+        swrCache.markStalePrefix('home/');
+      }
       if (index == 1) _workoutsScreenRevision++;
     });
     _tabController.animateTo(index);
@@ -493,15 +510,8 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   Widget _buildDashboardScroll(double pageX) {
-    return _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: BldrColors.goldBright),
-              )
-            : RefreshIndicator(
-                onRefresh: () async {
-                  setState(() => _activeWorkoutCardRevision++);
-                  await _loadUserData();
-                },
+    return RefreshIndicator(
+                onRefresh: _refreshHome,
                 color: BldrColors.goldBright,
                 backgroundColor: BldrColors.surface,
                 child: BldrNavScrollSource(
@@ -511,6 +521,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                     bottom: BldrSpacing.navClearance,
                   ),
                   child: Column(
+                    key: ValueKey(_homeRevision),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Ordem do mockup: header → nível/XP → chips →

@@ -149,3 +149,60 @@ renders; um commit por fase, sem push.
 - Testes: `test/core/async/swr_cache_test.dart` (8) e
   `bldr_redacted_test.dart` (4). `dart analyze lib` sem novos problemas
   (893 = base); `flutter test test/features test/core`: 602 ✅.
+
+### F1 — Piloto Home + Nutrição (concluída 2026-12-24)
+
+**Home** (`dashboard.dart` + widgets da aba 0)
+- Saiu o spinner de tela inteira: perfil e acesso ao Club carregam em
+  segundo plano (SWR, chaves `home/profile` — compartilhada com a saudação —
+  e `home/club_access`). Erro sem dado → toast `home_load_error` (antes:
+  SnackBar com a exceção crua).
+- Seções independentes com `BldrRedacted` + `SwrStateMixin`: saudação
+  (nome redacted, saudação local mantida com `Skeleton.keep`), Nível/XP,
+  chips (mês/streak), tiles de meta, calorias e macros (uma requisição
+  deduplicada para as duas), 7 dias. Placeholders constantes de forma
+  ("PUSH A", "1.250 kcal", nível 3…), nunca exibidos como dado.
+- **Treino de hoje** (estado operacional): o spinner virou o próprio card v2
+  redacted com CTA inerte; snapshot em memória (TTL `realtime`) mostra o
+  último estado na hora e **sempre revalida** — em andamento/concluído não
+  ficam presos no cache.
+- **WHOOP**: sem skeleton (selo/wordmark pelas guidelines); snapshot em
+  memória evita o card sumir ao voltar à Home. Sincronização e throttle
+  intactos.
+- Pull-to-refresh: `markStalePrefix('home/')` + remonta as seções → elas
+  mostram o cache e revalidam (sem voltar ao skeleton). Voltar à aba Home
+  faz o mesmo (cobre treino concluído em outra tela sem tocar no Active
+  Workout).
+
+**Nutrição** (`nutrition_screen.dart`, `NutritionHubView`)
+- Saiu o spinner de tela inteira. Seções: anéis (dia + metas), IQD, água
+  (água + metas), refeições — cada uma com `loading*` próprio e
+  `BldrRedacted`. Cabeçalho/data e FAB ficam sempre visíveis.
+- Chaves: `nutrition/goals` (long), `nutrition/club` (medium),
+  `nutrition/day|iqd|water/<data>` (short/medium/short),
+  `firebase/session` (long, uma sessão por usuário). Trocar de data usa o
+  cache daquele dia.
+- Escritas (adicionar/editar/remover/desfazer/copiar/água) e
+  pull-to-refresh: `markStalePrefix('nutrition/')` e `'home/nutrition/'`,
+  aguardam a revalidação (metas de proteína/água continuam lendo os números
+  novos). Erro com dado em tela → toast `nutri2_refresh_error`; sem dado →
+  tela de erro existente.
+
+**Testes**
+- `test/core/async/swr_cache_test.dart` (9), `bldr_redacted_test.dart` (4),
+  `swr_state_mixin_test.dart` (2: revisita sem skeleton/sem fetch; resposta
+  obsoleta ignorada), `test/features/nutrition/nutrition_redacted_test.dart`
+  (2: mesmo tamanho redacted × dado; "+" da água inerte).
+- `dart analyze lib`: 893 (base, sem novos). `flutter test test/features
+  test/core`: **607 ✅**.
+- Renders da Nutrição em 440, 320 e 320@1.3 (redacted × dado): sem
+  overflow, mesmo layout nos dois estados.
+
+**Limitações conhecidas**
+- Widgets da Home buscam dados direto em `Supabase`/services legados no
+  `initState` (dívida anterior) → não renderizáveis em teste; validar no
+  aparelho.
+- Primeira abertura a frio ainda mostra redacted (cache só em memória, R2).
+- WHOOP na primeira carga continua sem placeholder (comportamento anterior).
+- Posição de scroll das abas ainda se perde (R4, pendente).
+- **Parado aqui** — F2+ aguardam validação em aparelho.

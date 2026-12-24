@@ -47,4 +47,31 @@ mixin SwrStateMixin<W extends StatefulWidget> on State<W> {
     });
     return hadData;
   }
+
+  /// Igual a [swrLoad], para cálculos que devolvem o valor direto (exceção
+  /// vira falha e nunca entra no cache).
+  bool swrLoadValue<T>({
+    required String section,
+    required String key,
+    required Future<T> Function() compute,
+    required SwrTtl ttl,
+    required void Function(T data) onData,
+    void Function(Failure failure, bool hadData)? onError,
+    bool force = false,
+  }) =>
+      swrLoad<T>(
+        section: section,
+        key: key,
+        ttl: ttl,
+        onData: onData,
+        onError: onError,
+        force: force,
+        fetch: () async {
+          try {
+            return Result.success(await compute());
+          } catch (e) {
+            return Result.failure(ServerFailure('$e', cause: e));
+          }
+        },
+      );
 }

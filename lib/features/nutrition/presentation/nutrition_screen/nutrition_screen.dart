@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:bldr_fitness/core/errors/failure.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/app_export.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
@@ -52,7 +54,6 @@ class _NutritionScreenState extends State<NutritionScreen> {
   DailyNutritionSummary? _summary;
   IqdWeeklyComparison? _iqd;
   DateTime _selectedDate = _today();
-  bool _isLoading = true;
   bool _hasError = false;
   bool _isClubMember = false;
   NutritionGoals _goals = NutritionGoals.defaults;
@@ -79,58 +80,147 @@ class _NutritionScreenState extends State<NutritionScreen> {
     _loadData();
   }
 
-  Future<void> _loadData({bool silent = false}) async {
-    if (mounted && !silent) {
-      setState(() {
-        _isLoading = true;
-        _hasError = false;
-      });
-    }
-    try {
-      final userId = _userId;
-      if (userId != null) {
-        // Sessão do Firebase (diário no Firestore) a partir do token custom.
-        final token = await FirebaseAuthService().getFirebaseCustomToken();
-        if (token != null) {
-          await FirebaseAuthService().signInWithCustomToken(token);
-        }
-        final goals = await getIt<GetNutritionGoals>()(userId);
-        _goals = goals.valueOrNull ?? NutritionGoals.defaults;
-      } else {
-        _goals = NutritionGoals.defaults;
-      }
-      _isClubMember = (await getIt<ResolveClubAccess>()()).valueOrNull ?? false;
+  // ── Carregamento (Redacted Loading v1.0) ────────────────────────────────
+  //
+  // Cada seção tem seu estado; o cache SWR mostra na hora o que já foi
+  // carregado (inclusive ao voltar para a aba) e revalida em segundo plano.
+  // Escritas chamam `_loadData(silent: true)`: marcam o cache como vencido
+  // (sem apagar) e aguardam a revalidação — quem chamou lê os números novos.
 
-      final date = _selectedDate;
-      final results = await Future.wait([
-        getIt<GetMealsForDate>()(date, userId: userId),
-        getIt<GetIqdWeeklyComparison>()(date, userId: userId),
-        getIt<GetDailyWaterIntake>()(date),
-      ]);
-      if (!mounted || date != _selectedDate) return;
-      final meals = results[0].valueOrNull as List<MealEntry>?;
-      if (meals == null) {
-        setState(() {
-          _hasError = true;
-          _isLoading = false;
-        });
-        return;
-      }
-      setState(() {
-        _entries = meals;
-        _summary = DailyNutritionSummary.fromEntries(date, meals);
-        _iqd = results[1].valueOrNull as IqdWeeklyComparison?;
-        _waterMl = (results[2].valueOrNull as dynamic)?.totalAmountMl ?? 0;
-        _isLoading = false;
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _hasError = true;
-          _isLoading = false;
-        });
-      }
+  int _loadId = 0;
+  bool _dayLoading = true;
+  bool _iqdLoading = true;
+  bool _waterLoading = true;
+  bool _goalsLoading = true;
+
+  static String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
+  Future<void> _loadData({bool silent = false}) async {
+    final cache = getIt<SwrCache>();
+    final date = _selectedDate;
+    final dk = _dayKey(date);
+    final userId = _userId;
+    final id = ++_loadId;
+    if (silent) {
+      cache.markStalePrefix('nutrition/');
+      cache.markStalePrefix('home/nutrition/');
     }
+
+    final kGoals = 'nutrition/goals', kClub = 'nutrition/club';
+    final kDay = 'nutrition/day/$dk', kIqd = 'nutrition/iqd/$dk';
+    final kWater = 'nutrition/water/$dk';
+
+    // 1. Cache na hora; só o que falta vira redacted.
+    final cGoals = cache.peek<NutritionGoals>(kGoals);
+    final cClub = cache.peek<bool>(kClub);
+    final cDay = cache.peek<List<MealEntry>>(kDay);
+    final cIqd = cache.peek<({IqdWeeklyComparison? v})>(kIqd);
+    final cWater = cache.peek<int>(kWater);
+    setState(() {
+      _hasError = false;
+      if (cGoals != null) _goals = cGoals;
+      if (cClub != null) _isClubMember = cClub;
+      _goalsLoading = cGoals == null;
+      if (cDay != null) {
+        _entries = cDay;
+        _summary = DailyNutritionSummary.fromEntries(date, cDay);
+      } else {
+        _entries = const [];
+        _summary = null;
+      }
+      _dayLoading = cDay == null;
+      _iqd = cIqd?.v;
+      _iqdLoading = cIqd == null;
+      _waterMl = cWater ?? 0;
+      _waterLoading = cWater == null;
+    });
+
+    bool current() => mounted && id == _loadId && date == _selectedDate;
+
+    Future<Result<T>?> run<T>(
+        String key, SwrTtl ttl, Future<Result<T>> Function() fetch) async {
+      if (cache.isFresh(key)) return null; // já aplicado do cache
+      return cache.fetch<T>(key, fetch, ttl: ttl);
+    }
+
+    // 2. Sessão do Firebase (diário no Firestore) — uma por usuário.
+    if (userId != null) {
+      await cache.fetch<bool>('firebase/session', () async {
+        try {
+          final token = await FirebaseAuthService().getFirebaseCustomToken();
+          if (token != null) {
+            await FirebaseAuthService().signInWithCustomToken(token);
+          }
+          return const Result.success(true);
+        } catch (e) {
+          return Result.failure(ServerFailure('$e', cause: e));
+        }
+      }, ttl: SwrTtl.long);
+    }
+
+    // 3. Seções em paralelo e independentes.
+    await Future.wait([
+      run<NutritionGoals>(kGoals, SwrTtl.long, () async {
+        if (userId == null) return const Result.success(NutritionGoals.defaults);
+        final r = await getIt<GetNutritionGoals>()(userId);
+        return Result.success(r.valueOrNull ?? NutritionGoals.defaults);
+      }).then((r) {
+        if (!current()) return;
+        setState(() {
+          if (r?.valueOrNull != null) _goals = r!.valueOrNull!;
+          _goalsLoading = false;
+        });
+      }),
+      run<bool>(kClub, SwrTtl.medium, () => getIt<ResolveClubAccess>()())
+          .then((r) {
+        if (!current() || r?.valueOrNull == null) return;
+        setState(() => _isClubMember = r!.valueOrNull!);
+      }),
+      run<List<MealEntry>>(
+              kDay, SwrTtl.short, () => getIt<GetMealsForDate>()(date, userId: userId))
+          .then((r) {
+        if (!current() || r == null) return;
+        final meals = r.valueOrNull;
+        setState(() {
+          _dayLoading = false;
+          if (meals != null) {
+            _entries = meals;
+            _summary = DailyNutritionSummary.fromEntries(date, meals);
+          } else if (cDay == null) {
+            _hasError = true; // sem dado nenhum para mostrar
+          }
+        });
+        if (meals == null && cDay != null) {
+          if (!mounted) return;
+          context.toast.error(AppLocalizations.of(context).nutri2_refresh_error,
+              dedupeKey: 'nutrition.refresh_error');
+        }
+      }),
+      run<({IqdWeeklyComparison? v})>(kIqd, SwrTtl.medium, () async {
+        final r = await getIt<GetIqdWeeklyComparison>()(date, userId: userId);
+        final f = r.failureOrNull;
+        return f != null ? Result.failure(f) : Result.success((v: r.valueOrNull));
+      }).then((r) {
+        if (!current() || r == null) return;
+        setState(() {
+          if (r.valueOrNull != null) _iqd = r.valueOrNull!.v;
+          _iqdLoading = false;
+        });
+      }),
+      run<int>(kWater, SwrTtl.short, () async {
+        final r = await getIt<GetDailyWaterIntake>()(date);
+        final f = r.failureOrNull;
+        return f != null
+            ? Result.failure(f)
+            : Result.success(r.valueOrNull?.totalAmountMl ?? 0);
+      }).then((r) {
+        if (!current() || r == null) return;
+        setState(() {
+          if (r.valueOrNull != null) _waterMl = r.valueOrNull!;
+          _waterLoading = false;
+        });
+      }),
+    ]);
   }
 
   /// Abre sheet/diálogo escondendo o FAB enquanto estiver aberto.
@@ -549,13 +639,6 @@ class _NutritionScreenState extends State<NutritionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: BldrColors.bgBase,
-        body: Center(
-            child: CircularProgressIndicator(color: BldrColors.goldBright)),
-      );
-    }
     if (_hasError) {
       return const Scaffold(
         backgroundColor: BldrColors.bgBase,
@@ -577,7 +660,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
         expandedKey: _expanded,
         editMode: _editMode,
         fabVisible: _expanded == null && _overlays == 0,
-        onRefresh: _loadData,
+        onRefresh: () => _loadData(silent: true),
         onDateTap: _pickDate,
         onUnlockIqd: () =>
             Navigator.pushNamed(context, AppRoutes.checkoutScreen),
@@ -591,6 +674,10 @@ class _NutritionScreenState extends State<NutritionScreen> {
         onCopyMeal: _mealMenu,
         onFab: () =>
             _showAddFoodModal(NutritionMealSlot.suggested(DateTime.now())),
+        loadingDay: _dayLoading,
+        loadingGoals: _goalsLoading,
+        loadingIqd: _iqdLoading,
+        loadingWater: _waterLoading,
       ),
     );
   }

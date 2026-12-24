@@ -13348,6 +13348,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Toque duas vezes para expandir a navegação'**
   String get nav_expand_hint;
+
+  /// No description provided for @home_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a Home. Puxe para atualizar.'**
+  String get home_load_error;
+
+  /// No description provided for @nutri2_refresh_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar. Mostrando os últimos dados.'**
+  String get nutri2_refresh_error;
 }
 
 class _AppLocalizationsDelegate

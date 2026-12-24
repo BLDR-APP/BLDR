@@ -116,6 +116,18 @@ class SwrCache {
     }
   }
 
+  /// Mantém os valores, mas força revalidação na próxima leitura
+  /// (pull-to-refresh: a tela não volta ao skeleton).
+  void markStalePrefix(String prefix) {
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    for (final k in _entries.keys.toList()) {
+      if (k.startsWith(_k(prefix))) {
+        final e = _entries[k]!;
+        _entries[k] = _Entry(e.value, epoch, e.ttl);
+      }
+    }
+  }
+
   void invalidate(String key) => _entries.remove(_k(key));
 
   void invalidatePrefix(String prefix) =>

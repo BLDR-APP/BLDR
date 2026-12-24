@@ -7448,4 +7448,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nav_expand_hint => 'Toque duas vezes para expandir a navegação';
+
+  @override
+  String get home_load_error =>
+      'Não foi possível carregar a Home. Puxe para atualizar.';
+
+  @override
+  String get nutri2_refresh_error =>
+      'Não foi possível atualizar. Mostrando os últimos dados.';
 }

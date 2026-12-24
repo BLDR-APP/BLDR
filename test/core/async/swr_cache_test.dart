@@ -100,4 +100,11 @@ void main() {
     expect(cache.contains('b'), isFalse);
     expect(cache.contains('a'), isTrue);
   });
+
+  test('markStalePrefix mantém o valor e força revalidação', () async {
+    await cache.fetch('home/a', () => ok(1), ttl: SwrTtl.long);
+    cache.markStalePrefix('home/');
+    expect(cache.peek<int>('home/a'), 1);
+    expect(cache.isFresh('home/a'), isFalse);
+  });
 }

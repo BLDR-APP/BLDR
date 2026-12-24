@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -24,11 +25,30 @@ class _WhoopDashboardWidgetState extends State<WhoopDashboardWidget> {
   bool _syncing = false;
   WhoopDailyData? _data;
 
+  static const _snapshotKey = 'home/whoop';
+
   @override
   void initState() {
     super.initState();
+    // Redacted Loading v1.0: o card do wearable não vira skeleton (selo e
+    // wordmark do WHOOP seguem as guidelines). Ao voltar à Home, mostra o
+    // último estado conhecido na hora; a lógica de sincronização abaixo não
+    // muda.
+    final snap = getIt<SwrCache>()
+        .peek<({bool connected, WhoopDailyData? data})>(_snapshotKey);
+    if (snap != null) {
+      _checked = true;
+      _connected = snap.connected;
+      _data = snap.data;
+    }
     _load();
   }
+
+  void _saveSnapshot() => getIt<SwrCache>().put(
+        _snapshotKey,
+        (connected: _connected, data: _data),
+        ttl: SwrTtl.medium,
+      );
 
   Future<void> _load() async {
     final connResult = await getIt<GetWhoopConnection>()();
@@ -36,7 +56,12 @@ class _WhoopDashboardWidgetState extends State<WhoopDashboardWidget> {
 
     if (!mounted) return;
     if (conn == null || !conn.isConnected) {
-      setState(() => _checked = true);
+      setState(() {
+        _checked = true;
+        _connected = false;
+        _data = null;
+      });
+      _saveSnapshot();
       return;
     }
 
@@ -58,6 +83,7 @@ class _WhoopDashboardWidgetState extends State<WhoopDashboardWidget> {
           _data = local;
           _syncing = false;
         });
+        _saveSnapshot();
         return;
       }
     }
@@ -71,6 +97,7 @@ class _WhoopDashboardWidgetState extends State<WhoopDashboardWidget> {
       _data = (_hasMeaningfulData(synced) ? synced : null) ?? (_hasMeaningfulData(local) ? local : null);
       _syncing = false;
     });
+    _saveSnapshot();
   }
 
   bool _hasMeaningfulData(WhoopDailyData? d) =>
