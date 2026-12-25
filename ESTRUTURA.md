@@ -11,6 +11,9 @@ lib/
   core/                    ← infraestrutura compartilhada
     di/injection.dart      ← registro de TODAS as dependências (get_it)
     errors/                ← Failure e Result<T>
+    async/                 ← SwrCache + SwrStateMixin (Redacted Loading)
+    toast/                 ← fila global de toasts (ToastHost/Controller)
+    connectivity/          ← estado online/offline
     constants/             ← constantes (ex.: onboarding)
   features/                ← o app, dividido por assunto
     <feature>/
@@ -20,7 +23,9 @@ lib/
   shared/presentation/     ← telas que usam várias features ao mesmo tempo
   shared/providers/        ← ChangeNotifiers globais (WorkoutSessionProvider)
   routes/app_routes.dart   ← rotas nomeadas (não mudou)
-  theme/                   ← AppTheme (não mudou)
+  theme/                   ← AppTheme + bldr_tokens.dart (tokens fase 1 e v2)
+  design_system/           ← componentes v2 (sheets, divider oficial, inputs,
+                             redacted, toasts, cards por área)
   widgets/                 ← widgets globais reutilizáveis (não mudou)
   services/                ← LEGADO: hoje são "datasources" internos dos
                              repositories. Não chamar de telas novas.
@@ -37,8 +42,20 @@ lib/
 | Progresso (medidas, gráficos, relatório) | `lib/features/progress/presentation/progress_screen/` |
 | Conquistas (toast, provider, galeria) | `lib/features/achievements/presentation/achievements/` |
 | BLDR Club (tudo: treinos, comunidade, ranking, arenas, corrida, HAVOK…) | `lib/features/club/presentation/bldr_club/` |
-| Checkout / pagamento | `lib/features/subscription/presentation/checkout_screen/` |
-| Perfil / drawer | `lib/features/profile/presentation/profile_drawer/` |
+| Paywall BLDR CLUB (RevenueCat) | `lib/features/subscription/presentation/paywall/club_paywall_sheet.dart` |
+| Checkout legado (redireciona ao paywall com RevenueCat) | `lib/features/subscription/presentation/checkout_screen/` |
+| Profile HUB v2 | `lib/features/profile/presentation/hub_v2/` |
+| Configurações v2 (+ Notificações e Idioma) | `lib/features/profile/presentation/settings_v2/` |
+| Plano e assinatura (158:135) | `lib/features/profile/presentation/settings_v2/plan_subscription_screen.dart` |
+| Integrações (158:129) | `lib/features/profile/presentation/settings_v2/integrations_screen.dart` |
+| Wearables disponíveis + tela universal de wearable (158:130/131) | `lib/features/integrations/presentation/wearables/` |
+| Metas | `lib/features/profile/presentation/goals_screen.dart` |
+| Privacidade V2 | `lib/features/profile/presentation/privacy_v2/` |
+| Feedback (legado; "Relatar problema" ainda abre aqui) | `lib/features/profile/presentation/feedback_screen.dart` |
+| Comunidade v2 | `lib/features/community/presentation/hub_v2/` |
+| Nutrição v2 (sheets) | `lib/features/nutrition/presentation/nutrition_screen/widgets/v2/` |
+| Workout Library | `lib/features/workout_library/presentation/` |
+| Perfil / drawer (legado) | `lib/features/profile/presentation/profile_drawer/` |
 | Portal profissional | `lib/features/professional_portal/presentation/screens/` |
 | **Dashboard** | `lib/shared/presentation/dashboard/` |
 | **Splash** | `lib/shared/presentation/splash_screen/` |
@@ -97,6 +114,12 @@ Regras de ouro:
 | Cálculo de macros (regra de 3 por 100g) | `features/nutrition/domain/entities/macro_nutrients.dart` |
 | Salvar corrida (registro + XP) | `features/club/` (`saveRun` no `ClubWorkoutRepository`) |
 | Checagem de versão mínima | `features/app_version/domain/app_version_repository.dart` |
+| Acesso ao BLDR CLUB (canônico) | `features/subscription/domain/usecases/resolve_club_access.dart` |
+| Estado do plano (Stripe legado + RevenueCat) | `features/subscription/domain/rules/plan_overview.dart` |
+| Bloqueio de assinatura duplicada (BL-25) | `features/subscription/domain/usecases/subscription_usecases.dart` (`CheckClubPurchaseEligibility`) |
+| Estado de cada wearable (WHOOP, Garmin, Apple Health) | `features/integrations/domain/usecases/wearable_integration_usecases.dart` |
+| Leitura ampliada do Apple Health (sem consumidores) | `features/integrations/domain/usecases/apple_health_read_usecases.dart` + `ios/Runner/HealthKitService.swift` |
+| Exclusão de conta (avisos por canal) | `features/profile/domain/rules/account_deletion_rules.dart` |
 
 ## Imports
 
@@ -114,6 +137,22 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
   adicione método no repository da feature — não chame o service da tela.
 - `NotificationService` / `PushNotificationService` são infraestrutura de
   dispositivo e continuam como serviços (via `getIt`).
+
+## Padrões obrigatórios das telas novas
+
+- **Carregamento:** `SwrStateMixin` + `BldrRedacted` (sem spinner de tela
+  inteira para leitura) — `docs/redesign/REDACTED_LOADING_V1.md`.
+- **Visual v2:** tokens em `theme/bldr_tokens.dart`, componentes em
+  `design_system/`, ícones Tabler, `BldrV2Sheet`/`BldrV2ConfirmDialog`,
+  `BldrOfficialDivider`, `BldrInputDecoration.bare` para campos com moldura
+  externa.
+- **Textos:** `.arb` em pt/en/it.
+
+## Edge Functions (Supabase)
+
+`supabase/functions/<nome>/index.ts`; código compartilhado em
+`supabase/functions/_shared/` (cron com segredo, FCM, Garmin, exclusão de
+conta, preferências de notificação). Deploy uma por vez — ver `CLAUDE.md`.
 
 ## Para criar uma feature nova
 
@@ -133,5 +172,11 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
   sem use cases — tipagem pendente.
 - `bldr_club_screen.dart` mantém um canal realtime do Supabase (XP ao vivo).
 - Portal profissional ainda não tem camada `domain/` (adiado a pedido).
+- Telas legadas convivem com as v2 (ex.: `settings/` × `settings_v2/`,
+  `privacy_screen.dart` × `privacy_v2/`); a navegação atual usa as v2.
+- `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
+  pré-preencher o formulário Stripe legado.
+
+Backlog oficial: [docs/redesign/BACKLOG_FUNCIONAL.md](docs/redesign/BACKLOG_FUNCIONAL.md).
 
 Detalhes e status por fase: [ARCHITECTURE.md](ARCHITECTURE.md).

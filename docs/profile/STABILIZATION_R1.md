@@ -205,5 +205,5 @@ regra (o baseline oficial roda com `TZ=UTC`).
 ## 10. Implantação (25/12/2026)
 
 040–043 aplicadas; funções publicadas; Crons com `x-cron-secret`. Itens
-abertos rastreados em `docs/BACKLOG.md` (BL-17 flag de transição, BL-18
+abertos rastreados em `docs/redesign/BACKLOG_FUNCIONAL.md` (BL-17 flag de transição, BL-18
 reauth obrigatória, BL-19 revogação Apple, BL-20 leitura direta de perfis).

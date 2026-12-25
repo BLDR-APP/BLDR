@@ -30,7 +30,11 @@ lib/
     di/injection.dart      → registro de dependências (get_it)
     errors/failure.dart    → falhas padronizadas
     errors/result.dart     → Result<T> (sucesso/falha sem exceção)
+    async/                 → SwrCache/SwrStateMixin (Redacted Loading)
+    toast/                 → fila global de toasts
     constants/             → constantes compartilhadas
+  design_system/           → componentes visuais v2 (ver §Rebranding v2)
+  theme/                   → AppTheme + bldr_tokens.dart
   features/
     <feature>/
       domain/
@@ -192,3 +196,90 @@ Arquivos corrigidos em 2026-08-21: `workout_service.dart`, `club_workouts_servic
 
 Registros históricos com `completed_at < started_at` foram corrigidos via migration
 (`completed_at + INTERVAL '3 hours'` em `user_workouts` e `club_user_workouts`).
+
+## Rebranding v2 e Profile & Settings V2 (até 2026-12-25)
+
+Camada visual nova sem mudar a arquitetura: telas v2 compõem tokens
+(`lib/theme/bldr_tokens.dart`, seções v2 por área) e componentes de
+`lib/design_system/`. Regras permanentes (detalhes no `CLAUDE.md` e no
+`docs/redesign/DESIGN_SYSTEM.md`):
+
+- **Carregamento:** Redacted Loading — `SwrCache`/`SwrStateMixin`
+  (`lib/core/async/`) + `BldrRedacted`. Estados operacionais (assinatura,
+  treino ativo, HAVOK) sempre revalidados (`SwrTtl.realtime`).
+- **Toasts:** fila global (`lib/core/toast/`) montada no `builder` do
+  `MaterialApp`; conquistas e conectividade entram na mesma fila.
+- **Divider oficial** (`BldrOfficialDivider`) e **campos com camada única**
+  (`BldrInputDecoration.bare`). Causa do "campo dentro de campo": o
+  `inputDecorationTheme` global define `enabledBorder`/`focusedBorder`/
+  `filled`, que vencem `border: InputBorder.none`. O tema não foi alterado;
+  `AppTheme.darkInputDecorationTheme()` é usado também pelos testes.
+- **Telas legadas convivem** com as v2 (`settings/` × `settings_v2/`,
+  `privacy_screen` × `privacy_v2/`); a navegação atual aponta para as v2.
+
+## Wearables — tela universal (decisão oficial)
+
+```
+WearableManagementScreen(provider)            ← única tela (Figma 158:131)
+  → GetWearableIntegrations (use case)
+      → WhoopRepository · GarminRepository · AppleHealthAccess
+  → WearableIntegration (domínio: estado, dados, auth OAuth/HealthKit)
+  → WearableIdentity (nome, ícone, descrição por provedor)
+```
+
+Provedor novo = entrada no enum + mapper + identidade; a tela não muda.
+Garmin: OAuth2 PKCE (`garmin-auth`) e recepção por PUSH
+(`garmin-activities`, migration 043). Polar, COROS e Fitbit "Em breve".
+
+## Apple Health — leitura ampliada (Rev. 1.1)
+
+```
+(sem consumidores) → use cases apple_health_read_usecases.dart
+  → AppleHealthReader (domain) → AppleHealthReaderImpl (data)
+    → HealthKitService (Dart) → MethodChannel bldr/healthkit
+      → AppDelegate.swift → HealthKitService.swift (extensão só leitura)
+```
+
+Mesma integração dos métodos antigos (FC ao vivo, kcal do dia, treinos,
+gravação de calorias), que ficaram intocados. 40 tipos de leitura
+(3 antigos + 37 novos), pedidos por subconjunto e só leitura. Proibido,
+sem autorização: ligar a consumidores, coletar automaticamente, persistir,
+sincronizar ou compartilhar. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
+
+## Assinaturas — RevenueCat oficial, Stripe legado
+
+```
+ClubPaywallSheet
+  → CheckClubPurchaseEligibility (BL-25, antes de qualquer compra)
+      → GetPlanOverview → resolvePlanOverview(legado Stripe, RevenueCat,
+                                              ResolveClubAccess)
+  → RevenueCatService.purchasePackage   (flag REVENUECAT_BILLING_ENABLED)
+PlanSubscriptionScreen → GetPlanOverview · RestoreClubPurchases
+```
+
+- `ResolveClubAccess` é a fonte canônica do acesso; `PlanOverview` nunca a
+  contradiz.
+- Com RevenueCat ligado (release), o app não oferece Stripe; o Stripe
+  permanece para gerenciamento dos assinantes legados (`stripe-webhook`).
+  Corte no servidor para builds antigos: HOLD (BL-28).
+- Restaurar compras nunca passa pela proteção contra duplicidade.
+- Detalhes: `docs/integrations/REVENUECAT_STRIPE_TRANSITION.md`.
+
+## Edge Functions — segurança
+
+- Crons autenticam por `x-cron-secret` (`_shared/cron_auth.ts`); a transição
+  sem header foi encerrada (sem header → 401).
+- Exclusão de conta (`delete-user-account`) com reautenticação pelo
+  provedor; flag `ACCOUNT_DELETE_REQUIRE_REAUTH` pendente (BL-18).
+- B13 (service_role exposta): rotação planejada para o build de lançamento
+  (BL-01, `docs/profile/B13_DEPENDENCY_REGISTER.md`).
+
+## Dívidas novas (2026-12-25)
+
+- `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
+  pré-preencher o formulário Stripe legado.
+- Build iOS completo falha no asset catalog do app do Watch (AppIcon sem
+  conteúdo aplicável) — preexistente.
+- Testes rodam com `TZ=UTC` (B20 ainda aberto).
+
+Backlog oficial: `docs/redesign/BACKLOG_FUNCIONAL.md`.

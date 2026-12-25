@@ -104,7 +104,7 @@ Diferenças em relação ao plano: secrets gerados localmente (não no Vault);
 Rodada 2: P5 (Garmin completo até o limite das credenciais; Integrações com
 estado real; Apple Health documentado + mudanças nativas pedidas); P7
 (reautenticação, aviso de assinatura, backend da exclusão); P8 (suítes,
-checklists, backlog canônico `docs/BACKLOG.md`).
+checklists, backlog canônico `docs/redesign/BACKLOG_FUNCIONAL.md`).
 
 ## P5/P7 rev. 1.1 — Figma e navegação (25/12/2026)
 

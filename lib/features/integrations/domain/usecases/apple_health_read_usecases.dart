@@ -4,7 +4,7 @@ import 'package:bldr_fitness/features/integrations/domain/repositories/apple_hea
 
 // Rev. 1.1 — interfaces reutilizáveis de leitura do Apple Health.
 // Registradas no DI e SEM consumidores: o uso por qualquer funcionalidade
-// depende de autorização futura do responsável (docs/BACKLOG.md).
+// depende de autorização futura do responsável (docs/redesign/BACKLOG_FUNCIONAL.md).
 
 class GetAppleHealthReadableTypes {
   final AppleHealthReader _reader;

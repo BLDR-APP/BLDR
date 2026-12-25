@@ -232,8 +232,11 @@ Ambos devem passar sem erros novos.
 
 ## Backlog
 
-- Backlog canônico: **[docs/BACKLOG.md](docs/BACKLOG.md)**. Atualizar a cada
-  unidade relevante; não criar backlogs paralelos.
+- Backlog oficial: **[docs/redesign/BACKLOG_FUNCIONAL.md](docs/redesign/BACKLOG_FUNCIONAL.md)**
+  (pendências ativas na seção BL-xx). Não criar backlogs paralelos.
+- A cada unidade relevante, atualizar também **ESTRUTURA.md** e
+  **ARCHITECTURE.md** quando a mudança afetar estrutura, camadas, decisões
+  ou dívidas — junto com o backlog, no mesmo commit de docs.
 
 ## Supabase CLI — deploy de Edge Functions
 
