@@ -37,7 +37,7 @@ código local ou deploy).
 | BL-07 | Redacted Loading — QA físico e coexistência skeleton × loading circle | Design System | Média | Aguardando QA físico | iPhone | QA independente (responsável) | `docs/redesign/REDACTED_LOADING_V1.md` | Sem spinner de leitura; QA aprovado |
 | BL-08 | Profile Link — infraestrutura externa e URL pública | Profile | Média | Aguardando decisão do responsável | Site, DNS, AASA, App Links, Associated Domains (protegidos) | Definir URL e autorizar arquivos nativos (responsável) | `STABILIZATION_R1.md` (spec Profile Link) | Link abre o perfil no app e no site |
 | BL-09 | Garmin — configuração no portal, permissões, validação real | Integrações | Alta | Infraestrutura implantada · Aguardando configuração externa | Portal Garmin, conta real | Seguir o guia §2–§7 (responsável) | `docs/integrations/GARMIN_SETUP_GUIDE.md` | Conexão, PUSH, normalização e desconexão validadas com conta real |
-| BL-10 | Apple Health — leitura ampliada (40 tipos, 37 novos) implementada; falta texto de permissão (Info.plist/InfoPlist.strings PT/EN/IT) e QA físico | Integrações | Alta | Implementado · Aguardando arquivos nativos (responsável) · Aguardando QA físico | iPhone + Apple Watch | Atualizar `NSHealthShareUsageDescription` e criar InfoPlist.strings EN/IT (responsável no Xcode) | `APPLE_HEALTH_DATA_CATALOG.md`, `APPLE_HEALTH_GUIDE.md` | Texto aprovado no Info.plist; checklist físico assinado |
+| BL-10 | Apple Health — leitura ampliada (40 tipos, 37 novos), textos de permissão pt-BR/EN/IT e build iOS completo concluídos; falta validação física | Integrações | Alta | Implementado · Aguardando QA físico | iPhone + Apple Watch | Rodar o checklist do guia (responsável) | `APPLE_HEALTH_GUIDE.md`, `APPLE_HEALTH_DATA_CATALOG.md` | Checklist físico assinado |
 | BL-11 | RevenueCat — validações nas lojas e Dashboard (iOS e Android) | Assinaturas | Alta | Código preservado (auditoria Rev. 1.1) · Aguardando configuração externa | App Store Connect, Play Console, RC Dashboard | Checklist do guia (responsável) | `REVENUECAT_STRIPE_TRANSITION.md` §1 | Compra sandbox, restauração e webhook OK nas duas lojas |
 | BL-12 | Stripe legado — aquisição nova já inalcançável no app com RevenueCat; servidor mantido para builds antigos | Assinaturas | Alta | Implementado no app · Corte de servidor em HOLD (BL-28) | BL-11 | Política oficial registrada | `REVENUECAT_STRIPE_TRANSITION.md` §2 | Assinantes legados intactos |
 | BL-13 | HAVOK — emissor de push respeitando preferências | HAVOK | Baixa | Não iniciado | 041 (implantada) | Especificar quando houver push do HAVOK (Claude) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` | Emissor usa `notification_allowed(uid,'havok')` |
@@ -64,6 +64,7 @@ código local ou deploy).
 | OK-03 | Webhook `send-bldr-push` com `BLDR_CLUB_WEBHOOK_SECRET` | 400 com secret correto e payload vazio (autenticou, nada enviado) |
 | OK-04 | Crons com `x-cron-secret`; `CRON_AUTH_TRANSITION` removida (25/12/2026) | Log 06:00 BRT: 200 sem aviso `cron_auth`; após remoção, chamada sem header → 401 nas duas funções |
 | OK-05 | Campos de entrada com camada única (21 campos; causa no tema global) | `input_single_layer_test.dart`; screenshots antes/depois em `docs/profile/checkpoints/INPUTS_before` e `INPUTS_after` |
+| OK-07 | Textos do HealthKit (Info.plist + InfoPlist.strings pt-BR/EN/IT no target) e build iOS completo com `HealthKitService.swift`/`AppDelegate.swift` compilados | `xcodebuild` BUILD SUCCEEDED (arm64/x86_64); bundle com `pt-BR/en/it.lproj` |
 | OK-06 | Auditoria RevenueCat pré/pós-rebranding (sem regressão); BL-25 no paywall; leitura ampliada do HealthKit sem consumidores | `purchase_eligibility_test.dart`, `apple_health_reader_test.dart` |
 
 ---
@@ -892,7 +893,8 @@ em §Pendências ativas (BL-xx).
 | RevenueCat: auditoria pré/pós-rebranding sem regressão | ✅ · validação nas lojas (BL-11) |
 | Política de pagamentos: RevenueCat oficial, Stripe só legado; aquisição Stripe inalcançável no app | ✅ · corte no servidor em HOLD (BL-12/BL-28) |
 | Proteção contra assinatura duplicada (BL-25) | ✅ · QA sandbox |
-| Apple Health: 37 tipos novos de leitura sob demanda, sem consumidores | ✅ · Info.plist/InfoPlist.strings e QA físico (BL-10); usos futuros (BL-27) |
+| Apple Health: 37 tipos novos de leitura sob demanda, sem consumidores; textos de permissão pt-BR/EN/IT | ✅ · QA físico (BL-10); usos futuros (BL-27) |
+| Build iOS completo (Runner + Watch) | ✅ — o "erro do AppIcon" era o `-sdk iphonesimulator` no comando |
 | Relatar problema (158:128) | ⏸ bloqueado por BL-02 (BL-24) |
 | B13 (service_role exposta) | ⏳ decisão: junto do build de lançamento (BL-01) |
 

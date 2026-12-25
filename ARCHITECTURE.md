@@ -244,7 +244,14 @@ Mesma integração dos métodos antigos (FC ao vivo, kcal do dia, treinos,
 gravação de calorias), que ficaram intocados. 40 tipos de leitura
 (3 antigos + 37 novos), pedidos por subconjunto e só leitura. Proibido,
 sem autorização: ligar a consumidores, coletar automaticamente, persistir,
-sincronizar ou compartilhar. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
+sincronizar ou compartilhar. Textos de permissão em `Info.plist` + `{pt-BR,en,it}.lproj/InfoPlist.strings`
+(target Runner). Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
+
+**Build iOS:** compilar pelo Xcode ou `xcodebuild … -destination
+'generic/platform=iOS Simulator'` **sem** `-sdk iphonesimulator` — o SDK
+forçado vale também para o target do Watch e o asset catalog dele falha
+("AppIcon did not have any applicable content"). Resolvido em 25/12/2026
+sem tocar nos assets.
 
 ## Assinaturas — RevenueCat oficial, Stripe legado
 
@@ -278,8 +285,6 @@ PlanSubscriptionScreen → GetPlanOverview · RestoreClubPurchases
 
 - `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
   pré-preencher o formulário Stripe legado.
-- Build iOS completo falha no asset catalog do app do Watch (AppIcon sem
-  conteúdo aplicável) — preexistente.
 - Testes rodam com `TZ=UTC` (B20 ainda aberto).
 
 Backlog oficial: `docs/redesign/BACKLOG_FUNCIONAL.md`.

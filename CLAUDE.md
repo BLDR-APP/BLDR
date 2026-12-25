@@ -222,6 +222,9 @@ Ambos devem passar sem erros novos.
 
   do Xcode 26. Não "consertar" o `project.pbxproj` para abrir lá.
 
+- Build iOS por linha de comando: `xcodebuild -workspace ios/Runner.xcworkspace
+  -scheme Runner -destination 'generic/platform=iOS Simulator'` **sem**
+  `-sdk iphonesimulator` (o SDK forçado quebra o asset catalog do Watch).
 - Sempre abrir `ios/Runner.xcworkspace` — nunca o `.xcodeproj` (com CocoaPods, o
 
   `.xcodeproj` sozinho não enxerga os Pods e gera erros de `lstat` no pub-cache).

@@ -1,22 +1,26 @@
 # RevenueCat, Stripe legado e exclusão de conta (P7)
 
-Atualizado em 25/12/2026. Complementa `docs/profile/STABILIZATION_R1.md` §6–7.
+Atualizado em 25/12/2026 (Native Completion). Complementa `docs/profile/STABILIZATION_R1.md` §6–7.
+Auditoria, pontos de aquisição, BL-25 e plano de corte: `REVENUECAT_STRIPE_TRANSITION.md`.
 
-## Decisão
+## Decisão oficial de produto
 
 RevenueCat para **todas as novas** assinaturas (iOS e Android). Stripe só
 legado: acesso, cobranças, renovações, webhooks (`stripe-webhook`) e
 gerenciamento **preservados**. Importar assinaturas Stripe no RevenueCat
 **não** transfere a cobrança — o Stripe continua cobrando.
 
-## Estado no código (sem mudanças comerciais nesta etapa)
+## Estado atual no código
 
 | Tema | Estado |
 |---|---|
 | Identidade RC | `configure`/`logIn` com o uid do Supabase; sem `logOut` (evita usuário anônimo) |
 | Logout BLDR | `SignOut` + limpeza do `SwrCache` + volta ao login |
-| Plano em Configurações | `GetCurrentSubscription` + `ResolveClubAccess` (SWR `settings/plan`) |
-| Checkout Stripe para novos | **ativo** — desligar exige validação nas duas lojas + autorização comercial (BL-12) |
+| Plano e assinatura | Tela 158:135: `GetPlanOverview` (Stripe legado + RevenueCat + `ResolveClubAccess`), SWR `settings/plan_overview` |
+| Assinatura duplicada (BL-25) | `CheckClubPurchaseEligibility` antes de qualquer compra no paywall; restaurar nunca bloqueado |
+| Aquisição Stripe no app | **Inalcançável** com `REVENUECAT_BILLING_ENABLED=true` (release): paywall e `/checkout-screen` usam só RevenueCat |
+| Aquisição Stripe no servidor | `create-subscription`/`create-subscription-payment-intent` **ativas** para builds antigos — corte em HOLD (BL-28) |
+| Portal Profissional | Stripe Checkout próprio — fora desta política, não alterado |
 | Webhooks | `revenuecat-webhook`, `stripe-webhook`, `apple-notifications`, `verify-apple-receipt` — inalterados |
 
 ## Checklist externo (responsável)
@@ -26,8 +30,8 @@ gerenciamento **preservados**. Importar assinaturas Stripe no RevenueCat
 - [ ] RC Dashboard: entitlement do Club, offerings, webhook ativo
       (`REVENUECAT_WEBHOOK_AUTH`), integração Stripe só leitura.
 - [ ] Sandbox: compra, restauração, renovação, expiração em ambas as lojas.
-- [ ] Usuário com Stripe ativo não vê compra RC (evitar dupla cobrança).
-- [ ] Só então: autorização comercial para desligar o checkout Stripe.
+- [ ] Usuário com Stripe ativo é bloqueado ao tentar comprar pela loja (BL-25, já implementado — validar em sandbox).
+- [ ] Só então: autorização comercial e operacional para o corte no servidor (BL-28).
 
 ## Exclusão de conta (implementado)
 
@@ -61,10 +65,14 @@ vigente, expirado, problema de cobrança; carregamento (Redacted) e erro.
 Datas e período só quando informados (RevenueCat não informa o período do
 plano → "—"). Ações: Assinar (paywall RevenueCat existente), Gerenciar
 (loja → página de assinaturas; Stripe → instruções anteriores), Restaurar
-compras (RevenueCat). Checkout Stripe para novos continua ativo (BL-12).
-Pendente de decisão: esconder compra RC de quem tem Stripe ativo (BL-25).
+compras (RevenueCat).
 
 
-## Rev. 1.1
+## Histórico
 
-Política oficial, auditoria, pontos de aquisição, BL-25 e plano de corte: `REVENUECAT_STRIPE_TRANSITION.md`.
+- P7/rev. 1.1 (tela Plano): checkout Stripe para novos ainda era tratado
+  como ativo e o BL-25 aguardava decisão.
+- Rev. 1.1 (assinaturas): confirmado que a aquisição Stripe já era
+  inalcançável no app com RevenueCat; BL-25 implementado; corte no servidor
+  em HOLD.
+- Native Completion: nenhuma mudança na lógica de pagamentos.

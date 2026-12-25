@@ -140,3 +140,28 @@ remota, sem mudança de regra de negócio.
   cases, métodos Swift novos). Escrita, permissões antigas e consumidores
   intocados. Info.plist/InfoPlist.strings pendentes (responsável).
 - Testes: +24 (877 no total). Sem operação remota.
+
+## Native Completion & Final Stabilization (25/12/2026)
+
+- **Antes:** textos do HealthKit citavam só FC (leitura) e "treinos e
+  calorias" (escrita, impreciso); sem EN/IT; build completo dado como
+  bloqueado pelo AppIcon do Watch.
+- **Agora:** `Info.plist` com textos fiéis aos usos atuais + `CFBundleLocalizations`;
+  `InfoPlist.strings` pt-BR/EN/IT no target Runner (`project.pbxproj`: variant
+  group, Resources, knownRegions; alteração local do responsável
+  `objectVersion` preservada fora do commit). Entitlements intocados.
+- **Watch AppIcon:** erro exato "The stickers icon set, app icon set, or icon
+  stack named "AppIcon" did not have any applicable content" em
+  `CompileAssetCatalogVariant thinned`. Causa: o comando usava `-sdk
+  iphonesimulator`, que força o SDK em todos os targets; o `actool` do Watch
+  rodou com `--platform iphonesimulator`. Asset (`1024.png` 1024×1024,
+  universal/watchOS, desde `d1de589` de 27/08/2026) e target corretos;
+  nenhuma alteração neles.
+- **Build:** `xcodebuild … -destination 'generic/platform=iOS Simulator'`
+  → BUILD SUCCEEDED; `HealthKitService.swift` e `AppDelegate.swift`
+  compilados (arm64 e x86_64) sem erros; único aviso no `AppDelegate.swift:23`
+  é preexistente. Bundle com `pt-BR/en/it.lproj` e o app do Watch.
+- Pagamentos: nenhuma alteração. Testes 877 ✅; analyzer 0 erros.
+- Incidente corrigido na hora: um script esvaziou o `project.pbxproj` local;
+  restaurado de HEAD + `objectVersion = 54` (hash idêntico ao original,
+  `d217bec`) antes de qualquer commit.

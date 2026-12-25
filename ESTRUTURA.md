@@ -148,6 +148,14 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
   externa.
 - **Textos:** `.arb` em pt/en/it.
 
+## iOS nativo
+
+- `ios/Runner/HealthKitService.swift` + `AppDelegate.swift` (canal
+  `bldr/healthkit`); textos de permissão em `ios/Runner/Info.plist` e
+  `ios/Runner/{pt-BR,en,it}.lproj/InfoPlist.strings`.
+- App do relógio: `ios/Watch Watch App/`. Abrir sempre
+  `ios/Runner.xcworkspace`; não compilar com `-sdk iphonesimulator`.
+
 ## Edge Functions (Supabase)
 
 `supabase/functions/<nome>/index.ts`; código compartilhado em

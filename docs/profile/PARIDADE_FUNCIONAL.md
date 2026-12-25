@@ -147,3 +147,12 @@ e Integrações era uma lista única sem 158:130/158:131. Corrigido nesta revis�
 | Stripe — aquisição no app | GO (inalcançável com RevenueCat) |
 | Stripe — corte no servidor | HOLD (BL-28) |
 | Apple Health — leitura ampliada | GO CONDICIONAL (Info.plist + QA físico) |
+
+
+## Native Completion (25/12/2026)
+
+| Item | Antes | Agora |
+|---|---|---|
+| Apple Health — textos e localização | Pendente (arquivos protegidos) | ✅ pt-BR/EN/IT |
+| Build iOS completo | Dado como bloqueado (AppIcon do Watch) | ✅ (causa no comando) |
+| Apple Health — leitura ampliada | GO CONDICIONAL | GO CONDICIONAL (só QA físico) |

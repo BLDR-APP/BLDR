@@ -1,4 +1,8 @@
-# Apple Health — catálogo de dados (Rev. 1.1)
+# Apple Health — catálogo de dados
+
+Estado em 25/12/2026 (Native Completion): camada de leitura implementada,
+textos de permissão aplicados (pt-BR/EN/IT), build iOS completo OK;
+validação física pendente (BL-10). Guia operacional: `docs/integrations/APPLE_HEALTH_GUIDE.md`.
 
 > **Escopo:** só a capacidade técnica de **autorização e leitura sob
 > demanda**. Nenhum consumidor usa os tipos novos. Não há coleta automática,

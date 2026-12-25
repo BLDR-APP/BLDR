@@ -1,4 +1,8 @@
-# RevenueCat × Stripe — preservação, transição e BL-25 (Rev. 1.1)
+# RevenueCat × Stripe — preservação, transição e BL-25
+
+Estado em 25/12/2026 (Native Completion): **sem mudanças na lógica de
+pagamentos desde a Rev. 1.1**; corte no servidor segue em HOLD (BL-28);
+Portal Profissional não alterado.
 
 ## Decisões oficiais de produto
 

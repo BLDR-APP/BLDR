@@ -60,6 +60,7 @@ quando aplicável), em pt-BR, EN e IT (IT ainda "Em breve" no seletor).
 - [ ] `/checkout-screen` (Treinos, Nutrição) abre o paywall RC, nunca o formulário Stripe.
 
 **Apple Health (iPhone + Apple Watch)**
+- [ ] Folha de permissão do Saúde mostra os textos novos em PT, EN e IT (trocar idioma do aparelho).
 - [ ] Permissões antigas continuam (FC ao vivo no treino, kcal na Home, treinos na Comunidade).
 - [ ] Gravação de calorias no Saúde segue funcionando.
 - [ ] Nenhuma folha nova de permissão aparece ao abrir o app ou as telas.
