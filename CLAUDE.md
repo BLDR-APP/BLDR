@@ -95,6 +95,19 @@ Exceções ao Figma:
   `WearableIdentity` (nome/ícone). Não criar tela por fabricante nem pedir
   mockup por provedor. Detalhes: `docs/redesign/DESIGN_SYSTEM.md` §13.
 
+### Pagamentos e Apple Health (decisões oficiais)
+
+- **RevenueCat** é a plataforma oficial de todas as novas assinaturas (iOS e
+  Android, pelas lojas). **Stripe** é só infraestrutura legada de quem já
+  assina; remover a aquisição Stripe nunca pode prejudicar esses usuários.
+  Toda compra passa por `CheckClubPurchaseEligibility` (BL-25); restaurar
+  compras nunca é bloqueado. Ver `docs/integrations/REVENUECAT_STRIPE_TRANSITION.md`.
+- **Apple Health:** a ampliação de dados é só capacidade de autorização e
+  leitura (`AppleHealthReader`). Usar os dados em qualquer funcionalidade
+  exige autorização específica. Proibido criar coleta automática,
+  persistência, sincronização ou compartilhamento desses dados sem
+  aprovação. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
+
 ### Campos de entrada — camada única (regra permanente)
 
 - Todo campo de entrada do BLDR tem UMA única camada responsável pela

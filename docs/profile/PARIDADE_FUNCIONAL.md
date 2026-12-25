@@ -137,3 +137,13 @@ não aparelho). QA físico pendente em todos (BL-14).
 **Correção de classificação anterior:** a Rodada 2 tratou "Plano e assinatura"
 e "Integrações" como entregues. Não estavam: Plano abria um sheet simplificado
 e Integrações era uma lista única sem 158:130/158:131. Corrigido nesta revisão.
+
+
+## Rev. 1.1 — Assinaturas e Apple Health
+
+| Item | Estado |
+|---|---|
+| Plano e assinatura — proteção contra compra duplicada | GO CONDICIONAL (QA sandbox) |
+| Stripe — aquisição no app | GO (inalcançável com RevenueCat) |
+| Stripe — corte no servidor | HOLD (BL-28) |
+| Apple Health — leitura ampliada | GO CONDICIONAL (Info.plist + QA físico) |

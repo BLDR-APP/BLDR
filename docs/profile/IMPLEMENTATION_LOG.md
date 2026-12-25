@@ -129,3 +129,14 @@ testes passou a usá-lo. Teste: `test/features/profile/input_single_layer_test.d
 (8 testes; a versão anterior falha em 6). Screenshots antes/depois:
 `docs/profile/checkpoints/INPUTS_before/` e `INPUTS_after/`. Sem operação
 remota, sem mudança de regra de negócio.
+
+## Rev. 1.1 — RevenueCat, Stripe legado e Apple Health (25/12/2026)
+
+- Auditoria RevenueCat `270d0cd`→`HEAD`: só leitura adicionada em
+  `_mapCustomerInfo`; acesso idêntico. Sem regressão.
+- Stripe: aquisição já inalcançável no app com RevenueCat; servidor mantido
+  (BL-28, HOLD). BL-25: `CheckClubPurchaseEligibility` no paywall.
+- HealthKit: +37 tipos de leitura sob demanda (`AppleHealthReader`, 5 use
+  cases, métodos Swift novos). Escrita, permissões antigas e consumidores
+  intocados. Info.plist/InfoPlist.strings pendentes (responsável).
+- Testes: +24 (877 no total). Sem operação remota.

@@ -76,3 +76,8 @@ escopo: P5, P7, P8, Login/Cadastro, Esportes, Feedback. Ver
 - **Integrações (158:129), Wearables (158:130), tela universal (158:131):**
   ver `docs/redesign/DESIGN_SYSTEM.md` §13. `AppleHealthAccess` (domínio)
   substitui o acesso direto da tela ao `HealthKitService`.
+
+
+## Rev. 1.1 — Assinaturas e Apple Health
+
+Ver `docs/integrations/REVENUECAT_STRIPE_TRANSITION.md` e `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.

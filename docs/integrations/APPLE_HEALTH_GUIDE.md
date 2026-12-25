@@ -74,3 +74,31 @@ seção PERMISSÕES com FC e treinos como "Não informado pelo iOS" e calorias
 com o status real; sem "Desconectar" (o BLDR não revoga permissão do
 HealthKit); ação "Gerenciar permissões" abre os Ajustes do app; fora do iOS,
 "Indisponível neste aparelho". Mudanças nativas continuam pendentes (BL-10).
+
+
+## Rev. 1.1 — leitura ampliada
+
+37 tipos novos de leitura (catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`),
+via o mesmo canal `bldr/healthkit`. Escrita inalterada. Nenhum consumidor.
+
+### Alterações nativas — dependem do responsável
+
+| Arquivo | Alteração | Justificativa | Risco |
+|---|---|---|---|
+| `ios/Runner/Info.plist` | `NSHealthShareUsageDescription` → "O BLDR lê dados de atividade, treinos, frequência cardíaca, sono, composição corporal e nutrição do app Saúde, com sua permissão, para personalizar treinos, metas e recuperação. Nada é usado para publicidade." | O texto atual cita só frequência cardíaca; a App Review exige finalidade clara | Baixo; sem mudança de comportamento |
+| `ios/Runner/{en,it}.lproj/InfoPlist.strings` (novos) | Mesmo texto em EN/IT para `NSHealthShareUsageDescription` e `NSHealthUpdateUsageDescription` | Localização do diálogo do sistema | Exige adicionar ao target (altera `project.pbxproj`, que tem mudança local sua — fazer pelo Xcode) |
+| `Runner.entitlements` | **Nenhuma** | `com.apple.developer.healthkit` já existe; nenhum tipo novo exige entitlement extra (Clinical Records não é usado). `background-delivery` já existia (FC ao vivo) e não foi ampliado | — |
+| Apple Developer Portal | **Nenhuma** | Capability HealthKit já habilitada no App ID | — |
+| Apple Watch (`Watch Watch App`) | **Nenhuma** | Leitura é feita no iPhone; dados do Watch chegam pelo app Saúde | — |
+
+**Passo a passo (Xcode, `ios/Runner.xcworkspace`):** Runner › Info › editar
+`Privacy - Health Share Usage Description`; File › New › File › Strings File
+`InfoPlist.strings`, marcar target Runner; Inspector › Localize… › English e
+Italian; colar as chaves.
+
+### Observação de build
+
+O build iOS completo falhou nesta máquina no asset catalog do app do Watch
+(`Watch Watch App/Assets.xcassets`: AppIcon sem conteúdo aplicável), antes
+de compilar o Runner — problema preexistente, não relacionado. O Swift novo
+passou em `swiftc -typecheck` para iOS 17.

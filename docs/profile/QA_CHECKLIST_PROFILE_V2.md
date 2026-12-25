@@ -46,3 +46,24 @@ quando aplicável), em pt-BR, EN e IT (IT ainda "Em breve" no seletor).
 - [ ] Garmin antes do portal: "Configuração pendente", sem botão de conectar.
 - [ ] Apple Health: "Gerenciar permissões" abre Ajustes; sem "Desconectar".
 - [ ] Polar/COROS/Fitbit: "Em breve", não abrem nada.
+
+
+## Rev. 1.1 — Assinaturas e Apple Health (aparelho físico)
+
+**Assinaturas (sandbox/TestFlight, sem cobrança real)**
+- [ ] Free: paywall abre offerings RC (iOS e Android) e compra sandbox libera o CLUB.
+- [ ] Assinante RC ativo: tentar assinar de novo mostra "já tem assinatura" e não abre a loja.
+- [ ] Assinante Stripe legado ativo: mensagem do site; Plano mostra gerenciamento/cancelamento.
+- [ ] Stripe cancelado ainda vigente: acesso mantido; compra bloqueada até o fim do período.
+- [ ] Restaurar compras funciona em todos os casos acima.
+- [ ] Sem internet: tentar assinar mostra "não foi possível confirmar" e não compra.
+- [ ] `/checkout-screen` (Treinos, Nutrição) abre o paywall RC, nunca o formulário Stripe.
+
+**Apple Health (iPhone + Apple Watch)**
+- [ ] Permissões antigas continuam (FC ao vivo no treino, kcal na Home, treinos na Comunidade).
+- [ ] Gravação de calorias no Saúde segue funcionando.
+- [ ] Nenhuma folha nova de permissão aparece ao abrir o app ou as telas.
+- [ ] Build de debug: chamar `RequestAppleHealthReadAccess` com um grupo mostra só os tipos do grupo, só leitura.
+- [ ] Com e sem Apple Watch: sono, HRV, VO₂ retornam dados ou `hasData: false` sem erro.
+- [ ] Negar leitura: retorno é `hasData: false`, sem exibir "negado".
+- [ ] Nenhum dado novo aparece no Supabase (tabelas inalteradas).

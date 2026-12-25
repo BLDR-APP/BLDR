@@ -63,3 +63,8 @@ plano → "—"). Ações: Assinar (paywall RevenueCat existente), Gerenciar
 (loja → página de assinaturas; Stripe → instruções anteriores), Restaurar
 compras (RevenueCat). Checkout Stripe para novos continua ativo (BL-12).
 Pendente de decisão: esconder compra RC de quem tem Stripe ativo (BL-25).
+
+
+## Rev. 1.1
+
+Política oficial, auditoria, pontos de aquisição, BL-25 e plano de corte: `REVENUECAT_STRIPE_TRANSITION.md`.

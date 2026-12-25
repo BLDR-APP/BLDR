@@ -190,3 +190,8 @@ A ordem, as validações e o rollback estão no guia de deploy.
 
 Revalidação, privacidade, streak, Profile Link, matriz Apple Health e
 RevenueCat/Stripe: `STABILIZATION_R1.md`.
+
+
+## Rev. 1.1 — RevenueCat pré/pós-rebranding
+
+Sem mudança de regra operacional; detalhes em `docs/integrations/REVENUECAT_STRIPE_TRANSITION.md` §1.
