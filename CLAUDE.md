@@ -187,3 +187,18 @@ Ambos devem passar sem erros novos.
 
 - Config de chaves em `dart_defines.dev.json` (nunca hardcode de chave em Dart).
 
+## Supabase CLI — deploy de Edge Functions
+
+- Método preferencial: `supabase functions deploy <nome> --project-ref
+  vhxwujoymxkxyiognual`, **uma função por vez**, com o `verify_jwt` do
+  `supabase/config.toml` (que deve espelhar a produção). Nunca deploy global
+  nem `--no-verify-jwt` indiscriminado.
+- Projeto do app: `vhxwujoymxkxyiognual` (BLDR APP). Não confundir com o
+  Supabase do BLDR Admin.
+- Migrations: histórico remoto não reconciliado (aplicações manuais). Proibido
+  `db push`, `db reset`, `migration up`/`repair`; aplicar cada SQL
+  individualmente pelo SQL Editor.
+- Consultas remotas só com `supabase db query --read-only`. Sem
+  `secrets set/unset`, deploy ou alteração remota sem autorização explícita.
+  Guia: `docs/profile/INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9.
+

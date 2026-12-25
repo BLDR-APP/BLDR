@@ -88,3 +88,14 @@ Legenda:
 | Profile Link | E | Especificado (STABILIZATION_R1 §4); depende de site, entitlements e manifest |
 | `min_streak` do Admin | L | Regra oficial; muda o tamanho dos segmentos (guia §8) |
 | Divider oficial | N | `BldrOfficialDivider`; legado em backlog |
+
+## Ajustes finais (rev. 1.2)
+
+| Preferência | Antes | Agora |
+|---|---|---|
+| Usar apelido | ranking e listas de seguidores | todos os consumidores de Comunidade e CLUB (servidor) |
+| Foto visível | só listas de seguidores | todos; `squad` operacional |
+| Aparecer no feed | histórico e estatísticas do perfil | também feed público/Seguindo/busca (policy) |
+| Ranking público | operacional | inalterado |
+
+Efetivo em produção só após aplicar a 042 (até lá, fallback no cliente).

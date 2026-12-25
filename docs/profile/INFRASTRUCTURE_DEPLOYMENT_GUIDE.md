@@ -266,7 +266,6 @@ select cron.alter_job(
       url := '<SUPABASE_URL>/functions/v1/enviar-lembrete',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
-        'Authorization', <o mesmo valor de Authorization que o job usa hoje, lido do Vault>,
         'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')
       ),
       body := '{}'::jsonb
@@ -289,8 +288,13 @@ recolocar `CRON_AUTH_TRANSITION=true` reabre a transição.
 
 `bldr_club.notifications` → Database Webhook (migration
 `20260829000016_proposal_secure_notification_webhook.sql`) com
-`Authorization: Bearer <BLDR_CLUB_WEBHOOK_SECRET>`. Nenhuma alteração no
-webhook ou no secret. Teste: §5, item 4.
+`Authorization: Bearer <BLDR_CLUB_WEBHOOK_SECRET>`. Teste: §5, item 4.
+
+> **Correção (rev. 3, consulta somente leitura de 25/12/2026):** em produção o
+> trigger `send-bldr-push` é um Database Webhook do Dashboard
+> (`supabase_functions.http_request`) com header `Authorization: Bearer …`
+> estático; a função `bldr_club.send_notification_webhook` (migration 016) e o
+> secret `BLDR_CLUB_WEBHOOK_SECRET` (Edge e Vault) **não existem**. Ver §9.
 
 ## 8. Handoff — BLDR Admin (Gerenciador de Notificações)
 
@@ -318,3 +322,72 @@ Nenhuma alteração obrigatória no repositório do Admin.
   `SUPABASE_SERVICE_ROLE_KEY` das funções até a rotação; o código lê só do
   ambiente e não precisa mudar na rotação.
 - Remoção de token só com evidência; erros genéricos de payload não removem.
+
+## 9. Implantação pela Supabase CLI (rev. 3 — método preferencial)
+
+A CLI passa a ser o método preferencial de deploy das Edge Functions. O
+Dashboard Bundle (ZIP da estabilização) fica como contingência.
+
+### 9.1 Estado verificado (25/12/2026, somente leitura)
+
+| Item | Estado |
+|---|---|
+| CLI | v3.2.0 (há v3.8.0). `--project-ref` emite aviso de depreciação (v4 usa `--remote`). |
+| Autenticação / vínculo | OK — `BLDR APP` `vhxwujoymxkxyiognual` (não confundir com `CRM`/`SISTEMA`). |
+| Histórico de migrations | Só 6 entradas remotas antigas; tudo de 2026 foi aplicado à mão. **Não usar** `db push` / `migration up` / `repair`. |
+| 040 / 041 / 042 | Não aplicadas (`follow_list`, `notification_preferences`, `public_identity` ausentes). |
+| Crons | `1` "Lembrete diário de treino" `0 9 * * *`; `2` "Hidrate-se!" `0 0,12,14,16,18,20,22 * * *`. Sem `Authorization` e sem `x-cron-secret`. |
+| `verify_jwt` remoto | `enviar-lembrete`/`enviar-hidratacao` = **false** (o `config.toml` dizia true — corrigido para false nesta revisão, senão o deploy pela CLI quebraria os jobs). `bldr-club-notifier`/`send-push` = false. |
+| Secrets existentes (nomes) | `FCM_*`, `FIREBASE_*`, `GESTAO_WEBHOOK_SECRET`, `SUPABASE_*`. **Faltam:** `CRON_SECRET`, `CRON_AUTH_TRANSITION`, `BLDR_CLUB_WEBHOOK_SECRET`. |
+| CLI x `timeout_seconds` | v3.2 ignora a chave (`send-push` 120 s). Atualizar a CLI antes do deploy de `send-push` ou aceitar o timeout padrão. |
+
+### 9.2 Ordem definitiva
+
+1. **SQL Editor, uma por vez:** 040 → 041 → 042. Rodar as verificações do fim
+   de cada arquivo. (Nenhuma depende de outra; a ordem só facilita o rollback.)
+2. **Secrets** (valores fortes, ≥ 32 bytes, gerados localmente; nunca em
+   chat, documento ou commit): arquivo temporário **fora do repositório**,
+   apagado logo depois.
+   ```bash
+   supabase secrets set --env-file /caminho/fora/do/repo/novos.env --project-ref vhxwujoymxkxyiognual
+   ```
+   Conteúdo do arquivo: `CRON_SECRET`, `CRON_AUTH_TRANSITION=true`,
+   `BLDR_CLUB_WEBHOOK_SECRET`. Conferir só os nomes com `supabase secrets list`.
+3. **Webhook do Club** (Dashboard → Database → Webhooks → `send-bldr-push`):
+   trocar o header para `Authorization: Bearer <BLDR_CLUB_WEBHOOK_SECRET>`.
+   Fazer antes do deploy: a versão nova recusa qualquer outro valor.
+4. **Deploy, uma função por vez** (o `config.toml` define o `verify_jwt`;
+   nunca `--no-verify-jwt` global, nunca deploy sem nome):
+   ```bash
+   supabase functions deploy enviar-lembrete --project-ref vhxwujoymxkxyiognual
+   supabase functions deploy enviar-hidratacao --project-ref vhxwujoymxkxyiognual
+   supabase functions deploy bldr-club-notifier --project-ref vhxwujoymxkxyiognual
+   supabase functions deploy send-push --project-ref vhxwujoymxkxyiognual
+   ```
+   Conferir `supabase functions list` → `verify_jwt` = false nas quatro.
+5. **Crons:** `cron.alter_job` (§6) só acrescentando `x-cron-secret` lido do
+   Vault (`vault.create_secret(<valor>, 'cron_secret')`). Horários inalterados.
+6. **Validação** (§9.3). Após uma execução agendada bem-sucedida de cada job:
+   `supabase secrets unset CRON_AUTH_TRANSITION --project-ref vhxwujoymxkxyiognual`.
+
+### 9.3 Validação sem disparo em massa
+
+- Crons: chamada sem header → 200 durante a transição; header errado → 401;
+  após remover a flag, sem header → 401. Não chamar com o header correto à mão
+  (enviaria a todos) — aguardar a execução agendada e ler os logs.
+- `bldr-club-notifier`: POST sem `Authorization` → 401; evento real do Club
+  (uma notificação de teste para a conta do responsável) → push entregue.
+- `send-push`: pelo Admin, envio para um único usuário de teste; categoria
+  inválida → 400; resposta com `muted`/`suspended`.
+- 042: `public_identity`/`search_public_profiles` como usuário logado;
+  feed com `feed_visible=false` numa conta de teste.
+
+### 9.4 Rollback
+
+- Função: redeploy da versão anterior a partir do commit `61ecfe6~1`
+  (`git worktree` temporário + `supabase functions deploy <nome>`), ou o
+  Dashboard Bundle anterior.
+- Crons: recolocar `CRON_AUTH_TRANSITION=true` (efeito imediato) ou
+  `cron.alter_job` com o comando anotado antes.
+- Webhook: restaurar o header anterior no Dashboard (anotar antes de trocar).
+- Migrations: blocos de rollback no fim de cada arquivo (não destrutivos).

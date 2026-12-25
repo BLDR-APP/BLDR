@@ -28,3 +28,15 @@ Riscos específicos relacionados à chave, levantados individualmente:
   podem ter a chave de serviço escrita no comando `net.http_post`. Ao
   atualizar o job (guia §6), lê-la do Vault em vez de texto fixo; isso também
   facilita a rotação da B13.
+
+## Atualização (rev. 1.2 — 25/12/2026)
+
+- Os Crons de produção não enviam chave alguma (nem `Authorization`): não há
+  chave comprometida nos comandos dos jobs. A autenticação nova é
+  `CRON_SECRET` (secret novo, não derivado da B13).
+- O webhook `send-bldr-push` envia um `Authorization: Bearer` estático
+  configurado no Dashboard. O valor não foi lido. Ele será trocado por
+  `BLDR_CLUB_WEBHOOK_SECRET` (novo) na implantação; se o valor antigo for a
+  chave comprometida, essa troca remove um uso da B13.
+- Nenhum código novo usa a chave comprometida. Resolução definitiva continua
+  no fim do rebranding.

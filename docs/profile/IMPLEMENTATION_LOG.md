@@ -61,3 +61,13 @@ Screenshots de widget test (prefixo `auto_`, não são validação em aparelho):
 Pendências de QA físico: Privacidade V2, paginação de seguidores, Divider
 oficial nas telas da R1, sheets v2 (`BldrV2Sheet`), notificações reais após o
 deploy.
+
+## Ajustes finais (rev. 1.2) — 25/12/2026
+
+- Migration 042 `public_identity` (identidade pública, busca, filtro do feed).
+- `PublicIdentityDatasource` + troca de 8 leituras (Comunidade e CLUB).
+- `GetCurrentStreak`: aritmética de calendário; 2 testes de regressão DST.
+- `config.toml`: `verify_jwt = false` nos dois Crons (igual à produção).
+- Supabase CLI verificada (v3.2.0, vínculo `vhxwujoymxkxyiognual`); guia de
+  infra §9 com ordem de implantação. Nada aplicado remotamente.
+- Validação: analyzer 883 / 0 erros; Flutter 784 (775 + 9); Deno 17.

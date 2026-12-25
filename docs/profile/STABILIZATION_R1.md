@@ -165,3 +165,39 @@ em testes.
   oficial.
 - Telas legadas mantidas: `profile_screen.dart`, `settings_screen.dart`,
   `privacy_screen.dart`.
+
+## 9. Ajustes finais (rev. 1.2) — privacidade operacional e streak
+
+### 9.1 Privacidade — identidade pública centralizada
+
+Migration nova `20261225000042_public_identity.sql` (040/041 inalteradas):
+
+| Preferência | Regra no servidor | Consumidores ligados |
+|---|---|---|
+| Usar apelido | `public_display_name`: apelido quando definido; com apelido, `full_name` não sai nem é pesquisável | feed, comentários, autor do comentário, perfil social, busca, ranking (3 RPCs), ranking do Club, feed de XP, duelos, perfil público do Club, participantes de arena/squad |
+| Foto visível | `can_view_profile_photo`: `public`; `squad` só para quem divide arena ativa; `private` nunca; o próprio usuário sempre | os mesmos |
+| Aparecer no feed | policy RESTRICTIVE `feed_respects_feed_visible`: posts `public` do autor somem para terceiros; nada é apagado; `squad`/`private` e o próprio autor não mudam | feed público, Seguindo, busca de posts, posts no perfil (já valia em `public_pr_history`/`public_profile_stats`) |
+
+- App: `PublicIdentityDatasource` (`lib/features/profile/data/datasources/`)
+  é a única porta; devolve as chaves legadas, então entidades e telas não
+  mudaram (design intacto). Fallback com as mesmas regras enquanto a 042 não
+  estiver aplicada (foto `squad` não sai no fallback).
+- `ranking_visible` intacto (filtro de `club_ranking` e triggers sem mudança).
+- **Limite conhecido / bloqueio específico:** a policy protegida
+  "Permitir Leitura CRM" (`user_profiles`, SELECT, `authenticated`,
+  `USING (true)`) continua permitindo ler `full_name`/`avatar_url` direto da
+  tabela por quem montar a query à mão. Fechar isso exige revogar essas colunas
+  de `authenticated` (ou trocar a policy), o que afeta o Admin/CRM e é
+  proibido sem autorização. O app não faz mais essas leituras para terceiros.
+
+### 9.2 Streak
+
+`GetCurrentStreak`: `day.subtract(Duration(days: 1))` →
+`DateTime(day.year, day.month, day.day - 1)`. Regras, limites (200 + 200),
+timezone do usuário, XP e conquistas inalterados. Testes de regressão (400
+dias e lacuna após a virada) falham no código antigo em `America/New_York` e
+`Europe/Rome` e passam no novo em UTC, New York, Roma e São Paulo.
+
+Pré-existente, fora do escopo: em `TZ=Europe/Rome` três testes antigos do
+grupo falham porque os fixtures montam meia-noite local com timezone UTC na
+regra (o baseline oficial roda com `TZ=UTC`).
