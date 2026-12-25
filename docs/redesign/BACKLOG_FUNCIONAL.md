@@ -1,6 +1,10 @@
 # BLDR — Backlog Funcional
 
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
+Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
+
+> **Backlog canônico desde 25/12/2026: [docs/BACKLOG.md](../BACKLOG.md)** (itens BL-xx).
+> Este arquivo guarda o histórico da fase 2; pendências novas entram só lá.
 Itens marcados ✅ foram confirmados no código, não apenas declarados.
 
 ---
@@ -342,6 +346,14 @@ Seção "Integrações" separada em `settings_screen.dart` (antes estava mistura
   - `HealthKitService.swift` ganhou `checkPermission()` que lê `authorizationStatus(for: caloriesType)`; `AppDelegate.swift` roteia o método channel
 - Relógios e wearables: placeholder disabled + badge "Em breve" [F]
 
+**Substituído (2026-12-25) pelas telas v2:** Integrações (Figma 158:129),
+Wearables disponíveis (158:130) e a tela universal de wearable (158:131 —
+`WearableManagementScreen`, única para WHOOP, Garmin e Apple Health; Polar,
+COROS e Fitbit "Em breve"). Garmin implementado (OAuth2 PKCE, PUSH,
+migration 043), aguardando configuração no portal (BL-09). Apple Health:
+leitura ampliada para 40 tipos sob demanda, sem consumidores (BL-10, BL-27;
+`docs/profile/APPLE_HEALTH_DATA_CATALOG.md`).
+
 ### F13. Configurações — Privacidade [S7]
 
 **✅ Implementado (2026-08-05).** ⚠️ Bloqueador de loja resolvido.
@@ -356,6 +368,9 @@ Seção "Integrações" separada em `settings_screen.dart` (antes estava mistura
 - Feed agora usa `display_name ?? full_name` (`challenge_repository_impl` + datasource `profilesByIds` atualizado)
 - **Migration necessária**: `supabase/migrations/20260805120000_add_privacy_columns.sql` — adiciona `display_name`, `photo_visibility`, `feed_visible`, `reactions_enabled`, `ranking_visible` em `user_profiles`
 - Linha em settings_screen.dart ativada (sem disabled / badge)
+
+**Substituído (2026-12-25)** pela Privacidade V2 (Figma 183:121,
+`privacy_v2_screen.dart`). Pendência de segurança: BL-20.
 
 ### F14. Central de ajuda e Termos [S8]
 
@@ -442,6 +457,10 @@ Seção "Suporte" + seção "Sobre" em `settings_screen.dart`:
 ### F25. Tela de Feedback (chat BLDR → Supabase de gestão)
 
 **✅ Implementado (2026-08-09).**
+
+**⏸ 2026-12-25:** migração do `send-feedback` para o Supabase novo do BLDR
+Admin adiada (BL-02). O sheet "Relatar problema" (Figma 158:128) depende
+disso e está bloqueado (BL-24); o botão ainda abre esta tela.
 
 **Arquitetura:** App Flutter → Edge Function `send-feedback` → Supabase de Gestão (projeto separado). Credenciais de gestão ficam APENAS na edge function como secrets — nunca no código Dart.
 
@@ -776,8 +795,8 @@ Corridas já têm GPS. Mapa com rotas usa dado existente.
 
 | Item                                                         | Criticidade        |
 | ------------------------------------------------------------ | ------------------ |
-| F13 — Privacidade (controle de visibilidade no feed/ranking) | 🔴 Obrigatório     |
-| F14 — Central de ajuda e Termos de uso                       | 🔴 Obrigatório     |
+| F13 — Privacidade (controle de visibilidade no feed/ranking) | ✅ (Privacidade V2) |
+| F14 — Central de ajuda e Termos de uso                       | ✅                  |
 | B2 — Conquistas nunca desbloqueiam                           | ✅                  |
 | Whoop: aprovação para produção                               | 🟡 Limita usuários |
 
@@ -786,8 +805,35 @@ Corridas já têm GPS. Mapa com rotas usa dado existente.
 | Item | Status |
 |---|---|
 | HAVOK insight: edge function `gerar-insight-havok` devolver headline curto (até 40 caracteres) + use case repassar o campo. Hoje o banner e o título do card expandido da Home (Figma 57:390 / 57:389) usam o título fixo do .arb como fallback. | ⏳ |
-| Garmin: integração (conexão, sync de Body Battery / FC repouso / sono). O card `BldrGarminCard` (57:383) já existe e só entra na pilha da Home quando houver conexão. | ⏳ |
+| Garmin: integração (conexão, sync de Body Battery / FC repouso / sono). O card `BldrGarminCard` (57:383) já existe e só entra na pilha da Home quando houver conexão. | ✅ Conexão e atividades implementadas (`13aa288`); ⏳ configuração no portal e validação real (BL-09). Body Battery/sono dependem de permissões ainda não confirmadas. |
 | Configurações: abrir já rolada até a seção Integrações a partir do card "Conecte seu wearable" (hoje abre no topo, por decisão). | ⏳ |
 | Treino de hoje: mostrar/acessar os demais treinos pausados na Home (o card v2 mostra só o mais recente; os outros ficam na aba Treinos). | ⏳ |
 | XP semanal: `add_xp_to_user` passar a gravar também em `bldr_club.xp_events`, para viabilizar XP semanal (hoje só atualiza `club_ranking.xp_total`; a métrica "XP da semana" do hub de Treinos fica oculta até isso). | ⏳ |
 | Mockup e visual v2 do Tribunal, Histórico e sheet de check-in de squad. Esses fluxos não têm mockup no Figma e ficam no visual antigo, funcionando, até os frames serem criados. | Pendente (aguarda frames no Figma) |
+
+## Atualização 2026-12-25
+
+Entregas desde a última revisão deste arquivo (19/11/2026). Detalhes e
+pendências em `docs/BACKLOG.md`.
+
+| Frente | Estado |
+|---|---|
+| Redacted Loading F0–F3 (skeleton + SWR em Home, Nutrição, Treinos, Esportes, Progresso, Comunidade, Perfil) | ✅ · QA físico (BL-07) |
+| Workout Library B1/B2 (domínio, tela principal) | ✅ · QA físico e matriz oficial (BL-04/05); Frente 2 não iniciada (BL-06) |
+| Profile V2 P1/P2 (HUB, streak, seguidores, Profile Card, Editar Perfil com bio) | ✅ · QA físico (BL-14) |
+| Configurações v2, Notificações, Idioma, Metas (sheets 158:133/134) | ✅ · QA físico (BL-14) |
+| Plano e assinatura (158:135) como tela completa | ✅ · QA físico (BL-14) |
+| Integrações v2 + tela universal de wearable (158:129–131) | ✅ · QA físico (BL-14) |
+| Privacidade V2 (183:121) | ✅ · BL-20 |
+| Exclusão de conta (P7) com reautenticação e aviso de assinatura por canal | ✅ · flag de reauth (BL-18); revogação SIWA bloqueada (BL-19) |
+| Garmin (OAuth2 PKCE, PUSH, migration 043) | ✅ implantado · portal (BL-09) |
+| Crons com segredo próprio; transição `CRON_AUTH_TRANSITION` encerrada | ✅ |
+| Divider oficial (`BldrOfficialDivider`) como regra permanente | ✅ · 15 arquivos legados (BL-03) |
+| Campos de entrada com camada única (`BldrInputDecoration.bare`, 21 campos) | ✅ · foco nos demais campos v2 (BL-26) |
+| RevenueCat: auditoria pré/pós-rebranding sem regressão | ✅ · validação nas lojas (BL-11) |
+| Política de pagamentos: RevenueCat oficial, Stripe só legado; aquisição Stripe inalcançável no app | ✅ · corte no servidor em HOLD (BL-12/BL-28) |
+| Proteção contra assinatura duplicada (BL-25) | ✅ · QA sandbox |
+| Apple Health: 37 tipos novos de leitura sob demanda, sem consumidores | ✅ · Info.plist/InfoPlist.strings e QA físico (BL-10); usos futuros (BL-27) |
+| Relatar problema (158:128) | ⏸ bloqueado por BL-02 (BL-24) |
+| B13 (service_role exposta) | ⏳ decisão: junto do build de lançamento (BL-01) |
+
