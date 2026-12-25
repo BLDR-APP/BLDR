@@ -17,9 +17,11 @@ class SupabasePrivacyDatasource {
   Future<void> savePrivacy(String userId, Map<String, dynamic> data) async {
     await _client.from('user_profiles').update(data).eq('id', userId);
 
-    // Propaga display_name para club_profiles, se o registro existir.
-    final displayName = data['display_name'];
-    if (displayName != null) {
+    // Propaga display_name para club_profiles, se o registro existir —
+    // inclusive null, para que desligar o apelido volte ao nome no ranking
+    // (antes o apelido antigo ficava no Club).
+    if (data.containsKey('display_name')) {
+      final displayName = data['display_name'];
       try {
         await _client
             .from('club_profiles')

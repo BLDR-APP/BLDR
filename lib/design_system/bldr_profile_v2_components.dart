@@ -373,11 +373,7 @@ class BldrSettingsGroupV2 extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       if (i > 0) {
-        rows.add(const Padding(
-          padding: EdgeInsets.only(left: 52),
-          child: Divider(
-              height: 1, thickness: 0.6, color: BldrProfileColorsV2.rowBorder),
-        ));
+        rows.add(const BldrOfficialDivider(height: 1, indent: 52));
       }
       rows.add(children[i]);
     }
@@ -486,16 +482,29 @@ class BldrSwitchV2 extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final String? semanticLabel;
 
+  /// Visual do frame: `solid` (Notificações) ou `soft` (Privacidade 183:121
+  /// — trilho dourado translúcido e botão dourado; desligado #3D3D3D/#8C8C8C).
+  final BldrSwitchStyle style;
+
   const BldrSwitchV2({
     super.key,
     required this.value,
     required this.onChanged,
     this.semanticLabel,
+    this.style = BldrSwitchStyle.solid,
   });
 
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
+    final soft = style == BldrSwitchStyle.soft;
+    final track = value
+        ? (soft ? BldrProfileColorsV2.switchSoftTrackOn : BldrColorsV2.goldBright)
+        : (soft ? BldrProfileColorsV2.switchSoftTrackOff : BldrProfileColorsV2.switchOff);
+    final knob = value
+        ? (soft ? BldrColorsV2.goldBright : BldrColorsV2.bg)
+        : (soft ? BldrProfileColorsV2.switchSoftKnobOff : BldrProfileColorsV2.muted);
+    final knobSize = soft ? 20.0 : 18.0;
     return Semantics(
       toggled: value,
       enabled: enabled,
@@ -516,24 +525,20 @@ class BldrSwitchV2 extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               width: 44,
               height: 26,
-              padding: const EdgeInsets.all(3),
+              padding: EdgeInsets.all((26 - knobSize) / 2),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(13),
-                color: value
-                    ? BldrColorsV2.goldBright
-                    : BldrProfileColorsV2.switchOff,
+                color: track,
               ),
               child: Opacity(
                 opacity: enabled ? 1 : 0.4,
                 child: Container(
-                  width: 18,
-                  height: 18,
+                  width: knobSize,
+                  height: knobSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: value
-                        ? BldrColorsV2.bg
-                        : BldrProfileColorsV2.muted,
+                    color: knob,
                   ),
                 ),
               ),
@@ -544,6 +549,8 @@ class BldrSwitchV2 extends StatelessWidget {
     );
   }
 }
+
+enum BldrSwitchStyle { solid, soft }
 
 /// Campo de texto v2 com rótulo em caixa alta e contador opcional.
 class BldrTextFieldV2 extends StatelessWidget {

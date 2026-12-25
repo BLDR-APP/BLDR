@@ -13,7 +13,7 @@ import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/profile/presentation/goals_screen.dart';
-import 'package:bldr_fitness/features/profile/presentation/privacy_screen.dart';
+import 'package:bldr_fitness/features/profile/presentation/privacy_v2/privacy_v2_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/integrations_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/language_sheet.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/notifications_sheet.dart';
@@ -293,7 +293,7 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
                     onTap: () => LanguageSheet.show(context)),
                 _row(TablerIcons.lock, l10n.pv2_settings_privacy,
                     subtitle: l10n.pv2_settings_privacy_sub,
-                    onTap: () => _push(const PrivacyScreen())),
+                    onTap: () => _push(const PrivacyV2Screen())),
               ]),
               _group(l10n.pv2_settings_training, [
                 _row(TablerIcons.list_check, l10n.pv2_settings_onboarding,

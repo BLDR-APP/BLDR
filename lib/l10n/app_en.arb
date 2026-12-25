@@ -3418,5 +3418,20 @@
   "pv2_goals_discard_title": "Discard changes?",
   "pv2_goals_discard_msg": "Your goals weren't saved.",
   "pv2_goals_discard": "Discard",
-  "pv2_goals_keep": "Keep editing"
+  "pv2_goals_keep": "Keep editing",
+  "pv2_privacy_nickname_title": "Use nickname",
+  "pv2_privacy_nickname_sub": "Shows your nickname instead of your name",
+  "pv2_privacy_nickname_label": "Nickname",
+  "pv2_privacy_photo_squad": "Visible only to your squad",
+  "pv2_privacy_feed_on": "Your activities are visible to others",
+  "pv2_privacy_feed_off": "Your activities are hidden from others",
+  "pv2_privacy_ranking_off": "Hidden from the overall ranking",
+  "pv2_privacy_policy_link": "View privacy policy →",
+  "pv2_privacy_discard": "Discard changes?",
+  "pv2_privacy_discard_body": "Your privacy changes were not saved.",
+  "pv2_privacy_discard_cta": "DISCARD",
+  "pv2_privacy_keep_cta": "KEEP EDITING",
+  "pv2_privacy_nickname_invalid": "Use 2 to 20 characters for the nickname.",
+  "pv2_privacy_section_data": "Your data",
+  "pv2_privacy_header_sub": "Control how you appear on BLDR"
 }

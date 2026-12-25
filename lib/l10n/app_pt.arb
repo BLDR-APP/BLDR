@@ -3578,5 +3578,20 @@
   "pv2_goals_discard_title": "Descartar alterações?",
   "pv2_goals_discard_msg": "Suas metas não foram salvas.",
   "pv2_goals_discard": "Descartar",
-  "pv2_goals_keep": "Continuar editando"
+  "pv2_goals_keep": "Continuar editando",
+  "pv2_privacy_nickname_title": "Usar apelido",
+  "pv2_privacy_nickname_sub": "Exibe seu apelido em vez do nome",
+  "pv2_privacy_nickname_label": "Apelido",
+  "pv2_privacy_photo_squad": "Visível só para o seu squad",
+  "pv2_privacy_feed_on": "Suas atividades aparecem para outros",
+  "pv2_privacy_feed_off": "Suas atividades não aparecem para outros",
+  "pv2_privacy_ranking_off": "Não aparece no ranking geral",
+  "pv2_privacy_policy_link": "Ver política de privacidade →",
+  "pv2_privacy_discard": "Descartar alterações?",
+  "pv2_privacy_discard_body": "As alterações de privacidade não foram salvas.",
+  "pv2_privacy_discard_cta": "DESCARTAR",
+  "pv2_privacy_keep_cta": "CONTINUAR EDITANDO",
+  "pv2_privacy_nickname_invalid": "Use de 2 a 20 caracteres no apelido.",
+  "pv2_privacy_section_data": "Seus dados",
+  "pv2_privacy_header_sub": "Controle como você aparece no BLDR"
 }

@@ -148,7 +148,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             value: prefs.master,
             onChanged: _masterBusy ? null : _setMaster,
           ),
-          const _Divider(),
+          const BldrOfficialDivider(height: 1),
           for (final c in NotificationCategory.values) ...[
             Opacity(
               opacity: categoriesEnabled ? 1 : 0.45,
@@ -160,7 +160,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     : null,
               ),
             ),
-            const _Divider(),
+            const BldrOfficialDivider(height: 1),
           ],
           if (!prefs.categoriesAvailable)
             Padding(
@@ -225,8 +225,3 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
-  @override
-  Widget build(BuildContext context) => const BldrOfficialDivider(height: 1);
-}

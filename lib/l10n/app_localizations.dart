@@ -15136,6 +15136,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Continuar editando'**
   String get pv2_goals_keep;
+
+  /// No description provided for @pv2_privacy_nickname_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar apelido'**
+  String get pv2_privacy_nickname_title;
+
+  /// No description provided for @pv2_privacy_nickname_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exibe seu apelido em vez do nome'**
+  String get pv2_privacy_nickname_sub;
+
+  /// No description provided for @pv2_privacy_nickname_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apelido'**
+  String get pv2_privacy_nickname_label;
+
+  /// No description provided for @pv2_privacy_photo_squad.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visível só para o seu squad'**
+  String get pv2_privacy_photo_squad;
+
+  /// No description provided for @pv2_privacy_feed_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas atividades aparecem para outros'**
+  String get pv2_privacy_feed_on;
+
+  /// No description provided for @pv2_privacy_feed_off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas atividades não aparecem para outros'**
+  String get pv2_privacy_feed_off;
+
+  /// No description provided for @pv2_privacy_ranking_off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aparece no ranking geral'**
+  String get pv2_privacy_ranking_off;
+
+  /// No description provided for @pv2_privacy_policy_link.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver política de privacidade →'**
+  String get pv2_privacy_policy_link;
+
+  /// No description provided for @pv2_privacy_discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações?'**
+  String get pv2_privacy_discard;
+
+  /// No description provided for @pv2_privacy_discard_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'As alterações de privacidade não foram salvas.'**
+  String get pv2_privacy_discard_body;
+
+  /// No description provided for @pv2_privacy_discard_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'DESCARTAR'**
+  String get pv2_privacy_discard_cta;
+
+  /// No description provided for @pv2_privacy_keep_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONTINUAR EDITANDO'**
+  String get pv2_privacy_keep_cta;
+
+  /// No description provided for @pv2_privacy_nickname_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use de 2 a 20 caracteres no apelido.'**
+  String get pv2_privacy_nickname_invalid;
+
+  /// No description provided for @pv2_privacy_section_data.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados'**
+  String get pv2_privacy_section_data;
+
+  /// No description provided for @pv2_privacy_header_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Controle como você aparece no BLDR'**
+  String get pv2_privacy_header_sub;
 }
 
 class _AppLocalizationsDelegate

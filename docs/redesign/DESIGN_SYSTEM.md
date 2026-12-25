@@ -442,3 +442,45 @@ Onde o logo aparece: BLDR Club (hub), Club → Treinos, Club → Comunidade, Clu
 - Ícones decorativos: `aria-hidden="true"`. Ícones que carregam significado sozinhos (estado de dia, reação) precisam de label acessível.
 - Nunca comunicar estado **apenas** por cor: o dia concluído tem ícone além do fundo dourado; a conquista obtida tem check além do fundo.
 - Respeitar `prefers-reduced-motion` em qualquer transição adicionada.
+
+## 12. Divider oficial (regra permanente)
+
+Fonte: **Assets > BLDR OFFICIAL COMPONENTS > Divider** — arquivo
+`i7tNK50cQOCmGJkVQvjLoN`, node `27:31`. Linha de 0,5 px, pontas redondas,
+gradiente horizontal `#353535` (0% opacidade) → `#D4AF37` (49%) →
+`#353535` (0% opacidade).
+
+- Flutter: `BldrOfficialDivider` (`lib/design_system/bldr_official_divider.dart`),
+  tokens `BldrColorsV2.officialDivider*`. Parâmetros: `height` (espaço
+  vertical, linha centralizada), `indent`/`endIndent`. A largura acompanha o
+  espaço disponível. `BldrProfileDivider` é só um atalho com largura fixa.
+- Figma: instância vinculada, sem detach.
+- Não usar `Divider`/`VerticalDivider` do Material, `Container` sólido,
+  `BorderSide` ou implementações locais como divisória visual.
+- Bordas de card/campo **não** são dividers e seguem o próprio componente.
+
+### Backlog — divisórias legadas (fora do escopo da estabilização)
+
+Arquivos em `lib/` que ainda usam `Divider`/`VerticalDivider` do Material
+(auditoria de 25/12/2026; corrigir quando cada tela for redesenhada):
+
+- `lib/design_system/bldr_components.dart`
+- `lib/design_system/bldr_nutrition_v2_components.dart`
+- `lib/features/auth/presentation/login_screen/widgets/login_form_widget.dart`
+- `lib/features/club/presentation/bldr_club/arena_history_sheet.dart`
+- `lib/features/club/presentation/bldr_club/club_create_workout_screen.dart`
+- `lib/features/club/presentation/bldr_club/club_workout_screen.dart`
+- `lib/features/club/presentation/bldr_club/collective_challenge_detail_screen.dart`
+- `lib/features/club/presentation/bldr_club/create_collective_challenge_screen.dart`
+- `lib/features/club/presentation/bldr_club/havok/havok_sheet.dart`
+- `lib/features/professional_portal/presentation/screens/meal_plan_editor_screen.dart`
+- `lib/features/profile/presentation/privacy_screen.dart`
+- `lib/features/profile/presentation/profile_drawer/profile_screen.dart`
+- `lib/features/progress/presentation/progress_screen/widgets/nutrition_analytics_widget.dart`
+- `lib/features/subscription/presentation/paywall/club_paywall_sheet.dart`
+- `lib/shared/presentation/onboarding_flow/onboarding_flow.dart`
+
+Também há linhas locais feitas com `Container` em componentes v2 de outras
+frentes (ex.: `BldrCommunitySheetDivider`, `_VerticalGoldDivider` dos
+Treinos, divisores de métricas). Vertical: o componente oficial é horizontal;
+a variante vertical depende de decisão de design.

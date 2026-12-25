@@ -68,6 +68,24 @@ Exceções ao Figma:
   `showModalBottomSheet`/`AlertDialog` com visual próprio em telas do
   rebranding.
 
+### Divider oficial (regra permanente)
+
+- Todo divider, em qualquer interface do BLDR (Home, Treinos, Nutrição,
+  Esportes, Evolução, Comunidade, Profile & Settings, Autenticação, HAVOK,
+  sheets, dialogs, cards e componentes compartilhados), corresponde ao
+  componente **Assets > BLDR OFFICIAL COMPONENTS > Divider**
+  (`https://www.figma.com/design/i7tNK50cQOCmGJkVQvjLoN/BLDR-OFFICIAL-COMPONENTS`,
+  node `27:31`).
+- Figma: usar a instância vinculada; sem detach, sem recriar à mão.
+- Flutter: sempre `BldrOfficialDivider`
+  (`lib/design_system/bldr_official_divider.dart`). Preserva gradiente
+  (#353535 0% → #D4AF37 49% → #353535 0%), espessura 0,5 px e pontas
+  redondas; só a largura/recuo se adaptam ao contexto.
+- Proibido como substituto visual: `Divider`/`VerticalDivider` do Material,
+  `Container` com linha sólida, `BorderSide` ou implementações locais.
+- Telas legadas fora do escopo atual não são refatoradas em massa:
+  divergências vão para o backlog (`docs/redesign/DESIGN_SYSTEM.md` §Divider).
+
 ### Regras
 
 1. **Presentation-only**, como no resto do redesign. Valores dos mockups

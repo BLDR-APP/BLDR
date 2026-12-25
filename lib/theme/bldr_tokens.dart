@@ -1851,6 +1851,13 @@ abstract final class BldrProfileColorsV2 {
   static const fieldBg = Color(0xE60E0E0E);
   static const fieldBorder = Color(0xE6292929);
   static const fieldLabel = Color(0xFF737373);
+  // Privacidade v2 (Profile 183:121).
+  static const privacyCardBg = Color(0x8C0E0E0E); // #0e0e0e8c
+  static const privacyCardBorder = Color(0xCC292929); // #292929cc
+  static const privacySub = Color(0xFFA3A3A3);
+  static const switchSoftTrackOn = Color(0x47E0B830); // #E0B830 @ 28%
+  static const switchSoftTrackOff = Color(0xFF3D3D3D);
+  static const switchSoftKnobOff = Color(0xFF8C8C8C);
   static const switchOff = Color(0xFF2B2B2B);
   static const sheetDivider = Color(0xFF1F1F1F);
   static const signOut = Color(0xFF7E7E7E);
@@ -1951,6 +1958,19 @@ abstract final class BldrProfileTextV2 {
       BldrTextV2.scale(BldrTextV2.s17, FontWeight.w600, BldrColorsV2.textWhite);
   static final footerBrand = BldrTextV2.scale(
       BldrTextV2.s12, FontWeight.w700, BldrProfileColorsV2.fieldLabel);
+  // Privacidade v2 (Profile 183:121).
+  static final privacySave = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w600, BldrColorsV2.goldBright);
+  static final privacySection = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrColorsV2.goldBright);
+  static final privacyFieldValue =
+      BldrTextV2.scale(BldrTextV2.s15, FontWeight.w400, BldrColorsV2.textWhite);
+  static final privacyPolicy = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w400, BldrProfileColorsV2.privacySub);
+  static final privacySub = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.privacySub);
+  static final privacyLink = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w600, BldrColorsV2.goldBright);
 }
 
 abstract final class BldrProfileV2 {

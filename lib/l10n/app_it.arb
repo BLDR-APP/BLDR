@@ -3418,5 +3418,20 @@
   "pv2_goals_discard_title": "Annullare le modifiche?",
   "pv2_goals_discard_msg": "I tuoi obiettivi non sono stati salvati.",
   "pv2_goals_discard": "Annulla modifiche",
-  "pv2_goals_keep": "Continua a modificare"
+  "pv2_goals_keep": "Continua a modificare",
+  "pv2_privacy_nickname_title": "Usa soprannome",
+  "pv2_privacy_nickname_sub": "Mostra il tuo soprannome invece del nome",
+  "pv2_privacy_nickname_label": "Soprannome",
+  "pv2_privacy_photo_squad": "Visibile solo alla tua squadra",
+  "pv2_privacy_feed_on": "Le tue attività sono visibili agli altri",
+  "pv2_privacy_feed_off": "Le tue attività non sono visibili agli altri",
+  "pv2_privacy_ranking_off": "Non appari nella classifica generale",
+  "pv2_privacy_policy_link": "Vedi informativa sulla privacy →",
+  "pv2_privacy_discard": "Annullare le modifiche?",
+  "pv2_privacy_discard_body": "Le modifiche alla privacy non sono state salvate.",
+  "pv2_privacy_discard_cta": "ANNULLA",
+  "pv2_privacy_keep_cta": "CONTINUA A MODIFICARE",
+  "pv2_privacy_nickname_invalid": "Usa da 2 a 20 caratteri per il soprannome.",
+  "pv2_privacy_section_data": "I tuoi dati",
+  "pv2_privacy_header_sub": "Controlla come appari su BLDR"
 }

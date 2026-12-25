@@ -8431,4 +8431,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pv2_goals_keep => 'Continua a modificare';
+
+  @override
+  String get pv2_privacy_nickname_title => 'Usa soprannome';
+
+  @override
+  String get pv2_privacy_nickname_sub =>
+      'Mostra il tuo soprannome invece del nome';
+
+  @override
+  String get pv2_privacy_nickname_label => 'Soprannome';
+
+  @override
+  String get pv2_privacy_photo_squad => 'Visibile solo alla tua squadra';
+
+  @override
+  String get pv2_privacy_feed_on => 'Le tue attività sono visibili agli altri';
+
+  @override
+  String get pv2_privacy_feed_off =>
+      'Le tue attività non sono visibili agli altri';
+
+  @override
+  String get pv2_privacy_ranking_off => 'Non appari nella classifica generale';
+
+  @override
+  String get pv2_privacy_policy_link => 'Vedi informativa sulla privacy →';
+
+  @override
+  String get pv2_privacy_discard => 'Annullare le modifiche?';
+
+  @override
+  String get pv2_privacy_discard_body =>
+      'Le modifiche alla privacy non sono state salvate.';
+
+  @override
+  String get pv2_privacy_discard_cta => 'ANNULLA';
+
+  @override
+  String get pv2_privacy_keep_cta => 'CONTINUA A MODIFICARE';
+
+  @override
+  String get pv2_privacy_nickname_invalid =>
+      'Usa da 2 a 20 caratteri per il soprannome.';
+
+  @override
+  String get pv2_privacy_section_data => 'I tuoi dati';
+
+  @override
+  String get pv2_privacy_header_sub => 'Controlla come appari su BLDR';
 }

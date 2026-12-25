@@ -8453,4 +8453,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pv2_goals_keep => 'Continuar editando';
+
+  @override
+  String get pv2_privacy_nickname_title => 'Usar apelido';
+
+  @override
+  String get pv2_privacy_nickname_sub => 'Exibe seu apelido em vez do nome';
+
+  @override
+  String get pv2_privacy_nickname_label => 'Apelido';
+
+  @override
+  String get pv2_privacy_photo_squad => 'Visível só para o seu squad';
+
+  @override
+  String get pv2_privacy_feed_on => 'Suas atividades aparecem para outros';
+
+  @override
+  String get pv2_privacy_feed_off => 'Suas atividades não aparecem para outros';
+
+  @override
+  String get pv2_privacy_ranking_off => 'Não aparece no ranking geral';
+
+  @override
+  String get pv2_privacy_policy_link => 'Ver política de privacidade →';
+
+  @override
+  String get pv2_privacy_discard => 'Descartar alterações?';
+
+  @override
+  String get pv2_privacy_discard_body =>
+      'As alterações de privacidade não foram salvas.';
+
+  @override
+  String get pv2_privacy_discard_cta => 'DESCARTAR';
+
+  @override
+  String get pv2_privacy_keep_cta => 'CONTINUAR EDITANDO';
+
+  @override
+  String get pv2_privacy_nickname_invalid =>
+      'Use de 2 a 20 caracteres no apelido.';
+
+  @override
+  String get pv2_privacy_section_data => 'Seus dados';
+
+  @override
+  String get pv2_privacy_header_sub => 'Controle como você aparece no BLDR';
 }
