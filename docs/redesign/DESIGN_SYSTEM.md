@@ -484,3 +484,35 @@ Também há linhas locais feitas com `Container` em componentes v2 de outras
 frentes (ex.: `BldrCommunitySheetDivider`, `_VerticalGoldDivider` dos
 Treinos, divisores de métricas). Vertical: o componente oficial é horizontal;
 a variante vertical depende de decisão de design.
+
+
+## 13. Universal Connected Wearable Screen (decisão oficial)
+
+O frame Profile **158:131** é o template único de gerenciamento de todos os
+wearables (WHOOP foi só o exemplo visual).
+
+| Camada | Arquivo | Papel |
+|---|---|---|
+| Domínio | `features/integrations/domain/entities/wearable_integration.dart` | provedor, estado real, tipo de autorização, dados, capacidades |
+| Domínio | `domain/usecases/wearable_integration_usecases.dart` | `GetWearableIntegrations` (agrega WHOOP, Garmin, HealthKit) e mapeadores por provedor |
+| Apresentação | `presentation/wearables/wearable_presentation.dart` | `WearableIdentity` (nome, ícone SVG do Figma, descrição) e `WearableActions` (conectar, desconectar, sincronizar) |
+| Apresentação | `presentation/wearables/wearable_management_screen.dart` | a tela universal |
+| Componentes | `design_system/bldr_integrations_v2_components.dart` | `BldrV2PageHeader`, `BldrV2SectionLabel`, `BldrV2SolidCard`, `BldrIntegrationRowV2`, `BldrV2ActionCard`, `BldrWearableIcon`, `BldrV2HelperText` |
+| Tokens | `theme/bldr_tokens.dart` (`BldrIntegrationsColorsV2`, `BldrIntegrationsTextV2`, `BldrIntegrationsV2`) | cores e degraus do mockup |
+
+Estados: desconectado, conectado, autorização expirada, permissões parciais,
+configuração pendente, indisponível, em breve, erro; conectando,
+desconectando e sincronizando são estados de ação. Carregamento por
+`BldrRedacted` (chave SWR `integrations/wearables`, `SwrTtl.realtime`).
+
+Regras: dados e horários só reais (sem "há 4 min" fixo); seções sem
+utilidade para o provedor somem (Garmin é PUSH, então sem "Sincronizar
+agora"); HealthKit nunca aparece como OAuth: sem "Desconectar", com
+"Gerenciar permissões" (Ajustes do iOS) e leitura marcada "Não informado
+pelo iOS".
+
+**Novo wearable:** (1) valor em `WearableProvider`; (2) mapeador
+`xIntegration(...)` + entrada em `GetWearableIntegrations`; (3) entrada em
+`WearableIdentity.of` com o SVG do Figma em `assets/images/v2/icons/`;
+(4) ramos em `WearableActions`; (5) strings `pv2_wear_*`; (6) teste em
+`test/features/profile/plan_integrations_v2_test.dart`. A tela não muda.

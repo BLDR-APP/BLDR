@@ -105,3 +105,15 @@ Rodada 2: P5 (Garmin completo até o limite das credenciais; Integrações com
 estado real; Apple Health documentado + mudanças nativas pedidas); P7
 (reautenticação, aviso de assinatura, backend da exclusão); P8 (suítes,
 checklists, backlog canônico `docs/BACKLOG.md`).
+
+## P5/P7 rev. 1.1 — Figma e navegação (25/12/2026)
+
+Sem operação remota. Frames lidos pelo MCP do Figma: 158:129, 158:130,
+158:131, 158:135 (contexto + screenshot) e 158:128, 158:133, 158:134,
+158:136 (screenshot, auditoria). Assets baixados do Figma: logo do plano
+(`assets/images/v2/plan_club_logo.jpg`) e 7 ícones de provedor
+(`assets/images/v2/icons/wearable_*.svg`). Strings novas `pv2_int_*`,
+`pv2_wear_*` e `pv2_planv2_*` em pt/en/it, só acrescentadas (sem reformatar
+os .arb). Testes: `test/features/profile/plan_integrations_v2_test.dart` (47
+testes: regras, navegação, estados, layout 320/440 × 1,0/1,3). Screenshots:
+`docs/profile/checkpoints/P5P7_v11/`.

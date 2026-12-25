@@ -65,3 +65,12 @@ Nenhum tipo novo foi adicionado nesta etapa (nenhum consumidor novo o exige).
 - [ ] Mesmo treino registrado por WHOOP/Garmin → não duplica.
 - [ ] FC ao vivo durante treino ativo (stream) continua funcionando.
 - [ ] Calorias escritas no app Saúde após concluir treino.
+
+## Interface (rev. 1.1, 25/12/2026)
+
+Apple Health usa a tela universal (158:131) com adaptações: status "Acesso
+permitido" (= escrita de calorias autorizada, único status que o iOS expõe);
+seção PERMISSÕES com FC e treinos como "Não informado pelo iOS" e calorias
+com o status real; sem "Desconectar" (o BLDR não revoga permissão do
+HealthKit); ação "Gerenciar permissões" abre os Ajustes do app; fora do iOS,
+"Indisponível neste aparelho". Mudanças nativas continuam pendentes (BL-10).

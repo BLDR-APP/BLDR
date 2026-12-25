@@ -61,3 +61,18 @@ Functions), notificações, melhor streak, Privacidade V2, Divider oficial,
 especificação do Profile Link e auditorias Apple Health e RevenueCat. Fora do
 escopo: P5, P7, P8, Login/Cadastro, Esportes, Feedback. Ver
 `STABILIZATION_R1.md`.
+
+## P5/P7 rev. 1.1 — Figma e navegação (25/12/2026)
+
+- **Plano e assinatura (158:135):** `PlanSubscriptionScreen`, tela completa.
+  Domínio: `resolvePlanOverview` (`subscription/domain/rules/plan_overview.dart`)
+  com estados free, ativo, teste, cancelado vigente, expirado e problema de
+  cobrança; `GetPlanOverview` (legado + RevenueCat + `ResolveClubAccess`);
+  `RestoreClubPurchases`. `RevenueCatCustomerInfo` ganhou campos opcionais
+  reais do entitlement (expiração, renovação, teste, cobrança, loja, URL de
+  gerenciamento). Gerenciar: loja → página de assinaturas da loja; Stripe ou
+  canal desconhecido → instruções anteriores (preservadas). Sem corte do
+  Stripe.
+- **Integrações (158:129), Wearables (158:130), tela universal (158:131):**
+  ver `docs/redesign/DESIGN_SYSTEM.md` §13. `AppleHealthAccess` (domínio)
+  substitui o acesso direto da tela ao `HealthKitService`.

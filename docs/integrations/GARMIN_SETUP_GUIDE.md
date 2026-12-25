@@ -164,3 +164,12 @@ antes (não implementado — não confirmado).
 - Revisar o Brand Guidelines (atribuição "Garmin" nos dados exibidos).
 - Confirmar requisitos de aprovação do programa para sair da avaliação.
 - QA físico: conexão, atividade real, dedupe com Apple Watch/WHOOP.
+
+## Interface (rev. 1.1, 25/12/2026)
+
+A Garmin usa a Universal Connected Wearable Screen (158:131). Estados vindos
+de `garmin-auth status`: sem credenciais → "Configuração pendente" (sem botão
+de conectar); conectado sem `ACTIVITY_EXPORT` → "Permissões parciais";
+`reauth_required` → "Autorização expirada" + Reconectar. Não há "Sincronizar
+agora" nem horário de última sincronização (PUSH). Nenhum requisito novo de
+portal ou secret.

@@ -53,3 +53,13 @@ guardado no login. Entra na frente Login/Cadastro.
 
 Teste: só com fakes (`test/features/profile/account_deletion_test.dart`,
 `settings_v2_test.dart`). Nenhuma conta real excluída.
+
+## Tela Plano e assinatura (rev. 1.1, 25/12/2026)
+
+Implementada (158:135). Estados reais: Free, ativo, teste, cancelado ainda
+vigente, expirado, problema de cobrança; carregamento (Redacted) e erro.
+Datas e período só quando informados (RevenueCat não informa o período do
+plano → "—"). Ações: Assinar (paywall RevenueCat existente), Gerenciar
+(loja → página de assinaturas; Stripe → instruções anteriores), Restaurar
+compras (RevenueCat). Checkout Stripe para novos continua ativo (BL-12).
+Pendente de decisão: esconder compra RC de quem tem Stripe ativo (BL-25).

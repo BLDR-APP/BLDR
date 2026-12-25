@@ -108,3 +108,32 @@ Efetivo em produção só após aplicar a 042 (até lá, fallback no cliente).
 | Excluir conta | confirmação → função | + aviso por canal + reautenticação + revogação Garmin | reauth obrigatória após release (BL-18) |
 | Logout | igual | igual | ok |
 | Privacidade | parcial | 042 implantada | QA físico |
+
+## Cobertura de frames — P5/P7 rev. 1.1 (25/12/2026)
+
+Critério: tela Flutter + navegação + paridade + estados + evidência.
+Evidência automatizada em `docs/profile/checkpoints/` (screenshots de teste,
+não aparelho). QA físico pendente em todos (BL-14).
+
+| Node | Interface | Flutter | Entrada | Visual | Funcional | Dependência externa | Parecer |
+|---|---|---|---|---|---|---|---|
+| 158:123 | Profile HUB | `hub_v2/profile_hub_screen.dart` | aba Perfil | ok | ok | — | GO CONDICIONAL (QA físico) |
+| 158:124 | Editar perfil | `hub_v2/edit_profile_screen.dart` | HUB › Editar | ok | ok | — | GO CONDICIONAL (QA físico) |
+| 158:125 | Configurações | `settings_v2/settings_v2_screen.dart` | HUB › engrenagem | ok | ok | — | GO CONDICIONAL (QA físico) |
+| 158:126 | Idioma | `settings_v2/language_sheet.dart` | Config › Idioma | ok | ok (IT "Em breve") | — | GO CONDICIONAL |
+| 158:127 | Notificações | `settings_v2/notifications_sheet.dart` | Config › Notificações | ok | ok | — | GO CONDICIONAL |
+| 158:128 | Relatar problema (sheet) | **não implementado** — abre a tela legada de feedback | Config › Suporte | divergente | legado | integração de Feedback (fora do escopo por decisão) | **HOLD** (BL-24) |
+| 158:129 | Integrações | `settings_v2/integrations_screen.dart` (**reescrita**) | Config › Integrações | ok | ok | — | GO CONDICIONAL |
+| 158:130 | Wearables disponíveis | `integrations/presentation/wearables/wearables_available_screen.dart` (**nova**) | Integrações › Wearables | ok | ok (Polar/COROS/Fitbit Em breve) | — | GO CONDICIONAL |
+| 158:131 | Universal Connected Wearable Screen | `integrations/presentation/wearables/wearable_management_screen.dart` (**nova**) | Integrações › provedor | ok | WHOOP ok; Garmin aguarda portal; Apple Health aguarda QA | portal Garmin (BL-09); textos nativos HealthKit (BL-10) | GO CONDICIONAL |
+| 158:132 | Metas | `profile/presentation/goals_screen.dart` | Config › Metas | ok | ok | — | GO CONDICIONAL |
+| 158:133 | Sheet de metas — peso alvo | `goals_screen.dart` (`_GoalValueSheet`) | Metas › Peso alvo | ok | ok | — | GO CONDICIONAL |
+| 158:134 | Sheet de metas — meta calórica | `goals_screen.dart` (`_GoalValueSheet` + "Usar recomendação do HAVOK") | Metas › Meta calórica | ok | ok | — | GO CONDICIONAL |
+| 158:135 | Plano e assinatura | `settings_v2/plan_subscription_screen.dart` (**nova**; antes era bottom sheet) | Config › Plano e assinatura | ok | ok com dados reais | lojas/RevenueCat (BL-11) | GO CONDICIONAL |
+| 158:136 | Sair | `settings_v2_screen.dart` (`BldrV2ConfirmDialog`) | Config › Sair | ok | ok | — | GO CONDICIONAL |
+| 158:137 | Excluir conta | `settings_v2_screen.dart` (`_delete` + reauth) | Config › Excluir conta | ok | ok (reauth obrigatória após release) | BL-18 | GO CONDICIONAL |
+| 183:121 | Privacidade | `privacy_v2/privacy_v2_screen.dart` | Config › Privacidade | ok | ok (042) | — | GO CONDICIONAL |
+
+**Correção de classificação anterior:** a Rodada 2 tratou "Plano e assinatura"
+e "Integrações" como entregues. Não estavam: Plano abria um sheet simplificado
+e Integrações era uma lista única sem 158:130/158:131. Corrigido nesta revisão.

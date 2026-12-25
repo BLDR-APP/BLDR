@@ -34,3 +34,15 @@ quando aplicável), em pt-BR, EN e IT (IT ainda "Em breve" no seletor).
 - [ ] Excluir conta (conta de TESTE): aviso correto pelo canal; senha errada
       → toast; Apple/Google pede o login do provedor; outra conta é recusada.
 - [ ] Layout 320 px e texto 1,3× sem overflow em todas as telas acima.
+
+## Plano e Integrações (rev. 1.1)
+- [ ] Config › Plano e assinatura abre tela cheia (não sheet) e volta.
+- [ ] Conta Free: "BLDR Free", benefícios, "Assinar o BLDR CLUB" abre o paywall.
+- [ ] Conta Club (loja): datas reais; "Gerenciar" abre a página da loja.
+- [ ] Conta Stripe legada: "Gerenciar" mostra as instruções de cancelamento.
+- [ ] Restaurar compras sem assinatura → aviso "Nenhuma assinatura ativa".
+- [ ] Config › Integrações: conectados em CONECTADAS; "Wearables" abre a lista.
+- [ ] WHOOP: tela universal, "Sincronizar agora" atualiza o horário; desconectar pede confirmação.
+- [ ] Garmin antes do portal: "Configuração pendente", sem botão de conectar.
+- [ ] Apple Health: "Gerenciar permissões" abre Ajustes; sem "Desconectar".
+- [ ] Polar/COROS/Fitbit: "Em breve", não abrem nada.

@@ -30,7 +30,7 @@ código local ou deploy).
 | BL-11 | RevenueCat — validações nas lojas e Dashboard | Assinaturas | Alta | Aguardando configuração externa | App Store Connect, Play Console, RC Dashboard | Checklist do guia (responsável) | `docs/integrations/REVENUECAT_STRIPE_GUIDE.md` | Compra, restauração e webhook validados em ambas as lojas (sandbox) |
 | BL-12 | Stripe legado — preservar; desativar aquisição nova só com autorização | Assinaturas | Alta | Aguardando decisão do responsável | BL-11 | Decisão comercial (responsável) | `REVENUECAT_STRIPE_GUIDE.md` | Checkout Stripe desligado para novos, legados intactos |
 | BL-13 | HAVOK — emissor de push respeitando preferências | HAVOK | Baixa | Não iniciado | 041 (implantada) | Especificar quando houver push do HAVOK (Claude) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` | Emissor usa `notification_allowed(uid,'havok')` |
-| BL-14 | Profile V2 — QA físico final | Profile | Alta | Aguardando QA físico | Build no iPhone | Rodar `docs/profile/QA_CHECKLIST_PROFILE_V2.md` (responsável) | idem | Checklist aprovado |
+| BL-14 | Profile V2 — QA físico final (inclui Plano 158:135, Integrações 158:129–131) | Profile | Alta | Aguardando QA físico | Build no iPhone | Rodar `docs/profile/QA_CHECKLIST_PROFILE_V2.md` (responsável) | idem | Checklist aprovado |
 | BL-15 | Login/Cadastro — próxima frente | Auth | Alta | Não iniciado | Fim do Profile V2 | Autorização (responsável) | — | — |
 | BL-16 | Esportes — frente posterior | Esportes | Média | Não iniciado | BL-15 | — | — | — |
 | BL-18 | Exclusão de conta — ligar `ACCOUNT_DELETE_REQUIRE_REAUTH=true` | Auth/P7 | Alta | Aguardando validação operacional | Build com P7 publicado nas lojas | `supabase secrets set` após o release (responsável/Claude) | `REVENUECAT_STRIPE_GUIDE.md` §Exclusão | Exclusão sem reauth recente → 401 |
@@ -38,6 +38,8 @@ código local ou deploy).
 | BL-20 | Privacidade — fechar leitura direta de `full_name`/`avatar_url` em `user_profiles` | Segurança | Média | Aguardando decisão do responsável | Policy protegida "Permitir Leitura CRM", Admin/CRM | Decidir revogação por coluna (responsável) | `STABILIZATION_R1.md` §9.1 | Terceiros só leem via `public_identity` |
 | BL-21 | `follow_counts` descontar bloqueios de quem consulta | Profile | Baixa | Aguardando decisão do responsável | — | Decidir (responsável) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` | Contador = lista |
 | BL-22 | Supabase CLI 3.2 → 3.8 (`timeout_seconds` ignorado; `send-push` 120 s) | Infra | Baixa | Aguardando decisão do responsável | — | `brew upgrade supabase` + redeploy de `send-push` (responsável) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9.1 | Timeout 120 s aplicado |
+| BL-24 | Relatar problema (158:128) — sheet do Figma no lugar da tela legada de feedback | Profile/Suporte | Média | Bloqueado | BL-02 (integração de Feedback, fora do escopo por decisão) | Implementar junto com BL-02 (Claude) | `PARIDADE_FUNCIONAL.md` §Cobertura | Sheet do frame enviando ao Admin novo |
+| BL-25 | Plano — esconder a compra RevenueCat de quem tem Stripe ativo (evitar dupla cobrança) | Assinaturas | Alta | Aguardando decisão do responsável | BL-11 | Decidir junto com BL-12 (responsável) | `REVENUECAT_STRIPE_GUIDE.md` | Usuário Stripe não vê compra RC |
 | BL-23 | Demais pendências da fase 2 | vários | — | ver fonte | — | — | `docs/redesign/BACKLOG_FUNCIONAL.md` | conforme cada item |
 
 ## Concluído e validado nesta execução (25/12/2026)

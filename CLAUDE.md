@@ -86,6 +86,22 @@ Exceções ao Figma:
 - Telas legadas fora do escopo atual não são refatoradas em massa:
   divergências vão para o backlog (`docs/redesign/DESIGN_SYSTEM.md` §Divider).
 
+### Wearables — tela universal (decisão oficial de produto)
+
+- O frame **158:131** (Profile, desenhado com o WHOOP) é a **Universal
+  Connected Wearable Screen**: a ÚNICA tela de gerenciamento de wearables
+  (WHOOP, Garmin, Apple Health e futuros). Flutter:
+  `WearableManagementScreen` + `WearableIntegration` (domínio) +
+  `WearableIdentity` (nome/ícone). Não criar tela por fabricante nem pedir
+  mockup por provedor. Detalhes: `docs/redesign/DESIGN_SYSTEM.md` §13.
+
+### Cobertura de frames (regra permanente)
+
+- Um frame aprovado só está "implementado" com: tela Flutter, navegação
+  funcional, paridade com o frame, estados pertinentes e evidência
+  (screenshot/teste). Infra pronta ou testes verdes não bastam. Matriz:
+  `docs/profile/PARIDADE_FUNCIONAL.md` §Cobertura de frames.
+
 ### Regras
 
 1. **Presentation-only**, como no resto do redesign. Valores dos mockups
