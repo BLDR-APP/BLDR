@@ -401,3 +401,5 @@ job (BL-17). Também publicadas: `garmin-auth`, `garmin-activities` (043) e
 `delete-user-account` (P7). Rollback do webhook: header anterior guardado
 fora do repositório até a validação; depois disso, restaurar = gerar novo
 secret.
+
+Passo 6 executado em 25/12/2026: execução agendada validada nos logs (200, sem aviso de transição); `CRON_AUTH_TRANSITION` removida; sem header → 401 em `enviar-lembrete` e `enviar-hidratacao`. Rollback: `supabase secrets set CRON_AUTH_TRANSITION=true`.

@@ -33,7 +33,6 @@ código local ou deploy).
 | BL-14 | Profile V2 — QA físico final | Profile | Alta | Aguardando QA físico | Build no iPhone | Rodar `docs/profile/QA_CHECKLIST_PROFILE_V2.md` (responsável) | idem | Checklist aprovado |
 | BL-15 | Login/Cadastro — próxima frente | Auth | Alta | Não iniciado | Fim do Profile V2 | Autorização (responsável) | — | — |
 | BL-16 | Esportes — frente posterior | Esportes | Média | Não iniciado | BL-15 | — | — | — |
-| BL-17 | Crons — encerrar `CRON_AUTH_TRANSITION` | Infra | Alta | Ver `IMPLEMENTATION_LOG.md` (rev. 1.2 — implantação) | 1 execução agendada OK de cada job | Remover a flag após validação (Claude) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9 | Flag removida; chamada sem header → 401 |
 | BL-18 | Exclusão de conta — ligar `ACCOUNT_DELETE_REQUIRE_REAUTH=true` | Auth/P7 | Alta | Aguardando validação operacional | Build com P7 publicado nas lojas | `supabase secrets set` após o release (responsável/Claude) | `REVENUECAT_STRIPE_GUIDE.md` §Exclusão | Exclusão sem reauth recente → 401 |
 | BL-19 | Sign in with Apple — revogação de token na exclusão | Auth/P7 | Alta | Bloqueado | Chave SIWA (.p8) + captura do refresh token no login (frente Login/Cadastro) | Planejar na BL-15 (Claude) | `REVENUECAT_STRIPE_GUIDE.md` §Exclusão | `appleid.apple.com/auth/revoke` chamado na exclusão |
 | BL-20 | Privacidade — fechar leitura direta de `full_name`/`avatar_url` em `user_profiles` | Segurança | Média | Aguardando decisão do responsável | Policy protegida "Permitir Leitura CRM", Admin/CRM | Decidir revogação por coluna (responsável) | `STABILIZATION_R1.md` §9.1 | Terceiros só leem via `public_identity` |
@@ -48,3 +47,4 @@ código local ou deploy).
 | OK-01 | Migrations 040, 041, 042, 043 aplicadas individualmente | consulta somente leitura de objetos e grants (`IMPLEMENTATION_LOG.md`) |
 | OK-02 | `enviar-lembrete`, `enviar-hidratacao`, `bldr-club-notifier`, `send-push`, `garmin-auth`, `garmin-activities`, `delete-user-account` publicadas pela CLI | `supabase functions list`; testes de recusa (401) |
 | OK-03 | Webhook `send-bldr-push` com `BLDR_CLUB_WEBHOOK_SECRET` | 400 com secret correto e payload vazio (autenticou, nada enviado) |
+| OK-04 | Crons com `x-cron-secret`; `CRON_AUTH_TRANSITION` removida (25/12/2026) | Log 06:00 BRT: 200 sem aviso `cron_auth`; após remoção, chamada sem header → 401 nas duas funções |
