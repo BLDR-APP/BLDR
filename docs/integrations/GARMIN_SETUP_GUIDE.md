@@ -1,0 +1,166 @@
+# Garmin — Guia de configuração (BLDR)
+
+Criado em 25/12/2026 (Profile V2, P5). Não contém valores de credenciais.
+
+## 0. Estado em uma tabela
+
+| Item | Estado |
+|---|---|
+| Código (app + Edge Functions + migration 043) | **Implementado** (commit `13aa288`) |
+| `bldr_club.garmin_tokens`, `bldr_club.garmin_oauth_states`, `garmin_connection_status()` | **Implantado** (migration 043 aplicada em 25/12/2026) |
+| Edge Functions `garmin-auth` (JWT) e `garmin-activities` (PUSH, sem JWT) | **Implantadas**; respondem 503 "não configurada" até os secrets do §3 |
+| Secret `GARMIN_WEBHOOK_TOKEN` | **Criado** (Edge + Vault) |
+| `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`, `GARMIN_REDIRECT_URI` | **Aguardando configuração externa** (portal Garmin) |
+| Normalização das atividades (`GARMIN_NORMALIZE_ACTIVITIES`) | **Desligada** — aguarda confirmação do formato do PUSH com conta real |
+| Conexão real, PUSH real, desconexão real | **Aguardando teste com conta Garmin real** |
+| App | Linha "Garmin" em Integrações mostra **Em breve** enquanto a função não estiver configurada. Nunca simula conexão. |
+
+A integração **não está operacional** até concluir os §3–§7.
+
+## 1. Fontes oficiais consultadas (25/12/2026)
+
+- Programa: https://developer.garmin.com/gc-developer-program/overview/ —
+  tiers Starter ("Push only", sem histórico, capacidade limitada) e
+  Enterprise ("Push or Ping/Pull", histórico 1 mês+).
+- OAuth: *OAuth2.0 PKCE Specification* —
+  https://developerportal.garmin.com/sites/default/files/OAuth2PKCE_1.pdf
+- Marca: https://developer.garmin.com/brand-guidelines/overview/ (não lida
+  nesta etapa — revisar antes do go-live; o card `BldrGarminCard` já usa as
+  cores do manual).
+- As páginas públicas da Activity API, Health API e FAQ retornaram 404; a
+  documentação detalhada fica no portal autenticado. Por isso os itens
+  marcados **A CONFIRMAR** abaixo.
+
+### Confirmado no documento PKCE
+
+| O quê | Valor |
+|---|---|
+| Autorização | `GET https://connect.garmin.com/oauth2Confirm` — `response_type=code`, `client_id`, `code_challenge` (S256), `code_challenge_method=S256`, `redirect_uri` (opcional), `state` |
+| Token | `POST https://diauth.garmin.com/di-oauth2-service/oauth/token` — `grant_type=authorization_code`, `client_id`, `client_secret`, `code`, `code_verifier`, `redirect_uri` |
+| Refresh | mesmo endpoint, `grant_type=refresh_token`; **cada refresh devolve um refresh token novo**; renovar com margem ≥ 600 s |
+| Validade (exemplo do doc) | `expires_in` 86400 s; `refresh_token_expires_in` ≈ 90 dias |
+| Escopo | padrão, não modificável; APIs definidas na criação do app; o usuário escolhe as permissões |
+| User ID | `GET https://apis.garmin.com/wellness-api/rest/user/id` → `{"userId": …}` (estável entre tokens) |
+| Permissões | `GET …/wellness-api/rest/user/permissions` (ex.: `ACTIVITY_EXPORT`, `HEALTH_EXPORT`); mudanças chegam pelo webhook *User_Permission* |
+| Desconexão | `DELETE …/wellness-api/rest/user/registration` — **obrigatório** quando o app oferece "Desconectar" ou "Excluir conta" |
+| CORS | preflight não suportado → todo o OAuth roda no servidor (como fazemos) |
+
+### A CONFIRMAR no portal / com conta real
+
+- Nomes dos tipos de PUSH (`activities`, `activityDetails`, `deregistrations`,
+  `userPermissionsChange`) e campos (`summaryId`, `userId`,
+  `startTimeInSeconds`, `durationInSeconds`, `activityType`,
+  `averageHeartRateInBeatsPerMinute`, `maxHeartRateInBeatsPerMinute`,
+  `activeKilocalories`, `distanceInMeters`). O código usa esses nomes só
+  com `GARMIN_NORMALIZE_ACTIVITIES=true`.
+- Se o PUSH entrega o corpo completo ou só um callback URL ("ping").
+- Assinatura/autenticação do PUSH (o BLDR usa token na URL).
+- Limites de taxa, backfill, requisitos de aprovação para produção.
+
+## 2. Portal Garmin — o que fazer
+
+1. Entrar no Developer Portal com a conta aceita no programa.
+2. Criar o app (ou "consumer") **BLDR** e habilitar: **Activity API**
+   (obrigatória). **Health API** só se for usar sono/FC/Body Battery no card
+   da Home (`BldrGarminCard`) — fora do escopo atual. Courses/Training/Women's
+   Health: não necessários.
+3. Permissões a solicitar: `ACTIVITY_EXPORT` (obrigatória).
+4. **Redirect URI:** `bldr://garmin/callback` (mesmo padrão do WHOOP; o
+   scheme `bldr` já está no Info.plist — nenhuma mudança nativa). Se o portal
+   exigir HTTPS, **parar**: será preciso uma página de redirecionamento no
+   site ou Universal Link (Associated Domains = arquivo protegido) — decisão
+   do responsável.
+5. **Endpoint de PUSH** (para cada tipo habilitado, inclusive Deregistration
+   e User Permission):
+   `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities?token=<GARMIN_WEBHOOK_TOKEN>`
+   Ler o valor pelo **SQL Editor** do Dashboard (a CLI não decifra o Vault):
+   `select decrypted_secret from vault.decrypted_secrets where name = 'GARMIN_WEBHOOK_TOKEN';`
+   Não copiar o valor para arquivos, chat ou tickets.
+6. Anotar Client ID e Client Secret (consumer key/secret) — só para o §3.
+7. Ambiente: usar o ambiente de avaliação/teste que o portal oferecer para a
+   primeira conexão; pedir produção conforme o processo do programa.
+
+## 3. Supabase — secrets
+
+| Nome (exato) | Finalidade | Origem |
+|---|---|---|
+| `GARMIN_CLIENT_ID` | client_id OAuth | portal |
+| `GARMIN_CLIENT_SECRET` | client_secret OAuth | portal |
+| `GARMIN_REDIRECT_URI` | `bldr://garmin/callback` | fixo |
+| `GARMIN_WEBHOOK_TOKEN` | autentica o PUSH | **já criado** |
+| `GARMIN_NORMALIZE_ACTIVITIES` | `true` após §7 | manual |
+
+Comando (arquivo temporário fora do repo, apagado depois):
+
+```bash
+supabase secrets set --env-file /caminho/fora/do/repo/garmin.env --project-ref vhxwujoymxkxyiognual
+```
+
+Secrets antigos `GARMIN_TOKEN_URL` / `GARMIN_ACTIVITIES_URL` não são mais
+usados (endpoints fixos do documento oficial).
+
+## 4. Componentes
+
+- `supabase/functions/_shared/garmin.ts` — PKCE, token, refresh, user id,
+  permissões, DELETE registration.
+- `supabase/functions/_shared/garmin_push.ts` — leitura do PUSH, trace_id,
+  normalização, deduplicação entre provedores (≥ 50% de sobreposição com
+  WHOOP/Apple Health → não duplica).
+- `garmin-auth` — ações `start`, `exchange`, `status`, `disconnect`.
+- `garmin-activities` — PUSH → `wearable_webhook_events` (sempre) →
+  `wearable_activities` (`pending`, com a flag) → confirmação do usuário no
+  fluxo existente (`confirm_wearable_activity`) → streak/XP/semana.
+- App: `GarminRepository` (`lib/features/integrations/`), linha Garmin em
+  `integrations_screen.dart`.
+
+## 5. Ativação (ordem)
+
+1. §2 no portal. 2. §3 secrets. 3. Abrir Integrações no app → "Garmin"
+deixa de mostrar "Em breve". 4. Conectar com uma conta real (§6).
+5. Fazer uma atividade curta no relógio e sincronizar. 6. §7. 7. Ligar
+`GARMIN_NORMALIZE_ACTIVITIES=true`.
+
+## 6. Testes
+
+| Teste | Esperado |
+|---|---|
+| Conectar | janela Garmin → consentimento → toast "Garmin conectado"; `select status, permissions from bldr_club.garmin_tokens` tem a linha |
+| Conta Garmin já ligada a outro usuário | 409 com mensagem |
+| Cancelar a janela | nada muda, sem erro |
+| PUSH | `select event_type, status, error_message from wearable_webhook_events where provider='garmin' order by received_at desc` |
+| Reenvio do mesmo PUSH | contado em `duplicates`, sem nova linha |
+| Desconectar | confirmação → DELETE na Garmin → linha removida. Falha da Garmin → 502 e o token fica para nova tentativa |
+| Revogar no Garmin Connect | PUSH de deregistration remove a linha |
+
+## 7. Validação do formato do PUSH (antes de ligar a normalização)
+
+Com `GARMIN_NORMALIZE_ACTIVITIES` desligado, os eventos ficam registrados
+(`stored_raw`). Conferir no portal (ou nos logs da função) os nomes reais do
+tipo e dos campos e comparar com `_shared/garmin_push.ts`. Divergência →
+ajustar `normalizeGarminActivity` + teste em `_shared/garmin_test.ts` antes
+de ligar a flag. Se o tier for "ping", implementar a busca do callback URL
+antes (não implementado — não confirmado).
+
+## 8. Troubleshooting
+
+- 503 em `garmin-auth`: faltam `GARMIN_CLIENT_ID/SECRET/REDIRECT_URI`.
+- 503 em `garmin-activities`: falta `GARMIN_WEBHOOK_TOKEN` (≥ 32 chars).
+- 401 no PUSH: token da URL do portal diferente do secret.
+- 502 "A Garmin recusou": redirect URI diferente do cadastrado, code
+  expirado (state vale 10 min) ou client errado.
+- `unknown_user` nos eventos: PUSH de usuário sem conexão no BLDR.
+
+## 9. Revogação e rollback
+
+- Usuário: "Desconectar" no app ou revogação no Garmin Connect.
+- Exclusão de conta BLDR: a P7 chama a revogação Garmin antes de apagar.
+- Desligar a integração: remover `GARMIN_CLIENT_ID` → app volta a "Em
+  breve"; tokens ficam guardados.
+- Rollback da função: redeploy do commit `13aa288~1`. Rollback do banco:
+  bloco no fim da migration 043 (apaga conexões — só antes do go-live).
+
+## 10. Antes de produção
+
+- Revisar o Brand Guidelines (atribuição "Garmin" nos dados exibidos).
+- Confirmar requisitos de aprovação do programa para sair da avaliação.
+- QA físico: conexão, atividade real, dedupe com Apple Watch/WHOOP.

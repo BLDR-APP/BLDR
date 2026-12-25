@@ -8505,4 +8505,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pv2_integrations_cancel => 'Annulla';
+
+  @override
+  String get pv2_settings_delete_msg_base =>
+      'I tuoi dati e la tua cronologia verranno eliminati in modo permanente.';
+
+  @override
+  String get pv2_settings_delete_notice_stripe =>
+      'Il tuo abbonamento BLDR Club pagato sul sito verrà annullato insieme all\'account.';
+
+  @override
+  String get pv2_settings_delete_notice_ios =>
+      'L\'abbonamento App Store non viene annullato automaticamente: annullalo in Impostazioni > il tuo nome > Abbonamenti.';
+
+  @override
+  String get pv2_settings_delete_notice_android =>
+      'L\'abbonamento Google Play non viene annullato automaticamente: annullalo in Play Store > Pagamenti e abbonamenti.';
+
+  @override
+  String get pv2_settings_reauth_title => 'Conferma la tua identità';
+
+  @override
+  String get pv2_settings_reauth_body =>
+      'Per sicurezza, inserisci la password per eliminare l\'account.';
+
+  @override
+  String get pv2_settings_reauth_password => 'Password';
+
+  @override
+  String get pv2_settings_reauth_confirm => 'Conferma eliminazione';
 }

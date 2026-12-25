@@ -21,9 +21,11 @@ entrypoint = "./functions/stripe-webhook/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/stripe-webhook/*.html" ]
 
+# Producao: verify_jwt = false (confirmado em 25/12/2026); usuario validado
+# na funcao via auth.getUser + reautenticacao recente (claim amr).
 [functions.delete-user-account]
 enabled = true
-verify_jwt = true
+verify_jwt = false
 import_map = "./functions/delete-user-account/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

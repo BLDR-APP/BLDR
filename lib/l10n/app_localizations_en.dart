@@ -8475,4 +8475,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pv2_integrations_cancel => 'Cancel';
+
+  @override
+  String get pv2_settings_delete_msg_base =>
+      'Your data and history will be permanently deleted.';
+
+  @override
+  String get pv2_settings_delete_notice_stripe =>
+      'Your BLDR Club subscription paid on the website will be canceled with your account.';
+
+  @override
+  String get pv2_settings_delete_notice_ios =>
+      'App Store subscriptions are not canceled automatically: cancel in Settings > your name > Subscriptions.';
+
+  @override
+  String get pv2_settings_delete_notice_android =>
+      'Google Play subscriptions are not canceled automatically: cancel in Play Store > Payments & subscriptions.';
+
+  @override
+  String get pv2_settings_reauth_title => 'Confirm your identity';
+
+  @override
+  String get pv2_settings_reauth_body =>
+      'For security, enter your password to delete your account.';
+
+  @override
+  String get pv2_settings_reauth_password => 'Password';
+
+  @override
+  String get pv2_settings_reauth_confirm => 'Confirm deletion';
 }

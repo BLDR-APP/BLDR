@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datasource.dart';
 import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repository_impl.dart';
 import 'package:bldr_fitness/features/integrations/domain/repositories/garmin_repository.dart';
@@ -346,6 +347,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetWhoopConnection(getIt<WhoopRepository>()));
   getIt.registerFactory(() => SyncWhoopData(getIt<WhoopRepository>()));
   getIt.registerFactory(() => GetTodayWhoopData(getIt<WhoopRepository>()));
+
+  getIt.registerFactory(() => ReauthenticateUser(getIt<AuthRepository>()));
 
   // --- Feature: Integrations (Garmin, P5) ---
   getIt.registerLazySingleton<GarminRepository>(() =>

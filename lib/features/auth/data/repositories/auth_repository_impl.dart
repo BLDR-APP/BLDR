@@ -112,6 +112,7 @@ class AuthRepositoryImpl implements AuthRepository {
       email: user.email,
       fullName: user.userMetadata?['full_name'] as String?,
       emailConfirmed: user.emailConfirmedAt != null,
+      provider: user.appMetadata['provider'] as String?,
     );
   }
 

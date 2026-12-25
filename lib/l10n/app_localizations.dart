@@ -15268,6 +15268,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get pv2_integrations_cancel;
+
+  /// No description provided for @pv2_settings_delete_msg_base.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados e seu histórico serão apagados de forma permanente.'**
+  String get pv2_settings_delete_msg_base;
+
+  /// No description provided for @pv2_settings_delete_notice_stripe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua assinatura BLDR Club paga pelo site será cancelada junto com a conta.'**
+  String get pv2_settings_delete_notice_stripe;
+
+  /// No description provided for @pv2_settings_delete_notice_ios.
+  ///
+  /// In pt, this message translates to:
+  /// **'A assinatura da App Store não é cancelada automaticamente: cancele em Ajustes > seu nome > Assinaturas.'**
+  String get pv2_settings_delete_notice_ios;
+
+  /// No description provided for @pv2_settings_delete_notice_android.
+  ///
+  /// In pt, this message translates to:
+  /// **'A assinatura do Google Play não é cancelada automaticamente: cancele no app Play Store > Pagamentos e assinaturas.'**
+  String get pv2_settings_delete_notice_android;
+
+  /// No description provided for @pv2_settings_reauth_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme sua identidade'**
+  String get pv2_settings_reauth_title;
+
+  /// No description provided for @pv2_settings_reauth_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por segurança, digite sua senha para excluir a conta.'**
+  String get pv2_settings_reauth_body;
+
+  /// No description provided for @pv2_settings_reauth_password.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha'**
+  String get pv2_settings_reauth_password;
+
+  /// No description provided for @pv2_settings_reauth_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar exclusão'**
+  String get pv2_settings_reauth_confirm;
 }
 
 class _AppLocalizationsDelegate

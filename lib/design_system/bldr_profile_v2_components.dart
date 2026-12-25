@@ -567,6 +567,7 @@ class BldrTextFieldV2 extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
   final String Function(int length, int max)? counterBuilder;
+  final bool obscureText;
 
   const BldrTextFieldV2({
     super.key,
@@ -583,6 +584,7 @@ class BldrTextFieldV2 extends StatelessWidget {
     this.onChanged,
     this.inputFormatters,
     this.counterBuilder,
+    this.obscureText = false,
   });
 
   @override
@@ -598,6 +600,9 @@ class BldrTextFieldV2 extends StatelessWidget {
           maxLines: maxLines,
           minLines: maxLines > 1 ? 3 : 1,
           keyboardType: keyboardType,
+          obscureText: obscureText,
+          autocorrect: !obscureText,
+          enableSuggestions: !obscureText,
           onChanged: onChanged,
           inputFormatters: [
             if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),

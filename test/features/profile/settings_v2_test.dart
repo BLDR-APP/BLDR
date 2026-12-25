@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
+import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
+import '../auth/auth_usecases_test.dart' show FakeAuthRepository;
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
@@ -102,6 +106,7 @@ class FakeGetSubscription implements sub_uc.GetCurrentSubscription {
 late FakeNotifRepo notifRepo;
 late FakeSignOut signOut;
 late FakeDeleteAccount deleteAccount;
+late FakeAuthRepository authRepo;
 
 void registerSettings({FakeNotifRepo? repo}) {
   notifRepo = repo ?? FakeNotifRepo();
@@ -114,6 +119,10 @@ void registerSettings({FakeNotifRepo? repo}) {
     getIt.registerSingleton(OpenNotificationSystemSettings(notifRepo));
     getIt.registerSingleton<SignOut>(signOut);
     getIt.registerSingleton<DeleteAccount>(deleteAccount);
+    authRepo = FakeAuthRepository()
+      ..user = const AuthUser(id: 'u1', email: 'a@b.com', provider: 'email');
+    getIt.registerSingleton<AuthRepository>(authRepo);
+    getIt.registerSingleton(ReauthenticateUser(authRepo));
     getIt.registerSingleton<sub_uc.GetCurrentSubscription>(
         FakeGetSubscription());
   });
@@ -215,6 +224,15 @@ void main() {
       await profileShot(tester, 'P3', 'delete_dialog');
       await tester.tap(find.text('Continuar'));
       await settleProfile(tester, frames: 6);
+      // P7: reautenticação por senha antes do backend.
+      expect(find.text('Confirme sua identidade'), findsOneWidget);
+      expect(deleteAccount.calls, 0);
+      await profileShot(tester, 'P7', 'delete_reauth');
+      await tester.enterText(find.byType(TextField).last, 'segredo');
+      await tester.tap(find.text('Confirmar exclusão'));
+      await settleProfile(tester, frames: 6);
+      expect(authRepo.lastCall, 'signIn');
+      expect(authRepo.lastArgs['email'], 'a@b.com');
       expect(deleteAccount.calls, 1);
       expect(profileToasts!.current?.message,
           'Não foi possível excluir a conta. Tente de novo.');

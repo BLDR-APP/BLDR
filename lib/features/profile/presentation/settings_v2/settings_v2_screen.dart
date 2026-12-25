@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
+import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
+import 'package:bldr_fitness/features/profile/domain/rules/account_deletion_rules.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -10,6 +15,7 @@ import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/design_system/bldr_community_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_profile_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/profile/presentation/goals_screen.dart';
@@ -209,19 +215,58 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
     navigator.pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
   }
 
-  /// Visual v2; o fluxo continua o mesmo (`delete-user-account`). A
-  /// reautenticação e a revogação Apple ficam para a P7 (Rodada 2).
+  /// Exclusão (P7): confirmação (frame 158:137) com aviso de assinatura
+  /// pelo canal real → reautenticação pelo provedor do login → backend
+  /// `delete-user-account` (revoga Garmin, cancela Stripe legado, apaga).
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
+    final plan = _plan;
+    final notice = deletionSubscriptionNotice(
+      clubAccess: plan?.clubAccess ?? false,
+      subscriptionStatus: plan?.subscription?.status,
+      stripeSubscriptionId: plan?.subscription?.stripeSubscriptionId,
+    );
+    final noticeText = switch (notice) {
+      DeletionSubscriptionNotice.none => null,
+      DeletionSubscriptionNotice.stripeCanceledByBldr =>
+        l10n.pv2_settings_delete_notice_stripe,
+      DeletionSubscriptionNotice.storeManagedByUser => Platform.isIOS
+          ? l10n.pv2_settings_delete_notice_ios
+          : l10n.pv2_settings_delete_notice_android,
+    };
     final ok = await BldrV2ConfirmDialog.show(
       context,
       title: l10n.pv2_settings_delete_title,
-      message: l10n.pv2_settings_delete_msg,
+      message: noticeText == null
+          ? l10n.pv2_settings_delete_msg_base
+          : '${l10n.pv2_settings_delete_msg_base}\n\n$noticeText',
       confirmLabel: l10n.pv2_settings_delete_confirm,
       cancelLabel: l10n.pv2_settings_cancel,
       destructive: true,
     );
     if (!ok || !mounted) return;
+
+    final user = getIt<AuthRepository>().currentUser;
+    if (user == null) return;
+    final method = reauthMethodFor(user.provider);
+    String? password;
+    if (method == ReauthMethod.password) {
+      password = await _askPassword(l10n);
+      if (password == null || !mounted) return;
+    }
+    final reauth = await getIt<ReauthenticateUser>()(
+      expectedUserId: user.id,
+      method: method,
+      email: user.email,
+      password: password,
+    );
+    if (!mounted) return;
+    final reauthFailure = reauth.failureOrNull;
+    if (reauthFailure != null) {
+      context.toast.error(reauthFailure.message, dedupeKey: 'settings.reauth');
+      return;
+    }
+
     final navigator = Navigator.of(context, rootNavigator: true);
     final r = await getIt<DeleteAccount>()();
     if (!mounted) return;
@@ -233,6 +278,14 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
     getIt<SwrCache>().clear();
     navigator.pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
   }
+
+  Future<String?> _askPassword(AppLocalizations l10n) =>
+      BldrV2Sheet.show<String>(
+        context,
+        title: l10n.pv2_settings_reauth_title,
+        subtitle: l10n.pv2_settings_reauth_body,
+        child: const _ReauthPasswordForm(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -407,6 +460,47 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Campo de senha da reautenticação (dono do próprio controller, descartado
+/// só quando o sheet sai da árvore).
+class _ReauthPasswordForm extends StatefulWidget {
+  const _ReauthPasswordForm();
+
+  @override
+  State<_ReauthPasswordForm> createState() => _ReauthPasswordFormState();
+}
+
+class _ReauthPasswordFormState extends State<_ReauthPasswordForm> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BldrTextFieldV2(
+          label: l10n.pv2_settings_reauth_password,
+          controller: _controller,
+          obscureText: true,
+          keyboardType: TextInputType.visiblePassword,
+        ),
+        const SizedBox(height: 16),
+        BldrV2SheetButton(
+          label: l10n.pv2_settings_reauth_confirm,
+          onTap: () => Navigator.pop(context, _controller.text),
+        ),
+      ],
     );
   }
 }

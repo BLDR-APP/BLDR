@@ -3600,5 +3600,13 @@
   "pv2_integrations_garmin_disconnect_title": "Desconectar Garmin?",
   "pv2_integrations_garmin_disconnect_body": "O BLDR deixa de receber suas atividades e o acesso é revogado na Garmin. Atividades já confirmadas continuam no seu histórico.",
   "pv2_integrations_garmin_connected_toast": "Garmin conectado",
-  "pv2_integrations_cancel": "Cancelar"
+  "pv2_integrations_cancel": "Cancelar",
+  "pv2_settings_delete_msg_base": "Seus dados e seu histórico serão apagados de forma permanente.",
+  "pv2_settings_delete_notice_stripe": "Sua assinatura BLDR Club paga pelo site será cancelada junto com a conta.",
+  "pv2_settings_delete_notice_ios": "A assinatura da App Store não é cancelada automaticamente: cancele em Ajustes > seu nome > Assinaturas.",
+  "pv2_settings_delete_notice_android": "A assinatura do Google Play não é cancelada automaticamente: cancele no app Play Store > Pagamentos e assinaturas.",
+  "pv2_settings_reauth_title": "Confirme sua identidade",
+  "pv2_settings_reauth_body": "Por segurança, digite sua senha para excluir a conta.",
+  "pv2_settings_reauth_password": "Senha",
+  "pv2_settings_reauth_confirm": "Confirmar exclusão"
 }

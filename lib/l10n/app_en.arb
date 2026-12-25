@@ -3440,5 +3440,13 @@
   "pv2_integrations_garmin_disconnect_title": "Disconnect Garmin?",
   "pv2_integrations_garmin_disconnect_body": "BLDR will stop receiving your activities and access is revoked at Garmin. Activities you already confirmed stay in your history.",
   "pv2_integrations_garmin_connected_toast": "Garmin connected",
-  "pv2_integrations_cancel": "Cancel"
+  "pv2_integrations_cancel": "Cancel",
+  "pv2_settings_delete_msg_base": "Your data and history will be permanently deleted.",
+  "pv2_settings_delete_notice_stripe": "Your BLDR Club subscription paid on the website will be canceled with your account.",
+  "pv2_settings_delete_notice_ios": "App Store subscriptions are not canceled automatically: cancel in Settings > your name > Subscriptions.",
+  "pv2_settings_delete_notice_android": "Google Play subscriptions are not canceled automatically: cancel in Play Store > Payments & subscriptions.",
+  "pv2_settings_reauth_title": "Confirm your identity",
+  "pv2_settings_reauth_body": "For security, enter your password to delete your account.",
+  "pv2_settings_reauth_password": "Password",
+  "pv2_settings_reauth_confirm": "Confirm deletion"
 }
