@@ -266,6 +266,39 @@ class AppTheme {
   );
 
   /// Dark theme (primary theme for fitness app)
+  /// Decoração padrão dos inputs do tema escuro (mesmos valores de sempre),
+  /// exposta para os testes renderizarem com o tema real. Campos com moldura
+  /// própria devem usar `BldrInputDecoration.bare` (DESIGN_SYSTEM §14).
+  static InputDecorationTheme darkInputDecorationTheme(
+          {TextStyle? labelStyle, TextStyle? hintStyle}) =>
+      InputDecorationTheme(
+        fillColor: surfaceDark,
+        filled: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: BorderSide(color: dividerGray),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: BorderSide(color: dividerGray),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: BorderSide(color: accentGold, width: 2.0),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: BorderSide(color: errorRed),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: BorderSide(color: errorRed, width: 2.0),
+        ),
+        labelStyle: labelStyle,
+        hintStyle: hintStyle,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      );
+
   static ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     colorScheme: ColorScheme(
@@ -384,29 +417,7 @@ class AppTheme {
       ),
     ),
     textTheme: _buildTextTheme(isLight: false),
-    inputDecorationTheme: InputDecorationTheme(
-      fillColor: surfaceDark,
-      filled: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: dividerGray),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: dividerGray),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: accentGold, width: 2.0),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: errorRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: errorRed, width: 2.0),
-      ),
+    inputDecorationTheme: darkInputDecorationTheme(
       labelStyle: GoogleFonts.inter(
         color: textSecondary,
         fontSize: 16,
@@ -417,7 +428,6 @@ class AppTheme {
         fontSize: 16,
         fontWeight: FontWeight.w400,
       ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {

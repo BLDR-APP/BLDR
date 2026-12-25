@@ -20,6 +20,7 @@ import 'package:bldr_fitness/features/club/presentation/bldr_club/trackers/track
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 // ===================================================================
 // MODELO (Mantido)
@@ -770,7 +771,7 @@ class _HavokInputWidgetState extends State<HavokInputWidget> {
                 }
               },
               onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
+              decoration: BldrInputDecoration.bare(InputDecoration(
                 hintText: AppLocalizations.of(context).sports_other_sport_hint,
                 hintStyle: BldrText.body.copyWith(color: BldrColors.textMuted),
                 border: InputBorder.none,
@@ -781,7 +782,7 @@ class _HavokInputWidgetState extends State<HavokInputWidget> {
                       color: BldrColors.goldBright),
                   onPressed: _submit,
                 ),
-              ),
+              )),
             ),
           ),
 

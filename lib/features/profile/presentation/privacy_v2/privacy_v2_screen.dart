@@ -17,6 +17,7 @@ import 'package:bldr_fitness/features/profile/domain/entities/privacy_settings.d
 import 'package:bldr_fitness/features/profile/domain/usecases/privacy_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Limites do apelido (mesmos da tela legada: máx. 20).
 const int kPrivacyNicknameMin = 2;
@@ -474,11 +475,11 @@ class _NicknameField extends StatelessWidget {
                 ],
                 style: BldrProfileTextV2.privacyFieldValue,
                 cursorColor: BldrColorsV2.gold,
-                decoration: const InputDecoration(
+                decoration: BldrInputDecoration.bare(const InputDecoration(
                   isDense: true,
                   isCollapsed: true,
                   border: InputBorder.none,
-                ),
+                )),
               ),
             ],
           ),

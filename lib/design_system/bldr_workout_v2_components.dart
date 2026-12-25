@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Cabeçalho das telas de Treinos: "‹", rótulo dourado, título e (opcional)
 /// subtítulo; [trailing] fica à direita (contador / botão compacto).
@@ -487,12 +488,12 @@ class BldrSearchFieldV2 extends StatelessWidget {
               style: BldrWorkoutTextV2.search
                   .copyWith(color: BldrWorkoutColorsV2.text),
               cursorColor: BldrWorkoutColorsV2.gold,
-              decoration: InputDecoration(
+              decoration: BldrInputDecoration.bare(InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: hint,
                 hintStyle: BldrWorkoutTextV2.search,
-              ),
+              )),
             ),
           ),
         ],

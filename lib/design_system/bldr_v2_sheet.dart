@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Sheet v2 reutilizável (Figma 179:1401 / 179:1496): fundo preto .95,
 /// borda dourada 2 px, raio 46, alça, título centralizado e fundo da tela
@@ -321,11 +322,11 @@ class _BldrV2StepperState extends State<BldrV2Stepper> {
                           style: BldrSheetV2Text.value,
                           cursorColor: BldrSheetV2Colors.border,
                           onSubmitted: (_) => _commitText(),
-                          decoration: const InputDecoration(
+                          decoration: BldrInputDecoration.bare(const InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.zero,
-                          ),
+                          )),
                         )
                       : FittedBox(
                           fit: BoxFit.scaleDown,

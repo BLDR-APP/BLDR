@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bldr_fitness/theme/app_theme.dart';
 
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -165,7 +166,9 @@ Widget profileApp(Widget child, {double scale = 1, Locale locale = const Locale(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        theme: ThemeData.dark(),
+        // Inputs com o tema REAL do app (pega campo-dentro-de-campo).
+        theme: ThemeData.dark()
+            .copyWith(inputDecorationTheme: AppTheme.darkInputDecorationTheme()),
         builder: (c, w) => MediaQuery(
           data: MediaQuery.of(c).copyWith(
             textScaler: TextScaler.linear(scale),

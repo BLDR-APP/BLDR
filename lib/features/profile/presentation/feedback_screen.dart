@@ -11,6 +11,7 @@ import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/features/profile/domain/usecases/feedback_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 enum _Step { selectType, message, screenshot, sending, done, error }
 
@@ -536,12 +537,12 @@ class _InputBarState extends State<_InputBar> {
                   maxLines: null,
                   buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                   style: const TextStyle(color: BldrColors.textPrimary, fontSize: 14),
-                  decoration: InputDecoration(
+                  decoration: BldrInputDecoration.bare(InputDecoration(
                     hintText: widget.l10n.feedback_hint_message,
                     hintStyle: const TextStyle(color: BldrColors.textMuted),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
-                  ),
+                  )),
                   textInputAction: TextInputAction.newline,
                 ),
               ),

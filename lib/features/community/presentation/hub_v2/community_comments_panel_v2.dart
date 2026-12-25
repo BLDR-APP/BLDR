@@ -13,6 +13,7 @@ import 'package:bldr_fitness/features/community/presentation/hub_v2/community_co
 import 'package:bldr_fitness/features/community/presentation/hub_v2/community_post_card_v2.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Comentários do detalhe do post (52:829–52:851). [header] rola junto.
 class CommunityCommentsPanelV2 extends StatefulWidget {
@@ -364,14 +365,14 @@ class _CommentsState extends State<CommunityCommentsPanelV2> {
                   cursorColor: BldrCommunityColorsV2.gold,
                   textCapitalization: TextCapitalization.sentences,
                   style: BldrCommunityTextV2.commentBody,
-                  decoration: InputDecoration(
+                  decoration: BldrInputDecoration.bare(InputDecoration(
                     counterText: '',
                     hintText: l10n.comm_comment_hint,
                     hintStyle: BldrCommunityTextV2.meta,
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
-                  ),
+                  )),
                 ),
               ),
             ),

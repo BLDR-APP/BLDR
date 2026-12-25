@@ -14,6 +14,7 @@ import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/challenges_v2/challenge_v2_labels.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Criar desafio em 3 passos (121:960, 121:980, 121:1016), limitado às
 /// métricas que o servidor aceita.
@@ -406,12 +407,12 @@ class _CreateCollectiveChallengeScreenState
                         maxLength: 7,
                         cursorColor: BldrCommunityColorsV2.gold,
                         style: BldrChallengeTextV2.targetValue,
-                        decoration: const InputDecoration(
+                        decoration: BldrInputDecoration.bare(const InputDecoration(
                           isDense: true,
                           counterText: '',
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.zero,
-                        ),
+                        )),
                       ),
                       const SizedBox(height: 2),
                       Text(_unit(l10n),

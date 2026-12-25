@@ -17,6 +17,7 @@ import 'package:bldr_fitness/features/community/presentation/hub_v2/community_v2
 import 'package:bldr_fitness/features/community/presentation/widgets/wearable_activity_grid_card.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Criar publicação (Figma 32:202, 42:452, 42:1022, 46:602, 50:702).
 /// Atividade manual fica oculta (D3) e cada post tem uma foto (D5).
@@ -349,14 +350,14 @@ class _CommunityCreatePostSheetV2State
           maxLength: 2000,
           cursorColor: BldrCommunityColorsV2.gold,
           style: BldrCommunityTextV2.composeInput,
-          decoration: InputDecoration(
+          decoration: BldrInputDecoration.bare(InputDecoration(
             hintText: l10n.comm_compose_prompt,
             hintStyle: BldrCommunityTextV2.composeHint,
             counterText: '',
             border: InputBorder.none,
             isDense: true,
             contentPadding: EdgeInsets.zero,
-          ),
+          )),
         ),
         const SizedBox(height: 14),
         Row(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart' as stripe;
 import 'package:bldr_fitness/theme/app_theme.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 class PaymentFormWidget extends StatelessWidget {
   final VoidCallback onPaymentProcess;
@@ -44,7 +45,7 @@ class PaymentFormWidget extends StatelessWidget {
                 print('Card changed: ${card?.complete}');
               }
             },
-            decoration: InputDecoration(
+            decoration: BldrInputDecoration.bare(InputDecoration(
               labelText: AppLocalizations.of(context).checkout_card_data_label,
               labelStyle: TextStyle(color: AppTheme.textSecondary),
               border: InputBorder.none,
@@ -53,7 +54,7 @@ class PaymentFormWidget extends StatelessWidget {
                 fontSize: 12,
                 color: AppTheme.textSecondary,
               ),
-            ),
+            )),
           ),
         ),
         const SizedBox(height: 20),

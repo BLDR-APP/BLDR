@@ -9,6 +9,7 @@ import 'package:bldr_fitness/features/nutrition/domain/entities/saved_meal.dart'
 import 'package:bldr_fitness/features/nutrition/presentation/nutrition_screen/widgets/v2/nutrition_hub_sections.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 String _n(num v) => '${v.round()}';
 String _kcal(AppLocalizations l, num v) =>
@@ -263,12 +264,12 @@ class _NameBodyState extends State<_NameBody> {
             style: BldrNutritionTextV2.inputValue,
             cursorColor: BldrNutritionColorsV2.gold,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
+            decoration: BldrInputDecoration.bare(InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: l.nutri2_save_meal_hint,
               hintStyle: BldrNutritionTextV2.inputHint,
-            ),
+            )),
           ),
         ),
         const SizedBox(height: 28),
@@ -336,12 +337,12 @@ class _ListBodyState extends State<_ListBody> {
                 onChanged: (_) => setState(() {}),
                 style: BldrNutritionTextV2.searchInput,
                 cursorColor: BldrNutritionColorsV2.gold,
-                decoration: InputDecoration(
+                decoration: BldrInputDecoration.bare(InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
                   hintText: l.nutri2_saved_search,
                   hintStyle: BldrNutritionTextV2.searchHint,
-                ),
+                )),
               ),
             ),
           ]),

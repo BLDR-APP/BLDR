@@ -40,9 +40,12 @@ código local ou deploy).
 | BL-22 | Supabase CLI 3.2 → 3.8 (`timeout_seconds` ignorado; `send-push` 120 s) | Infra | Baixa | Aguardando decisão do responsável | — | `brew upgrade supabase` + redeploy de `send-push` (responsável) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9.1 | Timeout 120 s aplicado |
 | BL-24 | Relatar problema (158:128) — sheet do Figma no lugar da tela legada de feedback | Profile/Suporte | Média | Bloqueado | BL-02 (integração de Feedback, fora do escopo por decisão) | Implementar junto com BL-02 (Claude) | `PARIDADE_FUNCIONAL.md` §Cobertura | Sheet do frame enviando ao Admin novo |
 | BL-25 | Plano — esconder a compra RevenueCat de quem tem Stripe ativo (evitar dupla cobrança) | Assinaturas | Alta | Aguardando decisão do responsável | BL-11 | Decidir junto com BL-12 (responsável) | `REVENUECAT_STRIPE_GUIDE.md` | Usuário Stripe não vê compra RC |
+| BL-26 | Campos de entrada — moldura de foco nos campos v2 corrigidos além de Metas (o anel de foco antigo era o vazamento do tema) | Design System | Baixa | Aguardando QA físico | — | Conferir cada frame; acrescentar foco na moldura onde o Figma pedir (Claude) | `DESIGN_SYSTEM.md` §14 | Foco visível conforme o frame, sem segunda borda |
 | BL-23 | Demais pendências da fase 2 | vários | — | ver fonte | — | — | `docs/redesign/BACKLOG_FUNCIONAL.md` | conforme cada item |
 
 ## Concluído e validado nesta execução (25/12/2026)
+
+<!-- Campos de entrada: ver OK-05 -->
 
 | ID | Item | Evidência |
 |---|---|---|
@@ -50,3 +53,4 @@ código local ou deploy).
 | OK-02 | `enviar-lembrete`, `enviar-hidratacao`, `bldr-club-notifier`, `send-push`, `garmin-auth`, `garmin-activities`, `delete-user-account` publicadas pela CLI | `supabase functions list`; testes de recusa (401) |
 | OK-03 | Webhook `send-bldr-push` com `BLDR_CLUB_WEBHOOK_SECRET` | 400 com secret correto e payload vazio (autenticou, nada enviado) |
 | OK-04 | Crons com `x-cron-secret`; `CRON_AUTH_TRANSITION` removida (25/12/2026) | Log 06:00 BRT: 200 sem aviso `cron_auth`; após remoção, chamada sem header → 401 nas duas funções |
+| OK-05 | Campos de entrada com camada única (21 campos; causa no tema global) | `input_single_layer_test.dart`; screenshots antes/depois em `docs/profile/checkpoints/INPUTS_before` e `INPUTS_after` |

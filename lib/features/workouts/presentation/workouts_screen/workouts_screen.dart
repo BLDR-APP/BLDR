@@ -51,6 +51,7 @@ import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/week
 import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/workout_details_screen.dart';
 import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/workout_photo_review_screen.dart';
 import 'package:bldr_fitness/shared/presentation/widgets/bldr_muscle_map.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 class WorkoutsScreen extends StatefulWidget {
   const WorkoutsScreen({Key? key}) : super(key: key);
@@ -642,12 +643,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                     style: BldrWorkoutTextV2.hubTabActive
                         .copyWith(color: BldrWorkoutColorsV2.text),
                     cursorColor: BldrColors.goldBright,
-                    decoration: InputDecoration(
+                    decoration: BldrInputDecoration.bare(InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
                       hintText: l10n.workouts_search_hint,
                       hintStyle: BldrWorkoutTextV2.hubTab,
-                    ),
+                    )),
                     onChanged: (v) => setState(() => _searchQuery = v),
                   )
                 : Align(

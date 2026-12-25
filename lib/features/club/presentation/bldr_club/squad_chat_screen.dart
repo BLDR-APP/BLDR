@@ -10,6 +10,7 @@ import 'package:bldr_fitness/features/club/domain/repositories/arena_repository.
 import 'package:bldr_fitness/features/community/presentation/hub_v2/community_v2_format.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Chat do Squad (Figma 96:830). Só mensagens de texto; usa o mesmo envio de
 /// sempre (`sendChatMessage`). Provas e votação ficam no Tribunal.
@@ -193,13 +194,13 @@ class _SquadChatScreenState extends State<SquadChatScreen> {
                             cursorColor: BldrCommunityColorsV2.gold,
                             textCapitalization: TextCapitalization.sentences,
                             style: BldrCommunityTextV2.sqBubble,
-                            decoration: InputDecoration(
+                            decoration: BldrInputDecoration.bare(InputDecoration(
                               hintText: l10n.sq_chat_hint,
                               hintStyle: BldrCommunityTextV2.sqHint,
                               border: InputBorder.none,
                               isDense: true,
                               contentPadding: EdgeInsets.zero,
-                            ),
+                            )),
                           ),
                         ),
                       ),

@@ -13,6 +13,7 @@ import 'package:bldr_fitness/features/nutrition/domain/entities/meal_entry.dart'
 import 'package:bldr_fitness/features/nutrition/presentation/nutrition_screen/widgets/v2/nutrition_hub_sections.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Fonte de dados do sheet de adicionar (a tela injeta os casos de uso).
 class AddFoodCatalog {
@@ -249,12 +250,12 @@ class _SearchField extends StatelessWidget {
               style: BldrNutritionTextV2.searchInput,
               cursorColor: BldrNutritionColorsV2.gold,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
+              decoration: BldrInputDecoration.bare(InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 hintText: hint,
                 hintStyle: BldrNutritionTextV2.searchHint,
-              ),
+              )),
             ),
           ),
         ]),
@@ -1174,8 +1175,8 @@ class _PortionBodyState extends State<_PortionBody> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 style: BldrNutritionTextV2.searchInput,
                 cursorColor: BldrNutritionColorsV2.gold,
-                decoration: const InputDecoration(
-                    isDense: true, border: InputBorder.none),
+                decoration: BldrInputDecoration.bare(const InputDecoration(
+                    isDense: true, border: InputBorder.none)),
                 onChanged: (v) => setState(() =>
                     _unitWeight = (double.tryParse(v) ?? 50).clamp(1, 5000)),
               ),

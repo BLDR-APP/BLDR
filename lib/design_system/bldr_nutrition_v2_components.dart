@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Componentes do Nutrition Hub v2 (Figma z6plKSVOCah3uDI1Abaxbe, 102:312 e
 /// 14:2). Só visual: textos e valores chegam prontos de quem usa.
@@ -861,10 +862,10 @@ class BldrQuantityCardState extends State<BldrQuantityCard> {
                           style: BldrNutritionTextV2.amount,
                           cursorColor: BldrNutritionColorsV2.gold,
                           onSubmitted: (_) => _commit(),
-                          decoration: const InputDecoration(
+                          decoration: BldrInputDecoration.bare(const InputDecoration(
                               isDense: true,
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.zero),
+                              contentPadding: EdgeInsets.zero)),
                         )
                       : FittedBox(
                           fit: BoxFit.scaleDown,

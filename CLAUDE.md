@@ -95,6 +95,20 @@ Exceções ao Figma:
   `WearableIdentity` (nome/ícone). Não criar tela por fabricante nem pedir
   mockup por provedor. Detalhes: `docs/redesign/DESIGN_SYSTEM.md` §13.
 
+### Campos de entrada — camada única (regra permanente)
+
+- Todo campo de entrada do BLDR tem UMA única camada responsável pela
+  decoração (borda, fundo, raio). Proibido sobrepor bordas, backgrounds ou
+  corner radius. Unidades (kg, kcal, g, cm) ficam dentro dessa camada.
+- Campo com moldura desenhada por fora (container) ou inline sem moldura:
+  `decoration: BldrInputDecoration.bare(InputDecoration(...))`
+  (`lib/design_system/bldr_input_decoration.dart`). Nunca só
+  `border: InputBorder.none`: o tema global define `enabledBorder`,
+  `focusedBorder` e `filled`, que vencem o `border`.
+- Foco e erro passam a ser desenhados na moldura externa. Reutilizar os
+  componentes oficiais (`BldrTextFieldV2`, etc.). Detalhes:
+  `docs/redesign/DESIGN_SYSTEM.md` §14.
+
 ### Cobertura de frames (regra permanente)
 
 - Um frame aprovado só está "implementado" com: tela Flutter, navegação

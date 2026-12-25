@@ -7,6 +7,7 @@ import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/features/nutrition/domain/entities/food_item.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Rascunho do cadastro manual (passo 1 → passo 2 → volta).
 class CreateFoodDraft {
@@ -140,14 +141,14 @@ class _Field extends StatelessWidget {
                   : null,
               style: BldrNutritionTextV2.inputValue,
               cursorColor: BldrNutritionColorsV2.gold,
-              decoration: InputDecoration(
+              decoration: BldrInputDecoration.bare(InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 hintText: hint ?? (numeric ? '0' : null),
                 hintStyle: BldrNutritionTextV2.inputHint,
                 suffixText: suffix,
                 suffixStyle: BldrNutritionTextV2.inputHint,
-              ),
+              )),
             ),
           ),
         ],

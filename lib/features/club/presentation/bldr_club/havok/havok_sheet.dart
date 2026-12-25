@@ -21,6 +21,7 @@ import 'package:bldr_fitness/features/workouts/domain/usecases/workout_usecases.
 import 'package:bldr_fitness/core/providers/locale_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Rótulos legíveis por `originScreen` — usados na saudação, nos divisores
 /// de sessão (HAVOK_SPEC.md §4.4) e para escolher as sugestões contextuais.
@@ -659,7 +660,7 @@ class _HavokSheetState extends State<HavokSheet> {
                 cursorColor: BldrColors.goldBright,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _send(),
-                decoration: InputDecoration(
+                decoration: BldrInputDecoration.bare(InputDecoration(
                   hintText: _atLimit
                       ? 'Limite diário atingido'
                       : AppLocalizations.of(context).havok_input_placeholder,
@@ -668,7 +669,7 @@ class _HavokSheetState extends State<HavokSheet> {
                   border: InputBorder.none,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
+                )),
               ),
             ),
           ),

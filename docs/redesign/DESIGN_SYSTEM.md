@@ -516,3 +516,48 @@ pelo iOS".
 `WearableIdentity.of` com o SVG do Figma em `assets/images/v2/icons/`;
 (4) ramos em `WearableActions`; (5) strings `pv2_wear_*`; (6) teste em
 `test/features/profile/plan_integrations_v2_test.dart`. A tela não muda.
+
+
+## 14. Campos de entrada — camada única (regra permanente)
+
+Todo campo de entrada do BLDR tem uma única camada responsável pela sua
+decoração visual. É proibida a sobreposição redundante de bordas,
+backgrounds e corner radius. Reutilizar os componentes oficiais; novos
+componentes seguem a regra.
+
+**Causa do "campo dentro de campo" (QA físico, Metas › Editar peso
+alvo):** `AppTheme.darkTheme.inputDecorationTheme` define `filled: true`,
+`enabledBorder` e `focusedBorder` (contorno de 12 px). Campos cuja moldura é
+um `Container` usavam `InputDecoration(border: InputBorder.none)`, mas
+`enabledBorder`/`focusedBorder` têm prioridade sobre `border`: o contorno e
+o fundo do tema eram desenhados por dentro da moldura.
+
+**Padrão:**
+
+| Caso | Como decorar |
+|---|---|
+| Moldura desenhada pelo próprio `InputDecoration` | `OutlineInputBorder` em todos os estados (ex.: `BldrTextFieldV2`) |
+| Moldura desenhada por um container externo | `BldrInputDecoration.bare(...)` + foco/erro na moldura externa |
+| Campo inline sem moldura (busca no cabeçalho, legenda, editor de valor) | `BldrInputDecoration.bare(...)` |
+| Card ou dialog que agrupa vários campos | não é duplicação; cada campo segue um dos casos acima |
+
+`bare` zera todas as bordas e o fundo herdados e preserva hint, padding,
+contador, prefixos, sufixos e `errorText`. O tema global não foi alterado
+(telas legadas dependem dele). O `profileApp` dos testes usa
+`AppTheme.darkInputDecorationTheme()`, então regressões aparecem nos testes.
+
+**Corrigidos (21 campos, 18 arquivos):** Metas (peso alvo, calorias, macros —
+`_GoalValueSheet`, com foco dourado na moldura conforme 158:133);
+`BldrV2Sheet` (editor de valor do stepper); `bldr_workout_v2_components`;
+`bldr_nutrition_v2_components`; Nutrição (`nutrition_add_food_sheets` ×2,
+`nutrition_create_food_sheets`, `nutrition_saved_meal_sheets` ×2); Treinos
+(`workouts_screen` busca, `create_workout_screen` ×2); Comunidade
+(`community_comments_panel_v2`, `community_create_post_sheet_v2`); CLUB
+(`squad_chat_screen`, `create_collective_challenge_screen`,
+`esportes_screen`, `havok_sheet`); Privacidade v2; `feedback_screen`;
+`payment_form_widget`.
+
+**Não alterados (não são duplicação):** `havok_hub.dart` e
+`edit_profile_dialog_widget.dart` (card/dialog agrupando campos com
+contorno próprio); `havok_memory_sheet.dart` (só a decoração do tema, uma
+camada); `club_create_workout_screen.dart` (já definia todas as bordas).

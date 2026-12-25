@@ -15,6 +15,7 @@ import 'package:bldr_fitness/features/nutrition/domain/entities/user_goals.dart'
 import 'package:bldr_fitness/features/nutrition/domain/usecases/nutrition_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Metas (Figma 158:132 / 133 / 134). Só visual + edição por sheet: o
 /// carregamento, os valores salvos (peso alvo, ritmo Leve/Moderado/Agressivo,
@@ -596,10 +597,17 @@ class _GoalValueSheet extends StatefulWidget {
 
 class _GoalValueSheetState extends State<_GoalValueSheet> {
   late final _ctrl = TextEditingController(text: widget.initial);
+  // Foco na moldura externa (única camada de decoração do campo).
+  late final _focus = FocusNode()..addListener(_onFocus);
+
+  void _onFocus() {
+    if (mounted) setState(() {});
+  }
   String? _error;
 
   @override
   void dispose() {
+    _focus.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -636,13 +644,16 @@ class _GoalValueSheetState extends State<_GoalValueSheet> {
             border: Border.all(
                 color: _error != null
                     ? BldrProfileColorsV2.danger
-                    : BldrProfileColorsV2.fieldBorder),
+                    : _focus.hasFocus
+                        ? BldrColorsV2.goldBright
+                        : BldrProfileColorsV2.fieldBorder),
           ),
           child: Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: _ctrl,
+                  focusNode: _focus,
                   autofocus: true,
                   keyboardType: TextInputType.numberWithOptions(
                       decimal: widget.decimal),
@@ -652,10 +663,10 @@ class _GoalValueSheetState extends State<_GoalValueSheet> {
                   ],
                   style: BldrProfileTextV2.goalsFieldValue,
                   cursorColor: BldrColorsV2.gold,
-                  decoration: const InputDecoration(
+                  decoration: BldrInputDecoration.bare(const InputDecoration(
                     border: InputBorder.none,
                     isDense: true,
-                  ),
+                  )),
                   onChanged: (_) {
                     if (_error != null) setState(() => _error = null);
                   },

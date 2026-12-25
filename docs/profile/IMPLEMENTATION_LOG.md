@@ -117,3 +117,15 @@ Sem operação remota. Frames lidos pelo MCP do Figma: 158:129, 158:130,
 os .arb). Testes: `test/features/profile/plan_integrations_v2_test.dart` (47
 testes: regras, navegação, estados, layout 320/440 × 1,0/1,3). Screenshots:
 `docs/profile/checkpoints/P5P7_v11/`.
+
+## Design System — campos de entrada com camada única (25/12/2026)
+
+Causa: `inputDecorationTheme` global com `filled`/`enabledBorder`/
+`focusedBorder`; `border: InputBorder.none` não os anula. Solução:
+`BldrInputDecoration.bare` aplicado em 21 campos (18 arquivos); foco do
+Metas passou para a moldura externa (158:133). `AppTheme` ganhou
+`darkInputDecorationTheme()` (mesmos valores, só extraído) e o harness dos
+testes passou a usá-lo. Teste: `test/features/profile/input_single_layer_test.dart`
+(8 testes; a versão anterior falha em 6). Screenshots antes/depois:
+`docs/profile/checkpoints/INPUTS_before/` e `INPUTS_after/`. Sem operação
+remota, sem mudança de regra de negócio.

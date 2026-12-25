@@ -17,6 +17,7 @@ import 'package:bldr_fitness/features/workouts/domain/entities/workout_template.
 import 'package:bldr_fitness/features/workouts/domain/usecases/workout_usecases.dart'
     as uc;
 import 'package:bldr_fitness/services/exercise_db_rapid_service.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 // ── Data models ───────────────────────────────────────────────────────────────
 
@@ -592,14 +593,14 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
                   style: BldrWorkoutTextV2.edName,
                   cursorColor: BldrWorkoutColorsV2.gold,
                   onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
+                  decoration: BldrInputDecoration.bare(InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                     hintText: l10n.cw_name_hint,
                     hintStyle: BldrWorkoutTextV2.edName
                         .copyWith(color: BldrWorkoutColorsV2.muted),
-                  ),
+                  )),
                 ),
               ),
               Semantics(
@@ -986,13 +987,13 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
                 onChanged: (_) => setState(() {}),
                 style: BldrWorkoutTextV2.inputValue,
                 cursorColor: BldrWorkoutColorsV2.gold,
-                decoration: InputDecoration(
+                decoration: BldrInputDecoration.bare(InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintText: l10n.cw_name_hint,
                   hintStyle: BldrWorkoutTextV2.inputValue
                       .copyWith(color: BldrWorkoutColorsV2.muted),
-                ),
+                )),
               ),
             ],
           ),
