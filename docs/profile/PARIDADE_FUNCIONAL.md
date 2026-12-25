@@ -1,0 +1,71 @@
+# Profile & Settings V2: matriz de paridade funcional (Rodada 1)
+
+Legenda:
+- **P** Preservada
+- **S** Substituída por equivalente
+- **N** Nova e operacional
+- **L** Implementada localmente — aguardando aplicação manual
+- **E** Pendente de infraestrutura externa
+- **D** Pendente de decisão
+
+## Perfil (HUB) e Editar Perfil
+
+| Funcionalidade legada | Estado | Onde agora | Observação |
+|---|---|---|---|
+| Aba Perfil (dashboard, aba 5) | S | `ProfileHubScreen` | `profile_screen.dart` mantido no repo, sem uso |
+| Nome, username, avatar | P | HUB / Editar Perfil | |
+| Editar nome e username | S | `EditProfileScreen` | Agora com checagem de disponibilidade |
+| Editar e-mail/telefone no diálogo antigo | S | — | O diálogo antigo nunca persistia esses campos (`onSave` gravava só nome e username) |
+| Trocar/remover foto | P | Editar Perfil | Bucket `Images`, `{uid}/profile.ext` |
+| Bio (160) | L | Editar Perfil | Depende da migration 035; sem ela o campo fica desabilitado com aviso |
+| Contadores seguidores/seguindo | P | HUB | `follow_counts` |
+| Listas de seguidores/seguindo | L | `FollowListScreen` | RPC `follow_list` (migration 040) |
+| Streak atual | P | HUB | Mesmo critério de `GetCurrentStreak` |
+| Melhor streak | N | HUB | Mesmo critério; histórico limitado a 1000 sessões (marca "≥") |
+| XP, nível, ranking | P | HUB | |
+| Conquistas | P | HUB + sheet | |
+| Peso e tendência | P | HUB | `GetMeasurements` / `GetMeasurementProgress` |
+| Compartilhar perfil (texto) | P | Sheet de compartilhamento | |
+| Profile Card (imagem) | N | Sheet de compartilhamento | Respeita Privacidade |
+| Profile Link | E | — | Exige Associated Domains (entitlement não autorizado) + AASA hospedado |
+| Diálogo de medidas do perfil antigo | S | — | Código morto, sem ponto de entrada |
+
+## Configurações
+
+| Funcionalidade legada | Estado | Onde agora | Observação |
+|---|---|---|---|
+| Tela de Configurações | S | `SettingsV2Screen` (rota `settingsScreen`) | `settings_screen.dart` mantido, sem rota |
+| Editar perfil / Compartilhar (nas configs) | S | HUB | Conforme o handoff |
+| Plano atual + upgrade | P | Sheet "Plano e assinatura" | Mesma regra de rótulo (CORE/CLUB/Premium/Gratuito) e `ClubPaywallSheet` |
+| Info de cancelamento | P | Sheet de plano | Mesmo texto e contato |
+| Toggle de notificações | S | Sheet de Notificações, controle geral | Mesmo fluxo: permissão FCM + `syncTokenToProfile` |
+| Categorias de notificação (6) | L | Sheet de Notificações | Migration 041 + deploy das Edge Functions |
+| Descanso local respeita preferência | N | `NotificationService` | Espelho local, funciona sem servidor |
+| Idioma | S | `LanguageSheet` | Italiano continua "Em breve" como no legado: **D** (liberar quando a revisão do it estiver pronta) |
+| Privacidade | P | `PrivacyScreen` (mesma tela) | Restyle completo fica para a Rodada 2 |
+| Onboarding | P | Rota `onboardingFlow` | |
+| Metas | S | `GoalsScreen` v2 | Regras preservadas (ver abaixo) |
+| WHOOP conectar/desconectar | S | `IntegrationsScreen` | Mesma lógica |
+| Apple Health permissão | S | `IntegrationsScreen` | Mesma lógica; a violação (`HealthKitService` em presentation) continua: dívida registrada no P0 |
+| Outros relógios "em breve" | P | `IntegrationsScreen` | Redesenho = P5 (Rodada 2) |
+| Relatar problema / Sugerir / Feedback | S | `feedbackScreen` com `tipoInicial` bug / sugestao / outro | Mesma infra (`send-feedback`), com screenshots |
+| "Reclamação" como entrada própria | S | Coberta por "Enviar feedback" (`outro`) | O tipo `reclamacao` continua aceito pelo backend |
+| Central de ajuda (mailto) | P | Sheet | E-mail de suporte; toast se não houver app de e-mail |
+| Termos / Política | P | Links externos | Mesmas URLs |
+| Versão do app | P | Rodapé | |
+| Sair | S | `SignOut` (use case) + `BldrV2ConfirmDialog` | Antes: `AuthService` direto |
+| Excluir conta | S | `DeleteAccount` (use case) + diálogo destrutivo | Mesmo fluxo (`delete-user-account`). Lacunas do P0 (reautenticação, Apple revoke, RevenueCat, Storage) = P7, Rodada 2 |
+| Frames ocultos 55:110 e 83:141 | — | Não implementados | Conforme o handoff |
+
+## Metas
+
+| Regra | Estado |
+|---|---|
+| Peso atual (só leitura, vem de Progresso) | P |
+| Peso alvo | P (agora por sheet; aceita vírgula) |
+| Ritmo Leve/Moderado/Agressivo | P (valor salvo em pt, como antes; rótulo traduzido) |
+| Calorias calculadas vs. personalizadas (`customCalories`) | P ("Usar recomendação do HAVOK" = antigo "Usar calculado") |
+| Macros 4/4/9 kcal por grama, % das calorias | P |
+| Tolerância de 50 kcal ao salvar | P (`GoalsMath`) |
+| `GetUserGoals` / `SaveUserGoals` e integração Nutrição/HAVOK | P (sem alteração) |
+| Saída com alterações não salvas | N (confirmação de descarte) |
