@@ -40,3 +40,10 @@ Riscos específicos relacionados à chave, levantados individualmente:
   chave comprometida, essa troca remove um uso da B13.
 - Nenhum código novo usa a chave comprometida. Resolução definitiva continua
   no fim do rebranding.
+
+## Implantação (25/12/2026)
+
+- O Bearer antigo do webhook `send-bldr-push` foi substituído por
+  `BLDR_CLUB_WEBHOOK_SECRET` (novo). Se era a chave comprometida, esse uso da
+  B13 saiu de produção.
+- Nenhum secret existente foi rotacionado; nenhum código novo usa a chave.

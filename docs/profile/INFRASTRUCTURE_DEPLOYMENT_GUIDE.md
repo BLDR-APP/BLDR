@@ -391,3 +391,13 @@ Dashboard Bundle (ZIP da estabilização) fica como contingência.
   `cron.alter_job` com o comando anotado antes.
 - Webhook: restaurar o header anterior no Dashboard (anotar antes de trocar).
 - Migrations: blocos de rollback no fim de cada arquivo (não destrutivos).
+
+### 9.5 Execução (25/12/2026)
+
+Passos 1–5 do §9.2 **executados** (detalhe e comandos em
+`IMPLEMENTATION_LOG.md`, rev. 1.2 + adendo). Pendente: passo 6 — remover
+`CRON_AUTH_TRANSITION` depois de uma execução agendada bem-sucedida de cada
+job (BL-17). Também publicadas: `garmin-auth`, `garmin-activities` (043) e
+`delete-user-account` (P7). Rollback do webhook: header anterior guardado
+fora do repositório até a validação; depois disso, restaurar = gerar novo
+secret.

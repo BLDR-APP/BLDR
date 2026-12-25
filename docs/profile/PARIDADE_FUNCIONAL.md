@@ -99,3 +99,12 @@ Legenda:
 | Ranking público | operacional | inalterado |
 
 Efetivo em produção só após aplicar a 042 (até lá, fallback no cliente).
+
+## Rodada 2 (25/12/2026)
+
+| Funcionalidade | Legado | V2 | Estado |
+|---|---|---|---|
+| Integrações | WHOOP, Apple Health, "outros" | + Garmin (estado real), Polar/COROS/Fitbit Em breve | Garmin aguarda portal |
+| Excluir conta | confirmação → função | + aviso por canal + reautenticação + revogação Garmin | reauth obrigatória após release (BL-18) |
+| Logout | igual | igual | ok |
+| Privacidade | parcial | 042 implantada | QA físico |

@@ -1,0 +1,55 @@
+# RevenueCat, Stripe legado e exclusão de conta (P7)
+
+Atualizado em 25/12/2026. Complementa `docs/profile/STABILIZATION_R1.md` §6–7.
+
+## Decisão
+
+RevenueCat para **todas as novas** assinaturas (iOS e Android). Stripe só
+legado: acesso, cobranças, renovações, webhooks (`stripe-webhook`) e
+gerenciamento **preservados**. Importar assinaturas Stripe no RevenueCat
+**não** transfere a cobrança — o Stripe continua cobrando.
+
+## Estado no código (sem mudanças comerciais nesta etapa)
+
+| Tema | Estado |
+|---|---|
+| Identidade RC | `configure`/`logIn` com o uid do Supabase; sem `logOut` (evita usuário anônimo) |
+| Logout BLDR | `SignOut` + limpeza do `SwrCache` + volta ao login |
+| Plano em Configurações | `GetCurrentSubscription` + `ResolveClubAccess` (SWR `settings/plan`) |
+| Checkout Stripe para novos | **ativo** — desligar exige validação nas duas lojas + autorização comercial (BL-12) |
+| Webhooks | `revenuecat-webhook`, `stripe-webhook`, `apple-notifications`, `verify-apple-receipt` — inalterados |
+
+## Checklist externo (responsável)
+
+- [ ] App Store Connect: produtos/assinaturas e grupo; sandbox tester.
+- [ ] Play Console: produtos/assinaturas; licença de teste.
+- [ ] RC Dashboard: entitlement do Club, offerings, webhook ativo
+      (`REVENUECAT_WEBHOOK_AUTH`), integração Stripe só leitura.
+- [ ] Sandbox: compra, restauração, renovação, expiração em ambas as lojas.
+- [ ] Usuário com Stripe ativo não vê compra RC (evitar dupla cobrança).
+- [ ] Só então: autorização comercial para desligar o checkout Stripe.
+
+## Exclusão de conta (implementado)
+
+Fluxo: confirmação (frame `158:137`) com aviso pelo canal real → reautenticação
+pelo provedor do login (senha; Apple; Google — conta diferente é recusada e a
+sessão encerrada) → `delete-user-account`:
+
+1. valida o usuário (`auth.getUser`);
+2. lê `amr` (último login ≤ 600 s). **Exigência ligada só com
+   `ACCOUNT_DELETE_REQUIRE_REAUTH=true`** — ligar depois que o build com a P7
+   estiver nas lojas, para não impedir a exclusão nos apps antigos (BL-18);
+3. revoga a Garmin (`DELETE user/registration`);
+4. Stripe legado ativo/trial: cancela a assinatura e remove o customer
+   (comportamento anterior preservado);
+5. App Store / Google Play: não cancelável pelo servidor — o app avisa antes;
+   a assinatura ativa não bloqueia a exclusão;
+6. `auth.admin.deleteUser` (cascatas).
+
+Pendente (BL-19, bloqueado): revogação do Sign in with Apple
+(`POST https://appleid.apple.com/auth/revoke`) exige a chave SIWA (.p8, Team
+ID, Key ID — credenciais externas) e o refresh token da Apple, que hoje não é
+guardado no login. Entra na frente Login/Cadastro.
+
+Teste: só com fakes (`test/features/profile/account_deletion_test.dart`,
+`settings_v2_test.dart`). Nenhuma conta real excluída.

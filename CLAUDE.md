@@ -187,6 +187,11 @@ Ambos devem passar sem erros novos.
 
 - Config de chaves em `dart_defines.dev.json` (nunca hardcode de chave em Dart).
 
+## Backlog
+
+- Backlog canônico: **[docs/BACKLOG.md](docs/BACKLOG.md)**. Atualizar a cada
+  unidade relevante; não criar backlogs paralelos.
+
 ## Supabase CLI — deploy de Edge Functions
 
 - Método preferencial: `supabase functions deploy <nome> --project-ref
@@ -198,6 +203,7 @@ Ambos devem passar sem erros novos.
 - Migrations: histórico remoto não reconciliado (aplicações manuais). Proibido
   `db push`, `db reset`, `migration up`/`repair`; aplicar cada SQL
   individualmente pelo SQL Editor.
+- Aplicação individual de SQL: `supabase db query --remote=<ref> --yes -f <arquivo>`.
 - Consultas remotas só com `supabase db query --read-only`. Sem
   `secrets set/unset`, deploy ou alteração remota sem autorização explícita.
   Guia: `docs/profile/INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9.

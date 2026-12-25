@@ -201,3 +201,9 @@ dias e lacuna após a virada) falham no código antigo em `America/New_York` e
 Pré-existente, fora do escopo: em `TZ=Europe/Rome` três testes antigos do
 grupo falham porque os fixtures montam meia-noite local com timezone UTC na
 regra (o baseline oficial roda com `TZ=UTC`).
+
+## 10. Implantação (25/12/2026)
+
+040–043 aplicadas; funções publicadas; Crons com `x-cron-secret`. Itens
+abertos rastreados em `docs/BACKLOG.md` (BL-17 flag de transição, BL-18
+reauth obrigatória, BL-19 revogação Apple, BL-20 leitura direta de perfis).

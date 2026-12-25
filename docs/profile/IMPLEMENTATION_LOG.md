@@ -71,3 +71,37 @@ deploy.
 - Supabase CLI verificada (v3.2.0, vínculo `vhxwujoymxkxyiognual`); guia de
   infra §9 com ordem de implantação. Nada aplicado remotamente.
 - Validação: analyzer 883 / 0 erros; Flutter 784 (775 + 9); Deno 17.
+
+## Rev. 1.2 + adendo — implantação e Rodada 2 (25/12/2026)
+
+Implantação (Supabase CLI, projeto `vhxwujoymxkxyiognual` confirmado):
+1. Migrations aplicadas uma a uma com `supabase db query --remote -f`: 040,
+   041, 042, 043. Verificação: objetos presentes; anon sem acesso; policy
+   "Permitir Leitura CRM" intacta.
+2. Secrets novos (só nomes): `CRON_SECRET`, `CRON_AUTH_TRANSITION`,
+   `BLDR_CLUB_WEBHOOK_SECRET`, `GARMIN_WEBHOOK_TOKEN`. Gerados localmente com
+   `openssl rand`, gravados no Vault (`cron_secret`,
+   `BLDR_CLUB_WEBHOOK_SECRET`, `GARMIN_WEBHOOK_TOKEN`) e nas Edge Functions
+   via `--env-file` temporário apagado em seguida. Nenhum secret existente
+   alterado. (A CLI não decifra o Vault: `permission denied` — por isso a
+   geração local.)
+3. Webhook `send-bldr-push` recriado (mesma URL, evento, timeout) com o
+   Bearer novo; definição anterior guardada fora do repo até a validação.
+4. Deploy individual: `enviar-lembrete`, `enviar-hidratacao`,
+   `bldr-club-notifier`, `send-push`, `garmin-auth`, `garmin-activities`,
+   `delete-user-account`. `verify_jwt` conferido.
+5. Crons 1 e 2: só o header `x-cron-secret` (lido do Vault em tempo de
+   execução) foi acrescentado; horários e timeout inalterados.
+6. Validação sem disparo: header errado → 401 (crons); sem auth → 401
+   (notifier, send-push, garmin-*, delete); secret correto + payload vazio →
+   400 no notifier (autenticou sem enviar).
+
+Diferenças em relação ao plano: secrets gerados localmente (não no Vault);
+`delete-user-account` publicada com a exigência de reautenticação desligada
+(flag) para não travar builds antigos; `config.toml` alinhado à produção
+(`verify_jwt = false`) também em `delete-user-account` e `garmin-activities`.
+
+Rodada 2: P5 (Garmin completo até o limite das credenciais; Integrações com
+estado real; Apple Health documentado + mudanças nativas pedidas); P7
+(reautenticação, aviso de assinatura, backend da exclusão); P8 (suítes,
+checklists, backlog canônico `docs/BACKLOG.md`).
