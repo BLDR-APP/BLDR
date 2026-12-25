@@ -1847,6 +1847,8 @@ abstract final class BldrProfileColorsV2 {
   static const switchOff = Color(0xFF2B2B2B);
   static const sheetDivider = Color(0xFF1F1F1F);
   static const signOut = Color(0xFF7E7E7E);
+  static const goalsNoteBg = Color(0x0DD4AF37);
+  static const goalsNoteBorder = Color(0x4DD4AF37);
 }
 
 abstract final class BldrProfileTextV2 {
@@ -1918,6 +1920,28 @@ abstract final class BldrProfileTextV2 {
       BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.rowSub);
   static final settingsSub = BldrTextV2.scale(
       BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.fieldLabel);
+  static final goalsSave =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w700, BldrColorsV2.gold);
+  static final goalsSection = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.fieldLabel);
+  static final goalsRowTitle =
+      BldrTextV2.scale(BldrTextV2.s15, FontWeight.w600, BldrColorsV2.textWhite);
+  static final goalsMacroTitle =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w600, BldrColorsV2.textWhite);
+  static final goalsRowSub = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.fieldLabel);
+  static final goalsValue =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w700, BldrColorsV2.textWhite);
+  static final goalsValueMuted = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.fieldLabel);
+  static final goalsChip =
+      BldrTextV2.scale(BldrTextV2.s12, FontWeight.w600, BldrColorsV2.textWhite);
+  static final goalsChipOn =
+      BldrTextV2.scale(BldrTextV2.s12, FontWeight.w600, BldrColorsV2.gold);
+  static final goalsFieldLabel = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.muted);
+  static final goalsFieldValue =
+      BldrTextV2.scale(BldrTextV2.s17, FontWeight.w600, BldrColorsV2.textWhite);
   static final footerBrand = BldrTextV2.scale(
       BldrTextV2.s12, FontWeight.w700, BldrProfileColorsV2.fieldLabel);
 }

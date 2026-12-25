@@ -83,7 +83,9 @@ class BldrV2SheetFrame extends StatelessWidget {
                   borderRadius: BorderRadius.circular(100),
                 ),
               ),
-              if (eyebrow == null) ...[
+              // Sem eyebrow e sem subtitle: título centralizado (padrão).
+              // Com subtitle (Profile V2, Figma 158:126/127/133): à esquerda.
+              if (eyebrow == null && subtitle == null) ...[
                 const SizedBox(height: 32),
                 Text(title,
                     textAlign: TextAlign.center,
@@ -98,8 +100,10 @@ class BldrV2SheetFrame extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(eyebrow!, style: BldrSheetV2Text.eyebrow),
-                      const SizedBox(height: 4),
+                      if (eyebrow != null) ...[
+                        Text(eyebrow!, style: BldrSheetV2Text.eyebrow),
+                        const SizedBox(height: 4),
+                      ],
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

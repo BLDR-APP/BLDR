@@ -14980,6 +14980,162 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Preferência salva'**
   String get pv2_saved;
+
+  /// No description provided for @pv2_goals_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso, calorias e macronutrientes'**
+  String get pv2_goals_subtitle;
+
+  /// No description provided for @pv2_goals_current_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrado em Progresso'**
+  String get pv2_goals_current_sub;
+
+  /// No description provided for @pv2_goals_target_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta corporal'**
+  String get pv2_goals_target_sub;
+
+  /// No description provided for @pv2_goals_pace_light.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leve'**
+  String get pv2_goals_pace_light;
+
+  /// No description provided for @pv2_goals_pace_moderate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moderado'**
+  String get pv2_goals_pace_moderate;
+
+  /// No description provided for @pv2_goals_pace_aggressive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agressivo'**
+  String get pv2_goals_pace_aggressive;
+
+  /// No description provided for @pv2_goals_custom_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definida por você'**
+  String get pv2_goals_custom_sub;
+
+  /// No description provided for @pv2_goals_edit_target_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar peso alvo'**
+  String get pv2_goals_edit_target_title;
+
+  /// No description provided for @pv2_goals_edit_target_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Defina o peso que você deseja alcançar.'**
+  String get pv2_goals_edit_target_sub;
+
+  /// No description provided for @pv2_goals_edit_target_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'PESO ALVO'**
+  String get pv2_goals_edit_target_label;
+
+  /// No description provided for @pv2_goals_edit_target_help.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use um valor realista para acompanhar sua evolução.'**
+  String get pv2_goals_edit_target_help;
+
+  /// No description provided for @pv2_goals_edit_cal_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar meta calórica'**
+  String get pv2_goals_edit_cal_title;
+
+  /// No description provided for @pv2_goals_edit_cal_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua meta atual foi calculada pelo HAVOK.'**
+  String get pv2_goals_edit_cal_sub;
+
+  /// No description provided for @pv2_goals_edit_cal_sub_custom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua meta atual foi definida por você.'**
+  String get pv2_goals_edit_cal_sub_custom;
+
+  /// No description provided for @pv2_goals_edit_cal_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'META DIÁRIA'**
+  String get pv2_goals_edit_cal_label;
+
+  /// No description provided for @pv2_goals_edit_cal_help.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao definir uma meta manual, a recomendação do HAVOK será substituída.'**
+  String get pv2_goals_edit_cal_help;
+
+  /// No description provided for @pv2_goals_use_havok.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar recomendação do HAVOK'**
+  String get pv2_goals_use_havok;
+
+  /// No description provided for @pv2_goals_edit_macro_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar {macro}'**
+  String pv2_goals_edit_macro_title(String macro);
+
+  /// No description provided for @pv2_goals_edit_macro_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantidade diária em gramas.'**
+  String get pv2_goals_edit_macro_sub;
+
+  /// No description provided for @pv2_goals_edit_macro_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'GRAMAS POR DIA'**
+  String get pv2_goals_edit_macro_label;
+
+  /// No description provided for @pv2_goals_update.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar meta'**
+  String get pv2_goals_update;
+
+  /// No description provided for @pv2_goals_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um valor válido.'**
+  String get pv2_goals_invalid;
+
+  /// No description provided for @pv2_goals_discard_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações?'**
+  String get pv2_goals_discard_title;
+
+  /// No description provided for @pv2_goals_discard_msg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas metas não foram salvas.'**
+  String get pv2_goals_discard_msg;
+
+  /// No description provided for @pv2_goals_discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get pv2_goals_discard;
+
+  /// No description provided for @pv2_goals_keep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get pv2_goals_keep;
 }
 
 class _AppLocalizationsDelegate

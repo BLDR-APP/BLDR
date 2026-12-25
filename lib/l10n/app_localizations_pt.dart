@@ -8368,4 +8368,89 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pv2_saved => 'Preferência salva';
+
+  @override
+  String get pv2_goals_subtitle => 'Peso, calorias e macronutrientes';
+
+  @override
+  String get pv2_goals_current_sub => 'Registrado em Progresso';
+
+  @override
+  String get pv2_goals_target_sub => 'Meta corporal';
+
+  @override
+  String get pv2_goals_pace_light => 'Leve';
+
+  @override
+  String get pv2_goals_pace_moderate => 'Moderado';
+
+  @override
+  String get pv2_goals_pace_aggressive => 'Agressivo';
+
+  @override
+  String get pv2_goals_custom_sub => 'Definida por você';
+
+  @override
+  String get pv2_goals_edit_target_title => 'Editar peso alvo';
+
+  @override
+  String get pv2_goals_edit_target_sub =>
+      'Defina o peso que você deseja alcançar.';
+
+  @override
+  String get pv2_goals_edit_target_label => 'PESO ALVO';
+
+  @override
+  String get pv2_goals_edit_target_help =>
+      'Use um valor realista para acompanhar sua evolução.';
+
+  @override
+  String get pv2_goals_edit_cal_title => 'Editar meta calórica';
+
+  @override
+  String get pv2_goals_edit_cal_sub =>
+      'Sua meta atual foi calculada pelo HAVOK.';
+
+  @override
+  String get pv2_goals_edit_cal_sub_custom =>
+      'Sua meta atual foi definida por você.';
+
+  @override
+  String get pv2_goals_edit_cal_label => 'META DIÁRIA';
+
+  @override
+  String get pv2_goals_edit_cal_help =>
+      'Ao definir uma meta manual, a recomendação do HAVOK será substituída.';
+
+  @override
+  String get pv2_goals_use_havok => 'Usar recomendação do HAVOK';
+
+  @override
+  String pv2_goals_edit_macro_title(String macro) {
+    return 'Editar $macro';
+  }
+
+  @override
+  String get pv2_goals_edit_macro_sub => 'Quantidade diária em gramas.';
+
+  @override
+  String get pv2_goals_edit_macro_label => 'GRAMAS POR DIA';
+
+  @override
+  String get pv2_goals_update => 'Atualizar meta';
+
+  @override
+  String get pv2_goals_invalid => 'Informe um valor válido.';
+
+  @override
+  String get pv2_goals_discard_title => 'Descartar alterações?';
+
+  @override
+  String get pv2_goals_discard_msg => 'Suas metas não foram salvas.';
+
+  @override
+  String get pv2_goals_discard => 'Descartar';
+
+  @override
+  String get pv2_goals_keep => 'Continuar editando';
 }

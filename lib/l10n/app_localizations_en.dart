@@ -8319,4 +8319,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pv2_saved => 'Preference saved';
+
+  @override
+  String get pv2_goals_subtitle => 'Weight, calories and macronutrients';
+
+  @override
+  String get pv2_goals_current_sub => 'Logged in Progress';
+
+  @override
+  String get pv2_goals_target_sub => 'Body goal';
+
+  @override
+  String get pv2_goals_pace_light => 'Light';
+
+  @override
+  String get pv2_goals_pace_moderate => 'Moderate';
+
+  @override
+  String get pv2_goals_pace_aggressive => 'Aggressive';
+
+  @override
+  String get pv2_goals_custom_sub => 'Set by you';
+
+  @override
+  String get pv2_goals_edit_target_title => 'Edit target weight';
+
+  @override
+  String get pv2_goals_edit_target_sub => 'Set the weight you want to reach.';
+
+  @override
+  String get pv2_goals_edit_target_label => 'TARGET WEIGHT';
+
+  @override
+  String get pv2_goals_edit_target_help =>
+      'Use a realistic value to track your progress.';
+
+  @override
+  String get pv2_goals_edit_cal_title => 'Edit calorie goal';
+
+  @override
+  String get pv2_goals_edit_cal_sub =>
+      'Your current goal was calculated by HAVOK.';
+
+  @override
+  String get pv2_goals_edit_cal_sub_custom =>
+      'Your current goal was set by you.';
+
+  @override
+  String get pv2_goals_edit_cal_label => 'DAILY GOAL';
+
+  @override
+  String get pv2_goals_edit_cal_help =>
+      'Setting a manual goal replaces the HAVOK recommendation.';
+
+  @override
+  String get pv2_goals_use_havok => 'Use HAVOK recommendation';
+
+  @override
+  String pv2_goals_edit_macro_title(String macro) {
+    return 'Edit $macro';
+  }
+
+  @override
+  String get pv2_goals_edit_macro_sub => 'Daily amount in grams.';
+
+  @override
+  String get pv2_goals_edit_macro_label => 'GRAMS PER DAY';
+
+  @override
+  String get pv2_goals_update => 'Update goal';
+
+  @override
+  String get pv2_goals_invalid => 'Enter a valid value.';
+
+  @override
+  String get pv2_goals_discard_title => 'Discard changes?';
+
+  @override
+  String get pv2_goals_discard_msg => 'Your goals weren\'t saved.';
+
+  @override
+  String get pv2_goals_discard => 'Discard';
+
+  @override
+  String get pv2_goals_keep => 'Keep editing';
 }

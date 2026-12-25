@@ -8345,4 +8345,90 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pv2_saved => 'Preferenza salvata';
+
+  @override
+  String get pv2_goals_subtitle => 'Peso, calorie e macronutrienti';
+
+  @override
+  String get pv2_goals_current_sub => 'Registrato in Progressi';
+
+  @override
+  String get pv2_goals_target_sub => 'Obiettivo corporeo';
+
+  @override
+  String get pv2_goals_pace_light => 'Leggero';
+
+  @override
+  String get pv2_goals_pace_moderate => 'Moderato';
+
+  @override
+  String get pv2_goals_pace_aggressive => 'Aggressivo';
+
+  @override
+  String get pv2_goals_custom_sub => 'Impostata da te';
+
+  @override
+  String get pv2_goals_edit_target_title => 'Modifica peso obiettivo';
+
+  @override
+  String get pv2_goals_edit_target_sub =>
+      'Imposta il peso che vuoi raggiungere.';
+
+  @override
+  String get pv2_goals_edit_target_label => 'PESO OBIETTIVO';
+
+  @override
+  String get pv2_goals_edit_target_help =>
+      'Usa un valore realistico per seguire i progressi.';
+
+  @override
+  String get pv2_goals_edit_cal_title => 'Modifica obiettivo calorico';
+
+  @override
+  String get pv2_goals_edit_cal_sub =>
+      'Il tuo obiettivo attuale è stato calcolato da HAVOK.';
+
+  @override
+  String get pv2_goals_edit_cal_sub_custom =>
+      'Il tuo obiettivo attuale è stato impostato da te.';
+
+  @override
+  String get pv2_goals_edit_cal_label => 'OBIETTIVO GIORNALIERO';
+
+  @override
+  String get pv2_goals_edit_cal_help =>
+      'Impostando un obiettivo manuale, la raccomandazione di HAVOK viene sostituita.';
+
+  @override
+  String get pv2_goals_use_havok => 'Usa la raccomandazione di HAVOK';
+
+  @override
+  String pv2_goals_edit_macro_title(String macro) {
+    return 'Modifica $macro';
+  }
+
+  @override
+  String get pv2_goals_edit_macro_sub => 'Quantità giornaliera in grammi.';
+
+  @override
+  String get pv2_goals_edit_macro_label => 'GRAMMI AL GIORNO';
+
+  @override
+  String get pv2_goals_update => 'Aggiorna obiettivo';
+
+  @override
+  String get pv2_goals_invalid => 'Inserisci un valore valido.';
+
+  @override
+  String get pv2_goals_discard_title => 'Annullare le modifiche?';
+
+  @override
+  String get pv2_goals_discard_msg =>
+      'I tuoi obiettivi non sono stati salvati.';
+
+  @override
+  String get pv2_goals_discard => 'Annulla modifiche';
+
+  @override
+  String get pv2_goals_keep => 'Continua a modificare';
 }
