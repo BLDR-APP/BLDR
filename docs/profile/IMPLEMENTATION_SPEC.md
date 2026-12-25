@@ -52,3 +52,12 @@ As telas não acessam o Supabase: tudo passa por `getIt<UseCase>()`.
 - P8 QA.
 - Restyle completo de Privacidade.
 - Login/Cadastro e Esportes.
+
+
+## Estabilização (rev. 2.0)
+
+Escopo executado: revalidação, correções de infraestrutura (040/041/Edge
+Functions), notificações, melhor streak, Privacidade V2, Divider oficial,
+especificação do Profile Link e auditorias Apple Health e RevenueCat. Fora do
+escopo: P5, P7, P8, Login/Cadastro, Esportes, Feedback. Ver
+`STABILIZATION_R1.md`.

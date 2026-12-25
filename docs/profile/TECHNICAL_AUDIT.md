@@ -184,3 +184,9 @@ preservado.
    `enviar-hidratacao` com filtro de categoria (P4).
 
 A ordem, as validações e o rollback estão no guia de deploy.
+
+
+## Complemento (estabilização rev. 2.0)
+
+Revalidação, privacidade, streak, Profile Link, matriz Apple Health e
+RevenueCat/Stripe: `STABILIZATION_R1.md`.

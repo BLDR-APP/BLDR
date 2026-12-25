@@ -10,7 +10,8 @@ quebrar nada.
 | `enviar-hidratacao` (alterada) | Sim | idem | idem |
 | `bldr-club-notifier` (alterada) | Sim | idem | idem |
 | `send-push` (alterada) | Sim | idem | idem |
-| `_shared/notification_preferences.ts` (nova) | Indireto | Recebe o client já criado | Nenhuma |
+| `_shared/notification_preferences.ts`, `fcm.ts`, `cron_auth.ts`, `reminder_cron.ts`, `streak.ts` | Indireto (`reminder_cron` cria o client a partir do env) | env | Nenhuma |
+| `CRON_SECRET` (novo, estabilização) | Não | Secret próprio, independente da service_role | Rotacionável à parte: Secrets + Vault `cron_secret` |
 | `notification_allowed()` (SQL) | Executável só por service_role | Grant | Nenhuma |
 | `follow_list()` (SQL) | Não | `authenticated` | Nenhuma |
 | `notification_preferences` (tabela) | Não (cliente via RLS) | — | Nenhuma |
@@ -20,5 +21,10 @@ Nenhum arquivo novo contém chave. A chave comprometida não aparece em código,
 SQL, documentação ou screenshots desta rodada.
 
 Riscos específicos relacionados à chave, levantados individualmente:
-- `enviar-lembrete` e `enviar-hidratacao` não exigem autenticação do chamador e
-  rodam com service_role (detalhe no INFRASTRUCTURE_DEPLOYMENT_GUIDE §4).
+- ~~`enviar-lembrete` e `enviar-hidratacao` sem autenticação do chamador~~ —
+  corrigido na estabilização (`x-cron-secret`; guia §6). Pendente só a
+  aplicação manual.
+- Os jobs de Cron atuais (configurados no Dashboard, fora do repositório)
+  podem ter a chave de serviço escrita no comando `net.http_post`. Ao
+  atualizar o job (guia §6), lê-la do Vault em vez de texto fixo; isso também
+  facilita a rotação da B13.

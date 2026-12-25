@@ -1,4 +1,4 @@
-# Profile & Settings V2: matriz de paridade funcional (Rodada 1)
+# Profile & Settings V2: matriz de paridade funcional (Rodada 1 + estabilização)
 
 Legenda:
 - **P** Preservada
@@ -17,7 +17,7 @@ Legenda:
 | Editar nome e username | S | `EditProfileScreen` | Agora com checagem de disponibilidade |
 | Editar e-mail/telefone no diálogo antigo | S | — | O diálogo antigo nunca persistia esses campos (`onSave` gravava só nome e username) |
 | Trocar/remover foto | P | Editar Perfil | Bucket `Images`, `{uid}/profile.ext` |
-| Bio (160) | L | Editar Perfil | Depende da migration 035; sem ela o campo fica desabilitado com aviso |
+| Bio (160) | P | Editar Perfil | Colunas e constraint já existem em produção (035 não precisa ser reaplicada); validar leitura/gravação no aparelho |
 | Contadores seguidores/seguindo | P | HUB | `follow_counts` |
 | Listas de seguidores/seguindo | L | `FollowListScreen` | RPC `follow_list` (migration 040) |
 | Streak atual | P | HUB | Mesmo critério de `GetCurrentStreak` |
@@ -69,3 +69,22 @@ Legenda:
 | Tolerância de 50 kcal ao salvar | P (`GoalsMath`) |
 | `GetUserGoals` / `SaveUserGoals` e integração Nutrição/HAVOK | P (sem alteração) |
 | Saída com alterações não salvas | N (confirmação de descarte) |
+
+
+## Estabilização (rev. 2.0)
+
+| Funcionalidade | Estado | Observação |
+|---|---|---|
+| Listas de seguidores/seguindo com bloqueios, apelido, foto pública e paginação | L | Migration 040 rev. 2 |
+| Preferências de notificação (6 categorias + geral) | L | Migration 041 rev. 2 + deploy das funções |
+| Filtro por categoria nos emissores | L | Deploy das 4 funções |
+| Autenticação dos Crons | L | `CRON_SECRET` + atualização dos jobs (guia §6) |
+| Descanso isolado por usuário | N | Local, sem servidor |
+| Notificações HAVOK | E | Não há emissor; preferência salva |
+| Privacidade — tela V2 | S | `PrivacyV2Screen`; legada mantida |
+| Privacidade — ranking público | P | Operacional |
+| Privacidade — apelido / foto / feed | D | Parcial: Comunidade ainda não aplica (STABILIZATION_R1 §2) |
+| Privacidade — reações | P | Sem UI no frame; valor preservado ao salvar |
+| Profile Link | E | Especificado (STABILIZATION_R1 §4); depende de site, entitlements e manifest |
+| `min_streak` do Admin | L | Regra oficial; muda o tamanho dos segmentos (guia §8) |
+| Divider oficial | N | `BldrOfficialDivider`; legado em backlog |

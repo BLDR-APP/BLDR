@@ -34,3 +34,30 @@ Screenshots automáticos (widget test, prefixo `auto_`) em `checkpoints/P1`,
   já existiam nos originais. Nenhum erro novo.
 - Arquivos do responsável não incluídos em nenhum commit: `pubspec.yaml` e
   `ios/Runner.xcodeproj/project.pbxproj`.
+
+
+## Estabilização da Rodada 1 (handoff rev. 2.0) — 25/12/2026
+
+Detalhes e classificação dos problemas: `STABILIZATION_R1.md`. Infra:
+`INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` rev. 2.
+
+| Commit | Conteúdo | Push |
+|---|---|---|
+| `da4eb8f` (R1) | 5 commits da Rodada 1 | enviados a `origin/main` no início da etapa |
+| `31de6f3` | 040 rev. 2, 041 rev. 2, `_shared` (cron_auth, fcm, preferências, reminder_cron, streak), 4 Edge Functions, 17 testes Deno | enviado junto com o próximo |
+| `499e75a` | Divider oficial, paginação de seguidores, Descanso por usuário, sync no login, testes de streak/DST | sim |
+| `b881383` | Privacidade V2 (183:121), switch `soft`, regra do Divider no CLAUDE.md/DESIGN_SYSTEM | sim |
+| (este) | Documentação da estabilização | sim |
+
+Validação final: `dart analyze lib` 883 issues / 0 erros (igual ao
+baseline); `TZ=UTC flutter test test/features test/core` 775 aprovados
+(baseline 752); `streak_rules_dst_test` também em `TZ=America/New_York`;
+`deno check` das 4 funções + `_shared` sem erros (os 5 TS18046 antigos foram
+resolvidos); `deno test` 17/17.
+
+Screenshots de widget test (prefixo `auto_`, não são validação em aparelho):
+`docs/profile/checkpoints/STAB/auto_privacy_{440,320,440_ts13,320_ts13}.png`.
+
+Pendências de QA físico: Privacidade V2, paginação de seguidores, Divider
+oficial nas telas da R1, sheets v2 (`BldrV2Sheet`), notificações reais após o
+deploy.

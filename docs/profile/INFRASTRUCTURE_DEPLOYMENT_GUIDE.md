@@ -1,169 +1,320 @@
-# Profile & Settings V2: guia de aplicação manual (Rodada 1)
+# Profile & Settings V2: guia de aplicação manual (revisão 2 — estabilização)
 
-> **Dev = Prod.** `dart_defines.dev.json` e `dart_defines.release.json` apontam
-> para o mesmo projeto Supabase. Toda etapa abaixo altera **produção**. Nada aqui
-> foi aplicado pelo Claude Code: cada passo espera a execução e a confirmação do
-> responsável.
->
-> Nenhum arquivo deste guia contém chave ou token. Os secrets são citados só
-> pelo nome.
+> **Dev = prod.** Tudo aqui altera produção. Aplicação manual pelo responsável.
+> O Claude Code não aplicou nada. Nenhum valor de secret aparece neste guia.
+> Substitui a revisão da Rodada 1 (commit `da4eb8f`).
+
+Código integral (sempre a versão do último commit registrado no log):
+
+| Item | Arquivo |
+|---|---|
+| Migration 040 | `supabase/migrations/20261225000040_follow_list.sql` |
+| Migration 041 | `supabase/migrations/20261225000041_notification_preferences.sql` |
+| Helper de preferências | `supabase/functions/_shared/notification_preferences.ts` |
+| Auth dos Crons | `supabase/functions/_shared/cron_auth.ts` |
+| FCM compartilhado | `supabase/functions/_shared/fcm.ts` |
+| Corpo dos Crons | `supabase/functions/_shared/reminder_cron.ts` |
+| Streak oficial (Admin) | `supabase/functions/_shared/streak.ts` |
+| Funções | `enviar-lembrete`, `enviar-hidratacao`, `bldr-club-notifier`, `send-push` (`index.ts`) |
+| Testes Deno | `supabase/functions/_shared/notifications_test.ts` (17 testes) |
+
+Diffs: `git diff 61ecfe6~1 -- supabase/functions/<nome>` (produção anterior à
+Rodada 1) e `git diff da4eb8f -- supabase/` (Rodada 1 → estabilização).
 
 ## Ordem de execução
 
-| # | Item | Onde | Depende de | Pode esperar? |
-|---|---|---|---|---|
-| 1 | `20261118000035_user_profiles_bio_city.sql` | SQL Editor | — | Sim. Enquanto isso a bio fica desabilitada no Editar Perfil, com aviso. |
-| 2 | `20261225000040_follow_list.sql` | SQL Editor | `follows`, `user_blocks` (já existem) | Sim. Enquanto isso as listas mostram "ainda não disponível". |
-| 3 | `20261225000041_notification_preferences.sql` | SQL Editor | `user_profiles.notifications_enabled` | Sim. Enquanto isso as categorias aparecem desabilitadas; o controle geral funciona. |
-| 4 | Deploy das Edge Functions alteradas | `supabase functions deploy <nome>` | 3 (sem 3, o filtro não bloqueia nada) | Sim. |
+1. **Migration 035:** não aplicar (já existe em produção; ver §1).
+2. Migration **040** (`follow_list`) — SQL Editor.
+3. Migration **041** (`notification_preferences`) — SQL Editor.
+4. Secrets novos: `CRON_SECRET` e, só durante a transição,
+   `CRON_AUTH_TRANSITION=true`. `NOTIFICATION_PREFS_COMPAT` **não** é
+   necessário se a 041 já estiver aplicada.
+5. Deploy das 4 funções (CLI, §5).
+6. Atualizar os 2 Crons para enviar `x-cron-secret` (§6), validar, remover
+   `CRON_AUTH_TRANSITION`.
+7. Handoff do BLDR Admin (§8) — sem mudança obrigatória de contrato.
 
-Não aplicar `20261117000032`. Não tocar na policy "Permitir Leitura CRM".
+Cada passo tem rollback próprio. O app publicado continua funcionando em
+qualquer ponto da sequência (com estados "indisponível").
 
----
+## 1. Migration 035 (bio e cidade) — não reaplicar
 
-## 1. Bio (migration existente 035)
+Confirmado pelo responsável em produção: colunas `bio` e `city` existem, com
+constraints de 160 e 80 caracteres em estado `NOT VALID`, como na migration
+original. Não reaplicar e não validar as constraints antigas (`VALIDATE
+CONSTRAINT` exigiria analisar as linhas existentes antes). O app limita a bio
+a 160 (`kProfileBioMaxLength`), coerente com a constraint.
 
-**Antes:** confirme se a coluna já existe.
+Validação pelo app: Editar Perfil → bio → Salvar → reabrir o HUB.
 
-```sql
-select column_name from information_schema.columns
- where table_schema = 'public' and table_name = 'user_profiles'
-   and column_name in ('bio', 'city');
-```
+## 2. Migration 040 — `follow_list` (revisão 2)
 
-- Se a consulta devolver as duas linhas, **pule** este passo.
-- Se não, execute o arquivo inteiro.
+**Finalidade:** listas de seguidores/seguindo do Profile HUB com bloqueios,
+privacidade e paginação.
 
-**Resultado esperado:** as colunas `bio` e `city` passam a existir, com os checks `<= 160` e `<= 80` marcados `NOT VALID`.
+**Dependências (confirmadas no repositório):**
+`public.community_follows(follower_id, followed_id, created_at)` (migration
+`20260829000009`), `public.community_blocks(blocker_id, blocked_id)`
+(`20260830000019`), `user_profiles.display_name/photo_visibility`
+(`20260805120000`). Compatível com `follow_counts` (`20261118000034`), que não
+muda. A revisão 1 deste guia citava `follows`/`user_blocks`: nomes errados,
+corrigidos.
 
-**Validação:** repita a consulta acima e confirme que devolve as duas linhas. Depois:
-- abra Editar Perfil no app;
-- confirme que o campo Bio está habilitado e mostra o contador "n / 160".
+**Segurança:** `SECURITY DEFINER` porque a RLS de `community_blocks` só mostra
+os bloqueios do próprio usuário, e a lista precisa considerar bloqueios feitos
+por terceiros contra quem consulta. `search_path = pg_catalog, public`. Exige
+`auth.uid()`; `EXECUTE` revogado de `PUBLIC` e `anon`, concedido só a
+`authenticated`. Devolve apenas `user_id, username, display_name` (nome
+público: apelido quando definido, senão nome completo), `avatar_url` (só com
+foto pública) e `followed_at`.
 
-**Rollback** (perde as bios gravadas):
+**Bloqueios:** solicitante × titular (lista vazia); titular × cada usuário e
+solicitante × cada usuário (o usuário some da lista).
 
-```sql
-alter table public.user_profiles
-  drop constraint if exists user_profiles_bio_length,
-  drop constraint if exists user_profiles_city_length,
-  drop column if exists bio, drop column if exists city;
-```
+**Paginação:** keyset em `(created_at desc, user_id desc)`; `p_before_at` e
+`p_before_id` = última linha recebida; limite 1–100 (padrão 50). Índice novo
+`community_follows_follower_created_idx` (o de `followed_id` já existe).
 
-**Risco:** baixo. A operação é aditiva.
+**Onde:** Dashboard → SQL Editor → colar o arquivo inteiro → Run.
 
-## 2. Lista de seguidores/seguindo (`follow_list`)
+**Impacto em dados:** nenhum. Cria um índice (bloqueio breve de escrita em
+`community_follows`) e substitui a função (a assinatura da Rodada 1 é
+removida; ela nunca foi aplicada).
 
-**Execute:** `supabase/migrations/20261225000040_follow_list.sql`.
-
-**O que faz:**
-- Cria a RPC `security definer` com `search_path` fixo.
-- Aplica a mesma regra de bloqueio de `follow_counts`.
-- Limita o resultado a 1..200 linhas.
-- Só a role `authenticated` pode executar.
-
-**Validação:**
-
-```sql
-select proname, prosecdef from pg_proc where proname = 'follow_list';      -- 1 linha, prosecdef = true
-select has_function_privilege('anon', 'public.follow_list(uuid,text,int)', 'execute'); -- false
-```
-
-No app, toque em Seguidores no HUB e confirme que a lista aparece.
-
-**Rollback:** `drop function if exists public.follow_list(uuid, text, int);`
-
-**Risco:** baixo.
-- A função expõe só username, nome, avatar e data do follow, dados que já são públicos no perfil social.
-- Respeita bloqueios nos dois sentidos.
-
-## 3. Preferências de notificação
-
-**Execute:** `supabase/migrations/20261225000041_notification_preferences.sql`.
-
-**O que faz:**
-- Cria a tabela `notification_preferences` com uma linha por usuário e 6 colunas booleanas (padrão `true`).
-- Ativa RLS: o dono pode select, insert e update. Não há policy de delete.
-- Cria `notification_allowed(uid, category)`, executável só pela role `service_role`.
-
-**Validação:**
+**Verificação (resultado esperado ao lado):**
 
 ```sql
-select relrowsecurity from pg_class where relname = 'notification_preferences'; -- true
-select policyname from pg_policies where tablename = 'notification_preferences'; -- 3 policies
-select public.notification_allowed('<uid de teste>', 'workout');               -- igual a notifications_enabled
+select proname, prosecdef, proconfig from pg_proc where proname = 'follow_list';
+-- 1 linha; prosecdef = true; proconfig = {search_path=pg_catalog, public}
+select has_function_privilege('anon','public.follow_list(uuid,text,int,timestamptz,uuid)','execute');          -- false
+select has_function_privilege('authenticated','public.follow_list(uuid,text,int,timestamptz,uuid)','execute'); -- true
+select indexname from pg_indexes where indexname = 'community_follows_follower_created_idx';                   -- 1 linha
+select count(*) from public.follow_list('<uid>', 'followers');  -- 0 no SQL Editor (sem JWT)
 ```
 
-No app, em Configurações > Notificações:
-- as 6 categorias ficam habilitadas;
-- desligue Hidratação, feche e reabra o sheet, e confirme que continua desligada.
+No app (logado): HUB → Seguidores → a lista carrega; com mais de 50
+seguidores, rolar até o fim carrega a página seguinte.
 
-**Rollback:**
+**Rollback:** `drop function if exists public.follow_list(uuid, text, int,
+timestamptz, uuid); drop index if exists
+public.community_follows_follower_created_idx;` — o app volta a mostrar
+"Lista indisponível".
+
+**Diferença com `follow_counts` (proposta, não aplicada):** o contador não
+desconta usuários com bloqueio com **quem consulta**; a lista desconta. Para o
+dono do perfil os números batem. Ajuste proposto: o mesmo `viewer_blocks` em
+`follow_counts`. Impacto: o visitante veria contadores menores em perfis onde
+bloqueou ou foi bloqueado por seguidores; nenhuma tela depende do valor exato.
+Aguardando decisão.
+
+## 3. Migration 041 — `notification_preferences` (revisão 2)
+
+**Finalidade:** 6 categorias (Treino, Descanso, Progresso, Comunidade,
+Hidratação, HAVOK). O controle geral continua em
+`user_profiles.notifications_enabled`; desligá-lo não apaga as categorias.
+
+**Segurança:** RLS; select/insert/update só da própria linha; `revoke all …
+from public, anon, authenticated` seguido de `grant select, insert, update …
+to authenticated` (sem `DELETE`/`TRUNCATE`). `notification_allowed` tem
+`search_path` fixo e `EXECUTE` só para `service_role`. Categoria inválida →
+`false`; sem linha → padrão ligado; controle geral aplicado. `updated_at`
+mantido por trigger.
+
+**Impacto em dados:** só cria objetos; nenhum dado existente muda.
+
+**Verificação:**
 
 ```sql
-drop function if exists public.notification_allowed(uuid, text);
-drop table if exists public.notification_preferences;
+select count(*) from public.notification_preferences;                                         -- 0
+select public.notification_allowed('<uid>', 'workout');   -- = notifications_enabled do usuário
+select public.notification_allowed('<uid>', 'marketing'); -- false
+select has_table_privilege('anon','public.notification_preferences','select');               -- false
+select has_table_privilege('authenticated','public.notification_preferences','delete');      -- false
+select has_table_privilege('authenticated','public.notification_preferences','truncate');    -- false
+select has_function_privilege('authenticated','public.notification_allowed(uuid,text)','execute'); -- false
+select tgname from pg_trigger where tgname = 'notification_preferences_touch';               -- 1 linha
 ```
 
-O app volta sozinho ao modo "categorias indisponíveis".
+No app: Configurações → Notificações → as 6 categorias ficam ativas e
+persistem ao reabrir.
 
-**Risco:** baixo. Sem linha na tabela, o comportamento é o atual (tudo ligado).
+**Rollback (preserva dados):** voltar as funções (§5) → `drop function
+notification_allowed` → manter a tabela, ou renomeá-la para
+`notification_preferences_backup_<data>` e revogar de `authenticated`. Usar
+`drop table` só se `count(*) = 0`.
 
-## 4. Edge Functions (filtro por categoria)
+## 4. Comportamento definitivo das notificações
 
-Arquivos alterados só no repositório:
-
-| Função | Categoria | Mudança |
+| Estado | Comportamento | Onde |
 |---|---|---|
-| `enviar-lembrete` | workout | `select id, fcm_token`, depois `filterByCategory` |
-| `enviar-hidratacao` | hydration | idem |
-| `bldr-club-notifier` | por tipo (`categoryForClubType`) | Respeita também `notifications_enabled` (antes ignorava). A notificação continua salva na central; só o push deixa de sair. |
-| `send-push` | parâmetro `category` (opcional) | Sem `category`, nada muda. Com `category`, remove quem desligou a categoria; no modo `user`, respeita também o controle geral. |
-| `_shared/notification_preferences.ts` | — | Novo helper. Se a tabela não existir ou a consulta falhar, **não bloqueia** (fail-open, mantém o comportamento atual). |
+| Infra ainda não implantada (tabela ausente) | Só com `NOTIFICATION_PREFS_COMPAT=true`: envia pelo controle geral, com aviso no log. Sem a flag: suspende o envio opcional | `_shared/notification_preferences.ts` |
+| Usuário sem linha | Todas as categorias ligadas | helper + `notification_allowed` |
+| Categoria desligada | Não envia | helper |
+| Controle geral desligado | Não envia opcionais; categorias preservadas | helper + app (o token FCM é apagado ao desligar) |
+| Falha de consulta com a tabela existente | Suspende só o lote afetado (nunca libera todos) | helper |
+| Categoria inválida | Erro explícito (`InvalidCategoryError`; 400 no `send-push`; `false` no SQL) | helper |
+| Essencial/transacional (auth, segurança, Live Activity) | Não passa pelo filtro | — |
 
-**Deploy:**
+**Descanso (local):** preferência espelhada por usuário em `SharedPreferences`
+(`bldr.notifications.rest_allowed.<uid>`). É relida a cada login ou troca de
+conta (`NotificationPreferencesSync`), sem precisar abrir o sheet. Desligar
+cancela o descanso já agendado. A chave global da Rodada 1 é removida na
+primeira escrita. Active Workout, Rest Timer e Live Activities não foram
+alterados.
+
+**HAVOK:** não existe emissor de push HAVOK hoje (nenhuma função envia FCM
+com essa categoria; `gerar-insight-havok` só grava dados). A preferência é
+salva e respeitada pelo `send-push` quando o Admin enviar `category: "havok"`.
+Integração futura: o emissor chama `filterByCategory(…, 'havok')`.
+
+## 5. Edge Functions — deploy
+
+**Recomendado: CLI** (empacota `../_shared/` automaticamente):
 
 ```bash
-supabase functions deploy enviar-lembrete
-supabase functions deploy enviar-hidratacao
-supabase functions deploy bldr-club-notifier
-supabase functions deploy send-push
+supabase functions deploy enviar-lembrete --project-ref <ref>
 ```
 
-O CLI inclui `_shared/` no bundle automaticamente.
+```bash
+supabase functions deploy enviar-hidratacao --project-ref <ref>
+```
 
-**Secrets usados** (já existentes; nenhum novo):
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-- `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`
-- `FIREBASE_*` (send-push)
-- `BLDR_CLUB_WEBHOOK_SECRET`, `GESTAO_WEBHOOK_SECRET`
+```bash
+supabase functions deploy bldr-club-notifier --project-ref <ref>
+```
 
-> **B13:** essas funções usam `SUPABASE_SERVICE_ROLE_KEY`, a chave comprometida.
-> Depois da rotação (fim do rebranding), basta atualizar o secret; o código não
-> muda. Ver `B13_DEPENDENCY_REGISTER.md`.
+```bash
+supabase functions deploy send-push --project-ref <ref>
+```
 
-**Validação:**
-1. Com um usuário de teste, desligue Hidratação no app.
-2. Rode `enviar-hidratacao` manualmente.
-3. Confirme que esse usuário não recebe e os demais recebem.
-4. Nos logs da função, `notification_preferences indisponível` **não** deve aparecer.
+**Dashboard:** o editor não resolve imports `../_shared/…` entre funções.
+Alternativa sem duplicar regra: no editor da função, criar `_shared/` com
+cópia exata dos arquivos usados e trocar `../_shared/` por `./_shared/` só
+nessa cópia. A fonte da verdade continua sendo o repositório; reimplantar pela
+CLI assim que possível.
 
-**Rollback:** fazer o deploy da versão anterior de cada função (`git show 61ecfe6~1:supabase/functions/<nome>/index.ts`).
+**Autenticação:**
 
-**Riscos conhecidos, não alterados nesta rodada:**
-- `enviar-lembrete` e `enviar-hidratacao` não validam quem as chama: qualquer pessoa com a URL dispara push para todos. A correção recomendada é exigir um secret de cron no header; ela depende de alterar o Cron (ação reservada ao responsável).
-- `send-feedback` só verifica se o header Authorization está presente.
-- `send-push` no modo `segment` com `category` consulta a tabela inteira de quem desligou a categoria, o que é aceitável no volume atual.
+| Função | verify_jwt do gateway | Auth no handler |
+|---|---|---|
+| `enviar-lembrete`, `enviar-hidratacao` | manter como hoje | `x-cron-secret` = `CRON_SECRET` |
+| `bldr-club-notifier` | manter | `Authorization: Bearer <BLDR_CLUB_WEBHOOK_SECRET>` (tempo constante) |
+| `send-push` | manter | `Authorization: Bearer <GESTAO_WEBHOOK_SECRET>` (tempo constante) |
 
-## Notificação local (Descanso)
+**Secrets por nome (sem valores):** `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`,
+`FCM_PRIVATE_KEY` (Crons e club-notifier); `FIREBASE_PROJECT_ID`,
+`FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (send-push, nomes
+preservados); `BLDR_CLUB_WEBHOOK_SECRET`; `GESTAO_WEBHOOK_SECRET`;
+`CRON_SECRET` (novo, ≥ 16 caracteres); `CRON_AUTH_TRANSITION` (temporário);
+`NOTIFICATION_PREFS_COMPAT` (opcional, temporário); `SUPABASE_URL` e
+`SUPABASE_SERVICE_ROLE_KEY` (padrão da plataforma — ver B13).
 
-Não depende de servidor.
-- `NotificationService.scheduleRestNotification` passa a consultar um espelho local (`SharedPreferences`, chave `bldr.notifications.rest_allowed`).
-- O espelho é gravado sempre que as preferências são lidas ou alteradas.
-- O padrão é liberado.
-- `active_workout_screen.dart` não foi alterado.
+**Mudanças por função (vs. produção anterior):**
 
-## Transacional vs. opcional
+- **Crons:** autenticação obrigatória; leitura paginada (antes parava nos
+  1.000 primeiros perfis do PostgREST); categoria; dedupe de token;
+  concorrência 25; remoção só de tokens com evidência (`UNREGISTERED` ou
+  token inválido); status 502 quando todos os envios falham; erros sem vazar o
+  corpo do FCM. Payload e textos idênticos.
+- **bldr-club-notifier:** classificação pelos tipos reais (`action_type`
+  primeiro, `type` depois; tabela no helper); JSON inválido → 400; falha do
+  FCM → `success:false` (502) e token inválido removido; registro interno
+  intocado; `data.type`, `notification_type` e `action_data` iguais.
+- **send-push:** contrato preservado (resposta ganha `muted` e `suspended`);
+  validação de `title`/`body`/`target`, de JSON e de categoria (400);
+  paginação; dedupe; concorrência 50; controle geral também no modo `user`
+  (mudança comunicada no §8); falha de autenticação do FCM → 502; log em
+  `push_notifications_log` mantido. **`min_streak` corrigido:** antes contava
+  registros de treino em 60 dias (bug preexistente, confirmado em
+  `61ecfe6~1`); agora usa a regra oficial (dias consecutivos até hoje, no fuso
+  do usuário, pessoal + Club).
 
-- **Opcionais** (respeitam o controle geral e a categoria): lembretes de treino, descanso e timers, progresso e conquistas, comunidade, hidratação, HAVOK.
-- **Transacionais** (não passam pelo filtro): Live Activity do treino em andamento, e-mails de autenticação e segurança, avisos de assinatura das lojas.
-- O BLDR Admin decide por envio: sem `category`, o envio é tratado como antes.
+**Validação após deploy** (sem disparo em massa):
+
+1. `send-push` modo `user` para a própria conta de teste → `sent: 1`.
+2. A mesma chamada com `category: "workout"` depois de desligar Treino no app
+   → `sent: 0, muted: 1`.
+3. `category: "xyz"` → 400.
+4. Inserir uma notificação de teste em `bldr_club.notifications` para a conta
+   de teste → o push chega e o toque abre o destino.
+5. Crons: §6.
+
+**Rollback:** `git show 61ecfe6~1:supabase/functions/<nome>/index.ts` e
+redeploy. As versões antigas dos Crons não exigem secret, então o rollback é
+seguro em qualquer momento.
+
+## 6. Crons — autenticação
+
+A periodicidade atual está no Dashboard (não versionada no repositório).
+**Não alterar o horário.** Sequência segura:
+
+1. Gerar `CRON_SECRET` e cadastrá-lo em Edge Functions → Secrets, junto com
+   `CRON_AUTH_TRANSITION=true`.
+2. Deploy das funções (§5). Com a flag, o Cron atual (sem header) continua
+   funcionando; um header errado já é recusado.
+3. Guardar o mesmo valor no Vault, pelo SQL Editor:
+   `select vault.create_secret('<valor>', 'cron_secret');` (não registrar o
+   valor em arquivo algum).
+4. Atualizar cada job mantendo o horário e acrescentando o header:
+
+```sql
+-- Job atual: select jobid, jobname, schedule, command from cron.job;
+select cron.alter_job(
+  job_id := <jobid>,
+  command := $cmd$
+    select net.http_post(
+      url := '<SUPABASE_URL>/functions/v1/enviar-lembrete',
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', <o mesmo valor de Authorization que o job usa hoje, lido do Vault>,
+        'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')
+      ),
+      body := '{}'::jsonb
+    );
+  $cmd$
+);
+```
+
+   Repetir para `enviar-hidratacao`. Se o job atual tiver a chave de serviço
+   comprometida escrita no comando, ver B13: movê-la para o Vault, sem
+   copiá-la para outro lugar.
+5. Teste manual: rodar o mesmo `net.http_post` → 200 com `total`/`sucessos`.
+6. Remover `CRON_AUTH_TRANSITION`. Chamada sem header passa a receber 401.
+   Estado definitivo.
+
+**Desativação/rollback:** `select cron.unschedule(<jobid>)` pausa o envio;
+recolocar `CRON_AUTH_TRANSITION=true` reabre a transição.
+
+## 7. Webhook do Club
+
+`bldr_club.notifications` → Database Webhook (migration
+`20260829000016_proposal_secure_notification_webhook.sql`) com
+`Authorization: Bearer <BLDR_CLUB_WEBHOOK_SECRET>`. Nenhuma alteração no
+webhook ou no secret. Teste: §5, item 4.
+
+## 8. Handoff — BLDR Admin (Gerenciador de Notificações)
+
+Nenhuma alteração obrigatória no repositório do Admin.
+
+- Entrada inalterada: `{ title, body, type?, category?, action_data?, target }`.
+- Saída: mesmos campos + `muted` e `suspended` (podem ser ignorados).
+- **Mudanças de comportamento a comunicar:**
+  1. o modo `user` agora respeita o controle geral do usuário (antes ignorava);
+  2. `category` inválida retorna 400 (antes era ignorada);
+  3. `min_streak` passa a significar dias consecutivos até hoje (antes contava
+     treinos em 60 dias): segmentos com `min_streak` vão encolher;
+  4. HTTP 502 quando todos os envios falham.
+- Recomendado no Admin (opcional): seletor com as 6 categorias e exibição de
+  `muted`/`suspended`.
+- Transição: as mudanças valem a partir do deploy do `send-push`; o Admin
+  atual continua compatível.
+- Validação: itens 1–3 do §5, feitos pelo próprio Admin.
+
+## Riscos
+
+- `send-feedback` (DNS do Admin antigo): pendência adiada por decisão do
+  responsável; não alterada.
+- A chave de serviço comprometida (B13) continua sendo o
+  `SUPABASE_SERVICE_ROLE_KEY` das funções até a rotação; o código lê só do
+  ambiente e não precisa mudar na rotação.
+- Remoção de token só com evidência; erros genéricos de payload não removem.
