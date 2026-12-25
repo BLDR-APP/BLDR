@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/profile/data/datasources/public_identity_datasource.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -43,14 +44,9 @@ class ArenaRepositoryImpl implements ArenaRepository {
   Future<Map<String, Map<String, dynamic>>> _profilesFor(
       List<dynamic> userIds) async {
     if (userIds.isEmpty) return {};
-    final rows = await _client
-        .from('user_profiles')
-        .select('id, full_name, avatar_url')
-        .filter('id', 'in', '(${userIds.map((e) => '"$e"').join(',')})');
-    return {
-      for (final p in (rows as List))
-        p['id'].toString(): Map<String, dynamic>.from(p as Map)
-    };
+    // Identidade pública (apelido / foto) resolvida no servidor.
+    return PublicIdentityDatasource(_client)
+        .fetch(userIds.map((e) => e.toString()));
   }
 
   // ── Arena / Squad ──

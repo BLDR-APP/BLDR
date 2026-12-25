@@ -347,7 +347,10 @@ class GetCurrentStreak {
     var day = DateTime(now.year, now.month, now.day);
     while (workedDays.contains(day)) {
       streak++;
-      day = day.subtract(const Duration(days: 1));
+      // Dia de calendário anterior (não 24 h fixas): na virada do horário de
+      // verão do fuso do aparelho, subtrair 24 h caía às 23:00 do dia
+      // anterior e interrompia a sequência.
+      day = DateTime(day.year, day.month, day.day - 1);
     }
     return Result.success(streak);
   }

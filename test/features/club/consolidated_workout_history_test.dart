@@ -345,5 +345,36 @@ void main() {
       final result = await GetCurrentStreak(personal, club)();
       expect(result.valueOrNull, 3);
     });
+
+    // Regressão do DST: 400 dias de calendário seguidos sempre atravessam
+    // pelo menos uma virada de horário de verão quando o aparelho está num
+    // fuso que a adota. Rodar também com TZ=America/New_York (o bug antigo,
+    // subtract(Duration(days: 1)), quebrava a sequência na virada).
+    test('sequência longa atravessa viradas de horário de verão', () async {
+      final utcNow = DateTime.now().toUtc();
+      DateTime utcDay(int n) =>
+          DateTime.utc(utcNow.year, utcNow.month, utcNow.day - n, 12);
+      final personal = FakePersonalRepository([
+        for (var n = 0; n < 200; n++) sessionAt('p$n', utcDay(n)),
+      ]);
+      final club = FakeClubRepository([
+        for (var n = 200; n < 400; n++) sessionAt('c$n', utcDay(n)),
+      ]);
+      final result = await GetCurrentStreak(personal, club)();
+      expect(result.valueOrNull, 400);
+    });
+
+    test('lacuna logo após a virada de DST interrompe no ponto certo',
+        () async {
+      final utcNow = DateTime.now().toUtc();
+      DateTime utcDay(int n) =>
+          DateTime.utc(utcNow.year, utcNow.month, utcNow.day - n, 12);
+      final personal = FakePersonalRepository([
+        for (var n = 0; n < 300; n++)
+          if (n != 250) sessionAt('p$n', utcDay(n)),
+      ]);
+      final result = await GetCurrentStreak(personal, FakeClubRepository([]))();
+      expect(result.valueOrNull, 250);
+    });
   });
 }

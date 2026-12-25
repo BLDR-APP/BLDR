@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:bldr_fitness/features/profile/data/datasources/public_identity_datasource.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:bldr_fitness/core/errors/failure.dart';
@@ -24,6 +25,8 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
   const CommunityFeedRepositoryImpl(this._client, this._healthKitService);
 
   String get _uid => _client.auth.currentUser!.id;
+
+  PublicIdentityDatasource get _identity => PublicIdentityDatasource(_client);
 
   // ── fetchFeed ──────────────────────────────────────────────────────────────
   //
@@ -174,15 +177,8 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
       }
 
       // 3. Buscar perfis em lote (uma única query)
-      final profileRows = await _client
-          .from('user_profiles')
-          .select('id, username, full_name, avatar_url')
-          .inFilter('id', userIds) as List;
-
-      final profilesById = <String, Map<String, dynamic>>{
-        for (final p in profileRows)
-          (p as Map<String, dynamic>)['id'] as String: p,
-      };
+      //    Identidade pública resolvida no servidor (apelido / foto).
+      final profilesById = await _identity.fetch(userIds);
 
       // 4. Montar entidades
       final posts = <CommunityPost>[];
@@ -288,7 +284,7 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
       final results = await Future.wait<dynamic>([
         _client
             .from('user_profiles')
-            .select('id, username, full_name, avatar_url, bio, city')
+            .select('id, bio, city')
             .eq('id', userId)
             .single(),
         _client.rpc('community_author_metadata', params: {
@@ -302,11 +298,12 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
       ]);
       final row = Map<String, dynamic>.from(results[0] as Map);
       final metadata = results[1] as List;
+      final identity = (await _identity.fetch([userId]))[userId];
       return Result.success(CommunitySocialProfile(
         id: userId,
-        username: row['username'] as String?,
-        fullName: row['full_name'] as String?,
-        avatarUrl: row['avatar_url'] as String?,
+        username: identity?['username'] as String?,
+        fullName: identity?['full_name'] as String?,
+        avatarUrl: identity?['avatar_url'] as String?,
         bio: row['bio'] as String?,
         city: row['city'] as String?,
         isClubMember: metadata.isNotEmpty &&
@@ -461,12 +458,7 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
     try {
       final term = query.trim();
       if (term.length < 2) return const Result.success([]);
-      final rows = await _client
-          .from('user_profiles')
-          .select('id, username, full_name, avatar_url')
-          .or('username.ilike.%$term%,full_name.ilike.%$term%')
-          .neq('id', _uid)
-          .limit(30) as List;
+      final rows = await _identity.search(term, limit: 30);
       final followingRows = await _client
           .from('community_follows')
           .select('followed_id')
@@ -517,15 +509,7 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
           .order('created_at') as List;
       final userIds =
           rows.map((row) => (row as Map)['user_id'] as String).toSet().toList();
-      final profileRows = userIds.isEmpty
-          ? const <dynamic>[]
-          : await _client
-              .from('user_profiles')
-              .select('id, username, full_name, avatar_url')
-              .inFilter('id', userIds) as List;
-      final profiles = <String, Map>{
-        for (final raw in profileRows) (raw as Map)['id'] as String: raw,
-      };
+      final Map<String, Map> profiles = await _identity.fetch(userIds);
       CommunityComment parse(dynamic raw) {
         final row = raw as Map;
         final userId = row['user_id'] as String;
@@ -566,11 +550,8 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
   @override
   Future<Result<CommunityProfile>> fetchCurrentCommentProfile() async {
     try {
-      final row = await _client
-          .from('user_profiles')
-          .select('id, username, full_name, avatar_url')
-          .eq('id', _uid)
-          .maybeSingle();
+      // Mostra ao autor a mesma identidade que os outros verão (apelido).
+      final row = (await _identity.fetch([_uid]))[_uid];
       if (row == null) {
         return Result.success(CommunityProfile(id: _uid));
       }
@@ -1095,7 +1076,11 @@ class CommunityFeedRepositoryImpl implements CommunityFeedRepository {
         params: {'p_period': period},
       ) as List;
 
-      final entries = rows
+      final identities = await _identity.fetch(
+          rows.map((r) => (r as Map)['user_id']?.toString() ?? ''));
+      final entries = overlayPublicIdentity(
+              [for (final r in rows) Map<String, dynamic>.from(r as Map)],
+              identities)
           .asMap()
           .entries
           .map((e) => RankingEntry.fromRow(

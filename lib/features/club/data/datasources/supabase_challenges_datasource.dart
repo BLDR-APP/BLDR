@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bldr_fitness/features/profile/data/datasources/public_identity_datasource.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Queries da comunidade competitiva (schema `bldr_club`), antes na
@@ -8,6 +9,9 @@ class SupabaseChallengesDatasource {
   final SupabaseClient _client;
 
   SupabaseChallengesDatasource(this._client);
+
+  /// Identidade pública (apelido / foto) resolvida no servidor.
+  PublicIdentityDatasource get _identity => PublicIdentityDatasource(_client);
 
   Future<List<Map<String, dynamic>>> xpEvents({int limit = 50}) async {
     final rows = await _client
@@ -20,11 +24,8 @@ class SupabaseChallengesDatasource {
   }
 
   Future<List<Map<String, dynamic>>> profilesByIds(List<String> ids) async {
-    final rows = await _client
-        .from('user_profiles')
-        .select('id, full_name, display_name, avatar_url')
-        .filter('id', 'in', ids);
-    return List<Map<String, dynamic>>.from(rows);
+    final identities = await _identity.fetch(ids);
+    return identities.values.toList();
   }
 
   Future<Map<String, int>> reactionCounts(List<String> eventIds) async {
@@ -75,7 +76,10 @@ class SupabaseChallengesDatasource {
         .eq('ranking_visible', true)
         .order('xp_total', ascending: false)
         .limit(limit);
-    return List<Map<String, dynamic>>.from(rows);
+    final list = List<Map<String, dynamic>>.from(rows);
+    final identities =
+        await _identity.fetch(list.map((r) => r['user_id']?.toString() ?? ''));
+    return overlayPublicIdentity(list, identities, nameKey: 'display_name');
   }
 
   Future<int> rankingXp(String userId) async {
@@ -103,12 +107,7 @@ class SupabaseChallengesDatasource {
 
   Future<Map<String, dynamic>?> profileById(String userId) async {
     try {
-      final row = await _client
-          .from('user_profiles')
-          .select('full_name, avatar_url')
-          .eq('id', userId)
-          .single();
-      return Map<String, dynamic>.from(row);
+      return (await _identity.fetch([userId]))[userId];
     } catch (_) {
       return null;
     }
@@ -350,12 +349,9 @@ class SupabaseChallengesDatasource {
   // ── Perfil público ──
 
   Future<Map<String, dynamic>> publicProfileRaw(String userId) async {
-    final results = await Future.wait([
-      _client
-          .from('user_profiles')
-          .select('id, full_name, avatar_url')
-          .eq('id', userId)
-          .single(),
+    final results = await Future.wait<dynamic>([
+      _identity.fetch([userId]).then((m) =>
+          m[userId] ?? publicIdentityRow(id: userId)),
       _client
           .schema('bldr_club')
           .from('club_ranking')
