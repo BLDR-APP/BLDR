@@ -1,4 +1,5 @@
 -- Profile & Settings V2 (P4): preferências de notificação por categoria.
+-- Revisão 2 (estabilização da Rodada 1). Nunca aplicada em produção.
 -- APLICAÇÃO MANUAL pelo responsável (dev = prod). Não aplicar automaticamente.
 --
 -- Modelo:
@@ -13,9 +14,8 @@
 -- Não altera tabelas existentes, triggers, crons nem a policy
 -- "Permitir Leitura CRM". Não usa nenhuma credencial.
 --
--- Rollback (sem perda para o resto do app):
---   drop function if exists public.notification_allowed(uuid, text);
---   drop table if exists public.notification_preferences;
+-- Rollback: ver o fim do arquivo. Não apagar a tabela depois que houver
+-- preferências reais.
 
 create table if not exists public.notification_preferences (
   user_id    uuid primary key references auth.users(id) on delete cascade,
@@ -48,8 +48,29 @@ create policy notification_preferences_update_own
 
 -- Sem policy de DELETE: o cliente nunca apaga (cascade cuida da exclusão de conta).
 
-revoke all on public.notification_preferences from anon;
+revoke all on public.notification_preferences from public, anon, authenticated;
 grant select, insert, update on public.notification_preferences to authenticated;
+-- service_role já ignora RLS; mantém só o necessário para os emissores.
+grant select on public.notification_preferences to service_role;
+
+-- updated_at mantido pelo banco (o cliente não precisa enviar).
+create or replace function public.notification_preferences_touch()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.notification_preferences_touch() from public, anon, authenticated;
+
+drop trigger if exists notification_preferences_touch on public.notification_preferences;
+create trigger notification_preferences_touch
+  before update on public.notification_preferences
+  for each row execute function public.notification_preferences_touch();
 
 -- Para emissores em SQL (crons/triggers futuros). Edge Functions usam a
 -- tabela diretamente com service_role.
@@ -70,10 +91,11 @@ as $$
                 when 'community' then np.community
                 when 'hydration' then np.hydration
                 when 'havok'     then np.havok
-                else true
               end
        from public.notification_preferences np where np.user_id = p_user
-     ), true);
+     ), true)
+     -- Categoria desconhecida nunca vira comunicação essencial: não envia.
+     and p_category in ('workout', 'rest', 'progress', 'community', 'hydration', 'havok');
 $$;
 
 revoke all on function public.notification_allowed(uuid, text) from public, anon, authenticated;
@@ -82,5 +104,25 @@ grant execute on function public.notification_allowed(uuid, text) to service_rol
 -- Validação:
 --   select count(*) from public.notification_preferences;            -- 0 logo após aplicar
 --   select public.notification_allowed('<uid>', 'workout');          -- = notifications_enabled
+--   select public.notification_allowed('<uid>', 'qualquer');         -- false
+--   select has_table_privilege('anon', 'public.notification_preferences', 'select');      -- false
+--   select has_table_privilege('authenticated', 'public.notification_preferences', 'delete'); -- false
+--   select has_table_privilege('authenticated', 'public.notification_preferences', 'truncate'); -- false
+--   select has_function_privilege('authenticated', 'public.notification_allowed(uuid,text)', 'execute'); -- false
+--   -- updated_at: update public.notification_preferences set rest = rest where user_id = '<uid>';
+--   --             o valor de updated_at muda.
 --   -- como usuário autenticado (app): upsert da própria linha funciona,
 --   -- e select de outra linha retorna vazio.
+--
+-- Rollback que preserva dados (padrão):
+--   1. Voltar as Edge Functions para a versão anterior (o app continua
+--      funcionando: sem tabela ele mostra as categorias como indisponíveis).
+--   2. drop function if exists public.notification_allowed(uuid, text);
+--   3. Manter a tabela. Se for preciso tirá-la do caminho do app:
+--        alter table public.notification_preferences
+--          rename to notification_preferences_backup_<aaaammdd>;
+--        revoke all on public.notification_preferences_backup_<aaaammdd>
+--          from authenticated;
+--   Só apagar a tabela (drop table) antes de existir qualquer linha
+--   (select count(*) = 0).
+
