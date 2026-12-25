@@ -24,6 +24,7 @@ import 'package:bldr_fitness/services/supabase_service.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/features/subscription/domain/rules/plan_overview.dart' show PlanChannel;
 
 /// Paywall do BLDR Club — bottom sheet único, substitui o antigo popup
 /// "Exclusivo para Membros" + tela de Checkout separada.
@@ -216,6 +217,8 @@ class _ClubPaywallSheetState extends State<ClubPaywallSheet> {
 
   Future<void> _onCtaPressed() async {
     if (_isProcessing) return;
+    // BL-25: nenhuma compra com assinatura vigente em qualquer canal.
+    if (!await _purchaseAllowed()) return;
     if (_revenueCatPurchaseFlow) {
       await _processRevenueCatPurchase();
       return;
@@ -230,6 +233,30 @@ class _ClubPaywallSheetState extends State<ClubPaywallSheet> {
     } else {
       setState(() => _step = _Step.payment);
     }
+  }
+
+  /// BL-25 — consulta o estado real antes de comprar (não depende só de
+  /// esconder botões). Restaurar compras não passa por aqui.
+  Future<bool> _purchaseAllowed() async {
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
+    final r = await getIt<sub_uc.CheckClubPurchaseEligibility>()();
+    if (!mounted) return false;
+    final eligibility = r.valueOrNull;
+    final allowed = eligibility?.allowed ?? false;
+    setState(() {
+      _isProcessing = false;
+      if (!allowed) {
+        _errorMessage = eligibility == null
+            ? _l10n.paywall_eligibility_check_failed
+            : eligibility.existingChannel == PlanChannel.stripe
+                ? _l10n.paywall_already_subscribed_stripe
+                : _l10n.paywall_already_subscribed;
+      }
+    });
+    return allowed;
   }
 
   Future<void> _processRevenueCatPurchase() async {

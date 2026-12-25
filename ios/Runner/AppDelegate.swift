@@ -68,6 +68,29 @@ import FirebaseMessaging
       case "stopHeartRateMonitoring":
         HealthKitService.shared.stopHeartRateMonitoring()
         result(nil)
+      // Leitura ampliada (Rev. 1.1): sob demanda, sem coleta automática.
+      case "availableReadTypes":
+        HealthKitService.shared.availableReadTypes(result: result)
+      case "requestReadAccess":
+        let keys = (call.arguments as? [String: Any])?["keys"] as? [String] ?? []
+        HealthKitService.shared.requestReadAccess(keys: keys, result: result)
+      case "readQuantity", "readLatestQuantity", "readSleep":
+        guard let args = call.arguments as? [String: Any],
+              let endMs = (args["endMs"] as? NSNumber)?.doubleValue else {
+          result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))
+          return
+        }
+        let key = args["key"] as? String ?? ""
+        let startMs = (args["startMs"] as? NSNumber)?.doubleValue ?? 0
+        switch call.method {
+        case "readQuantity":
+          HealthKitService.shared.readQuantity(
+            key: key, startMs: startMs, endMs: endMs, result: result)
+        case "readLatestQuantity":
+          HealthKitService.shared.readLatestQuantity(key: key, endMs: endMs, result: result)
+        default:
+          HealthKitService.shared.readSleep(startMs: startMs, endMs: endMs, result: result)
+        }
       default:
         result(FlutterMethodNotImplemented)
       }

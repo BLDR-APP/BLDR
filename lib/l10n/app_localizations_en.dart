@@ -8864,4 +8864,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pv2_planv2_manage_store_sub =>
       'Billing, renewal and cancellation in the store';
+
+  @override
+  String get paywall_already_subscribed =>
+      'You already have an active BLDR CLUB subscription. See Settings › Plan & subscription.';
+
+  @override
+  String get paywall_already_subscribed_stripe =>
+      'Your BLDR CLUB subscription from the website is still active. Manage or cancel it in Settings › Plan & subscription; after the period ends, you can subscribe through the store.';
+
+  @override
+  String get paywall_eligibility_check_failed =>
+      'We couldn\'t confirm your subscription right now. Please try again shortly.';
 }

@@ -81,6 +81,46 @@ class HealthKitService {
     }
   }
 
+  // ── Leitura ampliada (Rev. 1.1) ─────────────────────────────────────────
+  // SÓ leitura, sob demanda. Nenhum consumidor chama estes métodos; não há
+  // coleta automática, persistência nem envio. Erros do canal são
+  // preservados para o repository convertê-los em Failure.
+
+  Future<List<String>> availableReadTypes() async =>
+      (await _channel.invokeMethod<List<dynamic>>('availableReadTypes') ??
+              const <dynamic>[])
+          .cast<String>();
+
+  Future<bool> requestReadAccess(List<String> keys) async =>
+      await _channel.invokeMethod<bool>('requestReadAccess', {'keys': keys}) ??
+      false;
+
+  Future<Map<String, dynamic>> readQuantity(
+          String key, DateTime start, DateTime end) =>
+      _map('readQuantity', {
+        'key': key,
+        'startMs': start.millisecondsSinceEpoch.toDouble(),
+        'endMs': end.millisecondsSinceEpoch.toDouble(),
+      });
+
+  Future<Map<String, dynamic>> readLatestQuantity(String key, DateTime end) =>
+      _map('readLatestQuantity', {
+        'key': key,
+        'endMs': end.millisecondsSinceEpoch.toDouble(),
+      });
+
+  Future<Map<String, dynamic>> readSleep(DateTime start, DateTime end) =>
+      _map('readSleep', {
+        'startMs': start.millisecondsSinceEpoch.toDouble(),
+        'endMs': end.millisecondsSinceEpoch.toDouble(),
+      });
+
+  Future<Map<String, dynamic>> _map(
+      String method, Map<String, dynamic> args) async {
+    final raw = await _channel.invokeMethod<Map<dynamic, dynamic>>(method, args);
+    return raw == null ? const {} : Map<String, dynamic>.from(raw);
+  }
+
   void stopHeartRateMonitoring() {
     _channel.invokeMethod<void>('stopHeartRateMonitoring');
     _heartRateStream = null;

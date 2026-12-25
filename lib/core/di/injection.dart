@@ -4,6 +4,9 @@ import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repo
 import 'package:bldr_fitness/features/integrations/domain/repositories/garmin_repository.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/wearable_integration_usecases.dart';
+import 'package:bldr_fitness/features/integrations/domain/repositories/apple_health_reader.dart';
+import 'package:bldr_fitness/features/integrations/data/repositories/apple_health_reader_impl.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/apple_health_read_usecases.dart';
 import 'package:bldr_fitness/features/integrations/domain/repositories/apple_health_access.dart';
 import 'package:bldr_fitness/features/integrations/data/repositories/apple_health_access_impl.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
@@ -359,6 +362,16 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetGarminStatus(getIt<GarminRepository>()));
   getIt.registerLazySingleton<AppleHealthAccess>(
       () => AppleHealthAccessImpl(getIt<HealthKitService>()));
+  // Rev. 1.1 — leitura ampliada do Apple Health (sem consumidores).
+  getIt.registerLazySingleton<AppleHealthReader>(
+      () => AppleHealthReaderImpl(getIt<HealthKitService>()));
+  getIt.registerFactory(
+      () => GetAppleHealthReadableTypes(getIt<AppleHealthReader>()));
+  getIt.registerFactory(
+      () => RequestAppleHealthReadAccess(getIt<AppleHealthReader>()));
+  getIt.registerFactory(() => ReadAppleHealthQuantity(getIt<AppleHealthReader>()));
+  getIt.registerFactory(() => ReadAppleHealthLatest(getIt<AppleHealthReader>()));
+  getIt.registerFactory(() => ReadAppleHealthSleep(getIt<AppleHealthReader>()));
   getIt.registerFactory(() => GetWearableIntegrations(getIt<WhoopRepository>(),
       getIt<GarminRepository>(), getIt<AppleHealthAccess>()));
   getIt.registerFactory(
@@ -614,6 +627,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       () => CancelSubscription(getIt<SubscriptionRepository>()));
   getIt.registerFactory(() => GetPlanOverview(getIt<SubscriptionRepository>(),
       getIt<RevenueCatService>(), getIt<ResolveClubAccess>()));
+  getIt.registerFactory(
+      () => CheckClubPurchaseEligibility(getIt<GetPlanOverview>()));
   getIt.registerFactory(
       () => RestoreClubPurchases(getIt<RevenueCatService>()));
   getIt.registerFactory(

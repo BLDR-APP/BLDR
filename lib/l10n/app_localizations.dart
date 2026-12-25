@@ -15994,6 +15994,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cobrança, renovação e cancelamento na loja'**
   String get pv2_planv2_manage_store_sub;
+
+  /// No description provided for @paywall_already_subscribed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem uma assinatura BLDR CLUB ativa. Veja em Configurações › Plano e assinatura.'**
+  String get paywall_already_subscribed;
+
+  /// No description provided for @paywall_already_subscribed_stripe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua assinatura BLDR CLUB pelo site continua ativa. Gerencie ou cancele em Configurações › Plano e assinatura; depois do fim do período, você poderá assinar pela loja.'**
+  String get paywall_already_subscribed_stripe;
+
+  /// No description provided for @paywall_eligibility_check_failed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível confirmar sua assinatura agora. Tente novamente em instantes.'**
+  String get paywall_eligibility_check_failed;
 }
 
 class _AppLocalizationsDelegate

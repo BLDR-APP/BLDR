@@ -122,3 +122,46 @@ class RestoreClubPurchases {
     return Result.success(r.valueOrNull?.hasClubAccess ?? false);
   }
 }
+
+/// BL-25 — proteção contra assinatura duplicada.
+///
+/// Política oficial: novas assinaturas só pelo RevenueCat (lojas); o Stripe
+/// é infraestrutura legada. Antes de QUALQUER compra do BLDR CLUB, a
+/// elegibilidade é decidida pelo mesmo resolvedor da tela Plano e assinatura
+/// ([GetPlanOverview] → [PlanOverview.hasClubAccess]), que já combina o
+/// registro Stripe legado, o entitlement do RevenueCat e o acesso canônico
+/// ([ResolveClubAccess]). Não altera nenhuma regra do RevenueCat.
+///
+/// - Assinatura vigente (ativa, teste, cancelada ainda no período ou com
+///   problema de cobrança), em qualquer canal → compra bloqueada.
+/// - Free ou expirada → compra liberada (inclusive o Stripe legado depois do
+///   fim efetivo do período).
+/// - Falha ao consultar o estado → compra NÃO prossegue (fail-closed): uma
+///   segunda cobrança é pior que pedir para tentar de novo.
+/// - Restaurar compras NÃO passa por aqui (nunca bloqueado).
+class CheckClubPurchaseEligibility {
+  final GetPlanOverview _overview;
+  const CheckClubPurchaseEligibility(this._overview);
+
+  Future<Result<ClubPurchaseEligibility>> call() async {
+    final r = await _overview();
+    final f = r.failureOrNull;
+    if (f != null) return Result.failure(f);
+    final o = r.valueOrNull!;
+    return Result.success(o.hasClubAccess
+        ? ClubPurchaseEligibility.blocked(o.channel)
+        : const ClubPurchaseEligibility.allowed());
+  }
+}
+
+class ClubPurchaseEligibility {
+  final bool allowed;
+
+  /// Canal da assinatura vigente que bloqueia a compra.
+  final PlanChannel existingChannel;
+
+  const ClubPurchaseEligibility.allowed()
+      : allowed = true,
+        existingChannel = PlanChannel.none;
+  const ClubPurchaseEligibility.blocked(this.existingChannel) : allowed = false;
+}

@@ -8922,4 +8922,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pv2_planv2_manage_store_sub =>
       'Cobrança, renovação e cancelamento na loja';
+
+  @override
+  String get paywall_already_subscribed =>
+      'Você já tem uma assinatura BLDR CLUB ativa. Veja em Configurações › Plano e assinatura.';
+
+  @override
+  String get paywall_already_subscribed_stripe =>
+      'Sua assinatura BLDR CLUB pelo site continua ativa. Gerencie ou cancele em Configurações › Plano e assinatura; depois do fim do período, você poderá assinar pela loja.';
+
+  @override
+  String get paywall_eligibility_check_failed =>
+      'Não foi possível confirmar sua assinatura agora. Tente novamente em instantes.';
 }

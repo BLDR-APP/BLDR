@@ -8905,4 +8905,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get pv2_planv2_manage_store_sub =>
       'Addebiti, rinnovo e annullamento nello store';
+
+  @override
+  String get paywall_already_subscribed =>
+      'Hai già un abbonamento BLDR CLUB attivo. Vedi Impostazioni › Piano e abbonamento.';
+
+  @override
+  String get paywall_already_subscribed_stripe =>
+      'Il tuo abbonamento BLDR CLUB dal sito è ancora attivo. Gestiscilo o annullalo in Impostazioni › Piano e abbonamento; al termine del periodo potrai abbonarti tramite lo store.';
+
+  @override
+  String get paywall_eligibility_check_failed =>
+      'Non è stato possibile confermare il tuo abbonamento ora. Riprova tra poco.';
 }

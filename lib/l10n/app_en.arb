@@ -3566,5 +3566,8 @@
   "pv2_planv2_unavailable": "Unavailable",
   "pv2_planv2_error": "Couldn't load your subscription.",
   "pv2_planv2_manage_store": "Open store subscriptions",
-  "pv2_planv2_manage_store_sub": "Billing, renewal and cancellation in the store"
+  "pv2_planv2_manage_store_sub": "Billing, renewal and cancellation in the store",
+  "paywall_already_subscribed": "You already have an active BLDR CLUB subscription. See Settings › Plan & subscription.",
+  "paywall_already_subscribed_stripe": "Your BLDR CLUB subscription from the website is still active. Manage or cancel it in Settings › Plan & subscription; after the period ends, you can subscribe through the store.",
+  "paywall_eligibility_check_failed": "We couldn't confirm your subscription right now. Please try again shortly."
 }
