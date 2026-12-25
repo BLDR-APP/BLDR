@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/core/providers/locale_provider.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -36,10 +37,7 @@ class LanguageSheet extends StatelessWidget {
       children: [
         for (var i = 0; i < options.length; i++) ...[
           if (i > 0)
-            const Divider(
-                height: 1,
-                thickness: 0.6,
-                color: BldrProfileColorsV2.sheetDivider),
+            const BldrOfficialDivider(height: 1),
           _LanguageRow(
             name: options[i].$2,
             selected: current == options[i].$1,

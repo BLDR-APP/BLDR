@@ -153,18 +153,24 @@ class ProfileHubRepositoryImpl implements ProfileHubRepository {
   Future<Result<List<FollowEntry>>> followList(
     String userId,
     FollowListKind kind, {
-    int limit = 100,
+    int limit = kFollowPageSize,
+    FollowEntry? after,
   }) async {
+    if (after != null && after.followedAt == null) {
+      return const Result.success([]);
+    }
     try {
       final rows = await _ds.followList(
-          userId, kind == FollowListKind.followers ? 'followers' : 'following', limit);
+          userId, kind == FollowListKind.followers ? 'followers' : 'following', limit,
+          beforeAt: after?.followedAt, beforeId: after?.userId);
       return Result.success([
         for (final r in rows)
           FollowEntry(
             userId: (r as Map)['user_id'] as String,
             username: r['username'] as String?,
-            fullName: r['full_name'] as String?,
+            fullName: r['display_name'] as String?,
             avatarUrl: r['avatar_url'] as String?,
+            followedAt: DateTime.tryParse('${r['followed_at'] ?? ''}'),
           ),
       ]);
     } on PostgrestException catch (e) {

@@ -119,14 +119,22 @@ enum FollowListKind { followers, following }
 class FollowEntry {
   final String userId;
   final String? username;
+  /// Nome público: apelido quando o usuário definiu um, senão o nome
+  /// completo (decidido no servidor por `follow_list`).
   final String? fullName;
+
+  /// Só vem quando a foto é pública (`photo_visibility = 'public'`).
   final String? avatarUrl;
+
+  /// Momento do follow; junto com [userId] é o cursor da próxima página.
+  final DateTime? followedAt;
 
   const FollowEntry({
     required this.userId,
     this.username,
     this.fullName,
     this.avatarUrl,
+    this.followedAt,
   });
 
   String get displayName =>

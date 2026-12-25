@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -492,8 +493,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 class _GoalsDivider extends StatelessWidget {
   const _GoalsDivider();
   @override
-  Widget build(BuildContext context) => const Divider(
-      height: 1, thickness: 0.6, color: BldrProfileColorsV2.sheetDivider);
+  Widget build(BuildContext context) => const BldrOfficialDivider(height: 1);
 }
 
 class _PaceChip extends StatelessWidget {

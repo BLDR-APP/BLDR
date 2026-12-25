@@ -112,11 +112,13 @@ class SupabaseProfileHubDatasource {
           .select('achievement_name')
           .eq('user_id', userId) as List<dynamic>;
 
-  Future<List<dynamic>> followList(
-          String userId, String kind, int limit) async =>
+  Future<List<dynamic>> followList(String userId, String kind, int limit,
+          {DateTime? beforeAt, String? beforeId}) async =>
       await _client.rpc('follow_list', params: {
         'p_user': userId,
         'p_kind': kind,
         'p_limit': limit,
+        'p_before_at': beforeAt?.toUtc().toIso8601String(),
+        'p_before_id': beforeId,
       }) as List<dynamic>;
 }

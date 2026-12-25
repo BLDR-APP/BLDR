@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:bldr_fitness/services/notification_service.dart';
 import 'package:bldr_fitness/services/push_notification_service.dart';
 
 /// Queries das preferências (tabela `notification_preferences`, P4).
@@ -71,21 +72,66 @@ class NotificationDeviceGateway {
   bool get isMobile => Platform.isIOS || Platform.isAndroid;
 }
 
-/// Espelho local para notificações agendadas no aparelho (Descanso).
+/// Espelho local, **por usuário**, para notificações agendadas no aparelho
+/// (Descanso). Chave `bldr.notifications.rest_allowed.<uid>`: contas
+/// diferentes no mesmo aparelho não compartilham a preferência.
+///
+/// Sem valor gravado para a conta atual vale o padrão (ligado), igual a "sem
+/// linha" no servidor. O valor é atualizado sempre que as preferências são
+/// lidas — no login (ver `NotificationPreferencesSync`) e ao abrir o sheet.
 class LocalNotificationGate {
-  static const restKey = 'bldr.notifications.rest_allowed';
+  static const restKeyPrefix = 'bldr.notifications.rest_allowed';
 
-  Future<void> setRestAllowed(bool allowed) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(restKey, allowed);
+  /// Chave legada (Rodada 1, sem usuário). Removida na primeira escrita.
+  static const legacyRestKey = restKeyPrefix;
+
+  final String? Function() _userId;
+  final Future<void> Function() _cancelScheduledRest;
+
+  LocalNotificationGate({
+    String? Function()? userId,
+    Future<void> Function()? cancelScheduledRest,
+  })  : _userId = userId ?? _currentUserId,
+        _cancelScheduledRest = cancelScheduledRest ?? _cancelRest;
+
+  static String? _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
   }
 
-  static Future<bool> restAllowed() async {
+  static Future<void> _cancelRest() =>
+      NotificationService().cancelRestNotification();
+
+  static String keyFor(String userId) => '$restKeyPrefix.$userId';
+
+  Future<void> setRestAllowed(bool allowed) async {
+    final uid = _userId();
+    if (uid == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyFor(uid), allowed);
+    await prefs.remove(legacyRestKey);
+    // Desligado: um descanso já agendado também não deve tocar.
+    if (!allowed) {
+      try {
+        await _cancelScheduledRest();
+      } catch (_) {}
+    }
+  }
+
+  Future<bool> isRestAllowed() async {
+    final uid = _userId();
+    if (uid == null) return true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(restKey) ?? true;
+      return prefs.getBool(keyFor(uid)) ?? true;
     } catch (_) {
       return true;
     }
   }
+
+  /// Usado pelo NotificationService (legado) antes de agendar o descanso.
+  static Future<bool> restAllowed() => LocalNotificationGate().isRestAllowed();
 }

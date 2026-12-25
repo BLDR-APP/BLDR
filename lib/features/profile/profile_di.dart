@@ -54,4 +54,17 @@ void registerProfileV2(GetIt getIt, SupabaseClient Function() client) {
       SetNotificationCategory(getIt<NotificationPreferencesRepository>()));
   getIt.registerFactory(() => OpenNotificationSystemSettings(
       getIt<NotificationPreferencesRepository>()));
+
+  // Aplica as preferências da conta logada no aparelho (Descanso por
+  // usuário) a cada login/troca de conta, mesmo sem abrir o sheet.
+  getIt.registerLazySingleton(() => NotificationPreferencesSync(
+        getIt<NotificationPreferencesRepository>(),
+        getIt<AuthRepository>().authStateChanges.map((u) => u?.id),
+      ));
+  try {
+    getIt<NotificationPreferencesSync>()
+        .start(initialUserId: getIt<AuthRepository>().currentUser?.id);
+  } catch (_) {
+    // Sem Supabase inicializado (testes): nada a sincronizar.
+  }
 }

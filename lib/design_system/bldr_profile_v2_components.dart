@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
 /// Componentes do Profile & Settings V2 (Figma SjwwcElLqGd80gK0Iy604p).
@@ -43,28 +44,16 @@ class BldrProfileIconButton extends StatelessWidget {
   }
 }
 
-/// Divisor dourado que some nas pontas (Figma "Divider").
+/// Divider oficial (BldrOfficialDivider) com largura fixa centralizada.
 class BldrProfileDivider extends StatelessWidget {
   final double width;
   const BldrProfileDivider({super.key, this.width = 186});
 
   @override
   Widget build(BuildContext context) {
+    // Instância do Divider oficial com largura do contexto.
     return Center(
-      child: FractionallySizedBox(
-        widthFactor: null,
-        child: Container(
-          width: width,
-          height: 1,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [
-              Color(0x00D4AF37),
-              BldrColorsV2.gold,
-              Color(0x00D4AF37),
-            ]),
-          ),
-        ),
-      ),
+      child: SizedBox(width: width, child: const BldrOfficialDivider()),
     );
   }
 }

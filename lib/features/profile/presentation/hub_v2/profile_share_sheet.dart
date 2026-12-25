@@ -7,6 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/design_system/bldr_community_v2_components.dart';
@@ -251,7 +252,7 @@ class ProfileCard extends StatelessWidget {
             Text(l10n.pv2_card_level(data.level),
                 style: BldrShareTextV2.tabActive),
             const Spacer(),
-            Container(height: 1, color: BldrShareColorsV2.divider),
+            const BldrOfficialDivider(height: 1),
             const SizedBox(height: 14),
             Row(
               children: [

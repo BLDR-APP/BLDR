@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
@@ -227,6 +228,5 @@ class _ToggleRow extends StatelessWidget {
 class _Divider extends StatelessWidget {
   const _Divider();
   @override
-  Widget build(BuildContext context) => const Divider(
-      height: 1, thickness: 0.6, color: BldrProfileColorsV2.sheetDivider);
+  Widget build(BuildContext context) => const BldrOfficialDivider(height: 1);
 }

@@ -22,11 +22,17 @@ abstract class ProfileHubRepository {
 
   Future<Result<List<ProfileAchievement>>> achievements(String userId);
 
-  /// Lista de seguidores/seguindo pela RPC `follow_list` (mesma regra de
-  /// bloqueio de `follow_counts`).
+  /// Uma página de seguidores/seguindo pela RPC `follow_list` (bloqueios e
+  /// privacidade aplicados no servidor). [after] = última linha da página
+  /// anterior (cursor); `null` = primeira página. Página com menos de [limit]
+  /// itens é a última.
   Future<Result<List<FollowEntry>>> followList(
     String userId,
     FollowListKind kind, {
-    int limit = 100,
+    int limit = kFollowPageSize,
+    FollowEntry? after,
   });
 }
+
+/// Tamanho de página das listas de seguidores/seguindo.
+const int kFollowPageSize = 50;

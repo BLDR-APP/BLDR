@@ -4,6 +4,9 @@ import 'package:bldr_fitness/features/profile/domain/entities/notification_prefe
 abstract class NotificationPreferencesRepository {
   Future<Result<NotificationPreferences>> load();
 
+  /// Descarta estado em memória (troca de conta / logout).
+  void reset();
+
   /// Liga/desliga o controle geral (permissão do sistema + token FCM).
   /// Não altera as categorias salvas.
   Future<Result<bool>> setMaster(bool enabled);

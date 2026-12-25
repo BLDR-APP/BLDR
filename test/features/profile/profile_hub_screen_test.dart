@@ -6,6 +6,7 @@ import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/profile/domain/entities/profile_hub.dart';
 import 'package:bldr_fitness/features/profile/presentation/hub_v2/edit_profile_screen.dart';
+import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/features/profile/presentation/hub_v2/follow_list_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/hub_v2/profile_hub_screen.dart';
 
@@ -90,6 +91,34 @@ void main() {
       await tester.tap(find.text('Seguindo'));
       await settleProfile(tester);
       expect(find.text('Você ainda não segue ninguém.'), findsOneWidget);
+    });
+
+    testWidgets('lista pagina por cursor sem duplicar e para no fim',
+        (tester) async {
+      final repo = FakeProfileHubRepository(follows: {
+        FollowListKind.followers: Result.success([
+          for (var i = 0; i < 120; i++)
+            FollowEntry(
+                userId: 'f$i',
+                username: 'atleta$i',
+                fullName: 'Atleta $i',
+                followedAt: DateTime.utc(2026, 12, 1).subtract(Duration(minutes: i))),
+        ]),
+        FollowListKind.following: const Result.success([]),
+      });
+      registerProfile(repo);
+      await pumpProfile(tester,
+          const FollowListScreen(userId: 'u1', kind: FollowListKind.followers));
+      await settleProfile(tester);
+      expect(repo.followCalls, [null]);
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -2000));
+        await settleProfile(tester);
+      }
+      expect(repo.followCalls, [null, 'f49', 'f99'],
+          reason: '3 páginas de 50/50/20; a última (< 50) encerra');
+      expect(find.text('Atleta 119'), findsOneWidget);
+      expect(find.byType(BldrOfficialDivider), findsWidgets);
     });
 
     testWidgets('lista indisponível (RPC não aplicada) mostra aviso',

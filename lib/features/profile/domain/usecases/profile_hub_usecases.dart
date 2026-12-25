@@ -98,8 +98,9 @@ class GetProfileAchievements {
 class GetFollowList {
   final ProfileHubRepository _repo;
   const GetFollowList(this._repo);
-  Future<Result<List<FollowEntry>>> call(String userId, FollowListKind kind) =>
-      _repo.followList(userId, kind);
+  Future<Result<List<FollowEntry>>> call(String userId, FollowListKind kind,
+          {FollowEntry? after}) =>
+      _repo.followList(userId, kind, after: after);
 }
 
 /// Streak atual e melhor streak com **os mesmos critérios** de

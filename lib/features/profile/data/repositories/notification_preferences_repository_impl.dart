@@ -16,6 +16,10 @@ class NotificationPreferencesRepositoryImpl
 
   NotificationPreferences? _last;
 
+  /// Troca de conta: descarta o estado em memória da conta anterior.
+  @override
+  void reset() => _last = null;
+
   static bool _missingTable(Object e) =>
       e is PostgrestException &&
       (e.code == '42P01' || e.code == 'PGRST205' || e.code == 'PGRST202');

@@ -27,6 +27,10 @@ class FakeNotifRepo implements NotificationPreferencesRepository {
   NotificationPreferences prefs;
   bool permissionDenied;
   bool failCategory;
+  int resets = 0;
+
+  @override
+  void reset() => resets++;
   final calls = <String>[];
   int openedSettings = 0;
 
@@ -149,9 +153,11 @@ void main() {
     });
 
     test('espelho local do Descanso (padrão liberado)', () async {
-      expect(await LocalNotificationGate.restAllowed(), isTrue);
-      await LocalNotificationGate().setRestAllowed(false);
-      expect(await LocalNotificationGate.restAllowed(), isFalse);
+      final gate = LocalNotificationGate(
+          userId: () => 'u1', cancelScheduledRest: () async {});
+      expect(await gate.isRestAllowed(), isTrue);
+      await gate.setRestAllowed(false);
+      expect(await gate.isRestAllowed(), isFalse);
     });
   });
 

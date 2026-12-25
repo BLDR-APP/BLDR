@@ -292,6 +292,13 @@ abstract final class BldrColorsV2 {
 
   // Dourado
   static const gold = Color(0xFFD4AF37); // bordas, CTA, ícones de stat
+
+  // Divider oficial (BLDR OFFICIAL COMPONENTS > Divider, 27:31): gradiente
+  // #353535 0% → #D4AF37 49% → #353535 0%, traço de 0,5 px, pontas redondas.
+  static const officialDividerEdge = Color(0x00353535);
+  static const officialDividerCenter = Color(0xFFD4AF37);
+  static const double officialDividerStop = 0.49;
+  static const double officialDividerThickness = 0.5;
   static const goldBright = BldrColors.goldBright; // #E0B830 — barras, inicial
   static const goldFill = Color(0x29D4AF37); // rgba(212,175,55,0.16) — nav
   static const goldBorderSoft =

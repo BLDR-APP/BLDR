@@ -73,6 +73,7 @@ class FakeProfileHubRepository implements ProfileHubRepository {
   Duration latency;
   final List<Map<String, String?>> updates = [];
   int uploads = 0;
+  final List<String?> followCalls = [];
   int removals = 0;
 
   FakeProfileHubRepository({
@@ -164,8 +165,15 @@ class FakeProfileHubRepository implements ProfileHubRepository {
 
   @override
   Future<Result<List<FollowEntry>>> followList(String userId, FollowListKind kind,
-      {int limit = 100}) async {
+      {int limit = kFollowPageSize, FollowEntry? after}) async {
     await _wait();
-    return follows[kind]!;
+    followCalls.add(after?.userId);
+    final r = follows[kind]!;
+    final all = r.valueOrNull;
+    if (all == null) return r;
+    final start = after == null
+        ? 0
+        : all.indexWhere((e) => e.userId == after.userId) + 1;
+    return Result.success(all.skip(start).take(limit).toList());
   }
 }
