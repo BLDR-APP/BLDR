@@ -7820,4 +7820,300 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wlib_added_badge => 'ADICIONADA';
+
+  @override
+  String get pv2_title => 'Meu Perfil';
+
+  @override
+  String get pv2_followers => 'Seguidores';
+
+  @override
+  String get pv2_following => 'Seguindo';
+
+  @override
+  String get pv2_unit_workouts => 'treinos';
+
+  @override
+  String get pv2_unit_time => 'tempo';
+
+  @override
+  String get pv2_unit_days => 'dias';
+
+  @override
+  String get pv2_unit_achievements => 'conquistas';
+
+  @override
+  String pv2_hours(int n) {
+    return '${n}h';
+  }
+
+  @override
+  String get pv2_progress => 'SEU PROGRESSO';
+
+  @override
+  String get pv2_see_all => 'Ver tudo →';
+
+  @override
+  String get pv2_weight_30d => 'PESO · ÚLTIMOS 30 DIAS';
+
+  @override
+  String pv2_weight_value(String v) {
+    return '$v kg';
+  }
+
+  @override
+  String get pv2_weight_empty => 'Registre seu peso para ver a evolução.';
+
+  @override
+  String get pv2_bldr_progression => 'PROGRESSÃO BLDR';
+
+  @override
+  String pv2_level(int n) {
+    return 'Nível $n';
+  }
+
+  @override
+  String pv2_rank(int n) {
+    return '#$n no ranking';
+  }
+
+  @override
+  String pv2_xp(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get pv2_achievements => 'CONQUISTAS';
+
+  @override
+  String pv2_achievements_count(int a, int b) {
+    return '$a/$b →';
+  }
+
+  @override
+  String get pv2_achievements_empty => 'Suas conquistas aparecem aqui.';
+
+  @override
+  String get pv2_consistency => 'CONSISTÊNCIA';
+
+  @override
+  String pv2_streak_days(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n dias',
+      one: '1 dia',
+      zero: '0 dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pv2_best(int n) {
+    return 'Melhor $n';
+  }
+
+  @override
+  String pv2_best_lower(int n) {
+    return 'Melhor $n+';
+  }
+
+  @override
+  String get pv2_wd_1 => 'S';
+
+  @override
+  String get pv2_wd_2 => 'T';
+
+  @override
+  String get pv2_wd_3 => 'Q';
+
+  @override
+  String get pv2_wd_4 => 'Q';
+
+  @override
+  String get pv2_wd_5 => 'S';
+
+  @override
+  String get pv2_wd_6 => 'S';
+
+  @override
+  String get pv2_wd_7 => 'D';
+
+  @override
+  String pv2_day_done(String day) {
+    return '$day: treinou';
+  }
+
+  @override
+  String pv2_day_missed(String day) {
+    return '$day: sem treino';
+  }
+
+  @override
+  String get pv2_edit_label => 'Editar perfil';
+
+  @override
+  String get pv2_settings_label => 'Configurações';
+
+  @override
+  String get pv2_share_label => 'Compartilhar perfil';
+
+  @override
+  String get pv2_load_error => 'Não foi possível carregar seu perfil.';
+
+  @override
+  String get pv2_section_error => 'Não foi possível carregar esta seção.';
+
+  @override
+  String get pv2_followers_title => 'Seguidores';
+
+  @override
+  String get pv2_following_title => 'Seguindo';
+
+  @override
+  String get pv2_follow_empty_followers => 'Ninguém segue você ainda.';
+
+  @override
+  String get pv2_follow_empty_following => 'Você ainda não segue ninguém.';
+
+  @override
+  String get pv2_follow_unavailable => 'Lista indisponível no momento.';
+
+  @override
+  String get pv2_share_title => 'Compartilhar perfil';
+
+  @override
+  String get pv2_share_card => 'Card do perfil';
+
+  @override
+  String get pv2_share_card_sub => 'Imagem com seus números';
+
+  @override
+  String get pv2_share_text => 'Convite em texto';
+
+  @override
+  String get pv2_share_text_sub => 'Mensagem para chamar amigos';
+
+  @override
+  String get pv2_share_message =>
+      'Confira meu perfil do BLDR!\n\nJunte-se à comunidade BLDR CLUB!';
+
+  @override
+  String pv2_share_subject(String name) {
+    return 'Perfil BLDR de $name';
+  }
+
+  @override
+  String get pv2_share_error => 'Não foi possível gerar o card.';
+
+  @override
+  String get pv2_share_preview => 'Prévia do card';
+
+  @override
+  String get pv2_share_send => 'COMPARTILHAR';
+
+  @override
+  String pv2_card_level(int n) {
+    return 'NÍVEL $n';
+  }
+
+  @override
+  String get pv2_card_footer => 'bldrapp.com.br';
+
+  @override
+  String get pv2_edit_title => 'Editar perfil';
+
+  @override
+  String get pv2_edit_subtitle => 'Atualize como seu perfil aparece no BLDR';
+
+  @override
+  String get pv2_edit_change_photo => 'Alterar foto';
+
+  @override
+  String get pv2_edit_photo_camera => 'Tirar foto';
+
+  @override
+  String get pv2_edit_photo_gallery => 'Escolher da galeria';
+
+  @override
+  String get pv2_edit_photo_remove => 'Remover foto';
+
+  @override
+  String get pv2_edit_photo_sub => 'A foto aparece no seu perfil';
+
+  @override
+  String get pv2_edit_name => 'Nome';
+
+  @override
+  String get pv2_edit_username => 'Username';
+
+  @override
+  String get pv2_edit_bio => 'Bio';
+
+  @override
+  String get pv2_edit_bio_hint => 'Conte em poucas palavras quem você é';
+
+  @override
+  String get pv2_edit_bio_unavailable =>
+      'A bio fica disponível após a próxima atualização do servidor.';
+
+  @override
+  String pv2_edit_counter(int n, int max) {
+    return '$n / $max';
+  }
+
+  @override
+  String get pv2_edit_username_taken => 'Username já em uso';
+
+  @override
+  String get pv2_edit_username_ok => 'Username disponível';
+
+  @override
+  String get pv2_edit_username_checking => 'Verificando…';
+
+  @override
+  String get pv2_edit_username_invalid =>
+      'Use 3 a 30 letras minúsculas, números, ponto ou _';
+
+  @override
+  String get pv2_edit_name_invalid => 'Informe um nome com pelo menos 2 letras';
+
+  @override
+  String get pv2_edit_info_title => 'PERFIL';
+
+  @override
+  String get pv2_edit_info_1 =>
+      'Nome e username aparecem no seu perfil público.';
+
+  @override
+  String get pv2_edit_info_2 =>
+      'Você poderá alterar esses dados novamente quando quiser.';
+
+  @override
+  String get pv2_edit_save => 'Salvar alterações';
+
+  @override
+  String get pv2_edit_saved => 'Perfil atualizado';
+
+  @override
+  String get pv2_edit_discard_title => 'Descartar alterações?';
+
+  @override
+  String get pv2_edit_discard_msg =>
+      'As alterações que você fez não foram salvas.';
+
+  @override
+  String get pv2_edit_discard => 'Descartar';
+
+  @override
+  String get pv2_edit_keep => 'Continuar editando';
+
+  @override
+  String get pv2_edit_photo_updated => 'Foto atualizada';
+
+  @override
+  String get pv2_edit_photo_removed => 'Foto removida';
+
+  @override
+  String get pv2_edit_photo_error => 'Não foi possível acessar a foto.';
 }

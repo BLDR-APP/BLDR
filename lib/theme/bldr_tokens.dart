@@ -1809,3 +1809,109 @@ abstract final class BldrNutritionV2 {
   static const double fabIcon = 36.57;
   static const Duration fabFade = Duration(milliseconds: 200);
 }
+
+// ─── Profile & Settings V2 (Figma SjwwcElLqGd80gK0Iy604p, 158:123–158:134) ──
+
+abstract final class BldrProfileColorsV2 {
+  static const muted = Color(0xFF7E7E7E); // @username, rótulos de seguidores
+  static const section = Color(0xFF858585); // SEU PROGRESSO, CONQUISTAS
+  static const link = BldrColorsV2.goldBright; // "Ver tudo →"
+  static const statBg = Color(0x61090909); // #09090961
+  static const statBorder = Color(0xB8D4AF37);
+  static const statUnit = Color(0xFFB8B8B8);
+  static const cardBg = Color(0xB8060606);
+  static const cardBorder = Color(0xD9292929);
+  static const chartLabel = Color(0xFF707070);
+  static const chartBaseline = Color(0xFF1E1E1E);
+  static const xpCurrent = Color(0xFFBEBEBE);
+  static const xpTarget = Color(0xFF666666);
+  static const xpTrack = Color(0xFF242424);
+  static const xpFrom = Color(0xFF7A641A);
+  static const badgeOnBg = Color(0xC20E0C06);
+  static const badgeOnBorder = Color(0xC76B5712);
+  static const badgeOnLabel = Color(0xFFBBA45A);
+  static const badgeOffBg = Color(0x9E060606);
+  static const badgeOffBorder = Color(0xCC242424);
+  static const badgeOffLabel = Color(0xFF555555);
+  static const streakBest = Color(0xFF777777);
+  static const dayOff = Color(0xFF666666);
+  static const dayOffBg = Color(0xFF1E1E1E);
+  static const rowBg = Color(0xB8060606);
+  static const rowBorder = Color(0xD9292929);
+  static const rowSub = Color(0xFF8A8A8A);
+  static const danger = Color(0xFFE5484D);
+  static const dangerBg = Color(0x1FE5484D);
+  static const fieldBg = Color(0xE60E0E0E);
+  static const fieldBorder = Color(0xE6292929);
+  static const fieldLabel = Color(0xFF737373);
+}
+
+abstract final class BldrProfileTextV2 {
+  static final title =
+      BldrTextV2.scale(BldrTextV2.s24, FontWeight.w700, BldrColorsV2.textWhite);
+  static final name = title;
+  static final handle =
+      BldrTextV2.scale(BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.muted);
+  static final followValue =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w400, BldrColorsV2.textWhite);
+  static final followLabel =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.muted);
+  static final statValue =
+      BldrTextV2.scale(BldrTextV2.s12, FontWeight.w600, BldrColorsV2.textWhite);
+  static final statUnit = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.statUnit);
+  static final section = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.section,
+      letterSpacing: 0.6);
+  static final link =
+      BldrTextV2.scale(BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.link);
+  static final chartLabel = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.chartLabel);
+  static final weight =
+      BldrTextV2.scale(BldrTextV2.s24, FontWeight.w700, BldrColorsV2.textWhite);
+  static final level =
+      BldrTextV2.scale(BldrTextV2.s17, FontWeight.w700, BldrColorsV2.textWhite);
+  static final xpCurrent = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.xpCurrent);
+  static final xpTarget = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.xpTarget);
+  static final badgeOn = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.badgeOnLabel);
+  static final badgeOff = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.badgeOffLabel);
+  static final streak =
+      BldrTextV2.scale(BldrTextV2.s17, FontWeight.w700, BldrColorsV2.goldBright);
+  static final streakBest = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.streakBest);
+  static final dayOn =
+      BldrTextV2.scale(BldrTextV2.s11, FontWeight.w600, BldrColorsV2.goldBright);
+  static final dayOff = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.dayOff);
+  static final rowTitle =
+      BldrTextV2.scale(BldrTextV2.s15, FontWeight.w600, BldrColorsV2.textWhite);
+  static final rowSub = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w400, BldrProfileColorsV2.rowSub);
+  static final rowDanger = BldrTextV2.scale(
+      BldrTextV2.s15, FontWeight.w600, BldrProfileColorsV2.danger);
+  static final fieldLabel = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.fieldLabel);
+  static final subtitle = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.fieldLabel);
+  static final field =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w400, BldrColorsV2.textWhite);
+  static final counter = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.muted);
+  static final empty = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.muted);
+}
+
+abstract final class BldrProfileV2 {
+  static const double pageX = 40;
+  static const double avatar = 86;
+  static const double statHeight = 72;
+  static const double statRadius = 18;
+  static const double cardRadius = 20;
+  static const double badgeRadius = 16;
+  static const double dayDot = 22;
+  static const double border = 0.8;
+}

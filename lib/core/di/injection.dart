@@ -117,6 +117,7 @@ import 'package:bldr_fitness/services/supabase_service.dart';
 import 'package:bldr_fitness/services/user_service.dart';
 import 'package:bldr_fitness/services/workout_service.dart';
 import 'package:bldr_fitness/features/workout_library/workout_library_di.dart';
+import 'package:bldr_fitness/features/profile/profile_di.dart';
 
 /// Localizador de serviços global (Clean Architecture — Fase 1).
 ///
@@ -153,6 +154,7 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetCurrentUser(getIt<AuthRepository>()));
   // Biblioteca de Treinos (fixtures só em debug; vazio em release).
   registerWorkoutLibrary(getIt);
+  registerProfileV2(getIt, () => SupabaseService.instance.client);
   getIt.registerFactory(() => SignIn(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignUp(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignOut(getIt<AuthRepository>()));

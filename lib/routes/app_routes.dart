@@ -1,4 +1,5 @@
 // lib/routes/app_routes.dart
+import 'package:bldr_fitness/features/profile/presentation/hub_v2/profile_hub_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:bldr_fitness/features/subscription/presentation/checkout_screen/checkout_screen.dart';
@@ -18,7 +19,6 @@ import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/week
 import 'package:bldr_fitness/features/auth/presentation/wait_for_confirmation_screen.dart';
 import 'package:bldr_fitness/features/auth/presentation/login_screen/widgets/verify_otp_screen.dart';
 import 'package:bldr_fitness/shared/presentation/onboarding_completion_screen.dart';
-import 'package:bldr_fitness/features/profile/presentation/profile_drawer/profile_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings/settings_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearable_workout_confirmation_screen.dart';
 
@@ -94,7 +94,7 @@ class AppRoutes {
         return WearableWorkoutConfirmationScreen(activityId: activityId);
       },
       dashboard: (context) => const Dashboard(),
-      profileScreen: (context) => const ProfileScreen(),
+      profileScreen: (context) => const ProfileHubScreen(),
       settingsScreen: (context) => const SettingsScreen(),
       workoutsScreen: (context) => const WorkoutsScreen(),
       nutritionScreen: (context) => const NutritionScreen(),

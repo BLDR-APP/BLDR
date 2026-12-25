@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/profile/presentation/hub_v2/profile_hub_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -21,7 +22,6 @@ import 'package:bldr_fitness/widgets/review_modal.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/bldr_club_screen.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/comunidade_screen.dart';
 import 'package:bldr_fitness/features/nutrition/presentation/nutrition_screen/nutrition_screen.dart';
-import 'package:bldr_fitness/features/profile/presentation/profile_drawer/profile_screen.dart';
 import 'package:bldr_fitness/features/subscription/presentation/paywall/club_paywall_sheet.dart';
 import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/workouts_screen.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -463,7 +463,7 @@ class _DashboardState extends State<Dashboard>
               ComunidadeScreen(onBack: () => _onTabSelected(0)), // 2
               const BldrClubScreen(), // 3
               const NutritionScreen(), // 4
-              const ProfileScreen(), // 5
+              const ProfileHubScreen(), // 5
             ],
           ),
           const BldrMiniPlayer(),

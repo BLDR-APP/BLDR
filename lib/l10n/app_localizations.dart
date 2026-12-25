@@ -13996,6 +13996,516 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'ADICIONADA'**
   String get wlib_added_badge;
+
+  /// No description provided for @pv2_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu Perfil'**
+  String get pv2_title;
+
+  /// No description provided for @pv2_followers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguidores'**
+  String get pv2_followers;
+
+  /// No description provided for @pv2_following.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguindo'**
+  String get pv2_following;
+
+  /// No description provided for @pv2_unit_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'treinos'**
+  String get pv2_unit_workouts;
+
+  /// No description provided for @pv2_unit_time.
+  ///
+  /// In pt, this message translates to:
+  /// **'tempo'**
+  String get pv2_unit_time;
+
+  /// No description provided for @pv2_unit_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'dias'**
+  String get pv2_unit_days;
+
+  /// No description provided for @pv2_unit_achievements.
+  ///
+  /// In pt, this message translates to:
+  /// **'conquistas'**
+  String get pv2_unit_achievements;
+
+  /// No description provided for @pv2_hours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{n}h'**
+  String pv2_hours(int n);
+
+  /// No description provided for @pv2_progress.
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU PROGRESSO'**
+  String get pv2_progress;
+
+  /// No description provided for @pv2_see_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tudo →'**
+  String get pv2_see_all;
+
+  /// No description provided for @pv2_weight_30d.
+  ///
+  /// In pt, this message translates to:
+  /// **'PESO · ÚLTIMOS 30 DIAS'**
+  String get pv2_weight_30d;
+
+  /// No description provided for @pv2_weight_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'{v} kg'**
+  String pv2_weight_value(String v);
+
+  /// No description provided for @pv2_weight_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registre seu peso para ver a evolução.'**
+  String get pv2_weight_empty;
+
+  /// No description provided for @pv2_bldr_progression.
+  ///
+  /// In pt, this message translates to:
+  /// **'PROGRESSÃO BLDR'**
+  String get pv2_bldr_progression;
+
+  /// No description provided for @pv2_level.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nível {n}'**
+  String pv2_level(int n);
+
+  /// No description provided for @pv2_rank.
+  ///
+  /// In pt, this message translates to:
+  /// **'#{n} no ranking'**
+  String pv2_rank(int n);
+
+  /// No description provided for @pv2_xp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{xp} XP'**
+  String pv2_xp(String xp);
+
+  /// No description provided for @pv2_achievements.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONQUISTAS'**
+  String get pv2_achievements;
+
+  /// No description provided for @pv2_achievements_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{a}/{b} →'**
+  String pv2_achievements_count(int a, int b);
+
+  /// No description provided for @pv2_achievements_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas conquistas aparecem aqui.'**
+  String get pv2_achievements_empty;
+
+  /// No description provided for @pv2_consistency.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONSISTÊNCIA'**
+  String get pv2_consistency;
+
+  /// No description provided for @pv2_streak_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'{n, plural, =0{0 dias} =1{1 dia} other{{n} dias}}'**
+  String pv2_streak_days(int n);
+
+  /// No description provided for @pv2_best.
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor {n}'**
+  String pv2_best(int n);
+
+  /// No description provided for @pv2_best_lower.
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor {n}+'**
+  String pv2_best_lower(int n);
+
+  /// No description provided for @pv2_wd_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'S'**
+  String get pv2_wd_1;
+
+  /// No description provided for @pv2_wd_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'T'**
+  String get pv2_wd_2;
+
+  /// No description provided for @pv2_wd_3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Q'**
+  String get pv2_wd_3;
+
+  /// No description provided for @pv2_wd_4.
+  ///
+  /// In pt, this message translates to:
+  /// **'Q'**
+  String get pv2_wd_4;
+
+  /// No description provided for @pv2_wd_5.
+  ///
+  /// In pt, this message translates to:
+  /// **'S'**
+  String get pv2_wd_5;
+
+  /// No description provided for @pv2_wd_6.
+  ///
+  /// In pt, this message translates to:
+  /// **'S'**
+  String get pv2_wd_6;
+
+  /// No description provided for @pv2_wd_7.
+  ///
+  /// In pt, this message translates to:
+  /// **'D'**
+  String get pv2_wd_7;
+
+  /// No description provided for @pv2_day_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}: treinou'**
+  String pv2_day_done(String day);
+
+  /// No description provided for @pv2_day_missed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}: sem treino'**
+  String pv2_day_missed(String day);
+
+  /// No description provided for @pv2_edit_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar perfil'**
+  String get pv2_edit_label;
+
+  /// No description provided for @pv2_settings_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get pv2_settings_label;
+
+  /// No description provided for @pv2_share_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar perfil'**
+  String get pv2_share_label;
+
+  /// No description provided for @pv2_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar seu perfil.'**
+  String get pv2_load_error;
+
+  /// No description provided for @pv2_section_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar esta seção.'**
+  String get pv2_section_error;
+
+  /// No description provided for @pv2_followers_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguidores'**
+  String get pv2_followers_title;
+
+  /// No description provided for @pv2_following_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguindo'**
+  String get pv2_following_title;
+
+  /// No description provided for @pv2_follow_empty_followers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém segue você ainda.'**
+  String get pv2_follow_empty_followers;
+
+  /// No description provided for @pv2_follow_empty_following.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não segue ninguém.'**
+  String get pv2_follow_empty_following;
+
+  /// No description provided for @pv2_follow_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista indisponível no momento.'**
+  String get pv2_follow_unavailable;
+
+  /// No description provided for @pv2_share_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar perfil'**
+  String get pv2_share_title;
+
+  /// No description provided for @pv2_share_card.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card do perfil'**
+  String get pv2_share_card;
+
+  /// No description provided for @pv2_share_card_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem com seus números'**
+  String get pv2_share_card_sub;
+
+  /// No description provided for @pv2_share_text.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite em texto'**
+  String get pv2_share_text;
+
+  /// No description provided for @pv2_share_text_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagem para chamar amigos'**
+  String get pv2_share_text_sub;
+
+  /// No description provided for @pv2_share_message.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira meu perfil do BLDR!\n\nJunte-se à comunidade BLDR CLUB!'**
+  String get pv2_share_message;
+
+  /// No description provided for @pv2_share_subject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil BLDR de {name}'**
+  String pv2_share_subject(String name);
+
+  /// No description provided for @pv2_share_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível gerar o card.'**
+  String get pv2_share_error;
+
+  /// No description provided for @pv2_share_preview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prévia do card'**
+  String get pv2_share_preview;
+
+  /// No description provided for @pv2_share_send.
+  ///
+  /// In pt, this message translates to:
+  /// **'COMPARTILHAR'**
+  String get pv2_share_send;
+
+  /// No description provided for @pv2_card_level.
+  ///
+  /// In pt, this message translates to:
+  /// **'NÍVEL {n}'**
+  String pv2_card_level(int n);
+
+  /// No description provided for @pv2_card_footer.
+  ///
+  /// In pt, this message translates to:
+  /// **'bldrapp.com.br'**
+  String get pv2_card_footer;
+
+  /// No description provided for @pv2_edit_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar perfil'**
+  String get pv2_edit_title;
+
+  /// No description provided for @pv2_edit_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize como seu perfil aparece no BLDR'**
+  String get pv2_edit_subtitle;
+
+  /// No description provided for @pv2_edit_change_photo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar foto'**
+  String get pv2_edit_change_photo;
+
+  /// No description provided for @pv2_edit_photo_camera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get pv2_edit_photo_camera;
+
+  /// No description provided for @pv2_edit_photo_gallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher da galeria'**
+  String get pv2_edit_photo_gallery;
+
+  /// No description provided for @pv2_edit_photo_remove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover foto'**
+  String get pv2_edit_photo_remove;
+
+  /// No description provided for @pv2_edit_photo_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto aparece no seu perfil'**
+  String get pv2_edit_photo_sub;
+
+  /// No description provided for @pv2_edit_name.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get pv2_edit_name;
+
+  /// No description provided for @pv2_edit_username.
+  ///
+  /// In pt, this message translates to:
+  /// **'Username'**
+  String get pv2_edit_username;
+
+  /// No description provided for @pv2_edit_bio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bio'**
+  String get pv2_edit_bio;
+
+  /// No description provided for @pv2_edit_bio_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte em poucas palavras quem você é'**
+  String get pv2_edit_bio_hint;
+
+  /// No description provided for @pv2_edit_bio_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'A bio fica disponível após a próxima atualização do servidor.'**
+  String get pv2_edit_bio_unavailable;
+
+  /// No description provided for @pv2_edit_counter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{n} / {max}'**
+  String pv2_edit_counter(int n, int max);
+
+  /// No description provided for @pv2_edit_username_taken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Username já em uso'**
+  String get pv2_edit_username_taken;
+
+  /// No description provided for @pv2_edit_username_ok.
+  ///
+  /// In pt, this message translates to:
+  /// **'Username disponível'**
+  String get pv2_edit_username_ok;
+
+  /// No description provided for @pv2_edit_username_checking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificando…'**
+  String get pv2_edit_username_checking;
+
+  /// No description provided for @pv2_edit_username_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use 3 a 30 letras minúsculas, números, ponto ou _'**
+  String get pv2_edit_username_invalid;
+
+  /// No description provided for @pv2_edit_name_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um nome com pelo menos 2 letras'**
+  String get pv2_edit_name_invalid;
+
+  /// No description provided for @pv2_edit_info_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'PERFIL'**
+  String get pv2_edit_info_title;
+
+  /// No description provided for @pv2_edit_info_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome e username aparecem no seu perfil público.'**
+  String get pv2_edit_info_1;
+
+  /// No description provided for @pv2_edit_info_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você poderá alterar esses dados novamente quando quiser.'**
+  String get pv2_edit_info_2;
+
+  /// No description provided for @pv2_edit_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar alterações'**
+  String get pv2_edit_save;
+
+  /// No description provided for @pv2_edit_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil atualizado'**
+  String get pv2_edit_saved;
+
+  /// No description provided for @pv2_edit_discard_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações?'**
+  String get pv2_edit_discard_title;
+
+  /// No description provided for @pv2_edit_discard_msg.
+  ///
+  /// In pt, this message translates to:
+  /// **'As alterações que você fez não foram salvas.'**
+  String get pv2_edit_discard_msg;
+
+  /// No description provided for @pv2_edit_discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get pv2_edit_discard;
+
+  /// No description provided for @pv2_edit_keep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get pv2_edit_keep;
+
+  /// No description provided for @pv2_edit_photo_updated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto atualizada'**
+  String get pv2_edit_photo_updated;
+
+  /// No description provided for @pv2_edit_photo_removed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto removida'**
+  String get pv2_edit_photo_removed;
+
+  /// No description provided for @pv2_edit_photo_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível acessar a foto.'**
+  String get pv2_edit_photo_error;
 }
 
 class _AppLocalizationsDelegate
