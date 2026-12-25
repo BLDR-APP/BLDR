@@ -3729,5 +3729,16 @@
   "pv2_planv2_manage_store_sub": "Cobrança, renovação e cancelamento na loja",
   "paywall_already_subscribed": "Você já tem uma assinatura BLDR CLUB ativa. Veja em Configurações › Plano e assinatura.",
   "paywall_already_subscribed_stripe": "Sua assinatura BLDR CLUB pelo site continua ativa. Gerencie ou cancele em Configurações › Plano e assinatura; depois do fim do período, você poderá assinar pela loja.",
-  "paywall_eligibility_check_failed": "Não foi possível confirmar sua assinatura agora. Tente novamente em instantes."
+  "paywall_eligibility_check_failed": "Não foi possível confirmar sua assinatura agora. Tente novamente em instantes.",
+  "pv2_wear_health_expand": "Ampliar acesso",
+  "pv2_wear_health_expand_sub": "Escolha outros dados do app Saúde que o BLDR pode ler.",
+  "pv2_health_expand_title": "Ampliar acesso",
+  "pv2_health_expand_sub": "Escolha um grupo. O iOS mostra a permissão de cada dado, e você liga só o que quiser.",
+  "pv2_health_expand_sleep": "Sono e recuperação",
+  "pv2_health_expand_sleep_sub": "Sono, HRV, FC de repouso, respiração e SpO₂, para acompanhar sua recuperação.",
+  "pv2_health_expand_body": "Composição corporal",
+  "pv2_health_expand_body_sub": "Peso, altura, IMC, % de gordura e massa magra, para acompanhar sua evolução.",
+  "pv2_health_expand_activity": "Atividade",
+  "pv2_health_expand_activity_sub": "Passos, distâncias, minutos de exercício e escadas, para ver sua atividade do dia.",
+  "pv2_health_expand_done": "Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR."
 }

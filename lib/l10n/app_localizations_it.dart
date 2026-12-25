@@ -8917,4 +8917,43 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get paywall_eligibility_check_failed =>
       'Non è stato possibile confermare il tuo abbonamento ora. Riprova tra poco.';
+
+  @override
+  String get pv2_wear_health_expand => 'Amplia accesso';
+
+  @override
+  String get pv2_wear_health_expand_sub =>
+      'Scegli altri dati dell\'app Salute che BLDR può leggere.';
+
+  @override
+  String get pv2_health_expand_title => 'Amplia accesso';
+
+  @override
+  String get pv2_health_expand_sub =>
+      'Scegli un gruppo. iOS mostra il permesso per ogni dato e attivi solo ciò che vuoi.';
+
+  @override
+  String get pv2_health_expand_sleep => 'Sonno e recupero';
+
+  @override
+  String get pv2_health_expand_sleep_sub =>
+      'Sonno, HRV, FC a riposo, respirazione e SpO₂, per seguire il tuo recupero.';
+
+  @override
+  String get pv2_health_expand_body => 'Composizione corporea';
+
+  @override
+  String get pv2_health_expand_body_sub =>
+      'Peso, altezza, IMC, % di grasso e massa magra, per seguire i tuoi progressi.';
+
+  @override
+  String get pv2_health_expand_activity => 'Attività';
+
+  @override
+  String get pv2_health_expand_activity_sub =>
+      'Passi, distanze, minuti di esercizio e piani saliti, per vedere la tua attività del giorno.';
+
+  @override
+  String get pv2_health_expand_done =>
+      'Richiesta inviata. Per rivederla, vai su Impostazioni > Salute > Accesso ai dati e dispositivi > BLDR.';
 }

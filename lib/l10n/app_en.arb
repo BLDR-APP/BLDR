@@ -3569,5 +3569,16 @@
   "pv2_planv2_manage_store_sub": "Billing, renewal and cancellation in the store",
   "paywall_already_subscribed": "You already have an active BLDR CLUB subscription. See Settings › Plan & subscription.",
   "paywall_already_subscribed_stripe": "Your BLDR CLUB subscription from the website is still active. Manage or cancel it in Settings › Plan & subscription; after the period ends, you can subscribe through the store.",
-  "paywall_eligibility_check_failed": "We couldn't confirm your subscription right now. Please try again shortly."
+  "paywall_eligibility_check_failed": "We couldn't confirm your subscription right now. Please try again shortly.",
+  "pv2_wear_health_expand": "Expand access",
+  "pv2_wear_health_expand_sub": "Choose more Health app data BLDR can read.",
+  "pv2_health_expand_title": "Expand access",
+  "pv2_health_expand_sub": "Pick a group. iOS shows the permission for each data type, and you turn on only what you want.",
+  "pv2_health_expand_sleep": "Sleep and recovery",
+  "pv2_health_expand_sleep_sub": "Sleep, HRV, resting HR, respiration and SpO₂, to track your recovery.",
+  "pv2_health_expand_body": "Body composition",
+  "pv2_health_expand_body_sub": "Weight, height, BMI, body fat and lean mass, to track your progress.",
+  "pv2_health_expand_activity": "Activity",
+  "pv2_health_expand_activity_sub": "Steps, distances, exercise minutes and flights climbed, to see your daily activity.",
+  "pv2_health_expand_done": "Request sent. To review it, go to Settings > Health > Data Access & Devices > BLDR."
 }

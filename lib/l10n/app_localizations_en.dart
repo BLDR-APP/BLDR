@@ -8876,4 +8876,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paywall_eligibility_check_failed =>
       'We couldn\'t confirm your subscription right now. Please try again shortly.';
+
+  @override
+  String get pv2_wear_health_expand => 'Expand access';
+
+  @override
+  String get pv2_wear_health_expand_sub =>
+      'Choose more Health app data BLDR can read.';
+
+  @override
+  String get pv2_health_expand_title => 'Expand access';
+
+  @override
+  String get pv2_health_expand_sub =>
+      'Pick a group. iOS shows the permission for each data type, and you turn on only what you want.';
+
+  @override
+  String get pv2_health_expand_sleep => 'Sleep and recovery';
+
+  @override
+  String get pv2_health_expand_sleep_sub =>
+      'Sleep, HRV, resting HR, respiration and SpO₂, to track your recovery.';
+
+  @override
+  String get pv2_health_expand_body => 'Body composition';
+
+  @override
+  String get pv2_health_expand_body_sub =>
+      'Weight, height, BMI, body fat and lean mass, to track your progress.';
+
+  @override
+  String get pv2_health_expand_activity => 'Activity';
+
+  @override
+  String get pv2_health_expand_activity_sub =>
+      'Steps, distances, exercise minutes and flights climbed, to see your daily activity.';
+
+  @override
+  String get pv2_health_expand_done =>
+      'Request sent. To review it, go to Settings > Health > Data Access & Devices > BLDR.';
 }

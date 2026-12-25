@@ -16012,6 +16012,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível confirmar sua assinatura agora. Tente novamente em instantes.'**
   String get paywall_eligibility_check_failed;
+
+  /// No description provided for @pv2_wear_health_expand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ampliar acesso'**
+  String get pv2_wear_health_expand;
+
+  /// No description provided for @pv2_wear_health_expand_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha outros dados do app Saúde que o BLDR pode ler.'**
+  String get pv2_wear_health_expand_sub;
+
+  /// No description provided for @pv2_health_expand_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ampliar acesso'**
+  String get pv2_health_expand_title;
+
+  /// No description provided for @pv2_health_expand_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um grupo. O iOS mostra a permissão de cada dado, e você liga só o que quiser.'**
+  String get pv2_health_expand_sub;
+
+  /// No description provided for @pv2_health_expand_sleep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono e recuperação'**
+  String get pv2_health_expand_sleep;
+
+  /// No description provided for @pv2_health_expand_sleep_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono, HRV, FC de repouso, respiração e SpO₂, para acompanhar sua recuperação.'**
+  String get pv2_health_expand_sleep_sub;
+
+  /// No description provided for @pv2_health_expand_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Composição corporal'**
+  String get pv2_health_expand_body;
+
+  /// No description provided for @pv2_health_expand_body_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso, altura, IMC, % de gordura e massa magra, para acompanhar sua evolução.'**
+  String get pv2_health_expand_body_sub;
+
+  /// No description provided for @pv2_health_expand_activity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade'**
+  String get pv2_health_expand_activity;
+
+  /// No description provided for @pv2_health_expand_activity_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passos, distâncias, minutos de exercício e escadas, para ver sua atividade do dia.'**
+  String get pv2_health_expand_activity_sub;
+
+  /// No description provided for @pv2_health_expand_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR.'**
+  String get pv2_health_expand_done;
 }
 
 class _AppLocalizationsDelegate

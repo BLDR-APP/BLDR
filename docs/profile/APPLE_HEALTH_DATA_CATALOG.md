@@ -156,3 +156,11 @@ Possíveis usos (cada um precisa de autorização própria, BL-27): recuperaçã
 sem WHOOP (sono, HRV, FC de repouso), peso/composição na Evolução,
 nutrição/água importadas de outros apps, métricas de corrida/ciclismo em
 Esportes, VO₂ máx. no Profile.
+
+## Ampliar acesso (25/12/2026)
+
+Botão na tela do Apple Health (`apple_health_expand_sheet.dart`, adaptação
+mínima sem frame no Figma). Pede, por grupo e só sob escolha do usuário, a
+autorização dos tipos novos de **Sono e recuperação**, **Composição
+corporal** e **Atividade**. Nenhum dado é lido, guardado ou sincronizado;
+os demais grupos continuam sem pedido até ganharem finalidade (BL-27).

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:bldr_fitness/features/integrations/presentation/wearables/apple_health_expand_sheet.dart';
 import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/features/integrations/data/health_kit_service.dart';
 import 'package:bldr_fitness/features/integrations/data/repositories/apple_health_reader_impl.dart';
@@ -148,6 +149,19 @@ void main() {
     expect(r.failureOrNull, isA<ValidationFailure>());
   });
 
+  test('Ampliar acesso: só os 3 grupos aprovados e só tipos novos', () {
+    expect(appleHealthExpandGroups, [
+      HealthReadGroup.sleepRecovery,
+      HealthReadGroup.bodyComposition,
+      HealthReadGroup.activity,
+    ]);
+    for (final g in appleHealthExpandGroups) {
+      final types = appleHealthExpandTypes(g);
+      expect(types, isNotEmpty);
+      expect(types.every((t) => t.group == g && !t.existing), isTrue);
+    }
+  });
+
   test('nenhum consumidor usa a leitura ampliada (só DI e a própria camada)',
       () {
     const allowed = {
@@ -156,6 +170,8 @@ void main() {
       'lib/features/integrations/domain/repositories/apple_health_reader.dart',
       'lib/features/integrations/data/repositories/apple_health_reader_impl.dart',
       'lib/features/integrations/domain/entities/apple_health_data.dart',
+      // Único consumidor aprovado: "Ampliar acesso" (só autorização).
+      'lib/features/integrations/presentation/wearables/apple_health_expand_sheet.dart',
     };
     final offenders = Directory('lib')
         .listSync(recursive: true)

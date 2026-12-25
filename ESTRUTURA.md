@@ -49,6 +49,7 @@ lib/
 | Plano e assinatura (158:135) | `lib/features/profile/presentation/settings_v2/plan_subscription_screen.dart` |
 | Integrações (158:129) | `lib/features/profile/presentation/settings_v2/integrations_screen.dart` |
 | Wearables disponíveis + tela universal de wearable (158:130/131) | `lib/features/integrations/presentation/wearables/` |
+| Apple Health — "Ampliar acesso" (sheet por grupo, só autorização) | `lib/features/integrations/presentation/wearables/apple_health_expand_sheet.dart` |
 | Metas | `lib/features/profile/presentation/goals_screen.dart` |
 | Privacidade V2 | `lib/features/profile/presentation/privacy_v2/` |
 | Feedback (legado; "Relatar problema" ainda abre aqui) | `lib/features/profile/presentation/feedback_screen.dart` |

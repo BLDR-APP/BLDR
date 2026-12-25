@@ -9,6 +9,7 @@ import 'package:bldr_fitness/design_system/bldr_integrations_v2_components.dart'
 import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/wearable_integration.dart';
+import 'package:bldr_fitness/features/integrations/presentation/wearables/apple_health_expand_sheet.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearables/wearable_presentation.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -336,6 +337,17 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
     return [
       BldrV2SectionLabel(l.pv2_wear_connection_section),
       action,
+      // Adaptação mínima (sem frame): pedido por grupo, sob escolha do usuário.
+      if (health && w.isLinked) ...[
+        const SizedBox(height: 12),
+        BldrV2ActionCard(
+          icon: TablerIcons.circle_plus,
+          label: l.pv2_wear_health_expand,
+          subtitle: l.pv2_wear_health_expand_sub,
+          showChevron: true,
+          onTap: idle ? () => AppleHealthExpandSheet.show(context) : null,
+        ),
+      ],
       if (w.state == WearableConnectionState.reauthRequired &&
           w.canDisconnect) ...[
         const SizedBox(height: 12),

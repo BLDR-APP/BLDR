@@ -234,14 +234,17 @@ Garmin: OAuth2 PKCE (`garmin-auth`) e recepção por PUSH
 ## Apple Health — leitura ampliada (Rev. 1.1)
 
 ```
-(sem consumidores) → use cases apple_health_read_usecases.dart
+AppleHealthExpandSheet (só autorização) → use cases apple_health_read_usecases.dart
   → AppleHealthReader (domain) → AppleHealthReaderImpl (data)
     → HealthKitService (Dart) → MethodChannel bldr/healthkit
       → AppDelegate.swift → HealthKitService.swift (extensão só leitura)
 ```
 
 Mesma integração dos métodos antigos (FC ao vivo, kcal do dia, treinos,
-gravação de calorias), que ficaram intocados. 40 tipos de leitura
+gravação de calorias), que ficaram intocados. Único consumidor (25/12/2026):
+"Ampliar acesso" na tela do Apple Health (adaptação mínima sem frame),
+que só pede autorização dos grupos Sono e recuperação, Composição corporal
+e Atividade; nada é lido nem guardado. 40 tipos de leitura
 (3 antigos + 37 novos), pedidos por subconjunto e só leitura. Proibido,
 sem autorização: ligar a consumidores, coletar automaticamente, persistir,
 sincronizar ou compartilhar. Textos de permissão em `Info.plist` + `{pt-BR,en,it}.lproj/InfoPlist.strings`
