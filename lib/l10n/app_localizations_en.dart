@@ -8450,4 +8450,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pv2_privacy_header_sub => 'Control how you appear on BLDR';
+
+  @override
+  String get pv2_integrations_garmin_connect =>
+      'Connect to receive your activities';
+
+  @override
+  String get pv2_integrations_garmin_connected =>
+      'Connected · activities received';
+
+  @override
+  String get pv2_integrations_garmin_reauth =>
+      'Reconnect to keep receiving data';
+
+  @override
+  String get pv2_integrations_garmin_disconnect_title => 'Disconnect Garmin?';
+
+  @override
+  String get pv2_integrations_garmin_disconnect_body =>
+      'BLDR will stop receiving your activities and access is revoked at Garmin. Activities you already confirmed stay in your history.';
+
+  @override
+  String get pv2_integrations_garmin_connected_toast => 'Garmin connected';
+
+  @override
+  String get pv2_integrations_cancel => 'Cancel';
 }

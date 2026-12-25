@@ -3593,5 +3593,12 @@
   "pv2_privacy_keep_cta": "CONTINUAR EDITANDO",
   "pv2_privacy_nickname_invalid": "Use de 2 a 20 caracteres no apelido.",
   "pv2_privacy_section_data": "Seus dados",
-  "pv2_privacy_header_sub": "Controle como você aparece no BLDR"
+  "pv2_privacy_header_sub": "Controle como você aparece no BLDR",
+  "pv2_integrations_garmin_connect": "Conecte para receber suas atividades",
+  "pv2_integrations_garmin_connected": "Conectado · atividades recebidas",
+  "pv2_integrations_garmin_reauth": "Reconecte para continuar recebendo",
+  "pv2_integrations_garmin_disconnect_title": "Desconectar Garmin?",
+  "pv2_integrations_garmin_disconnect_body": "O BLDR deixa de receber suas atividades e o acesso é revogado na Garmin. Atividades já confirmadas continuam no seu histórico.",
+  "pv2_integrations_garmin_connected_toast": "Garmin conectado",
+  "pv2_integrations_cancel": "Cancelar"
 }

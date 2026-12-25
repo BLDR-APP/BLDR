@@ -242,9 +242,10 @@ verify_jwt = false
 enabled = true
 verify_jwt = true
 
+# Receptor de PUSH da Garmin: sem JWT; autenticado por ?token=GARMIN_WEBHOOK_TOKEN.
 [functions.garmin-activities]
 enabled = true
-verify_jwt = true
+verify_jwt = false
 
 # Database Webhook autenticado por BLDR_CLUB_WEBHOOK_SECRET dentro da funcao.
 [functions.bldr-club-notifier]

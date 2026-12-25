@@ -1,0 +1,90 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datasource.dart';
+import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repository_impl.dart';
+import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
+
+class FakeGarminDatasource implements GarminDatasource {
+  final Map<String, Object> responses; // action → Map ou Exception
+  final calls = <String, Map<String, dynamic>>{};
+  FakeGarminDatasource(this.responses);
+
+  @override
+  Future<Map<String, dynamic>> call(String action,
+      [Map<String, dynamic> extra = const {}]) async {
+    calls[action] = extra;
+    final r = responses[action];
+    if (r is Exception) throw r;
+    return Map<String, dynamic>.from(r as Map);
+  }
+}
+
+void main() {
+  group('garminCallbackCode (CSRF)', () {
+    test('aceita só bldr://garmin com state igual', () {
+      expect(garminCallbackCode('bldr://garmin/callback?code=c1&state=s', 's'),
+          'c1');
+      expect(garminCallbackCode('bldr://garmin/callback?code=c1&state=x', 's'),
+          null);
+      expect(garminCallbackCode('bldr://whoop/callback?code=c1&state=s', 's'),
+          null);
+      expect(garminCallbackCode('bldr://garmin/callback?state=s', 's'), null);
+    });
+  });
+
+  group('GarminStatus', () {
+    test('lê o estado real da função', () {
+      final s = GarminStatus.fromJson({
+        'configured': true,
+        'connected': true,
+        'status': 'reauth_required',
+        'permissions': ['ACTIVITY_EXPORT', 1],
+      });
+      expect(s.connected, isTrue);
+      expect(s.reauthRequired, isTrue);
+      expect(s.permissions, ['ACTIVITY_EXPORT']);
+    });
+  });
+
+  group('GarminRepositoryImpl', () {
+    test('função não configurada (503) → indisponível, não erro', () async {
+      final repo = GarminRepositoryImpl(FakeGarminDatasource({
+        'status': const FunctionException(status: 503),
+      }));
+      final r = await GetGarminStatus(repo)();
+      expect(r.valueOrNull?.configured, isFalse);
+      expect(r.valueOrNull?.connected, isFalse);
+    });
+
+    test('start devolve URL e state; exchange envia code e state', () async {
+      final ds = FakeGarminDatasource({
+        'start': {
+          'authorize_url': 'https://connect.garmin.com/oauth2Confirm?x=1',
+          'state': 'st'
+        },
+        'exchange': {'connected': true},
+      });
+      final repo = GarminRepositoryImpl(ds);
+      final a = (await StartGarminConnection(repo)()).valueOrNull!;
+      expect(a.state, 'st');
+      expect(a.authorizeUrl.host, 'connect.garmin.com');
+      final done =
+          await CompleteGarminConnection(repo)(code: 'c', state: a.state);
+      expect(done.failureOrNull, isNull);
+      expect(ds.calls['exchange'], {'code': 'c', 'state': 'st'});
+    });
+
+    test('erro da função vira Failure com a mensagem pt-BR dela', () async {
+      final repo = GarminRepositoryImpl(FakeGarminDatasource({
+        'disconnect': const FunctionException(status: 502, details: {
+          'error':
+              'Não foi possível revogar o acesso na Garmin. Tente novamente.'
+        }),
+      }));
+      final r = await DisconnectGarmin(repo)();
+      expect(r.failureOrNull?.message, contains('revogar'));
+    });
+  });
+}

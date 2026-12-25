@@ -1,3 +1,7 @@
+import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datasource.dart';
+import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repository_impl.dart';
+import 'package:bldr_fitness/features/integrations/domain/repositories/garmin_repository.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get_it/get_it.dart';
@@ -342,6 +346,15 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetWhoopConnection(getIt<WhoopRepository>()));
   getIt.registerFactory(() => SyncWhoopData(getIt<WhoopRepository>()));
   getIt.registerFactory(() => GetTodayWhoopData(getIt<WhoopRepository>()));
+
+  // --- Feature: Integrations (Garmin, P5) ---
+  getIt.registerLazySingleton<GarminRepository>(() =>
+      GarminRepositoryImpl(GarminDatasource(SupabaseService.instance.client)));
+  getIt.registerFactory(() => GetGarminStatus(getIt<GarminRepository>()));
+  getIt.registerFactory(() => StartGarminConnection(getIt<GarminRepository>()));
+  getIt.registerFactory(
+      () => CompleteGarminConnection(getIt<GarminRepository>()));
+  getIt.registerFactory(() => DisconnectGarmin(getIt<GarminRepository>()));
 
   getIt.registerLazySingleton<SupabaseWearableActivityDatasource>(
       () => SupabaseWearableActivityDatasource(

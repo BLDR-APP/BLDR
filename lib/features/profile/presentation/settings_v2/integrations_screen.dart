@@ -2,10 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/design_system/bldr_profile_v2_components.dart';
+import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/features/integrations/data/health_kit_service.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/whoop_entities.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/whoop_usecases.dart';
@@ -30,6 +35,8 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
   WhoopConnection? _whoop;
   bool _whoopLoaded = false;
   bool _whoopBusy = false;
+  GarminStatus? _garmin;
+  bool _garminBusy = false;
   bool _healthAuthorized = false;
   bool _healthBusy = false;
 
@@ -40,6 +47,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
     super.initState();
     _loadWhoop();
     _loadHealth();
+    _loadGarmin();
   }
 
   Future<void> _loadWhoop() async {
@@ -50,6 +58,107 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
         _whoopLoaded = true;
       });
     }
+  }
+
+  Future<void> _loadGarmin() async {
+    final r = await getIt<GetGarminStatus>()();
+    if (!mounted) return;
+    // Falha de leitura: tratar como indisponível (nunca simular conexão).
+    setState(() => _garmin = r.valueOrNull ?? GarminStatus.unavailable);
+  }
+
+  Future<void> _connectGarmin() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _garminBusy = true);
+    final start = await getIt<StartGarminConnection>()();
+    final auth = start.valueOrNull;
+    String? error = start.failureOrNull?.message;
+    if (auth != null) {
+      try {
+        final callback = await FlutterWebAuth2.authenticate(
+          url: auth.authorizeUrl.toString(),
+          callbackUrlScheme: 'bldr',
+        );
+        final code = garminCallbackCode(callback, auth.state);
+        if (code == null) {
+          error = 'Autorização Garmin não concluída.';
+        } else {
+          final done = await getIt<CompleteGarminConnection>()(
+              code: code, state: auth.state);
+          error = done.failureOrNull?.message;
+        }
+      } catch (_) {
+        error = null; // usuário cancelou a janela da Garmin
+      }
+    }
+    if (!mounted) return;
+    setState(() => _garminBusy = false);
+    if (error != null) {
+      context.toast.error(error, dedupeKey: 'garmin_connect');
+    } else if (auth != null) {
+      await _loadGarmin();
+      if (mounted && _garmin?.connected == true) {
+        context.toast.success(l10n.pv2_integrations_garmin_connected_toast,
+            dedupeKey: 'garmin_connect');
+      }
+    }
+  }
+
+  Future<void> _disconnectGarmin() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await BldrV2ConfirmDialog.show(
+      context,
+      title: l10n.pv2_integrations_garmin_disconnect_title,
+      message: l10n.pv2_integrations_garmin_disconnect_body,
+      confirmLabel: l10n.pv2_integrations_disconnect,
+      cancelLabel: l10n.pv2_integrations_cancel,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _garminBusy = true);
+    final r = await getIt<DisconnectGarmin>()();
+    if (!mounted) return;
+    setState(() => _garminBusy = false);
+    final f = r.failureOrNull;
+    if (f != null) {
+      context.toast.error(f.message, dedupeKey: 'garmin_disconnect');
+    } else {
+      await _loadGarmin();
+    }
+  }
+
+  Widget _garminRow(AppLocalizations l10n) {
+    final g = _garmin;
+    final connected = g?.connected == true;
+    final available = g?.configured == true;
+    return BldrSettingsRowV2(
+      icon: TablerIcons.device_watch_heart,
+      title: 'Garmin',
+      subtitle: g == null || (!available && !connected)
+          ? l10n.pv2_integrations_soon
+          : connected
+              ? (g.reauthRequired
+                  ? l10n.pv2_integrations_garmin_reauth
+                  : l10n.pv2_integrations_garmin_connected)
+              : l10n.pv2_integrations_garmin_connect,
+      showChevron: available && !connected,
+      trailing: g == null || _garminBusy
+          ? _spinner()
+          : connected
+              ? TextButton(
+                  onPressed: _disconnectGarmin,
+                  child: Text(l10n.pv2_integrations_disconnect,
+                      style: BldrProfileTextV2.rowSub
+                          .copyWith(color: BldrProfileColorsV2.danger)),
+                )
+              : null,
+      onTap: g != null &&
+              available &&
+              (!connected || g.reauthRequired) &&
+              !_garminBusy
+          ? _connectGarmin
+          : null,
+    );
   }
 
   Future<void> _loadHealth() async {
@@ -91,8 +200,8 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
   Widget _spinner() => const SizedBox(
         width: 18,
         height: 18,
-        child: CircularProgressIndicator(
-            strokeWidth: 2, color: BldrColorsV2.gold),
+        child:
+            CircularProgressIndicator(strokeWidth: 2, color: BldrColorsV2.gold),
       );
 
   @override
@@ -112,7 +221,8 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                   children: [
                     Semantics(
                       button: true,
-                      label: MaterialLocalizations.of(context).backButtonTooltip,
+                      label:
+                          MaterialLocalizations.of(context).backButtonTooltip,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.maybePop(context),
@@ -158,9 +268,8 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                                         color: BldrProfileColorsV2.danger)),
                               )
                             : null,
-                    onTap: whoopConnected || !_whoopLoaded
-                        ? null
-                        : _connectWhoop,
+                    onTap:
+                        whoopConnected || !_whoopLoaded ? null : _connectWhoop,
                   ),
                   if (_ios)
                     BldrSettingsRowV2(
@@ -180,12 +289,14 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                           ? null
                           : _connectHealth,
                     ),
-                  BldrSettingsRowV2(
-                    icon: TablerIcons.device_watch_stats,
-                    title: l10n.pv2_integrations_others,
-                    subtitle: l10n.pv2_integrations_soon,
-                    showChevron: false,
-                  ),
+                  _garminRow(l10n),
+                  for (final name in const ['Polar', 'COROS', 'Fitbit'])
+                    BldrSettingsRowV2(
+                      icon: TablerIcons.device_watch_stats,
+                      title: name,
+                      subtitle: l10n.pv2_integrations_soon,
+                      showChevron: false,
+                    ),
                 ],
               ),
             ],

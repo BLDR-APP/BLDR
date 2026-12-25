@@ -15226,6 +15226,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Controle como você aparece no BLDR'**
   String get pv2_privacy_header_sub;
+
+  /// No description provided for @pv2_integrations_garmin_connect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte para receber suas atividades'**
+  String get pv2_integrations_garmin_connect;
+
+  /// No description provided for @pv2_integrations_garmin_connected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectado · atividades recebidas'**
+  String get pv2_integrations_garmin_connected;
+
+  /// No description provided for @pv2_integrations_garmin_reauth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconecte para continuar recebendo'**
+  String get pv2_integrations_garmin_reauth;
+
+  /// No description provided for @pv2_integrations_garmin_disconnect_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectar Garmin?'**
+  String get pv2_integrations_garmin_disconnect_title;
+
+  /// No description provided for @pv2_integrations_garmin_disconnect_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR deixa de receber suas atividades e o acesso é revogado na Garmin. Atividades já confirmadas continuam no seu histórico.'**
+  String get pv2_integrations_garmin_disconnect_body;
+
+  /// No description provided for @pv2_integrations_garmin_connected_toast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Garmin conectado'**
+  String get pv2_integrations_garmin_connected_toast;
+
+  /// No description provided for @pv2_integrations_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pv2_integrations_cancel;
 }
 
 class _AppLocalizationsDelegate
