@@ -5,6 +5,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
+import 'package:bldr_fitness/features/profile/data/datasources/notification_preferences_datasources.dart';
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
@@ -53,6 +55,9 @@ class NotificationService {
 
   /// Agenda a notificação de "Descanso Concluído"
   Future<void> scheduleRestNotification(int seconds) async {
+    // P4 (Profile V2): respeita o controle geral + categoria "Descanso e
+    // timers". O espelho local é escrito pelas preferências de notificação.
+    if (!await LocalNotificationGate.restAllowed()) return;
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
     AndroidNotificationDetails(
       'rest_timer_channel', // ID do Canal

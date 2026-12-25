@@ -8116,4 +8116,256 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pv2_edit_photo_error => 'Não foi possível acessar a foto.';
+
+  @override
+  String get pv2_settings_title => 'Configurações';
+
+  @override
+  String get pv2_settings_subtitle => 'Sua conta, preferências e conexões';
+
+  @override
+  String get pv2_settings_account => 'Conta';
+
+  @override
+  String get pv2_settings_preferences => 'Preferências';
+
+  @override
+  String get pv2_settings_training => 'Treino';
+
+  @override
+  String get pv2_settings_connections => 'Conexões';
+
+  @override
+  String get pv2_settings_support => 'Suporte';
+
+  @override
+  String get pv2_settings_legal => 'Legal';
+
+  @override
+  String get pv2_settings_danger => 'Zona Crítica';
+
+  @override
+  String get pv2_settings_plan => 'Plano e assinatura';
+
+  @override
+  String get pv2_settings_notifications => 'Notificações';
+
+  @override
+  String get pv2_settings_language => 'Idioma';
+
+  @override
+  String get pv2_settings_privacy => 'Privacidade';
+
+  @override
+  String get pv2_settings_privacy_sub => 'Nome, foto e visibilidade';
+
+  @override
+  String get pv2_settings_onboarding => 'Onboarding';
+
+  @override
+  String get pv2_settings_onboarding_sub => 'Atualize seu onboarding';
+
+  @override
+  String get pv2_settings_goals => 'Metas';
+
+  @override
+  String get pv2_settings_goals_sub => 'Peso, calorias e macros';
+
+  @override
+  String get pv2_settings_integrations => 'Integrações';
+
+  @override
+  String get pv2_settings_report => 'Relatar problema';
+
+  @override
+  String get pv2_settings_suggest => 'Sugerir funcionalidade';
+
+  @override
+  String get pv2_settings_feedback => 'Enviar feedback';
+
+  @override
+  String get pv2_settings_help => 'Central de ajuda';
+
+  @override
+  String get pv2_settings_policy => 'Política de Privacidade';
+
+  @override
+  String get pv2_settings_terms => 'Termos de Uso';
+
+  @override
+  String get pv2_settings_sign_out => 'Sair';
+
+  @override
+  String get pv2_settings_delete => 'Excluir conta';
+
+  @override
+  String pv2_settings_version(String v) {
+    return 'versão $v';
+  }
+
+  @override
+  String get pv2_settings_free => 'Gratuito';
+
+  @override
+  String get pv2_settings_sign_out_title => 'Sair da conta?';
+
+  @override
+  String get pv2_settings_sign_out_msg =>
+      'Você poderá entrar de novo quando quiser.';
+
+  @override
+  String get pv2_settings_delete_title => 'Excluir sua conta?';
+
+  @override
+  String get pv2_settings_delete_msg =>
+      'Seus dados e seu histórico serão apagados de forma permanente. Assinaturas da App Store precisam ser canceladas nos Ajustes do iPhone.';
+
+  @override
+  String get pv2_settings_delete_confirm => 'Continuar';
+
+  @override
+  String get pv2_settings_cancel => 'Cancelar';
+
+  @override
+  String get pv2_settings_sign_out_error =>
+      'Não foi possível sair. Tente de novo.';
+
+  @override
+  String get pv2_settings_delete_error =>
+      'Não foi possível excluir a conta. Tente de novo.';
+
+  @override
+  String get pv2_plan_sheet_title => 'Plano e assinatura';
+
+  @override
+  String get pv2_plan_upgrade => 'Assinar o BLDR CLUB';
+
+  @override
+  String get pv2_plan_upgrade_sub => 'Treinos, HAVOK e comunidade completos';
+
+  @override
+  String get pv2_plan_cancel => 'Cancelar assinatura';
+
+  @override
+  String get pv2_plan_cancel_sub => 'Veja como cancelar';
+
+  @override
+  String get pv2_plan_cancel_info =>
+      'Para cancelar, escreva para contato@bldrapp.com.br. Assinaturas da App Store são canceladas em Ajustes > Apple ID > Assinaturas.';
+
+  @override
+  String get pv2_notif_title => 'Notificações';
+
+  @override
+  String get pv2_notif_subtitle => 'Escolha quais avisos você quer receber.';
+
+  @override
+  String get pv2_notif_all => 'Todas as notificações';
+
+  @override
+  String get pv2_notif_all_sub =>
+      'Desligar pausa os avisos opcionais e guarda suas escolhas';
+
+  @override
+  String get pv2_notif_workout => 'Lembretes de treino';
+
+  @override
+  String get pv2_notif_rest => 'Descanso e timers';
+
+  @override
+  String get pv2_notif_progress => 'Progresso e conquistas';
+
+  @override
+  String get pv2_notif_community => 'Comunidade';
+
+  @override
+  String get pv2_notif_hydration => 'Lembretes de Hidratação';
+
+  @override
+  String get pv2_notif_havok => 'Havok';
+
+  @override
+  String get pv2_notif_system => 'Ajustes do sistema';
+
+  @override
+  String get pv2_notif_system_sub => 'Gerencie permissões de notificações';
+
+  @override
+  String get pv2_notif_unavailable =>
+      'As categorias ficam disponíveis após a próxima atualização do servidor.';
+
+  @override
+  String get pv2_notif_blocked =>
+      'As notificações estão bloqueadas nos ajustes do aparelho.';
+
+  @override
+  String get pv2_notif_open_settings => 'Abrir ajustes';
+
+  @override
+  String get pv2_notif_on => 'Ativadas';
+
+  @override
+  String get pv2_notif_off => 'Desativadas';
+
+  @override
+  String get pv2_lang_title => 'Idioma';
+
+  @override
+  String get pv2_lang_subtitle => 'Selecione o idioma usado no BLDR.';
+
+  @override
+  String get pv2_integrations_title => 'Integrações';
+
+  @override
+  String get pv2_integrations_subtitle => 'Wearables e apps conectados';
+
+  @override
+  String get pv2_integrations_whoop_connected =>
+      'Conectado · dados sincronizados';
+
+  @override
+  String get pv2_integrations_whoop_connect =>
+      'Conecte para sincronizar recovery e strain';
+
+  @override
+  String get pv2_integrations_disconnect => 'Desconectar';
+
+  @override
+  String get pv2_integrations_health_connected =>
+      'FC, calorias e treinos sincronizados';
+
+  @override
+  String get pv2_integrations_health_connect =>
+      'Conecte para sincronizar FC e calorias';
+
+  @override
+  String get pv2_integrations_soon => 'Em breve';
+
+  @override
+  String get pv2_integrations_others => 'Outros relógios';
+
+  @override
+  String get pv2_privacy_title => 'Privacidade';
+
+  @override
+  String get pv2_privacy_subtitle => 'Controle o que aparece para a comunidade';
+
+  @override
+  String get pv2_help_title => 'Central de ajuda';
+
+  @override
+  String get pv2_help_subtitle => 'Fale com o time BLDR';
+
+  @override
+  String get pv2_help_email => 'Enviar e-mail';
+
+  @override
+  String get pv2_help_email_sub => 'suporte@bldrapp.com.br';
+
+  @override
+  String get pv2_help_email_error =>
+      'Nenhum app de e-mail disponível. Escreva para suporte@bldrapp.com.br.';
+
+  @override
+  String get pv2_saved => 'Preferência salva';
 }

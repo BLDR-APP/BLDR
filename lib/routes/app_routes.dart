@@ -1,4 +1,5 @@
 // lib/routes/app_routes.dart
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/settings_v2_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/hub_v2/profile_hub_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -19,7 +20,6 @@ import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/week
 import 'package:bldr_fitness/features/auth/presentation/wait_for_confirmation_screen.dart';
 import 'package:bldr_fitness/features/auth/presentation/login_screen/widgets/verify_otp_screen.dart';
 import 'package:bldr_fitness/shared/presentation/onboarding_completion_screen.dart';
-import 'package:bldr_fitness/features/profile/presentation/settings/settings_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearable_workout_confirmation_screen.dart';
 
 // BLDR CLUB
@@ -95,7 +95,7 @@ class AppRoutes {
       },
       dashboard: (context) => const Dashboard(),
       profileScreen: (context) => const ProfileHubScreen(),
-      settingsScreen: (context) => const SettingsScreen(),
+      settingsScreen: (context) => const SettingsV2Screen(),
       workoutsScreen: (context) => const WorkoutsScreen(),
       nutritionScreen: (context) => const NutritionScreen(),
       progressScreen: (context) => const ProgressScreen(),

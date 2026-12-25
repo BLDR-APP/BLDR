@@ -14506,6 +14506,480 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível acessar a foto.'**
   String get pv2_edit_photo_error;
+
+  /// No description provided for @pv2_settings_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get pv2_settings_title;
+
+  /// No description provided for @pv2_settings_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua conta, preferências e conexões'**
+  String get pv2_settings_subtitle;
+
+  /// No description provided for @pv2_settings_account.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get pv2_settings_account;
+
+  /// No description provided for @pv2_settings_preferences.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preferências'**
+  String get pv2_settings_preferences;
+
+  /// No description provided for @pv2_settings_training.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino'**
+  String get pv2_settings_training;
+
+  /// No description provided for @pv2_settings_connections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conexões'**
+  String get pv2_settings_connections;
+
+  /// No description provided for @pv2_settings_support.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suporte'**
+  String get pv2_settings_support;
+
+  /// No description provided for @pv2_settings_legal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Legal'**
+  String get pv2_settings_legal;
+
+  /// No description provided for @pv2_settings_danger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Zona Crítica'**
+  String get pv2_settings_danger;
+
+  /// No description provided for @pv2_settings_plan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano e assinatura'**
+  String get pv2_settings_plan;
+
+  /// No description provided for @pv2_settings_notifications.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações'**
+  String get pv2_settings_notifications;
+
+  /// No description provided for @pv2_settings_language.
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma'**
+  String get pv2_settings_language;
+
+  /// No description provided for @pv2_settings_privacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get pv2_settings_privacy;
+
+  /// No description provided for @pv2_settings_privacy_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome, foto e visibilidade'**
+  String get pv2_settings_privacy_sub;
+
+  /// No description provided for @pv2_settings_onboarding.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onboarding'**
+  String get pv2_settings_onboarding;
+
+  /// No description provided for @pv2_settings_onboarding_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize seu onboarding'**
+  String get pv2_settings_onboarding_sub;
+
+  /// No description provided for @pv2_settings_goals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas'**
+  String get pv2_settings_goals;
+
+  /// No description provided for @pv2_settings_goals_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso, calorias e macros'**
+  String get pv2_settings_goals_sub;
+
+  /// No description provided for @pv2_settings_integrations.
+  ///
+  /// In pt, this message translates to:
+  /// **'Integrações'**
+  String get pv2_settings_integrations;
+
+  /// No description provided for @pv2_settings_report.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatar problema'**
+  String get pv2_settings_report;
+
+  /// No description provided for @pv2_settings_suggest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerir funcionalidade'**
+  String get pv2_settings_suggest;
+
+  /// No description provided for @pv2_settings_feedback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar feedback'**
+  String get pv2_settings_feedback;
+
+  /// No description provided for @pv2_settings_help.
+  ///
+  /// In pt, this message translates to:
+  /// **'Central de ajuda'**
+  String get pv2_settings_help;
+
+  /// No description provided for @pv2_settings_policy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de Privacidade'**
+  String get pv2_settings_policy;
+
+  /// No description provided for @pv2_settings_terms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de Uso'**
+  String get pv2_settings_terms;
+
+  /// No description provided for @pv2_settings_sign_out.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get pv2_settings_sign_out;
+
+  /// No description provided for @pv2_settings_delete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir conta'**
+  String get pv2_settings_delete;
+
+  /// No description provided for @pv2_settings_version.
+  ///
+  /// In pt, this message translates to:
+  /// **'versão {v}'**
+  String pv2_settings_version(String v);
+
+  /// No description provided for @pv2_settings_free.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gratuito'**
+  String get pv2_settings_free;
+
+  /// No description provided for @pv2_settings_sign_out_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da conta?'**
+  String get pv2_settings_sign_out_title;
+
+  /// No description provided for @pv2_settings_sign_out_msg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você poderá entrar de novo quando quiser.'**
+  String get pv2_settings_sign_out_msg;
+
+  /// No description provided for @pv2_settings_delete_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir sua conta?'**
+  String get pv2_settings_delete_title;
+
+  /// No description provided for @pv2_settings_delete_msg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados e seu histórico serão apagados de forma permanente. Assinaturas da App Store precisam ser canceladas nos Ajustes do iPhone.'**
+  String get pv2_settings_delete_msg;
+
+  /// No description provided for @pv2_settings_delete_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get pv2_settings_delete_confirm;
+
+  /// No description provided for @pv2_settings_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pv2_settings_cancel;
+
+  /// No description provided for @pv2_settings_sign_out_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível sair. Tente de novo.'**
+  String get pv2_settings_sign_out_error;
+
+  /// No description provided for @pv2_settings_delete_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível excluir a conta. Tente de novo.'**
+  String get pv2_settings_delete_error;
+
+  /// No description provided for @pv2_plan_sheet_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano e assinatura'**
+  String get pv2_plan_sheet_title;
+
+  /// No description provided for @pv2_plan_upgrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinar o BLDR CLUB'**
+  String get pv2_plan_upgrade;
+
+  /// No description provided for @pv2_plan_upgrade_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos, HAVOK e comunidade completos'**
+  String get pv2_plan_upgrade_sub;
+
+  /// No description provided for @pv2_plan_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar assinatura'**
+  String get pv2_plan_cancel;
+
+  /// No description provided for @pv2_plan_cancel_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja como cancelar'**
+  String get pv2_plan_cancel_sub;
+
+  /// No description provided for @pv2_plan_cancel_info.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para cancelar, escreva para contato@bldrapp.com.br. Assinaturas da App Store são canceladas em Ajustes > Apple ID > Assinaturas.'**
+  String get pv2_plan_cancel_info;
+
+  /// No description provided for @pv2_notif_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações'**
+  String get pv2_notif_title;
+
+  /// No description provided for @pv2_notif_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha quais avisos você quer receber.'**
+  String get pv2_notif_subtitle;
+
+  /// No description provided for @pv2_notif_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as notificações'**
+  String get pv2_notif_all;
+
+  /// No description provided for @pv2_notif_all_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligar pausa os avisos opcionais e guarda suas escolhas'**
+  String get pv2_notif_all_sub;
+
+  /// No description provided for @pv2_notif_workout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de treino'**
+  String get pv2_notif_workout;
+
+  /// No description provided for @pv2_notif_rest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descanso e timers'**
+  String get pv2_notif_rest;
+
+  /// No description provided for @pv2_notif_progress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Progresso e conquistas'**
+  String get pv2_notif_progress;
+
+  /// No description provided for @pv2_notif_community.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunidade'**
+  String get pv2_notif_community;
+
+  /// No description provided for @pv2_notif_hydration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de Hidratação'**
+  String get pv2_notif_hydration;
+
+  /// No description provided for @pv2_notif_havok.
+  ///
+  /// In pt, this message translates to:
+  /// **'Havok'**
+  String get pv2_notif_havok;
+
+  /// No description provided for @pv2_notif_system.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustes do sistema'**
+  String get pv2_notif_system;
+
+  /// No description provided for @pv2_notif_system_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerencie permissões de notificações'**
+  String get pv2_notif_system_sub;
+
+  /// No description provided for @pv2_notif_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'As categorias ficam disponíveis após a próxima atualização do servidor.'**
+  String get pv2_notif_unavailable;
+
+  /// No description provided for @pv2_notif_blocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'As notificações estão bloqueadas nos ajustes do aparelho.'**
+  String get pv2_notif_blocked;
+
+  /// No description provided for @pv2_notif_open_settings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir ajustes'**
+  String get pv2_notif_open_settings;
+
+  /// No description provided for @pv2_notif_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativadas'**
+  String get pv2_notif_on;
+
+  /// No description provided for @pv2_notif_off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativadas'**
+  String get pv2_notif_off;
+
+  /// No description provided for @pv2_lang_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma'**
+  String get pv2_lang_title;
+
+  /// No description provided for @pv2_lang_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione o idioma usado no BLDR.'**
+  String get pv2_lang_subtitle;
+
+  /// No description provided for @pv2_integrations_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Integrações'**
+  String get pv2_integrations_title;
+
+  /// No description provided for @pv2_integrations_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wearables e apps conectados'**
+  String get pv2_integrations_subtitle;
+
+  /// No description provided for @pv2_integrations_whoop_connected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectado · dados sincronizados'**
+  String get pv2_integrations_whoop_connected;
+
+  /// No description provided for @pv2_integrations_whoop_connect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte para sincronizar recovery e strain'**
+  String get pv2_integrations_whoop_connect;
+
+  /// No description provided for @pv2_integrations_disconnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectar'**
+  String get pv2_integrations_disconnect;
+
+  /// No description provided for @pv2_integrations_health_connected.
+  ///
+  /// In pt, this message translates to:
+  /// **'FC, calorias e treinos sincronizados'**
+  String get pv2_integrations_health_connected;
+
+  /// No description provided for @pv2_integrations_health_connect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte para sincronizar FC e calorias'**
+  String get pv2_integrations_health_connect;
+
+  /// No description provided for @pv2_integrations_soon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get pv2_integrations_soon;
+
+  /// No description provided for @pv2_integrations_others.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros relógios'**
+  String get pv2_integrations_others;
+
+  /// No description provided for @pv2_privacy_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get pv2_privacy_title;
+
+  /// No description provided for @pv2_privacy_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Controle o que aparece para a comunidade'**
+  String get pv2_privacy_subtitle;
+
+  /// No description provided for @pv2_help_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Central de ajuda'**
+  String get pv2_help_title;
+
+  /// No description provided for @pv2_help_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fale com o time BLDR'**
+  String get pv2_help_subtitle;
+
+  /// No description provided for @pv2_help_email.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar e-mail'**
+  String get pv2_help_email;
+
+  /// No description provided for @pv2_help_email_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'suporte@bldrapp.com.br'**
+  String get pv2_help_email_sub;
+
+  /// No description provided for @pv2_help_email_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum app de e-mail disponível. Escreva para suporte@bldrapp.com.br.'**
+  String get pv2_help_email_error;
+
+  /// No description provided for @pv2_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preferência salva'**
+  String get pv2_saved;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { isCategory } from '../_shared/notification_preferences.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -24,6 +25,9 @@ interface PushPayload {
   title: string
   body: string
   type?: string
+  /** P4: categoria opcional (workout|rest|progress|community|hydration|havok).
+   *  Sem categoria = comportamento anterior (sem filtro de categoria). */
+  category?: string
   action_data?: Record<string, unknown>
   target: Target
 }
@@ -150,7 +154,7 @@ serve(async (req) => {
   const supabase = createClient(supabaseUrl, supabaseKey)
 
   const payload = (await req.json()) as PushPayload
-  const { title, body, type, action_data, target } = payload
+  const { title, body, type, action_data, target, category } = payload
 
   // ── Fetch target tokens ───────────────────────────────────────────────────
 
@@ -236,6 +240,38 @@ serve(async (req) => {
   }
 
   tokens = tokens.filter(Boolean)
+
+  // P4: categoria informada pelo BLDR Admin → remove quem desligou a
+  // categoria (e, no modo user, quem desligou o controle geral).
+  if (isCategory(category) && tokens.length > 0) {
+    const muted = new Set<string>()
+    const { data: off, error: offError } = await supabase
+      .from('notification_preferences')
+      .select('user_id')
+      .eq(category, false)
+    if (offError) {
+      console.warn('notification_preferences indisponível; sem filtro de categoria')
+    } else if ((off ?? []).length > 0) {
+      const ids = (off ?? []).map((r: { user_id: string }) => r.user_id)
+      for (let i = 0; i < ids.length; i += 500) {
+        const { data: rows } = await supabase
+          .from('user_profiles')
+          .select('fcm_token')
+          .in('id', ids.slice(i, i + 500))
+          .not('fcm_token', 'is', null)
+        for (const r of rows ?? []) muted.add((r as { fcm_token: string }).fcm_token)
+      }
+    }
+    if (target.mode === 'user' && target.user_id) {
+      const { data: me } = await supabase
+        .from('user_profiles')
+        .select('notifications_enabled')
+        .eq('id', target.user_id)
+        .maybeSingle()
+      if (me?.notifications_enabled === false) tokens = []
+    }
+    tokens = tokens.filter((t) => !muted.has(t))
+  }
 
   if (tokens.length === 0) {
     await supabase.from('push_notifications_log').insert({

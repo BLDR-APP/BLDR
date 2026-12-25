@@ -3,6 +3,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import * as djwt from "https://deno.land/x/djwt@v3.0.2/mod.ts"
+import { categoryForClubType, filterByCategory } from '../_shared/notification_preferences.ts'
 
 // === LÓGICA DE AUTH GOOGLE (Reutilizada da sua function de hidratação) ===
 async function getAccessToken() {
@@ -88,7 +89,7 @@ serve(async (req) => {
     // 3. Busca o Token APENAS desse usuário
     const { data: profile, error } = await supabaseAdmin
       .from('user_profiles')
-      .select('fcm_token')
+      .select('id, fcm_token, notifications_enabled')
       .eq('id', record.user_id)
       .not('fcm_token', 'is', null)
       .single()
@@ -96,6 +97,17 @@ serve(async (req) => {
     if (error || !profile) {
       console.log(`Usuário ${record.user_id} não tem token ou não existe.`)
       return new Response('Usuário sem token', { status: 200 })
+    }
+
+    // P4: controle geral + categoria. A notificação continua salva na
+    // central do app; só o push é suprimido.
+    if (profile.notifications_enabled === false) {
+      return new Response('Push desligado pelo usuário', { status: 200 })
+    }
+    const category = categoryForClubType(record.type ?? record.action_type)
+    const allowed = await filterByCategory(supabaseAdmin, [profile], category)
+    if (allowed.length === 0) {
+      return new Response(`Categoria ${category} desligada pelo usuário`, { status: 200 })
     }
 
     // 4. Monta a mensagem baseada no que foi salvo na tabela notifications

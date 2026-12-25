@@ -3,6 +3,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import * as djwt from "https://deno.land/x/djwt@v3.0.2/mod.ts"
+import { filterByCategory } from '../_shared/notification_preferences.ts'
 
 async function getAccessToken() {
   console.log("Iniciando getAccessToken (RS256 + CryptoKey)...")
@@ -96,13 +97,15 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    const { data: profiles, error } = await supabaseAdmin
+    const { data: rawProfiles, error } = await supabaseAdmin
       .from('user_profiles')
-      .select('fcm_token')
+      .select('id, fcm_token')
       .eq('notifications_enabled', true)
       .not('fcm_token', 'is', null)
 
     if (error) throw error
+    // P4: respeita a categoria "hydration" (sem linha = ligada).
+    const profiles = await filterByCategory(supabaseAdmin, rawProfiles ?? [], 'hydration')
     if (!profiles || profiles.length === 0) {
       return new Response(
         JSON.stringify({ message: 'Nenhum usuário com token FCM encontrado.' }),

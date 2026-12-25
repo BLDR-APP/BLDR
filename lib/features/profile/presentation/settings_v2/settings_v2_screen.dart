@@ -1,0 +1,412 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
+import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/errors/result.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_community_v2_components.dart';
+import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
+import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:bldr_fitness/features/profile/presentation/goals_screen.dart';
+import 'package:bldr_fitness/features/profile/presentation/privacy_screen.dart';
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/integrations_screen.dart';
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/language_sheet.dart';
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/notifications_sheet.dart';
+import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
+import 'package:bldr_fitness/features/subscription/domain/usecases/subscription_usecases.dart'
+    as sub_uc;
+import 'package:bldr_fitness/features/subscription/presentation/paywall/club_paywall_sheet.dart';
+import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/models/subscription_plan.dart';
+import 'package:bldr_fitness/routes/app_routes.dart';
+import 'package:bldr_fitness/theme/bldr_tokens.dart';
+
+/// Rótulo do plano atual (mesma regra da tela anterior).
+class SettingsPlanInfo {
+  final bool clubAccess;
+  final UserSubscription? subscription;
+  const SettingsPlanInfo({this.clubAccess = false, this.subscription});
+
+  String label(String free, String premium) {
+    if (clubAccess) return 'BLDR CLUB';
+    final s = subscription;
+    if (s == null || s.status != 'active') return free;
+    return switch (s.planId) {
+      'ffa05840-0212-46eb-9f80-2dbab9c362a8' => 'BLDR CORE',
+      'd082af8c-216a-4499-a1f6-1fb84ac08a5f' => 'BLDR CLUB',
+      _ => premium,
+    };
+  }
+}
+
+/// Configurações v2 (Figma 158:125). Editar/Compartilhar perfil foram para o
+/// HUB. Privacidade e Central de ajuda não estão no frame, mas são mantidas
+/// (handoff §P3). Frames ocultos 55:110 e 83:141 não são implementados.
+class SettingsV2Screen extends StatefulWidget {
+  /// Injeção para testes.
+  final Future<String?> Function()? appVersion;
+  final Future<bool> Function(Uri uri)? launcher;
+
+  const SettingsV2Screen({super.key, this.appVersion, this.launcher});
+
+  @override
+  State<SettingsV2Screen> createState() => _SettingsV2ScreenState();
+}
+
+class _SettingsV2ScreenState extends State<SettingsV2Screen>
+    with SwrStateMixin {
+  SettingsPlanInfo? _plan;
+  String? _version;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    (widget.appVersion?.call() ?? _packageVersion()).then((v) {
+      if (mounted) setState(() => _version = v);
+    });
+  }
+
+  static Future<String?> _packageVersion() async {
+    try {
+      return (await PackageInfo.fromPlatform()).version;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _load() {
+    // Assinatura é estado operacional: sempre revalida.
+    swrLoad<SettingsPlanInfo>(
+      section: 'plan',
+      key: 'settings/plan',
+      ttl: SwrTtl.realtime,
+      force: true,
+      fetch: () async {
+        final results = await Future.wait([
+          getIt<sub_uc.GetCurrentSubscription>()(),
+          getIt<ResolveClubAccess>()(),
+        ]);
+        return Result.success(SettingsPlanInfo(
+          subscription:
+              (results[0] as Result<UserSubscription?>).valueOrNull,
+          clubAccess: (results[1] as Result<bool>).valueOrNull ?? false,
+        ));
+      },
+      onData: (v) => _plan = v,
+    );
+  }
+
+  Future<void> _open(Uri uri) async {
+    final launch = widget.launcher ??
+        (Uri u) => launchUrl(u, mode: LaunchMode.externalApplication);
+    try {
+      await launch(uri);
+    } catch (_) {}
+  }
+
+  void _push(Widget screen) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => screen));
+
+  void _feedback(String tipo) => Navigator.of(context)
+      .pushNamed(AppRoutes.feedbackScreen, arguments: {'tipoInicial': tipo});
+
+  Future<void> _planSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final plan = _plan ?? const SettingsPlanInfo();
+    await BldrV2Sheet.show<void>(
+      context,
+      title: l10n.pv2_plan_sheet_title,
+      subtitle: plan.label(l10n.pv2_settings_free, l10n.profile_plan_premium),
+      child: Builder(
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!plan.clubAccess)
+              BldrCommunitySheetRow(
+                icon: TablerIcons.crown,
+                title: l10n.pv2_plan_upgrade,
+                subtitle: l10n.pv2_plan_upgrade_sub,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ClubPaywallSheet.show(context);
+                },
+              ),
+            if (plan.clubAccess)
+              BldrCommunitySheetRow(
+                icon: TablerIcons.circle_x,
+                title: l10n.pv2_plan_cancel,
+                subtitle: l10n.pv2_plan_cancel_sub,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  BldrV2Sheet.show<void>(
+                    context,
+                    title: l10n.pv2_plan_cancel,
+                    child: Text(l10n.pv2_plan_cancel_info,
+                        style: BldrProfileTextV2.rowSub),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _helpSheet() async {
+    final l10n = AppLocalizations.of(context);
+    await BldrV2Sheet.show<void>(
+      context,
+      title: l10n.pv2_help_title,
+      subtitle: l10n.pv2_help_subtitle,
+      child: Builder(
+        builder: (ctx) => BldrCommunitySheetRow(
+          icon: TablerIcons.mail,
+          title: l10n.pv2_help_email,
+          subtitle: l10n.pv2_help_email_sub,
+          onTap: () async {
+            Navigator.pop(ctx);
+            final uri = Uri.parse('mailto:suporte@bldrapp.com.br');
+            final launch = widget.launcher ?? launchUrl;
+            var ok = false;
+            try {
+              ok = await launch(uri);
+            } catch (_) {}
+            if (!ok && mounted) {
+              context.toast.info(l10n.pv2_help_email_error,
+                  dedupeKey: 'settings.help');
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await BldrV2ConfirmDialog.show(
+      context,
+      title: l10n.pv2_settings_sign_out_title,
+      message: l10n.pv2_settings_sign_out_msg,
+      confirmLabel: l10n.pv2_settings_sign_out,
+      cancelLabel: l10n.pv2_settings_cancel,
+    );
+    if (!ok || !mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final r = await getIt<SignOut>()();
+    if (!mounted) return;
+    if (r.isFailure) {
+      context.toast.error(l10n.pv2_settings_sign_out_error,
+          dedupeKey: 'settings.signout');
+      return;
+    }
+    getIt<SwrCache>().clear();
+    navigator.pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
+  }
+
+  /// Visual v2; o fluxo continua o mesmo (`delete-user-account`). A
+  /// reautenticação e a revogação Apple ficam para a P7 (Rodada 2).
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await BldrV2ConfirmDialog.show(
+      context,
+      title: l10n.pv2_settings_delete_title,
+      message: l10n.pv2_settings_delete_msg,
+      confirmLabel: l10n.pv2_settings_delete_confirm,
+      cancelLabel: l10n.pv2_settings_cancel,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final r = await getIt<DeleteAccount>()();
+    if (!mounted) return;
+    if (r.isFailure) {
+      context.toast.error(l10n.pv2_settings_delete_error,
+          dedupeKey: 'settings.delete');
+      return;
+    }
+    getIt<SwrCache>().clear();
+    navigator.pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final plan = _plan;
+    return BldrBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: ListView(
+            key: const PageStorageKey('settings_v2_scroll'),
+            padding: const EdgeInsets.fromLTRB(28, 0, 20, 48),
+            children: [
+              SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: MaterialLocalizations.of(context).backButtonTooltip,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Navigator.maybePop(context),
+                        child: const SizedBox(
+                          width: 36,
+                          height: 44,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Icon(TablerIcons.chevron_left,
+                                size: 24, color: BldrColorsV2.gold),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(l10n.pv2_settings_title,
+                            style: BldrProfileTextV2.title),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(l10n.pv2_settings_subtitle,
+                  style: BldrProfileTextV2.settingsSub),
+              _group(l10n.pv2_settings_account, [
+                _row(TablerIcons.credit_card, l10n.pv2_settings_plan,
+                    subtitle: plan?.label(
+                        l10n.pv2_settings_free, l10n.profile_plan_premium),
+                    onTap: _planSheet),
+              ]),
+              _group(l10n.pv2_settings_preferences, [
+                _row(TablerIcons.bell, l10n.pv2_settings_notifications,
+                    onTap: () => NotificationsSheet.show(context)),
+                _row(TablerIcons.language, l10n.pv2_settings_language,
+                    onTap: () => LanguageSheet.show(context)),
+                _row(TablerIcons.lock, l10n.pv2_settings_privacy,
+                    subtitle: l10n.pv2_settings_privacy_sub,
+                    onTap: () => _push(const PrivacyScreen())),
+              ]),
+              _group(l10n.pv2_settings_training, [
+                _row(TablerIcons.list_check, l10n.pv2_settings_onboarding,
+                    subtitle: l10n.pv2_settings_onboarding_sub,
+                    onTap: () => Navigator.pushNamed(
+                        context, AppRoutes.onboardingFlow)),
+                _row(TablerIcons.clipboard_list, l10n.pv2_settings_goals,
+                    subtitle: l10n.pv2_settings_goals_sub,
+                    onTap: () => _push(const GoalsScreen())),
+              ]),
+              _group(l10n.pv2_settings_connections, [
+                _row(TablerIcons.link, l10n.pv2_settings_integrations,
+                    onTap: () => _push(const IntegrationsScreen())),
+              ]),
+              _group(l10n.pv2_settings_support, [
+                _row(TablerIcons.zoom_exclamation, l10n.pv2_settings_report,
+                    onTap: () => _feedback('bug')),
+                _row(TablerIcons.bulb, l10n.pv2_settings_suggest,
+                    onTap: () => _feedback('sugestao')),
+                _row(TablerIcons.info_circle, l10n.pv2_settings_feedback,
+                    onTap: () => _feedback('outro')),
+                _row(TablerIcons.help_circle, l10n.pv2_settings_help,
+                    onTap: _helpSheet),
+              ]),
+              _group(l10n.pv2_settings_legal, [
+                _row(TablerIcons.file_certificate, l10n.pv2_settings_policy,
+                    onTap: () => _open(
+                        Uri.parse('https://www.bldrapp.com.br/privacidade'))),
+                _row(TablerIcons.clipboard_text, l10n.pv2_settings_terms,
+                    onTap: () => _open(
+                        Uri.parse('https://www.bldrapp.com.br/termos'))),
+              ]),
+              _group(l10n.pv2_settings_danger, [
+                _row(TablerIcons.logout, l10n.pv2_settings_sign_out,
+                    style: BldrProfileTextV2.settingsSignOut,
+                    iconColor: BldrProfileColorsV2.signOut,
+                    onTap: _signOut),
+                _row(TablerIcons.trash, l10n.pv2_settings_delete,
+                    style: BldrProfileTextV2.settingsDanger,
+                    iconColor: BldrProfileColorsV2.danger,
+                    onTap: _delete),
+              ]),
+              const SizedBox(height: 40),
+              Center(child: Text('BLDR', style: BldrProfileTextV2.footerBrand)),
+              Center(
+                child: Text(
+                  l10n.pv2_settings_version(_version ?? '—'),
+                  style: BldrProfileTextV2.settingsSub,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _group(String title, List<Widget> rows) => Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: BldrProfileTextV2.settingsGroup),
+            const SizedBox(height: 2),
+            ...rows,
+          ],
+        ),
+      );
+
+  Widget _row(
+    IconData icon,
+    String title, {
+    String? subtitle,
+    VoidCallback? onTap,
+    TextStyle? style,
+    Color? iconColor,
+  }) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: iconColor ?? BldrColorsV2.gold),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style ?? BldrProfileTextV2.settingsRow),
+                      if (subtitle != null)
+                        Text(subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: BldrProfileTextV2.settingsSub),
+                    ],
+                  ),
+                ),
+                const Icon(TablerIcons.chevron_right,
+                    size: 16, color: BldrProfileColorsV2.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

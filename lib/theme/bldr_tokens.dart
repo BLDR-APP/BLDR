@@ -1844,6 +1844,9 @@ abstract final class BldrProfileColorsV2 {
   static const fieldBg = Color(0xE60E0E0E);
   static const fieldBorder = Color(0xE6292929);
   static const fieldLabel = Color(0xFF737373);
+  static const switchOff = Color(0xFF2B2B2B);
+  static const sheetDivider = Color(0xFF1F1F1F);
+  static const signOut = Color(0xFF7E7E7E);
 }
 
 abstract final class BldrProfileTextV2 {
@@ -1903,6 +1906,20 @@ abstract final class BldrProfileTextV2 {
       BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.muted);
   static final empty = BldrTextV2.scale(
       BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.muted);
+  static final toggleTitle =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w600, BldrColorsV2.textWhite);
+  static final settingsRow =
+      BldrTextV2.scale(BldrTextV2.s13, FontWeight.w400, BldrColorsV2.textPrimary);
+  static final settingsSignOut = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.signOut);
+  static final settingsDanger = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w400, BldrProfileColorsV2.danger);
+  static final settingsGroup = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrProfileColorsV2.rowSub);
+  static final settingsSub = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrProfileColorsV2.fieldLabel);
+  static final footerBrand = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w700, BldrProfileColorsV2.fieldLabel);
 }
 
 abstract final class BldrProfileV2 {

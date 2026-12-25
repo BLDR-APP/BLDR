@@ -532,14 +532,8 @@ class BldrSwitchV2 extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(13),
                 color: value
-                    ? BldrColorsV2.goldFill
-                    : BldrProfileColorsV2.dayOffBg,
-                border: Border.all(
-                  color: value
-                      ? BldrColorsV2.gold
-                      : BldrProfileColorsV2.fieldBorder,
-                  width: BldrProfileV2.border,
-                ),
+                    ? BldrColorsV2.goldBright
+                    : BldrProfileColorsV2.switchOff,
               ),
               child: Opacity(
                 opacity: enabled ? 1 : 0.4,
@@ -549,7 +543,7 @@ class BldrSwitchV2 extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: value
-                        ? BldrColorsV2.gold
+                        ? BldrColorsV2.bg
                         : BldrProfileColorsV2.muted,
                   ),
                 ),

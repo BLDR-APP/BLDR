@@ -3,7 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/club/domain/repositories/club_workout_repository.dart';
+import 'package:bldr_fitness/features/profile/data/datasources/notification_preferences_datasources.dart';
 import 'package:bldr_fitness/features/profile/data/datasources/supabase_profile_hub_datasource.dart';
+import 'package:bldr_fitness/features/profile/data/repositories/notification_preferences_repository_impl.dart';
+import 'package:bldr_fitness/features/profile/domain/repositories/notification_preferences_repository.dart';
+import 'package:bldr_fitness/features/profile/domain/usecases/notification_preferences_usecases.dart';
+import 'package:bldr_fitness/services/push_notification_service.dart';
 import 'package:bldr_fitness/features/profile/data/repositories/profile_hub_repository_impl.dart';
 import 'package:bldr_fitness/features/profile/domain/repositories/profile_hub_repository.dart';
 import 'package:bldr_fitness/features/profile/domain/repositories/user_timezone_repository.dart';
@@ -34,4 +39,19 @@ void registerProfileV2(GetIt getIt, SupabaseClient Function() client) {
         timezoneRepository: getIt<UserTimezoneRepository>(),
         userId: () => getIt<AuthRepository>().currentUser?.id,
       ));
+
+  getIt.registerLazySingleton<NotificationPreferencesRepository>(
+      () => NotificationPreferencesRepositoryImpl(
+            SupabaseNotificationPreferencesDatasource(client()),
+            NotificationDeviceGateway(getIt<PushNotificationService>()),
+            LocalNotificationGate(),
+          ));
+  getIt.registerFactory(() =>
+      GetNotificationPreferences(getIt<NotificationPreferencesRepository>()));
+  getIt.registerFactory(
+      () => SetNotificationsMaster(getIt<NotificationPreferencesRepository>()));
+  getIt.registerFactory(() =>
+      SetNotificationCategory(getIt<NotificationPreferencesRepository>()));
+  getIt.registerFactory(() => OpenNotificationSystemSettings(
+      getIt<NotificationPreferencesRepository>()));
 }
