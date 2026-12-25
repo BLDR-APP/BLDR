@@ -1,0 +1,3 @@
+/* HealthKit: textos das permissões (Rev. 1.1), fiéis aos usos atuais. */
+"NSHealthShareUsageDescription" = "With your permission, BLDR reads Health data such as heart rate, active calories and workouts to track your training and show your activity in the app. Other data types are only read when you authorize a feature that uses them. Your health data is never used for advertising.";
+"NSHealthUpdateUsageDescription" = "BLDR saves to the Health app the active calories from workouts you log in the app.";

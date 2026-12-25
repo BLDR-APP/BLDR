@@ -4,6 +4,12 @@
 	<dict>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>pt-BR</string>
+			<string>en</string>
+			<string>it</string>
+		</array>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleExecutable</key>
@@ -55,9 +61,9 @@
 		<key>NSCameraUsageDescription</key>
 		<string>Usaremos a câmera para escanear códigos, tirar fotos do alimento e registrar fotos de progresso.</string>
 		<key>NSHealthShareUsageDescription</key>
-		<string>O BLDR usa sua frequência cardíaca para personalizar o treino e calcular calorias queimadas.</string>
+		<string>O BLDR lê, com a sua permissão, dados do app Saúde como frequência cardíaca, calorias ativas e treinos, para acompanhar seus treinos e mostrar sua atividade no app. Outros tipos de dado só são lidos quando você autoriza um recurso que os utiliza. Seus dados de saúde não são usados para publicidade.</string>
 		<key>NSHealthUpdateUsageDescription</key>
-		<string>O BLDR registra seus treinos e calorias no app Saúde.</string>
+		<string>O BLDR grava no app Saúde as calorias ativas dos treinos que você registra no app.</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 		<string>Precisamos rastrear sua corrida para calcular distância e pace mesmo com o celular bloqueado.</string>
 		<key>NSLocationAlwaysUsageDescription</key>
