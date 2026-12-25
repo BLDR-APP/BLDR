@@ -5,6 +5,9 @@ import 'package:bldr_fitness/models/subscription_plan.dart';
 import 'package:bldr_fitness/services/payment_service.dart'
     show PaymentIntentResponse, PaymentResult;
 import 'package:bldr_fitness/features/subscription/domain/repositories/subscription_repository.dart';
+import 'package:bldr_fitness/features/subscription/domain/repositories/revenue_cat_service.dart';
+import 'package:bldr_fitness/features/subscription/domain/rules/plan_overview.dart';
+import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 
 class GetSubscriptionPlans {
   final SubscriptionRepository _repo;
@@ -72,4 +75,50 @@ class WatchPurchaseError {
   const WatchPurchaseError(this._repo);
 
   Stream<String> call() => _repo.purchaseErrorStream;
+}
+
+/// Plano e assinatura (158:135): combina o registro legado, o RevenueCat e o
+/// acesso canônico. Falha do RevenueCat não derruba a tela (dados ficam
+/// indisponíveis); falha do legado vira erro.
+class GetPlanOverview {
+  final SubscriptionRepository _repo;
+  final RevenueCatService _revenueCat;
+  final ResolveClubAccess _access;
+  final DateTime Function() _now;
+
+  GetPlanOverview(this._repo, this._revenueCat, this._access,
+      {DateTime Function()? now})
+      : _now = now ?? DateTime.now;
+
+  Future<Result<PlanOverview>> call() async {
+    final legacy = await _repo.currentSubscription();
+    final failure = legacy.failureOrNull;
+    if (failure != null) return Result.failure(failure);
+    final rc = _revenueCat.billingEnabled
+        ? (await _revenueCat.getCustomerInfo()).valueOrNull
+        : null;
+    final access = (await _access()).valueOrNull ?? false;
+    return Result.success(resolvePlanOverview(
+      legacy: legacy.valueOrNull,
+      revenueCat: rc,
+      clubAccess: access,
+      now: _now(),
+    ));
+  }
+}
+
+/// Restaurar compras (RevenueCat). Indisponível quando o billing está
+/// desligado no build.
+class RestoreClubPurchases {
+  final RevenueCatService _revenueCat;
+  const RestoreClubPurchases(this._revenueCat);
+
+  bool get available => _revenueCat.billingEnabled;
+
+  Future<Result<bool>> call() async {
+    final r = await _revenueCat.restorePurchases();
+    final f = r.failureOrNull;
+    if (f != null) return Result.failure(f);
+    return Result.success(r.valueOrNull?.hasClubAccess ?? false);
+  }
 }

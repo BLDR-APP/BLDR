@@ -3,6 +3,9 @@ import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datas
 import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repository_impl.dart';
 import 'package:bldr_fitness/features/integrations/domain/repositories/garmin_repository.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/wearable_integration_usecases.dart';
+import 'package:bldr_fitness/features/integrations/domain/repositories/apple_health_access.dart';
+import 'package:bldr_fitness/features/integrations/data/repositories/apple_health_access_impl.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get_it/get_it.dart';
@@ -354,6 +357,12 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerLazySingleton<GarminRepository>(() =>
       GarminRepositoryImpl(GarminDatasource(SupabaseService.instance.client)));
   getIt.registerFactory(() => GetGarminStatus(getIt<GarminRepository>()));
+  getIt.registerLazySingleton<AppleHealthAccess>(
+      () => AppleHealthAccessImpl(getIt<HealthKitService>()));
+  getIt.registerFactory(() => GetWearableIntegrations(getIt<WhoopRepository>(),
+      getIt<GarminRepository>(), getIt<AppleHealthAccess>()));
+  getIt.registerFactory(
+      () => RequestAppleHealthPermission(getIt<AppleHealthAccess>()));
   getIt.registerFactory(() => StartGarminConnection(getIt<GarminRepository>()));
   getIt.registerFactory(
       () => CompleteGarminConnection(getIt<GarminRepository>()));
@@ -603,6 +612,10 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       () => ProcessApplePurchase(getIt<SubscriptionRepository>()));
   getIt.registerFactory(
       () => CancelSubscription(getIt<SubscriptionRepository>()));
+  getIt.registerFactory(() => GetPlanOverview(getIt<SubscriptionRepository>(),
+      getIt<RevenueCatService>(), getIt<ResolveClubAccess>()));
+  getIt.registerFactory(
+      () => RestoreClubPurchases(getIt<RevenueCatService>()));
   getIt.registerFactory(
       () => WatchPurchaseSuccess(getIt<SubscriptionRepository>()));
   getIt.registerFactory(

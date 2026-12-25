@@ -1983,3 +1983,75 @@ abstract final class BldrProfileV2 {
   static const double dayDot = 22;
   static const double border = 0.8;
 }
+
+// ---------------------------------------------------------------------------
+// Profile V2 — Integrações, Wearables e Plano (Figma Profile 158:129–131,
+// 158:135). Cores dos mockups; telas antigas não usam estes tokens.
+// ---------------------------------------------------------------------------
+abstract final class BldrIntegrationsColorsV2 {
+  static const accent = BldrColorsV2.goldBright; // #E0B830
+  static const text = Color(0xFFF5F5F5);
+  static const muted = Color(0xFF737373);
+  static const danger = Color(0xFFD94040);
+  static const cardBg = Color(0xEB0B0B0B); // conectadas
+  static const cardBgAlt = Color(0xE60B0B0B); // disponíveis / dados
+  static const cardBgSoft = Color(0xCC0B0B0B); // sincronização (lista)
+  static const borderGold = Color(0x42E0B830);
+  static const borderNeutral = Color(0xCC262626);
+  static const borderNeutralSoft = Color(0xBF262626);
+  static const borderSync = Color(0xB3262626);
+  // Plano e assinatura.
+  static const planMuted = Color(0xFF7A7A7A);
+  static const planBadgeBorder = Color(0xA6E0B830);
+  static const benefitsBg = Color(0xD10E0E0E);
+  static const benefitsBorder = Color(0x2EE0B830);
+  static const infoBg = Color(0xC70B0B08);
+  static const infoBorder = Color(0x38E0B830);
+}
+
+abstract final class BldrIntegrationsV2 {
+  static const double pageX = 40;
+  static const double planPageX = 28;
+  static const double rowHeight = 82;
+  static const double radius = 20;
+  static const double summaryRadius = 22;
+  static const double border = 0.8;
+}
+
+abstract final class BldrIntegrationsTextV2 {
+  static final title = BldrTextV2.scale(
+      BldrTextV2.s24, FontWeight.w700, BldrIntegrationsColorsV2.text);
+  static final subtitle = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrIntegrationsColorsV2.muted);
+  static final section = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.muted);
+  static final sectionGold = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.accent);
+  static final rowTitle = BldrTextV2.scale(
+      BldrTextV2.s13, FontWeight.w600, BldrIntegrationsColorsV2.text);
+  static final rowSub = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrIntegrationsColorsV2.muted);
+  static final rowStatus = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.accent);
+  static final rowStatusMuted = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.muted);
+  static final summaryName = BldrTextV2.scale(
+      BldrTextV2.s15, FontWeight.w700, BldrIntegrationsColorsV2.text);
+  static final itemTitle = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.text);
+  static final action = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w600, BldrIntegrationsColorsV2.text);
+  static final actionGold = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.accent);
+  static final actionDanger = BldrTextV2.scale(
+      BldrTextV2.s12, FontWeight.w600, BldrIntegrationsColorsV2.danger);
+  // Plano.
+  static final planName = BldrTextV2.scale(
+      BldrTextV2.s17, FontWeight.w700, BldrIntegrationsColorsV2.text);
+  static final planMuted = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w400, BldrIntegrationsColorsV2.planMuted);
+  static final planValue = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w600, BldrIntegrationsColorsV2.text);
+  static final planBadge = BldrTextV2.scale(
+      BldrTextV2.s11, FontWeight.w700, BldrIntegrationsColorsV2.accent);
+}

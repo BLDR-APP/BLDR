@@ -15316,6 +15316,684 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Confirmar exclusão'**
   String get pv2_settings_reauth_confirm;
+
+  /// No description provided for @pv2_int_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte seus dados de saúde e performance'**
+  String get pv2_int_subtitle;
+
+  /// No description provided for @pv2_int_connected_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONECTADAS'**
+  String get pv2_int_connected_section;
+
+  /// No description provided for @pv2_int_available_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'DISPONÍVEIS'**
+  String get pv2_int_available_section;
+
+  /// No description provided for @pv2_int_sync_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'SINCRONIZAÇÃO'**
+  String get pv2_int_sync_section;
+
+  /// No description provided for @pv2_int_wearables.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wearables'**
+  String get pv2_int_wearables;
+
+  /// No description provided for @pv2_int_wearables_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dispositivos e fontes compatíveis'**
+  String get pv2_int_wearables_sub;
+
+  /// No description provided for @pv2_int_configure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurar'**
+  String get pv2_int_configure;
+
+  /// No description provided for @pv2_int_sync_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronização de dados'**
+  String get pv2_int_sync_title;
+
+  /// No description provided for @pv2_int_sync_now.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizar agora'**
+  String get pv2_int_sync_now;
+
+  /// No description provided for @pv2_int_sync_never.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma sincronização registrada'**
+  String get pv2_int_sync_never;
+
+  /// No description provided for @pv2_int_sync_ago.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última sincronização {time}'**
+  String pv2_int_sync_ago(String time);
+
+  /// No description provided for @pv2_int_sync_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados sincronizados'**
+  String get pv2_int_sync_done;
+
+  /// No description provided for @pv2_int_helper1.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR usa somente os dados autorizados por você.'**
+  String get pv2_int_helper1;
+
+  /// No description provided for @pv2_int_helper2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permissões podem ser alteradas a qualquer momento.'**
+  String get pv2_int_helper2;
+
+  /// No description provided for @pv2_int_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as integrações.'**
+  String get pv2_int_load_error;
+
+  /// No description provided for @pv2_int_retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get pv2_int_retry;
+
+  /// No description provided for @pv2_wear_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte dispositivos e fontes compatíveis ao BLDR'**
+  String get pv2_wear_subtitle;
+
+  /// No description provided for @pv2_wear_helper1.
+  ///
+  /// In pt, this message translates to:
+  /// **'A disponibilidade pode variar conforme o dispositivo e'**
+  String get pv2_wear_helper1;
+
+  /// No description provided for @pv2_wear_helper2.
+  ///
+  /// In pt, this message translates to:
+  /// **'as permissões concedidas ao BLDR.'**
+  String get pv2_wear_helper2;
+
+  /// No description provided for @pv2_wear_desc_whoop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recovery, strain, sono e atividades'**
+  String get pv2_wear_desc_whoop;
+
+  /// No description provided for @pv2_wear_desc_health.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade, saúde e treinos'**
+  String get pv2_wear_desc_health;
+
+  /// No description provided for @pv2_wear_desc_garmin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade, treinos e métricas de saúde'**
+  String get pv2_wear_desc_garmin;
+
+  /// No description provided for @pv2_wear_desc_polar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos, frequência cardíaca e recuperação'**
+  String get pv2_wear_desc_polar;
+
+  /// No description provided for @pv2_wear_desc_coros.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos, corrida e dados de performance'**
+  String get pv2_wear_desc_coros;
+
+  /// No description provided for @pv2_wear_desc_fitbit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade diária, sono e frequência cardíaca'**
+  String get pv2_wear_desc_fitbit;
+
+  /// No description provided for @pv2_wear_state_connected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectado'**
+  String get pv2_wear_state_connected;
+
+  /// No description provided for @pv2_wear_state_disconnected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectado'**
+  String get pv2_wear_state_disconnected;
+
+  /// No description provided for @pv2_wear_state_reauth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autorização expirada'**
+  String get pv2_wear_state_reauth;
+
+  /// No description provided for @pv2_wear_state_partial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permissões parciais'**
+  String get pv2_wear_state_partial;
+
+  /// No description provided for @pv2_wear_state_setup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configuração pendente'**
+  String get pv2_wear_state_setup;
+
+  /// No description provided for @pv2_wear_state_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indisponível neste aparelho'**
+  String get pv2_wear_state_unavailable;
+
+  /// No description provided for @pv2_wear_state_soon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get pv2_wear_state_soon;
+
+  /// No description provided for @pv2_wear_state_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao verificar'**
+  String get pv2_wear_state_error;
+
+  /// No description provided for @pv2_wear_state_health_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso permitido'**
+  String get pv2_wear_state_health_on;
+
+  /// No description provided for @pv2_wear_connect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar'**
+  String get pv2_wear_connect;
+
+  /// No description provided for @pv2_wear_manage_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerencie sua conexão e os dados sincronizados'**
+  String get pv2_wear_manage_sub;
+
+  /// No description provided for @pv2_wear_data_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'DADOS SINCRONIZADOS'**
+  String get pv2_wear_data_section;
+
+  /// No description provided for @pv2_wear_connection_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONEXÃO'**
+  String get pv2_wear_connection_section;
+
+  /// No description provided for @pv2_wear_permissions_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'PERMISSÕES'**
+  String get pv2_wear_permissions_section;
+
+  /// No description provided for @pv2_wear_data_recovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recovery'**
+  String get pv2_wear_data_recovery;
+
+  /// No description provided for @pv2_wear_data_recovery_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuperação diária'**
+  String get pv2_wear_data_recovery_sub;
+
+  /// No description provided for @pv2_wear_data_strain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Strain'**
+  String get pv2_wear_data_strain;
+
+  /// No description provided for @pv2_wear_data_strain_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carga e esforço'**
+  String get pv2_wear_data_strain_sub;
+
+  /// No description provided for @pv2_wear_data_sleep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono'**
+  String get pv2_wear_data_sleep;
+
+  /// No description provided for @pv2_wear_data_sleep_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração e qualidade'**
+  String get pv2_wear_data_sleep_sub;
+
+  /// No description provided for @pv2_wear_data_hr.
+  ///
+  /// In pt, this message translates to:
+  /// **'Frequência cardíaca'**
+  String get pv2_wear_data_hr;
+
+  /// No description provided for @pv2_wear_data_hr_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'FC e métricas relacionadas'**
+  String get pv2_wear_data_hr_sub;
+
+  /// No description provided for @pv2_wear_data_activities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividades'**
+  String get pv2_wear_data_activities;
+
+  /// No description provided for @pv2_wear_data_activities_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos e atividades registradas'**
+  String get pv2_wear_data_activities_sub;
+
+  /// No description provided for @pv2_wear_data_energy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calorias ativas'**
+  String get pv2_wear_data_energy;
+
+  /// No description provided for @pv2_wear_data_energy_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravadas no app Saúde'**
+  String get pv2_wear_data_energy_sub;
+
+  /// No description provided for @pv2_wear_disconnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectar {name}'**
+  String pv2_wear_disconnect(String name);
+
+  /// No description provided for @pv2_wear_reconnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconectar {name}'**
+  String pv2_wear_reconnect(String name);
+
+  /// No description provided for @pv2_wear_connect_name.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar {name}'**
+  String pv2_wear_connect_name(String name);
+
+  /// No description provided for @pv2_wear_disconnect_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectar {name}?'**
+  String pv2_wear_disconnect_title(String name);
+
+  /// No description provided for @pv2_wear_disconnect_whoop_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR deixa de sincronizar seus dados do WHOOP. Dados já sincronizados continuam no seu histórico.'**
+  String get pv2_wear_disconnect_whoop_body;
+
+  /// No description provided for @pv2_wear_push_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Garmin envia suas atividades automaticamente após cada sincronização do relógio.'**
+  String get pv2_wear_push_note;
+
+  /// No description provided for @pv2_wear_setup_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'A integração está pronta no BLDR e aguarda a liberação da Garmin. Você poderá conectar assim que estiver disponível.'**
+  String get pv2_wear_setup_note;
+
+  /// No description provided for @pv2_wear_partial_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permita o compartilhamento de atividades na Garmin para que o BLDR receba seus treinos.'**
+  String get pv2_wear_partial_note;
+
+  /// No description provided for @pv2_wear_soon_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta integração ainda não está disponível.'**
+  String get pv2_wear_soon_note;
+
+  /// No description provided for @pv2_wear_health_read_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'O iOS não informa ao BLDR se a leitura foi permitida. Se algum dado não aparecer, confira em Ajustes > Saúde > Acesso a Dados.'**
+  String get pv2_wear_health_read_note;
+
+  /// No description provided for @pv2_wear_health_allow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permitir acesso ao Apple Health'**
+  String get pv2_wear_health_allow;
+
+  /// No description provided for @pv2_wear_health_manage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciar permissões'**
+  String get pv2_wear_health_manage;
+
+  /// No description provided for @pv2_wear_health_manage_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para parar de compartilhar, desative o acesso do BLDR em Ajustes > Saúde.'**
+  String get pv2_wear_health_manage_sub;
+
+  /// No description provided for @pv2_wear_unknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não informado pelo iOS'**
+  String get pv2_wear_unknown;
+
+  /// No description provided for @pv2_wear_action_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir. Tente novamente.'**
+  String get pv2_wear_action_error;
+
+  /// No description provided for @pv2_planv2_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano e assinatura'**
+  String get pv2_planv2_title;
+
+  /// No description provided for @pv2_planv2_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerencie seu acesso ao BLDR'**
+  String get pv2_planv2_subtitle;
+
+  /// No description provided for @pv2_planv2_current.
+  ///
+  /// In pt, this message translates to:
+  /// **'PLANO ATUAL'**
+  String get pv2_planv2_current;
+
+  /// No description provided for @pv2_planv2_free_name.
+  ///
+  /// In pt, this message translates to:
+  /// **'BLDR Free'**
+  String get pv2_planv2_free_name;
+
+  /// No description provided for @pv2_planv2_club_name.
+  ///
+  /// In pt, this message translates to:
+  /// **'BLDR CLUB'**
+  String get pv2_planv2_club_name;
+
+  /// No description provided for @pv2_planv2_state_free.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano gratuito'**
+  String get pv2_planv2_state_free;
+
+  /// No description provided for @pv2_planv2_state_active.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano ativo'**
+  String get pv2_planv2_state_active;
+
+  /// No description provided for @pv2_planv2_state_trial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período de teste'**
+  String get pv2_planv2_state_trial;
+
+  /// No description provided for @pv2_planv2_state_canceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado · acesso até o fim do período'**
+  String get pv2_planv2_state_canceled;
+
+  /// No description provided for @pv2_planv2_state_expired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura expirada'**
+  String get pv2_planv2_state_expired;
+
+  /// No description provided for @pv2_planv2_state_billing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Problema na cobrança'**
+  String get pv2_planv2_state_billing;
+
+  /// No description provided for @pv2_planv2_badge_active.
+  ///
+  /// In pt, this message translates to:
+  /// **'ATIVO'**
+  String get pv2_planv2_badge_active;
+
+  /// No description provided for @pv2_planv2_badge_trial.
+  ///
+  /// In pt, this message translates to:
+  /// **'TESTE'**
+  String get pv2_planv2_badge_trial;
+
+  /// No description provided for @pv2_planv2_badge_canceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'CANCELADO'**
+  String get pv2_planv2_badge_canceled;
+
+  /// No description provided for @pv2_planv2_badge_expired.
+  ///
+  /// In pt, this message translates to:
+  /// **'EXPIRADO'**
+  String get pv2_planv2_badge_expired;
+
+  /// No description provided for @pv2_planv2_badge_billing.
+  ///
+  /// In pt, this message translates to:
+  /// **'PENDENTE'**
+  String get pv2_planv2_badge_billing;
+
+  /// No description provided for @pv2_planv2_badge_free.
+  ///
+  /// In pt, this message translates to:
+  /// **'FREE'**
+  String get pv2_planv2_badge_free;
+
+  /// No description provided for @pv2_planv2_renewal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renovação'**
+  String get pv2_planv2_renewal;
+
+  /// No description provided for @pv2_planv2_monthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensal'**
+  String get pv2_planv2_monthly;
+
+  /// No description provided for @pv2_planv2_annual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anual'**
+  String get pv2_planv2_annual;
+
+  /// No description provided for @pv2_planv2_next_charge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima cobrança'**
+  String get pv2_planv2_next_charge;
+
+  /// No description provided for @pv2_planv2_access_until.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso até'**
+  String get pv2_planv2_access_until;
+
+  /// No description provided for @pv2_planv2_trial_until.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste termina em'**
+  String get pv2_planv2_trial_until;
+
+  /// No description provided for @pv2_planv2_benefits.
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU PLANO'**
+  String get pv2_planv2_benefits;
+
+  /// No description provided for @pv2_planv2_benefits_club.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR CLUB INCLUI'**
+  String get pv2_planv2_benefits_club;
+
+  /// No description provided for @pv2_planv2_b1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso completo ao BLDR CLUB'**
+  String get pv2_planv2_b1;
+
+  /// No description provided for @pv2_planv2_b1_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos e experiências premium'**
+  String get pv2_planv2_b1_sub;
+
+  /// No description provided for @pv2_planv2_b2.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK com contexto avançado'**
+  String get pv2_planv2_b2;
+
+  /// No description provided for @pv2_planv2_b2_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises e recomendações personalizadas'**
+  String get pv2_planv2_b2_sub;
+
+  /// No description provided for @pv2_planv2_b3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunidade BLDR'**
+  String get pv2_planv2_b3;
+
+  /// No description provided for @pv2_planv2_b3_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ranking, desafios e recursos sociais'**
+  String get pv2_planv2_b3_sub;
+
+  /// No description provided for @pv2_planv2_subscription.
+  ///
+  /// In pt, this message translates to:
+  /// **'ASSINATURA'**
+  String get pv2_planv2_subscription;
+
+  /// No description provided for @pv2_planv2_manage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciar assinatura'**
+  String get pv2_planv2_manage;
+
+  /// No description provided for @pv2_planv2_manage_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cobrança, renovação e cancelamento'**
+  String get pv2_planv2_manage_sub;
+
+  /// No description provided for @pv2_planv2_upgrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinar o BLDR CLUB'**
+  String get pv2_planv2_upgrade;
+
+  /// No description provided for @pv2_planv2_upgrade_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos, HAVOK e comunidade completos'**
+  String get pv2_planv2_upgrade_sub;
+
+  /// No description provided for @pv2_planv2_restore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar compras'**
+  String get pv2_planv2_restore;
+
+  /// No description provided for @pv2_planv2_restore_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recupere uma assinatura feita na loja'**
+  String get pv2_planv2_restore_sub;
+
+  /// No description provided for @pv2_planv2_restore_ok.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura restaurada'**
+  String get pv2_planv2_restore_ok;
+
+  /// No description provided for @pv2_planv2_restore_none.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma assinatura ativa encontrada'**
+  String get pv2_planv2_restore_none;
+
+  /// No description provided for @pv2_planv2_info1.
+  ///
+  /// In pt, this message translates to:
+  /// **'A assinatura é gerenciada pela loja onde foi contratada.'**
+  String get pv2_planv2_info1;
+
+  /// No description provided for @pv2_planv2_info2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você mantém seus dados mesmo ao cancelar o plano.'**
+  String get pv2_planv2_info2;
+
+  /// No description provided for @pv2_planv2_billing_note.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize a forma de pagamento para manter o acesso.'**
+  String get pv2_planv2_billing_note;
+
+  /// No description provided for @pv2_planv2_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indisponível'**
+  String get pv2_planv2_unavailable;
+
+  /// No description provided for @pv2_planv2_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar sua assinatura.'**
+  String get pv2_planv2_error;
+
+  /// No description provided for @pv2_planv2_manage_store.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir assinaturas da loja'**
+  String get pv2_planv2_manage_store;
+
+  /// No description provided for @pv2_planv2_manage_store_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cobrança, renovação e cancelamento na loja'**
+  String get pv2_planv2_manage_store_sub;
 }
 
 class _AppLocalizationsDelegate

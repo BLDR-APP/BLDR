@@ -23,10 +23,10 @@ import 'package:bldr_fitness/features/profile/presentation/privacy_v2/privacy_v2
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/integrations_screen.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/language_sheet.dart';
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/notifications_sheet.dart';
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/plan_subscription_screen.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/subscription_usecases.dart'
     as sub_uc;
-import 'package:bldr_fitness/features/subscription/presentation/paywall/club_paywall_sheet.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/models/subscription_plan.dart';
 import 'package:bldr_fitness/routes/app_routes.dart';
@@ -122,46 +122,10 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
   void _feedback(String tipo) => Navigator.of(context)
       .pushNamed(AppRoutes.feedbackScreen, arguments: {'tipoInicial': tipo});
 
-  Future<void> _planSheet() async {
-    final l10n = AppLocalizations.of(context);
-    final plan = _plan ?? const SettingsPlanInfo();
-    await BldrV2Sheet.show<void>(
-      context,
-      title: l10n.pv2_plan_sheet_title,
-      subtitle: plan.label(l10n.pv2_settings_free, l10n.profile_plan_premium),
-      child: Builder(
-        builder: (ctx) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!plan.clubAccess)
-              BldrCommunitySheetRow(
-                icon: TablerIcons.crown,
-                title: l10n.pv2_plan_upgrade,
-                subtitle: l10n.pv2_plan_upgrade_sub,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  ClubPaywallSheet.show(context);
-                },
-              ),
-            if (plan.clubAccess)
-              BldrCommunitySheetRow(
-                icon: TablerIcons.circle_x,
-                title: l10n.pv2_plan_cancel,
-                subtitle: l10n.pv2_plan_cancel_sub,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  BldrV2Sheet.show<void>(
-                    context,
-                    title: l10n.pv2_plan_cancel,
-                    child: Text(l10n.pv2_plan_cancel_info,
-                        style: BldrProfileTextV2.rowSub),
-                  );
-                },
-              ),
-          ],
-        ),
-      ),
-    );
+  Future<void> _openPlan() async {
+    await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const PlanSubscriptionScreen()));
+    if (mounted) _load();
   }
 
   Future<void> _helpSheet() async {
@@ -337,7 +301,7 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
                 _row(TablerIcons.credit_card, l10n.pv2_settings_plan,
                     subtitle: plan?.label(
                         l10n.pv2_settings_free, l10n.profile_plan_premium),
-                    onTap: _planSheet),
+                    onTap: _openPlan),
               ]),
               _group(l10n.pv2_settings_preferences, [
                 _row(TablerIcons.bell, l10n.pv2_settings_notifications,

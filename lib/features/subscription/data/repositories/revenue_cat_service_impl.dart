@@ -374,12 +374,32 @@ class RevenueCatServiceImpl implements RevenueCatService {
         : 'RevenueCat entitlement bldr_club inativo.');
   }
 
-  RevenueCatCustomerInfo _mapCustomerInfo(rc.CustomerInfo info) =>
-      RevenueCatCustomerInfo(
-        appUserId: info.originalAppUserId,
-        hasClubAccess: info.entitlements.active
-            .containsKey(RevenueCatService.clubEntitlementId),
-      );
+  RevenueCatCustomerInfo _mapCustomerInfo(rc.CustomerInfo info) {
+    final club =
+        info.entitlements.active[RevenueCatService.clubEntitlementId];
+    return RevenueCatCustomerInfo(
+      appUserId: info.originalAppUserId,
+      hasClubAccess: club != null,
+      expirationDate: _date(club?.expirationDate),
+      willRenew: club?.willRenew,
+      isTrial: club?.periodType == rc.PeriodType.trial,
+      billingIssueDetectedAt: _date(club?.billingIssueDetectedAt),
+      store: club == null ? null : _mapStore(club.store),
+      productIdentifier: club?.productIdentifier,
+      managementUrl: info.managementURL,
+    );
+  }
+
+  static DateTime? _date(String? iso) =>
+      iso == null ? null : DateTime.tryParse(iso);
+
+  static RevenueCatStore _mapStore(rc.Store store) => switch (store) {
+        rc.Store.appStore || rc.Store.macAppStore => RevenueCatStore.appStore,
+        rc.Store.playStore => RevenueCatStore.playStore,
+        rc.Store.stripe => RevenueCatStore.stripe,
+        rc.Store.promotional => RevenueCatStore.promotional,
+        _ => RevenueCatStore.other,
+      };
 
   Failure? _customerInfoIdentityFailure(rc.CustomerInfo info) {
     if (_identifiedUserId == null ||

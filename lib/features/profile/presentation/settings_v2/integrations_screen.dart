@@ -1,303 +1,116 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 
-import 'package:bldr_fitness/core/di/injection.dart';
-import 'package:bldr_fitness/design_system/bldr_components.dart';
-import 'package:bldr_fitness/design_system/bldr_profile_v2_components.dart';
-import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/core/async/swr_state_mixin.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
-import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
-import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
-import 'package:bldr_fitness/features/integrations/data/health_kit_service.dart';
-import 'package:bldr_fitness/features/integrations/domain/entities/whoop_entities.dart';
-import 'package:bldr_fitness/features/integrations/domain/usecases/whoop_usecases.dart';
-import 'package:bldr_fitness/features/integrations/presentation/whoop_connect_screen.dart';
+import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_integrations_v2_components.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
+import 'package:bldr_fitness/features/integrations/domain/entities/wearable_integration.dart';
+import 'package:bldr_fitness/features/integrations/presentation/wearables/wearable_management_screen.dart';
+import 'package:bldr_fitness/features/integrations/presentation/wearables/wearable_presentation.dart';
+import 'package:bldr_fitness/features/integrations/presentation/wearables/wearables_available_screen.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
-/// Integrações (Rodada 1): mesmas ações da seção que existia nas
-/// Configurações — WHOOP (conectar/desconectar), Apple Health (permissão) e
-/// "outros relógios" em breve. O redesenho completo (Garmin, Polar, COROS,
-/// Fitbit) é a P5 da Rodada 2.
+/// Configurações > Integrações (Figma 158:129).
+///
+/// CONECTADAS lista os provedores vinculados (cada linha abre a Universal
+/// Connected Wearable Screen, 158:131). DISPONÍVEIS leva a Wearables
+/// (158:130). SINCRONIZAÇÃO só aparece com um provedor de sync sob demanda
+/// conectado (hoje, WHOOP) e mostra o horário real da última sincronização.
 class IntegrationsScreen extends StatefulWidget {
   /// Injeção para testes.
-  final bool? isIOS;
-  const IntegrationsScreen({super.key, this.isIOS});
+  final DateTime Function()? now;
+  const IntegrationsScreen({super.key, this.now});
 
   @override
   State<IntegrationsScreen> createState() => _IntegrationsScreenState();
 }
 
-class _IntegrationsScreenState extends State<IntegrationsScreen> {
-  WhoopConnection? _whoop;
-  bool _whoopLoaded = false;
-  bool _whoopBusy = false;
-  GarminStatus? _garmin;
-  bool _garminBusy = false;
-  bool _healthAuthorized = false;
-  bool _healthBusy = false;
-
-  bool get _ios => widget.isIOS ?? Platform.isIOS;
+class _IntegrationsScreenState extends State<IntegrationsScreen>
+    with SwrStateMixin {
+  List<WearableIntegration>? _all;
+  bool _failed = false;
+  bool _syncing = false;
 
   @override
   void initState() {
     super.initState();
-    _loadWhoop();
-    _loadHealth();
-    _loadGarmin();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _loadWhoop() async {
-    final r = await getIt<GetWhoopConnection>()();
-    if (mounted) {
-      setState(() {
-        _whoop = r.valueOrNull;
-        _whoopLoaded = true;
-      });
-    }
-  }
-
-  Future<void> _loadGarmin() async {
-    final r = await getIt<GetGarminStatus>()();
-    if (!mounted) return;
-    // Falha de leitura: tratar como indisponível (nunca simular conexão).
-    setState(() => _garmin = r.valueOrNull ?? GarminStatus.unavailable);
-  }
-
-  Future<void> _connectGarmin() async {
-    final l10n = AppLocalizations.of(context);
-    setState(() => _garminBusy = true);
-    final start = await getIt<StartGarminConnection>()();
-    final auth = start.valueOrNull;
-    String? error = start.failureOrNull?.message;
-    if (auth != null) {
-      try {
-        final callback = await FlutterWebAuth2.authenticate(
-          url: auth.authorizeUrl.toString(),
-          callbackUrlScheme: 'bldr',
-        );
-        final code = garminCallbackCode(callback, auth.state);
-        if (code == null) {
-          error = 'Autorização Garmin não concluída.';
-        } else {
-          final done = await getIt<CompleteGarminConnection>()(
-              code: code, state: auth.state);
-          error = done.failureOrNull?.message;
-        }
-      } catch (_) {
-        error = null; // usuário cancelou a janela da Garmin
-      }
-    }
-    if (!mounted) return;
-    setState(() => _garminBusy = false);
-    if (error != null) {
-      context.toast.error(error, dedupeKey: 'garmin_connect');
-    } else if (auth != null) {
-      await _loadGarmin();
-      if (mounted && _garmin?.connected == true) {
-        context.toast.success(l10n.pv2_integrations_garmin_connected_toast,
-            dedupeKey: 'garmin_connect');
-      }
-    }
-  }
-
-  Future<void> _disconnectGarmin() async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await BldrV2ConfirmDialog.show(
-      context,
-      title: l10n.pv2_integrations_garmin_disconnect_title,
-      message: l10n.pv2_integrations_garmin_disconnect_body,
-      confirmLabel: l10n.pv2_integrations_disconnect,
-      cancelLabel: l10n.pv2_integrations_cancel,
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    setState(() => _garminBusy = true);
-    final r = await getIt<DisconnectGarmin>()();
-    if (!mounted) return;
-    setState(() => _garminBusy = false);
-    final f = r.failureOrNull;
-    if (f != null) {
-      context.toast.error(f.message, dedupeKey: 'garmin_disconnect');
-    } else {
-      await _loadGarmin();
-    }
-  }
-
-  Widget _garminRow(AppLocalizations l10n) {
-    final g = _garmin;
-    final connected = g?.connected == true;
-    final available = g?.configured == true;
-    return BldrSettingsRowV2(
-      icon: TablerIcons.device_watch_heart,
-      title: 'Garmin',
-      subtitle: g == null || (!available && !connected)
-          ? l10n.pv2_integrations_soon
-          : connected
-              ? (g.reauthRequired
-                  ? l10n.pv2_integrations_garmin_reauth
-                  : l10n.pv2_integrations_garmin_connected)
-              : l10n.pv2_integrations_garmin_connect,
-      showChevron: available && !connected,
-      trailing: g == null || _garminBusy
-          ? _spinner()
-          : connected
-              ? TextButton(
-                  onPressed: _disconnectGarmin,
-                  child: Text(l10n.pv2_integrations_disconnect,
-                      style: BldrProfileTextV2.rowSub
-                          .copyWith(color: BldrProfileColorsV2.danger)),
-                )
-              : null,
-      onTap: g != null &&
-              available &&
-              (!connected || g.reauthRequired) &&
-              !_garminBusy
-          ? _connectGarmin
-          : null,
-    );
-  }
-
-  Future<void> _loadHealth() async {
-    if (!_ios) return;
-    final ok = await getIt<HealthKitService>().isAuthorized();
-    if (mounted) setState(() => _healthAuthorized = ok);
-  }
-
-  Future<void> _connectWhoop() async {
-    final connected = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => const WhoopConnectScreen()),
-    );
-    if (connected == true) _loadWhoop();
-  }
-
-  Future<void> _disconnectWhoop() async {
-    setState(() => _whoopBusy = true);
-    await getIt<DisconnectWhoop>()();
-    if (mounted) {
-      setState(() {
-        _whoop = null;
-        _whoopBusy = false;
-      });
-    }
-  }
-
-  Future<void> _connectHealth() async {
-    setState(() => _healthBusy = true);
-    final ok = await getIt<HealthKitService>().requestPermission();
-    if (mounted) {
-      setState(() {
-        _healthAuthorized = ok;
-        _healthBusy = false;
-      });
-    }
-  }
-
-  Widget _spinner() => const SizedBox(
-        width: 18,
-        height: 18,
-        child:
-            CircularProgressIndicator(strokeWidth: 2, color: BldrColorsV2.gold),
+  void _load() => swrLoad<List<WearableIntegration>>(
+        section: 'wearables',
+        key: wearablesSwrKey,
+        ttl: SwrTtl.realtime,
+        force: true,
+        fetch: fetchWearables,
+        onData: (v) {
+          _all = v;
+          _failed = false;
+        },
+        onError: (f, hadData) {
+          if (hadData) {
+            context.toast.error(f.message, dedupeKey: 'integrations_load');
+          } else {
+            setState(() => _failed = true);
+          }
+        },
       );
+
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => screen));
+    if (mounted) _load();
+  }
+
+  Future<void> _sync(WearableIntegration w) async {
+    final l = AppLocalizations.of(context);
+    setState(() => _syncing = true);
+    final error = await WearableActions.sync(w);
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    if (error != null) {
+      context.toast.error(error, dedupeKey: 'integrations_sync');
+    } else {
+      context.toast.success(l.pv2_int_sync_done, dedupeKey: 'integrations_sync');
+    }
+    _load();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final whoopConnected = _whoop?.isConnected == true;
+    final l = AppLocalizations.of(context);
     return BldrBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 48),
+            key: const PageStorageKey('integrations_v2'),
+            padding: const EdgeInsets.fromLTRB(
+                BldrIntegrationsV2.pageX - 8, 0, BldrIntegrationsV2.pageX, 48),
             children: [
-              SizedBox(
-                height: 52,
-                child: Row(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label:
-                          MaterialLocalizations.of(context).backButtonTooltip,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => Navigator.maybePop(context),
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(TablerIcons.chevron_left,
-                              size: 24, color: BldrColorsV2.gold),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(l10n.pv2_integrations_title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: BldrProfileTextV2.title),
-                    ),
-                  ],
-                ),
-              ),
+              BldrV2PageHeader(
+                  title: l.pv2_integrations_title, subtitle: l.pv2_int_subtitle),
+              const SizedBox(height: 26),
               Padding(
-                padding: const EdgeInsets.only(left: 8, bottom: 18),
-                child: Text(l10n.pv2_integrations_subtitle,
-                    style: BldrProfileTextV2.settingsSub),
-              ),
-              BldrSettingsGroupV2(
-                title: l10n.pv2_settings_connections,
-                children: [
-                  BldrSettingsRowV2(
-                    icon: TablerIcons.device_watch,
-                    title: 'WHOOP',
-                    subtitle: whoopConnected
-                        ? l10n.pv2_integrations_whoop_connected
-                        : l10n.pv2_integrations_whoop_connect,
-                    showChevron: !whoopConnected,
-                    trailing: !_whoopLoaded || _whoopBusy
-                        ? _spinner()
-                        : whoopConnected
-                            ? TextButton(
-                                onPressed: _disconnectWhoop,
-                                child: Text(l10n.pv2_integrations_disconnect,
-                                    style: BldrProfileTextV2.rowSub.copyWith(
-                                        color: BldrProfileColorsV2.danger)),
-                              )
-                            : null,
-                    onTap:
-                        whoopConnected || !_whoopLoaded ? null : _connectWhoop,
-                  ),
-                  if (_ios)
-                    BldrSettingsRowV2(
-                      icon: TablerIcons.heart,
-                      title: 'Apple Health',
-                      subtitle: _healthAuthorized
-                          ? l10n.pv2_integrations_health_connected
-                          : l10n.pv2_integrations_health_connect,
-                      showChevron: !_healthAuthorized,
-                      trailing: _healthBusy
-                          ? _spinner()
-                          : _healthAuthorized
-                              ? const Icon(TablerIcons.circle_check,
-                                  size: 20, color: BldrColorsV2.gold)
-                              : null,
-                      onTap: _healthAuthorized || _healthBusy
-                          ? null
-                          : _connectHealth,
-                    ),
-                  _garminRow(l10n),
-                  for (final name in const ['Polar', 'COROS', 'Fitbit'])
-                    BldrSettingsRowV2(
-                      icon: TablerIcons.device_watch_stats,
-                      title: name,
-                      subtitle: l10n.pv2_integrations_soon,
-                      showChevron: false,
-                    ),
-                ],
+                padding: const EdgeInsets.only(left: 8),
+                child: _failed && _all == null
+                    ? BldrV2ActionCard(
+                        icon: TablerIcons.refresh,
+                        label: l.pv2_int_retry,
+                        subtitle: l.pv2_int_load_error,
+                        onTap: () {
+                          setState(() => _failed = false);
+                          _load();
+                        },
+                      )
+                    : BldrRedacted(
+                        loading: _all == null,
+                        child: _content(l, _all ?? _placeholder),
+                      ),
               ),
             ],
           ),
@@ -305,4 +118,150 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
       ),
     );
   }
+
+  Widget _content(AppLocalizations l, List<WearableIntegration> all) {
+    final ready = _all != null;
+    final linked = all.where((w) => w.isLinked).toList();
+    final syncable = linked.where((w) => w.canSync).toList();
+    final now = (widget.now ?? DateTime.now)();
+    final last = syncable
+        .map((w) => w.lastSync)
+        .whereType<DateTime>()
+        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (linked.isNotEmpty) ...[
+          BldrV2SectionLabel(l.pv2_int_connected_section),
+          for (final w in linked) ...[
+            _linkedRow(l, w, ready),
+            const SizedBox(height: 14),
+          ],
+          const SizedBox(height: 22),
+        ],
+        BldrV2SectionLabel(l.pv2_int_available_section),
+        BldrIntegrationRowV2(
+          key: const ValueKey('integrations_wearables'),
+          leading: const BldrWearableIcon(
+              'assets/images/v2/icons/wearable_generic.svg'),
+          title: l.pv2_int_wearables,
+          subtitle: l.pv2_int_wearables_sub,
+          status: l.pv2_int_configure,
+          onTap: ready ? () => _push(const WearablesAvailableScreen()) : null,
+        ),
+        if (syncable.isNotEmpty) ...[
+          const SizedBox(height: 37),
+          BldrV2SectionLabel(l.pv2_int_sync_section),
+          _syncCard(l, syncable.first, last, now, ready),
+        ],
+        const SizedBox(height: 29),
+        BldrV2HelperText([l.pv2_int_helper1, l.pv2_int_helper2]),
+      ],
+    );
+  }
+
+  Widget _linkedRow(AppLocalizations l, WearableIntegration w, bool ready) {
+    final id = WearableIdentity.of(w.provider);
+    return BldrIntegrationRowV2(
+      key: ValueKey('integration_${w.provider.name}'),
+      leading: BldrWearableIcon(id.asset),
+      title: id.name,
+      subtitle: id.description(l),
+      status: wearableStateLabel(l, w),
+      statusHighlighted: w.state == WearableConnectionState.connected,
+      linked: true,
+      onTap: ready
+          ? () => _push(WearableManagementScreen(provider: w.provider))
+          : null,
+    );
+  }
+
+  Widget _syncCard(AppLocalizations l, WearableIntegration w, DateTime? last,
+      DateTime now, bool ready) {
+    return BldrV2SolidCard(
+      background: BldrIntegrationsColorsV2.cardBgSoft,
+      border: BldrIntegrationsColorsV2.borderSync,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(TablerIcons.refresh,
+                    size: 23, color: BldrIntegrationsColorsV2.accent),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.pv2_int_sync_title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: BldrIntegrationsTextV2.rowTitle),
+                      const SizedBox(height: 4),
+                      Text(
+                          last == null
+                              ? l.pv2_int_sync_never
+                              : l.pv2_int_sync_ago(
+                                  relativeSyncTime(l, last, now)),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: BldrIntegrationsTextV2.rowSub),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l.pv2_int_sync_now,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: ready && !_syncing ? () => _sync(w) : null,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 16, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(l.pv2_int_sync_now,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: BldrIntegrationsTextV2.actionGold),
+                      ),
+                      _syncing
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: BldrIntegrationsColorsV2.accent))
+                          : const Icon(TablerIcons.chevron_right,
+                              size: 16, color: BldrIntegrationsColorsV2.muted),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _placeholder = [
+    WearableIntegration(
+        provider: WearableProvider.whoop,
+        state: WearableConnectionState.connected,
+        authKind: WearableAuthKind.oauth),
+    WearableIntegration(
+        provider: WearableProvider.appleHealth,
+        state: WearableConnectionState.connected,
+        authKind: WearableAuthKind.healthKit),
+  ];
 }

@@ -8504,4 +8504,364 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pv2_settings_reauth_confirm => 'Confirm deletion';
+
+  @override
+  String get pv2_int_subtitle => 'Connect your health and performance data';
+
+  @override
+  String get pv2_int_connected_section => 'CONNECTED';
+
+  @override
+  String get pv2_int_available_section => 'AVAILABLE';
+
+  @override
+  String get pv2_int_sync_section => 'SYNC';
+
+  @override
+  String get pv2_int_wearables => 'Wearables';
+
+  @override
+  String get pv2_int_wearables_sub => 'Compatible devices and sources';
+
+  @override
+  String get pv2_int_configure => 'Set up';
+
+  @override
+  String get pv2_int_sync_title => 'Data sync';
+
+  @override
+  String get pv2_int_sync_now => 'Sync now';
+
+  @override
+  String get pv2_int_sync_never => 'No sync recorded yet';
+
+  @override
+  String pv2_int_sync_ago(String time) {
+    return 'Last sync $time';
+  }
+
+  @override
+  String get pv2_int_sync_done => 'Data synced';
+
+  @override
+  String get pv2_int_helper1 => 'BLDR only uses the data you authorize.';
+
+  @override
+  String get pv2_int_helper2 => 'Permissions can be changed at any time.';
+
+  @override
+  String get pv2_int_load_error => 'Couldn\'t load integrations.';
+
+  @override
+  String get pv2_int_retry => 'Try again';
+
+  @override
+  String get pv2_wear_subtitle =>
+      'Connect compatible devices and sources to BLDR';
+
+  @override
+  String get pv2_wear_helper1 => 'Availability may vary by device and';
+
+  @override
+  String get pv2_wear_helper2 => 'the permissions granted to BLDR.';
+
+  @override
+  String get pv2_wear_desc_whoop => 'Recovery, strain, sleep and activities';
+
+  @override
+  String get pv2_wear_desc_health => 'Activity, health and workouts';
+
+  @override
+  String get pv2_wear_desc_garmin => 'Activity, workouts and health metrics';
+
+  @override
+  String get pv2_wear_desc_polar => 'Workouts, heart rate and recovery';
+
+  @override
+  String get pv2_wear_desc_coros => 'Workouts, running and performance data';
+
+  @override
+  String get pv2_wear_desc_fitbit => 'Daily activity, sleep and heart rate';
+
+  @override
+  String get pv2_wear_state_connected => 'Connected';
+
+  @override
+  String get pv2_wear_state_disconnected => 'Disconnected';
+
+  @override
+  String get pv2_wear_state_reauth => 'Authorization expired';
+
+  @override
+  String get pv2_wear_state_partial => 'Partial permissions';
+
+  @override
+  String get pv2_wear_state_setup => 'Setup pending';
+
+  @override
+  String get pv2_wear_state_unavailable => 'Unavailable on this device';
+
+  @override
+  String get pv2_wear_state_soon => 'Coming soon';
+
+  @override
+  String get pv2_wear_state_error => 'Couldn\'t check';
+
+  @override
+  String get pv2_wear_state_health_on => 'Access allowed';
+
+  @override
+  String get pv2_wear_connect => 'Connect';
+
+  @override
+  String get pv2_wear_manage_sub => 'Manage your connection and synced data';
+
+  @override
+  String get pv2_wear_data_section => 'SYNCED DATA';
+
+  @override
+  String get pv2_wear_connection_section => 'CONNECTION';
+
+  @override
+  String get pv2_wear_permissions_section => 'PERMISSIONS';
+
+  @override
+  String get pv2_wear_data_recovery => 'Recovery';
+
+  @override
+  String get pv2_wear_data_recovery_sub => 'Daily recovery';
+
+  @override
+  String get pv2_wear_data_strain => 'Strain';
+
+  @override
+  String get pv2_wear_data_strain_sub => 'Load and effort';
+
+  @override
+  String get pv2_wear_data_sleep => 'Sleep';
+
+  @override
+  String get pv2_wear_data_sleep_sub => 'Duration and quality';
+
+  @override
+  String get pv2_wear_data_hr => 'Heart rate';
+
+  @override
+  String get pv2_wear_data_hr_sub => 'HR and related metrics';
+
+  @override
+  String get pv2_wear_data_activities => 'Activities';
+
+  @override
+  String get pv2_wear_data_activities_sub => 'Recorded workouts and activities';
+
+  @override
+  String get pv2_wear_data_energy => 'Active calories';
+
+  @override
+  String get pv2_wear_data_energy_sub => 'Saved to the Health app';
+
+  @override
+  String pv2_wear_disconnect(String name) {
+    return 'Disconnect $name';
+  }
+
+  @override
+  String pv2_wear_reconnect(String name) {
+    return 'Reconnect $name';
+  }
+
+  @override
+  String pv2_wear_connect_name(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String pv2_wear_disconnect_title(String name) {
+    return 'Disconnect $name?';
+  }
+
+  @override
+  String get pv2_wear_disconnect_whoop_body =>
+      'BLDR will stop syncing your WHOOP data. Data already synced stays in your history.';
+
+  @override
+  String get pv2_wear_push_note =>
+      'Garmin sends your activities automatically after each watch sync.';
+
+  @override
+  String get pv2_wear_setup_note =>
+      'The integration is ready in BLDR and awaiting Garmin\'s approval. You\'ll be able to connect as soon as it\'s available.';
+
+  @override
+  String get pv2_wear_partial_note =>
+      'Allow activity sharing in Garmin so BLDR can receive your workouts.';
+
+  @override
+  String get pv2_wear_soon_note => 'This integration isn\'t available yet.';
+
+  @override
+  String get pv2_wear_health_read_note =>
+      'iOS doesn\'t tell BLDR whether reading was allowed. If some data is missing, check Settings > Health > Data Access.';
+
+  @override
+  String get pv2_wear_health_allow => 'Allow Apple Health access';
+
+  @override
+  String get pv2_wear_health_manage => 'Manage permissions';
+
+  @override
+  String get pv2_wear_health_manage_sub =>
+      'To stop sharing, turn off BLDR\'s access in Settings > Health.';
+
+  @override
+  String get pv2_wear_unknown => 'Not reported by iOS';
+
+  @override
+  String get pv2_wear_action_error => 'Couldn\'t complete. Please try again.';
+
+  @override
+  String get pv2_planv2_title => 'Plan and subscription';
+
+  @override
+  String get pv2_planv2_subtitle => 'Manage your BLDR access';
+
+  @override
+  String get pv2_planv2_current => 'CURRENT PLAN';
+
+  @override
+  String get pv2_planv2_free_name => 'BLDR Free';
+
+  @override
+  String get pv2_planv2_club_name => 'BLDR CLUB';
+
+  @override
+  String get pv2_planv2_state_free => 'Free plan';
+
+  @override
+  String get pv2_planv2_state_active => 'Active plan';
+
+  @override
+  String get pv2_planv2_state_trial => 'Trial period';
+
+  @override
+  String get pv2_planv2_state_canceled => 'Canceled · access until period ends';
+
+  @override
+  String get pv2_planv2_state_expired => 'Subscription expired';
+
+  @override
+  String get pv2_planv2_state_billing => 'Billing issue';
+
+  @override
+  String get pv2_planv2_badge_active => 'ACTIVE';
+
+  @override
+  String get pv2_planv2_badge_trial => 'TRIAL';
+
+  @override
+  String get pv2_planv2_badge_canceled => 'CANCELED';
+
+  @override
+  String get pv2_planv2_badge_expired => 'EXPIRED';
+
+  @override
+  String get pv2_planv2_badge_billing => 'PENDING';
+
+  @override
+  String get pv2_planv2_badge_free => 'FREE';
+
+  @override
+  String get pv2_planv2_renewal => 'Renewal';
+
+  @override
+  String get pv2_planv2_monthly => 'Monthly';
+
+  @override
+  String get pv2_planv2_annual => 'Annual';
+
+  @override
+  String get pv2_planv2_next_charge => 'Next charge';
+
+  @override
+  String get pv2_planv2_access_until => 'Access until';
+
+  @override
+  String get pv2_planv2_trial_until => 'Trial ends on';
+
+  @override
+  String get pv2_planv2_benefits => 'YOUR PLAN';
+
+  @override
+  String get pv2_planv2_benefits_club => 'BLDR CLUB INCLUDES';
+
+  @override
+  String get pv2_planv2_b1 => 'Full BLDR CLUB access';
+
+  @override
+  String get pv2_planv2_b1_sub => 'Premium workouts and experiences';
+
+  @override
+  String get pv2_planv2_b2 => 'HAVOK with advanced context';
+
+  @override
+  String get pv2_planv2_b2_sub => 'Personalized analysis and recommendations';
+
+  @override
+  String get pv2_planv2_b3 => 'BLDR Community';
+
+  @override
+  String get pv2_planv2_b3_sub => 'Rankings, challenges and social features';
+
+  @override
+  String get pv2_planv2_subscription => 'SUBSCRIPTION';
+
+  @override
+  String get pv2_planv2_manage => 'Manage subscription';
+
+  @override
+  String get pv2_planv2_manage_sub => 'Billing, renewal and cancellation';
+
+  @override
+  String get pv2_planv2_upgrade => 'Subscribe to BLDR CLUB';
+
+  @override
+  String get pv2_planv2_upgrade_sub => 'Full workouts, HAVOK and community';
+
+  @override
+  String get pv2_planv2_restore => 'Restore purchases';
+
+  @override
+  String get pv2_planv2_restore_sub => 'Recover a store subscription';
+
+  @override
+  String get pv2_planv2_restore_ok => 'Subscription restored';
+
+  @override
+  String get pv2_planv2_restore_none => 'No active subscription found';
+
+  @override
+  String get pv2_planv2_info1 =>
+      'The subscription is managed by the store where it was purchased.';
+
+  @override
+  String get pv2_planv2_info2 =>
+      'You keep your data even if you cancel the plan.';
+
+  @override
+  String get pv2_planv2_billing_note =>
+      'Update your payment method to keep access.';
+
+  @override
+  String get pv2_planv2_unavailable => 'Unavailable';
+
+  @override
+  String get pv2_planv2_error => 'Couldn\'t load your subscription.';
+
+  @override
+  String get pv2_planv2_manage_store => 'Open store subscriptions';
+
+  @override
+  String get pv2_planv2_manage_store_sub =>
+      'Billing, renewal and cancellation in the store';
 }
