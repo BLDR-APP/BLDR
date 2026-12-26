@@ -71,11 +71,13 @@ quando aplicável), em pt-BR, EN e IT (IT ainda "Em breve" no seletor).
 
 ## Suporte (25/12/2026)
 
-- [ ] As 3 opções abrem o sheet com a categoria certa; trocar categoria.
-- [ ] Enviar sem descrição → erro no campo, nada enviado.
-- [ ] Anexar captura, ver miniatura, remover.
-- [ ] Enviar (teste técnico) → toast com protocolo; feedback aparece na Central do Admin com e-mail, categoria e anexo.
-- [ ] Modo avião → erro, texto e anexo preservados; reenviar funciona.
-- [ ] Toque duplo no Enviar → um único protocolo.
-- [ ] Teclado não cobre o campo; 320 pt e texto 1,3 sem overflow; PT/EN/IT.
-- [ ] Ajuda › e-mail abre o app de e-mail.
+- [x] As 3 opções abrem o sheet com a categoria certa; trocar categoria.
+- [x] Enviar sem descrição → erro no campo, nada enviado.
+- [x] Anexar captura, ver miniatura, remover.
+- [x] Enviar (teste técnico) → toast com protocolo; feedback aparece na Central do Admin com e-mail, categoria e anexo.
+- [x] Modo avião → erro, texto e anexo preservados; reenviar funciona.
+- [x] Toque duplo no Enviar → um único protocolo.
+- [x] Teclado não cobre o campo; 320 pt e texto 1,3 sem overflow; PT/EN/IT.
+- [x] Ajuda › e-mail abre o app de e-mail.
+
+Aprovado no QA físico pelo responsável em 26/12/2026.
