@@ -3580,5 +3580,21 @@
   "pv2_health_expand_body_sub": "Weight, height, BMI, body fat and lean mass, to track your progress.",
   "pv2_health_expand_activity": "Activity",
   "pv2_health_expand_activity_sub": "Steps, distances, exercise minutes and flights climbed, to see your daily activity.",
-  "pv2_health_expand_done": "Request sent. To review it, go to Settings > Health > Data Access & Devices > BLDR."
+  "pv2_health_expand_done": "Request sent. To review it, go to Settings > Health > Data Access & Devices > BLDR.",
+  "pv2_report_subtitle": "Tell us what happened so we can investigate.",
+  "pv2_report_category": "Category",
+  "pv2_report_category_hint": "Select a category",
+  "pv2_report_cat_problem": "Report a problem",
+  "pv2_report_cat_suggestion": "Send a suggestion",
+  "pv2_report_cat_general": "General feedback",
+  "pv2_report_description": "Description",
+  "pv2_report_description_hint": "Describe the problem…",
+  "pv2_report_description_required": "Describe your request.",
+  "pv2_report_attach": "Attach a screenshot (optional)",
+  "pv2_report_attach_remove": "Remove attachment",
+  "pv2_report_attach_error": "Couldn't load the image.",
+  "pv2_report_submit": "Send report",
+  "pv2_report_sending": "Sending…",
+  "pv2_report_error": "Couldn't send right now. Try again.",
+  "pv2_report_sent": "We got your message. Ticket {protocolo}."
 }

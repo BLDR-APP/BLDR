@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:package_info_plus/package_info_plus.dart';
@@ -20,7 +21,7 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
     } on Failure catch (f) {
       return Result.failure(f);
     } on FunctionException catch (e) {
-      return Result.failure(ServerFailure('Falha ao enviar feedback: ${e.reasonPhrase}', cause: e));
+      return Result.failure(feedbackFailure(e.status, e.details, cause: e));
     } on SocketException catch (e) {
       return Result.failure(NetworkFailure('Sem conexão com a internet.', e));
     } on TimeoutException catch (e) {
@@ -35,14 +36,10 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
     required String tipo,
     required String mensagem,
     String? screenshotUrl,
+    List<int>? screenshotBytes,
   }) =>
       _guard(() async {
-        final user = _client.auth.currentUser;
-        final userEmail = user?.email;
-        final userMeta = user?.userMetadata;
-        final userName = userMeta?['full_name'] as String? ??
-            userMeta?['name'] as String?;
-
+        // E-mail e nome são definidos pelo servidor a partir da sessão.
         String? appVersion;
         try {
           final info = await PackageInfo.fromPlatform();
@@ -56,22 +53,32 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
           body: {
             'tipo': tipo,
             'mensagem': mensagem,
-            if (screenshotUrl != null) 'screenshot_url': screenshotUrl,
-            if (userEmail != null) 'user_email': userEmail,
-            if (userName != null) 'user_name': userName,
+            if (screenshotBytes != null)
+              'screenshot_base64': base64Encode(screenshotBytes),
             if (appVersion != null) 'app_version': appVersion,
             'platform': platform,
           },
         );
 
-        if (response.status != 200) {
-          final msg = (response.data is Map)
-              ? (response.data as Map)['error'] ?? 'Falha ao enviar feedback'
-              : 'Falha ao enviar feedback';
-          throw ServerFailure(msg.toString());
+        final data = response.data;
+        final protocolo = data is Map ? data['protocolo'] : null;
+        // Sucesso só com protocolo confirmado pelo servidor.
+        if (response.status != 200 || protocolo is! String || protocolo.isEmpty) {
+          throw feedbackFailure(response.status, data);
         }
-
-        final data = response.data as Map<String, dynamic>;
-        return FeedbackResult(protocolo: data['protocolo'] as String);
+        return FeedbackResult(protocolo: protocolo);
       });
+}
+
+/// Mensagem pt-BR do servidor (já segura) ou genérica por status.
+Failure feedbackFailure(int status, Object? details, {Object? cause}) {
+  final msg = details is Map && details['error'] is String
+      ? details['error'] as String
+      : null;
+  if (status == 401) {
+    return AuthFailure('Sua sessão expirou. Entre novamente.', cause: cause);
+  }
+  if (status == 400 && msg != null) return ValidationFailure(msg);
+  return ServerFailure(
+      msg ?? 'Não foi possível enviar agora. Tente novamente.', cause: cause);
 }

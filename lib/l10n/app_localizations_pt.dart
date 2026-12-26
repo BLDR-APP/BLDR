@@ -8973,4 +8973,56 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pv2_health_expand_done =>
       'Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR.';
+
+  @override
+  String get pv2_report_subtitle =>
+      'Conte o que aconteceu para podermos investigar.';
+
+  @override
+  String get pv2_report_category => 'Categoria';
+
+  @override
+  String get pv2_report_category_hint => 'Selecione uma categoria';
+
+  @override
+  String get pv2_report_cat_problem => 'Relatar problema';
+
+  @override
+  String get pv2_report_cat_suggestion => 'Enviar sugestão';
+
+  @override
+  String get pv2_report_cat_general => 'Feedback geral';
+
+  @override
+  String get pv2_report_description => 'Descrição';
+
+  @override
+  String get pv2_report_description_hint => 'Descreva o problema…';
+
+  @override
+  String get pv2_report_description_required => 'Descreva sua solicitação.';
+
+  @override
+  String get pv2_report_attach => 'Anexar captura de tela (opcional)';
+
+  @override
+  String get pv2_report_attach_remove => 'Remover anexo';
+
+  @override
+  String get pv2_report_attach_error => 'Não foi possível carregar a imagem.';
+
+  @override
+  String get pv2_report_submit => 'Enviar relatório';
+
+  @override
+  String get pv2_report_sending => 'Enviando…';
+
+  @override
+  String get pv2_report_error =>
+      'Não foi possível enviar agora. Tente novamente.';
+
+  @override
+  String pv2_report_sent(String protocolo) {
+    return 'Recebemos sua mensagem. Protocolo $protocolo.';
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:bldr_fitness/features/profile/presentation/settings_v2/report_problem_sheet.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import 'package:bldr_fitness/features/profile/domain/rules/account_deletion_rules.dart';
@@ -119,8 +120,9 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
   void _push(Widget screen) => Navigator.of(context)
       .push(MaterialPageRoute(builder: (_) => screen));
 
-  void _feedback(String tipo) => Navigator.of(context)
-      .pushNamed(AppRoutes.feedbackScreen, arguments: {'tipoInicial': tipo});
+  // Sheet v2 (Figma 158:128). A rota legada /feedback segue para a tela antiga.
+  void _feedback(FeedbackCategory c) =>
+      ReportProblemSheet.show(context, initial: c);
 
   Future<void> _openPlan() async {
     await Navigator.of(context).push(
@@ -327,11 +329,11 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
               ]),
               _group(l10n.pv2_settings_support, [
                 _row(TablerIcons.zoom_exclamation, l10n.pv2_settings_report,
-                    onTap: () => _feedback('bug')),
+                    onTap: () => _feedback(FeedbackCategory.problem)),
                 _row(TablerIcons.bulb, l10n.pv2_settings_suggest,
-                    onTap: () => _feedback('sugestao')),
+                    onTap: () => _feedback(FeedbackCategory.suggestion)),
                 _row(TablerIcons.info_circle, l10n.pv2_settings_feedback,
-                    onTap: () => _feedback('outro')),
+                    onTap: () => _feedback(FeedbackCategory.general)),
                 _row(TablerIcons.help_circle, l10n.pv2_settings_help,
                     onTap: _helpSheet),
               ]),

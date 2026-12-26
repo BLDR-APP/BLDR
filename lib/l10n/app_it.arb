@@ -3580,5 +3580,21 @@
   "pv2_health_expand_body_sub": "Peso, altezza, IMC, % di grasso e massa magra, per seguire i tuoi progressi.",
   "pv2_health_expand_activity": "Attività",
   "pv2_health_expand_activity_sub": "Passi, distanze, minuti di esercizio e piani saliti, per vedere la tua attività del giorno.",
-  "pv2_health_expand_done": "Richiesta inviata. Per rivederla, vai su Impostazioni > Salute > Accesso ai dati e dispositivi > BLDR."
+  "pv2_health_expand_done": "Richiesta inviata. Per rivederla, vai su Impostazioni > Salute > Accesso ai dati e dispositivi > BLDR.",
+  "pv2_report_subtitle": "Raccontaci cosa è successo per poter indagare.",
+  "pv2_report_category": "Categoria",
+  "pv2_report_category_hint": "Seleziona una categoria",
+  "pv2_report_cat_problem": "Segnala un problema",
+  "pv2_report_cat_suggestion": "Invia un suggerimento",
+  "pv2_report_cat_general": "Feedback generale",
+  "pv2_report_description": "Descrizione",
+  "pv2_report_description_hint": "Descrivi il problema…",
+  "pv2_report_description_required": "Descrivi la tua richiesta.",
+  "pv2_report_attach": "Allega uno screenshot (facoltativo)",
+  "pv2_report_attach_remove": "Rimuovi allegato",
+  "pv2_report_attach_error": "Impossibile caricare l'immagine.",
+  "pv2_report_submit": "Invia segnalazione",
+  "pv2_report_sending": "Invio…",
+  "pv2_report_error": "Impossibile inviare ora. Riprova.",
+  "pv2_report_sent": "Abbiamo ricevuto il tuo messaggio. Protocollo {protocolo}."
 }

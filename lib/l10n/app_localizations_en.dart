@@ -8915,4 +8915,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pv2_health_expand_done =>
       'Request sent. To review it, go to Settings > Health > Data Access & Devices > BLDR.';
+
+  @override
+  String get pv2_report_subtitle =>
+      'Tell us what happened so we can investigate.';
+
+  @override
+  String get pv2_report_category => 'Category';
+
+  @override
+  String get pv2_report_category_hint => 'Select a category';
+
+  @override
+  String get pv2_report_cat_problem => 'Report a problem';
+
+  @override
+  String get pv2_report_cat_suggestion => 'Send a suggestion';
+
+  @override
+  String get pv2_report_cat_general => 'General feedback';
+
+  @override
+  String get pv2_report_description => 'Description';
+
+  @override
+  String get pv2_report_description_hint => 'Describe the problem…';
+
+  @override
+  String get pv2_report_description_required => 'Describe your request.';
+
+  @override
+  String get pv2_report_attach => 'Attach a screenshot (optional)';
+
+  @override
+  String get pv2_report_attach_remove => 'Remove attachment';
+
+  @override
+  String get pv2_report_attach_error => 'Couldn\'t load the image.';
+
+  @override
+  String get pv2_report_submit => 'Send report';
+
+  @override
+  String get pv2_report_sending => 'Sending…';
+
+  @override
+  String get pv2_report_error => 'Couldn\'t send right now. Try again.';
+
+  @override
+  String pv2_report_sent(String protocolo) {
+    return 'We got your message. Ticket $protocolo.';
+  }
 }

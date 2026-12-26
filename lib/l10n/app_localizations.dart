@@ -16078,6 +16078,102 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR.'**
   String get pv2_health_expand_done;
+
+  /// No description provided for @pv2_report_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte o que aconteceu para podermos investigar.'**
+  String get pv2_report_subtitle;
+
+  /// No description provided for @pv2_report_category.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get pv2_report_category;
+
+  /// No description provided for @pv2_report_category_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione uma categoria'**
+  String get pv2_report_category_hint;
+
+  /// No description provided for @pv2_report_cat_problem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatar problema'**
+  String get pv2_report_cat_problem;
+
+  /// No description provided for @pv2_report_cat_suggestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar sugestão'**
+  String get pv2_report_cat_suggestion;
+
+  /// No description provided for @pv2_report_cat_general.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feedback geral'**
+  String get pv2_report_cat_general;
+
+  /// No description provided for @pv2_report_description.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get pv2_report_description;
+
+  /// No description provided for @pv2_report_description_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descreva o problema…'**
+  String get pv2_report_description_hint;
+
+  /// No description provided for @pv2_report_description_required.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descreva sua solicitação.'**
+  String get pv2_report_description_required;
+
+  /// No description provided for @pv2_report_attach.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anexar captura de tela (opcional)'**
+  String get pv2_report_attach;
+
+  /// No description provided for @pv2_report_attach_remove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anexo'**
+  String get pv2_report_attach_remove;
+
+  /// No description provided for @pv2_report_attach_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a imagem.'**
+  String get pv2_report_attach_error;
+
+  /// No description provided for @pv2_report_submit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar relatório'**
+  String get pv2_report_submit;
+
+  /// No description provided for @pv2_report_sending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando…'**
+  String get pv2_report_sending;
+
+  /// No description provided for @pv2_report_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar agora. Tente novamente.'**
+  String get pv2_report_error;
+
+  /// No description provided for @pv2_report_sent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebemos sua mensagem. Protocolo {protocolo}.'**
+  String pv2_report_sent(String protocolo);
 }
 
 class _AppLocalizationsDelegate

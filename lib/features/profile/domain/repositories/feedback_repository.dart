@@ -6,5 +6,6 @@ abstract interface class FeedbackRepository {
     required String tipo,
     required String mensagem,
     String? screenshotUrl,
+    List<int>? screenshotBytes,
   });
 }

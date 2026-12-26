@@ -10,10 +10,12 @@ class SendFeedback {
     required String tipo,
     required String mensagem,
     String? screenshotUrl,
+    List<int>? screenshotBytes,
   }) =>
       _repository.sendFeedback(
         tipo: tipo,
         mensagem: mensagem,
         screenshotUrl: screenshotUrl,
+        screenshotBytes: screenshotBytes,
       );
 }

@@ -3740,5 +3740,22 @@
   "pv2_health_expand_body_sub": "Peso, altura, IMC, % de gordura e massa magra, para acompanhar sua evolução.",
   "pv2_health_expand_activity": "Atividade",
   "pv2_health_expand_activity_sub": "Passos, distâncias, minutos de exercício e escadas, para ver sua atividade do dia.",
-  "pv2_health_expand_done": "Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR."
+  "pv2_health_expand_done": "Pedido enviado. Para revisar, acesse Ajustes > Saúde > Acesso a Dados e Dispositivos > BLDR.",
+  "pv2_report_subtitle": "Conte o que aconteceu para podermos investigar.",
+  "pv2_report_category": "Categoria",
+  "pv2_report_category_hint": "Selecione uma categoria",
+  "pv2_report_cat_problem": "Relatar problema",
+  "pv2_report_cat_suggestion": "Enviar sugestão",
+  "pv2_report_cat_general": "Feedback geral",
+  "pv2_report_description": "Descrição",
+  "pv2_report_description_hint": "Descreva o problema…",
+  "pv2_report_description_required": "Descreva sua solicitação.",
+  "pv2_report_attach": "Anexar captura de tela (opcional)",
+  "pv2_report_attach_remove": "Remover anexo",
+  "pv2_report_attach_error": "Não foi possível carregar a imagem.",
+  "pv2_report_submit": "Enviar relatório",
+  "pv2_report_sending": "Enviando…",
+  "pv2_report_error": "Não foi possível enviar agora. Tente novamente.",
+  "pv2_report_sent": "Recebemos sua mensagem. Protocolo {protocolo}.",
+  "@pv2_report_sent": {"placeholders": {"protocolo": {"type": "String"}}}
 }
