@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -125,7 +127,9 @@ class _SearchState extends State<CommunityProfileSearchScreen> {
   }
 
   Widget _buildResults() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 8, leading: BldrRedactedLeading.avatar, lines: 2, padding: EdgeInsets.all(16), scrollable: true));
+    }
     if (_error != null) {
       return Center(
         child: Column(

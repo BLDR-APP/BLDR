@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
@@ -94,10 +96,13 @@ class _CommunitySquadsTabV2State extends State<CommunitySquadsTabV2> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (widget.loading && widget.squads.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(
-            color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-      );
+      return const BldrRedacted(
+          loading: true,
+          child: BldrRedactedCards(
+              count: 4,
+              height: 88,
+              padding: EdgeInsets.all(BldrCommunityV2.pageX),
+              scrollable: true));
     }
     final error = widget.error;
     return RefreshIndicator(

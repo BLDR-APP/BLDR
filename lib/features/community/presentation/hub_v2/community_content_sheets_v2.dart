@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -228,13 +230,7 @@ class _CommunityPrSheetV2State extends State<CommunityPrSheetV2> {
         Text(l10n.comm_section_recent, style: BldrCommunityTextV2.section),
         const SizedBox(height: 4),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: CircularProgressIndicator(
-                  color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-            ),
-          )
+          const BldrRedacted(loading: true, child: BldrRedactedRows(count: 4, leading: BldrRedactedLeading.square, lines: 2, padding: EdgeInsets.symmetric(vertical: 8), scrollable: false))
         else if (_history.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),

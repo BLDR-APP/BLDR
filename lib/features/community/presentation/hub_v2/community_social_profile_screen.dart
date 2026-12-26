@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
@@ -167,10 +169,8 @@ class _CommunitySocialProfileScreenState
 
   Widget _body(AppLocalizations l10n, CommunitySocialProfile? profile) {
     if (_loading && profile == null) {
-      return const Center(
-        child: CircularProgressIndicator(
-            color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-      );
+      // Redacted: cabeçalho (avatar) + publicações.
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.avatar, lines: 2, padding: EdgeInsets.all(BldrCommunityV2.pageX), scrollable: true));
     }
     if (_failed || profile == null) {
       return Center(

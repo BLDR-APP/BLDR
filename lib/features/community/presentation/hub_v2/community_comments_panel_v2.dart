@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -402,13 +404,7 @@ class _CommentsState extends State<CommunityCommentsPanelV2> {
   List<Widget> _body(AppLocalizations l10n) {
     if (_loading && _comments.isEmpty) {
       return const [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 24),
-          child: Center(
-            child: CircularProgressIndicator(
-                color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-          ),
-        ),
+        BldrRedacted(loading: true, child: BldrRedactedRows(count: 4, leading: BldrRedactedLeading.avatar, lines: 2, padding: EdgeInsets.symmetric(vertical: 8), scrollable: false)),
       ];
     }
     final error = _error;

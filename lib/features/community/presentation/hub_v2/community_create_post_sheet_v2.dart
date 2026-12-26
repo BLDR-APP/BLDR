@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -767,13 +769,7 @@ class _WorkoutPicker extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     if (loading) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(
-          child: CircularProgressIndicator(
-              color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-        ),
-      );
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 4, leading: BldrRedactedLeading.square, lines: 2, padding: EdgeInsets.all(24), scrollable: false));
     }
     if (workouts.isEmpty) {
       return Padding(
@@ -950,13 +946,7 @@ class _WearableRecordPickerState extends State<_WearableRecordPicker> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(
-          child: CircularProgressIndicator(
-              color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-        ),
-      );
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 4, leading: BldrRedactedLeading.square, lines: 2, padding: EdgeInsets.all(24), scrollable: false));
     }
     final error = _error;
     if (error != null || _records.isEmpty) {
