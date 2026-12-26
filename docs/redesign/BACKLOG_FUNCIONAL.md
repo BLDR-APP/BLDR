@@ -2,7 +2,7 @@
 
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
 Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
-Atualizado 2026-12-26 (Authentication V2 — Final Remediation: BL-19 e BL-32..BL-38; ver `docs/authentication/FINAL_REMEDIATION.md`).
+Atualizado 2026-12-26 (Authentication V2 — Final Remediation e Closure: BL-33/35/37 concluídos; BL-18/19/29/30/31/32/38 pendentes; ver `docs/authentication/FINAL_REMEDIATION.md`).
 
 > **Este é o backlog oficial do BLDR.** Toda pendência nova entra aqui.
 > As pendências ativas estão na seção **Pendências ativas (BL-xx)** logo
@@ -46,7 +46,7 @@ código local ou deploy).
 | BL-15 | Login/Cadastro — próxima frente | Auth | Alta | Não iniciado | Fim do Profile V2 | Autorização (responsável) | — | — |
 | BL-16 | Esportes — frente posterior | Esportes | Média | Não iniciado | BL-15 | — | — | — |
 | BL-18 | Exclusão de conta — ligar `ACCOUNT_DELETE_REQUIRE_REAUTH=true` | Auth/P7 | Alta | Aguardando validação operacional | Build com P7 publicado nas lojas | `supabase secrets set` após o release (responsável/Claude) | `REVENUECAT_STRIPE_GUIDE.md` §Exclusão | Exclusão sem reauth recente → 401 |
-| BL-19 | Sign in with Apple — revogação de token na exclusão | Auth/P7 | Alta | Correções de segurança implementadas (BL-35) · **deploy da nova versão pendente de autorização** · secrets só depois (25/12/2026) | Deploy `apple-revoke-token` (C3.1) → secrets `APPLE_SIWA_*` | Autorizar deploy; depois configurar secrets e testar com conta Apple de teste (responsável) | `APPLE_TOKEN_REVOCATION_GUIDE.md` §Atualização | Log `revoked` e BLDR some de "Iniciar sessão com a Apple" |
+| BL-19 | Sign in with Apple — revogação de token na exclusão | Auth/P7 | Alta | Função corrigida **publicada (26/12/2026)** · aguardando secrets e homologação (responsável renova o Apple Developer em jan/2027) | Chave .p8 válida + secrets `APPLE_SIWA_*` | Configurar secrets e testar com conta Apple de teste (responsável) | `APPLE_TOKEN_REVOCATION_GUIDE.md` | Log `revoked` e BLDR some de "Iniciar sessão com a Apple" |
 | BL-20 | Privacidade — fechar leitura direta de `full_name`/`avatar_url` em `user_profiles` | Segurança | Média | Aguardando decisão do responsável | Policy protegida "Permitir Leitura CRM", Admin/CRM | Decidir revogação por coluna (responsável) | `STABILIZATION_R1.md` §9.1 | Terceiros só leem via `public_identity` |
 | BL-21 | `follow_counts` descontar bloqueios de quem consulta | Profile | Baixa | Aguardando decisão do responsável | — | Decidir (responsável) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` | Contador = lista |
 | BL-22 | Supabase CLI 3.2 → 3.8 (`timeout_seconds` ignorado; `send-push` 120 s) | Infra | Baixa | Aguardando decisão do responsável | — | `brew upgrade supabase` + redeploy de `send-push` (responsável) | `INFRASTRUCTURE_DEPLOYMENT_GUIDE.md` §9.1 | Timeout 120 s aplicado |
@@ -59,12 +59,12 @@ código local ou deploy).
 | BL-30 | Termos — registrar versão e data do aceite no cadastro (tarefa dedicada) | Auth/Legal | Média | Aguardando decisão do responsável | Migration (coluna em `user_profiles` ou tabela de consentimentos) | Aprovar modelo; **sem** consentimentos retroativos; sem migration até aprovação | `docs/authentication/FINAL_TECHNICAL_REVIEW.md` §R7 | Aceite novo gravado com versão/data |
 | BL-31 | Senha — Figma pede "1 caractere especial" | Auth | Baixa | **Decidido (25/12/2026)**: manter 8+, maiúscula, número; especial não obrigatório | — | — | `FINAL_TECHNICAL_REVIEW.md` §R7 | — |
 | BL-32 | Auth V2 — QA físico (Login, Cadastro, OTP, Recuperação, Apple, Google, C1–C5) | Auth | Alta | Pendente de QA físico (checklist atualizado 25/12/2026) | BL-29 | Executar checklist (responsável) | `docs/authentication/QA_CHECKLIST.md` §Final Remediation | Checklist aprovado |
-| BL-33 | Username opcional aplicado em todos os fluxos de confirmação (C1) | Auth | Média | **Implementado (25/12/2026)** · RPC `claim_requested_username` (migration 044) não aplicada · QA físico pendente | — | Opcional: aplicar migration 044 (responsável); QA BL-32 | `FINAL_REMEDIATION.md` §2 | Username aplicado por código, link, reinício e outro aparelho |
+| BL-33 | Username opcional aplicado em todos os fluxos de confirmação (C1) | Auth | Média | **Concluído no código e no banco** (RPC 044 aplicada 26/12/2026) · QA físico em BL-32 | — | QA BL-32 | `FINAL_REMEDIATION.md` §2, §8 | Username aplicado por código, link, reinício e outro aparelho |
 | BL-34 | Lembrar-me — salvar no login, limpar no logout (C2) | Auth | Baixa | **Implementado (25/12/2026)** · QA físico pendente | — | QA BL-32 | `FINAL_REMEDIATION.md` §2 | E-mail salvo/limpo conforme política |
-| BL-35 | Revogação Apple — identidade do código = Apple ID da conta; código ligado ao UID; Apple vinculado; ordem | Auth | Alta | **C3.1–C3.3 implementados (código)** · deploy pendente de autorização · C3.4 proposto (BL-38) | — | Autorizar deploy de `apple-revoke-token` | `FINAL_REMEDIATION.md` §2, §7 | Divergência nunca revoga (Deno 8/8) |
+| BL-35 | Revogação Apple — identidade do código = Apple ID da conta; código ligado ao UID; Apple vinculado | Auth | Alta | **Concluído** (código + deploy 26/12/2026) · homologação real em BL-19 | — | — | `FINAL_REMEDIATION.md` §2, §8 | Divergência nunca revoga (Deno 8/8) |
 | BL-36 | `verifyOTP` com `OtpType.email` (C5) | Auth | Média | **Implementado (25/12/2026)** · QA físico pendente | — | QA BL-32 | `FINAL_REMEDIATION.md` §2 | Cadastro confirma por código com tipo recomendado |
-| BL-37 | `user_profiles.role` gravável pelo próprio usuário (grant + RLS); trigger antigo não existe em produção | Segurança/Banco | Alta | **Auditado (25/12/2026): não explorável hoje** (nenhum consumidor) · contenção proposta | Autorização expressa | Aplicar `docs/authentication/proposals/BL37_lock_user_profiles_role.sql`; nunca reaplicar migrations 20250816004909/20250817033341 | `FINAL_REMEDIATION.md` §5 | Cliente não altera `role` |
-| BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | Proposta · aguardando autorização | Autorização para tocar `delete-user-account` | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
+| BL-37 | `user_profiles.role` gravável pelo próprio usuário | Segurança/Banco | Alta | **Concluído (26/12/2026)**: migration 045 aplicada (trigger `user_profiles_lock_role`) | — | Nunca reaplicar migrations 20250816004909/20250817033341 | `FINAL_REMEDIATION.md` §5, §8 | Cliente não altera `role` (PGlite 3/3) |
+| BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | **Adiado** — avaliar com BL-19 em jan/2027; `delete-user-account` preservado | BL-19 | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
 
 ### Concluído e validado (25/12/2026)
 

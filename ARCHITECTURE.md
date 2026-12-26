@@ -349,6 +349,9 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
     `AppleRevocationStatus`) + exclusão; código Apple ligado ao UID;
     servidor valida o `sub` do `id_token`. C3.4 em BL-38.
   - OTP de cadastro: `OtpType.email`.
-  - BL-37: `user_profiles.role` gravável pelo usuário, sem consumidor;
-    contenção proposta em `docs/authentication/proposals/`.
+  - BL-37: trigger `user_profiles_lock_role` (migration 045, aplicada em
+    26/12/2026) ignora `role` vindo de anon/authenticated; `service_role`
+    e postgres seguem alterando.
+  - RPC `claim_requested_username` (migration 044) aplicada em 26/12/2026.
+  - Testes SQL isolados: `supabase/tests/` (PGlite).
 

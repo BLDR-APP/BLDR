@@ -1,8 +1,7 @@
 -- C1 (Auth V2 — Final Remediation) — username opcional do cadastro.
 --
--- STATUS: NÃO APLICADA. Aplicar só com autorização do responsável, pelo
--- SQL Editor (ou `supabase db query --remote=vhxwujoymxkxyiognual --yes -f`).
--- Sem ela o app usa o caminho equivalente pelo cliente (RLS + UNIQUE).
+-- STATUS: APLICADA em produção em 26/12/2026 (db query --yes -f, individual).
+-- O app mantém o fallback pelo cliente (RLS + UNIQUE) caso a RPC falte.
 --
 -- O que faz: aplica no perfil do PRÓPRIO usuário o username pedido no
 -- cadastro (metadado `requested_username`, lido do JWT da sessão — dado

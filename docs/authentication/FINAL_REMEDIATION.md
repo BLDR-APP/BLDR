@@ -162,3 +162,26 @@ Sem persistência nova de tokens, idempotente (repetir a chamada após falha
 de exclusão usa um código novo da reautenticação), elimina o caso "revogou e
 não excluiu". Toca `delete-user-account` (Stripe/RevenueCat não mudam) —
 **exige autorização específica**.
+
+
+## 8. Final Deployment & Closure (26/12/2026)
+
+| Atividade | Ação | Evidência | Rollback | Parecer |
+|---|---|---|---|---|
+| `apple-revoke-token` (C3.1) | Deploy individual em `vhxwujoymxkxyiognual`, `verify_jwt = true` | "Deployed Functions"; sem token, GET, token inválido e anon sem usuário → **401**; Deno 8/8 | Redeploy do commit `d1ec23f` (versão anterior) | **GO** (operacional só após BL-19) |
+| Migration `20261225000044` (C1) | Aplicada individualmente (`db query --yes -f`) | `claim_requested_username`: invoker, `search_path=public, pg_temp`; execute: authenticated sim, anon não; PGlite 5 testes | `drop function public.claim_requested_username();` | **GO** |
+| Migration `20261226000045` (BL-37) | Aplicada individualmente | Trigger `user_profiles_lock_role` BEFORE INSERT OR UPDATE OF role; PGlite 3 testes (UPDATE/INSERT/UPSERT bloqueados; onboarding, perfil, service_role e postgres preservados) | `drop trigger if exists user_profiles_lock_role on public.user_profiles; drop function if exists public.user_profiles_lock_role();` | **GO** |
+| BL-38 (C3.4) | Não implementado; `delete-user-account` intacto | — | — | **Adiado** (jan/2027 com BL-19) |
+
+- Dados reais: snapshot antes = depois (173 perfis `member`, 2 usernames).
+  Nenhuma conta criada, alterada ou excluída; nenhuma revogação real.
+- Secrets, Supabase Auth, SMTP, templates e rate limits: **inalterados**.
+- Testes isolados: `supabase/tests/auth_v2_migrations_test.ts` (PGlite,
+  esquema/grants/policies de produção reproduzidos; 9/9).
+- Concorrência (044): o `UPDATE … WHERE username IS NULL` trava a linha; a
+  segunda chamada simultânea reavalia o WHERE e devolve `already_set`;
+  disputa entre contas pelo mesmo nome cai no UNIQUE → `taken`.
+- Compatibilidade: builds antigos não chamam a RPC; o trigger só ignora
+  `role` vindo de clientes (nenhuma versão do app envia `role`).
+- Não testado em produção: resposta `503 not_configured` com sessão real
+  (exige conta autenticada; coberto pela ordem do código e pelo QA BL-32).

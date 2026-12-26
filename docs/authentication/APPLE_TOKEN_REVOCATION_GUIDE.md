@@ -70,6 +70,7 @@ A exclusão continua funcionando em qualquer caso.
 - **Sem revogação automática** (sem código, sem secrets, divergência, falha
   da Apple): a exclusão segue e o app mostra a orientação oficial da TN3194
   (Ajustes > nome > Iniciar Sessão com a Apple > BLDR > Parar de usar).
-- **Deploy:** a nova versão de `apple-revoke-token` **não foi publicada**
-  (precisa de autorização). A versão em produção é a anterior (sem checagem
-  de `sub`): **não configurar `APPLE_SIWA_*` antes do deploy.**
+- **Deploy (26/12/2026):** nova versão **publicada** em produção; sem sessão
+  → 401. Secrets `APPLE_SIWA_*` ainda não configurados (o responsável
+  renova o Apple Developer em jan/2027): a função responde
+  `503 not_configured` e a exclusão segue com a orientação manual.

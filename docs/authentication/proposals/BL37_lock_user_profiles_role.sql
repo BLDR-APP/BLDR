@@ -1,4 +1,5 @@
--- BL-37 — PROPOSTA DE CONTENÇÃO (NÃO APLICADA; exige autorização expressa).
+-- BL-37 — Proposta original. APLICADA em 26/12/2026 como
+-- supabase/migrations/20261226000045_lock_user_profiles_role.sql (usar aquele arquivo).
 --
 -- Achado (auditoria read-only de 25/12/2026, produção vhxwujoymxkxyiognual):
 --   * `authenticated` tem UPDATE/INSERT na coluna public.user_profiles.role e
