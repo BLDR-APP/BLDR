@@ -237,6 +237,10 @@ Ambos devem passar sem erros novos.
   `.xcodeproj` sozinho não enxerga os Pods e gera erros de `lstat` no pub-cache).
 
 - `ios/Flutter/Generated.xcconfig` é por máquina — não commitar.
+- `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`
+  são por máquina (ignorados no Git): baixar do Console do Firebase,
+  projeto `bldr-app-notifications` (Android `com.bldr_fitness.app`, iOS
+  `com.bldr-fitness.app`). Nunca commitar nem gerar provisórios.
 
 - Config de chaves em `dart_defines.dev.json` (nunca hardcode de chave em Dart).
 
