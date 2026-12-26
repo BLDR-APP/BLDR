@@ -231,7 +231,8 @@ Provedor novo = entrada no enum + mapper + identidade; a tela não muda.
 Garmin: OAuth2 PKCE (`garmin-auth`) e recepção por PUSH
 (`garmin-activities`, migration 043). OAuth: redirect HTTPS
 `garmin-oauth-callback` (sem JWT; state de uso único) → 302 fixo para
-`bldr://garmin/callback?result=…`; troca única em `_shared/garmin_connect.ts`. Polar, COROS e Fitbit "Em breve".
+`bldr://garmin/callback?result=…`; troca única em `_shared/garmin_connect.ts`.
+**Auditoria oficial (2026-12-26, `docs/integrations/GARMIN_TECHNICAL_AUDIT.md`):** dívidas — sem refresh de token (DELETE registration falha silenciosamente após 24 h), PUSH sem guarda do bruto nem substituição de resumos atualizados, `/user/*` fora do path `partner-gateway` documentado, e a pilha de wearables da Home lê só o WHOOP (Configurações usa `GetWearableIntegrations`: duas fontes de verdade). Polar, COROS e Fitbit "Em breve".
 
 ## Apple Health — leitura ampliada (Rev. 1.1)
 

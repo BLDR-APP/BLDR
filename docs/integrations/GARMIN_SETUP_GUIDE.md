@@ -17,6 +17,14 @@ Criado em 25/12/2026 (Profile V2, P5). Não contém valores de credenciais.
 
 A integração **não está operacional** até concluir os §3–§7.
 
+> **Atualização 2026-12-26 (auditoria oficial, read-only):** secrets
+> `GARMIN_CLIENT_ID/SECRET/REDIRECT_URI` e `GARMIN_WEBHOOK_TOKEN` presentes;
+> 1 conexão real concluída; **0 PUSH recebidos**. A documentação da Activity
+> API 2.1 e da Health API 2.1 já foi lida: os campos usados pelo normalizador
+> conferem; a validação com payload real (§7) continua necessária. Achados e
+> plano: [GARMIN_TECHNICAL_AUDIT.md](GARMIN_TECHNICAL_AUDIT.md) e
+> [GARMIN_REMEDIATION_PLAN.md](GARMIN_REMEDIATION_PLAN.md).
+
 ## 1. Fontes oficiais consultadas (25/12/2026)
 
 - Programa: https://developer.garmin.com/gc-developer-program/overview/ —
