@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -898,9 +900,13 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         body: BldrBackground(
           child: SafeArea(
             child: _loading
-                ? const Center(
-                    child:
-                        CircularProgressIndicator(color: BldrColors.goldBright))
+              ? const BldrRedacted(
+                  loading: true,
+                  child: BldrRedactedCards(
+                      count: 4,
+                      height: 120,
+                      padding: EdgeInsets.all(20),
+                      scrollable: true))
                 : _loadError != null
                     ? Center(
                         child: Column(
@@ -1212,10 +1218,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                 borderRadius: BorderRadius.circular(22),
                 child: Stack(fit: StackFit.expand, children: [
                   if (_isPrefetching)
-                    const Center(
-                      child: CircularProgressIndicator(
-                          color: BldrActiveColorsV2.gold, strokeWidth: 2),
-                    )
+                    const BldrRedacted(
+                      loading: true,
+                      revealDelay: Duration.zero,
+                      child: Bone(width: double.infinity, height: double.infinity))
                   else if (v.gifUrl != null)
                     ColorFiltered(
                       // GIFs do ExerciseDB têm fundo branco: o multiply
@@ -1225,10 +1231,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                       child: CachedNetworkImage(
                         imageUrl: v.gifUrl!,
                         fit: BoxFit.contain,
-                        placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(
-                              color: BldrActiveColorsV2.gold, strokeWidth: 2),
-                        ),
+                        placeholder: (_, __) => const BldrRedacted(
+                      loading: true,
+                      revealDelay: Duration.zero,
+                      child: Bone(width: double.infinity, height: double.infinity)),
                         errorWidget: (_, __, ___) => const Center(
                           child: Icon(TablerIcons.barbell,
                               color: BldrActiveColorsV2.muted, size: 32),

@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -39,11 +40,11 @@ class CustomImageWidget extends StatelessWidget {
             height: height,
           ),
 
-      placeholder: (context, url) => Container(
-        width: width,
-        height: height,
-        color: Colors.grey[200],
-        child: const Center(child: CircularProgressIndicator()),
+      // Redacted: osso com o tamanho da imagem.
+      placeholder: (context, url) => BldrRedacted(
+        loading: true,
+        revealDelay: Duration.zero,
+        child: Bone(width: width, height: height),
       ),
     );
   }

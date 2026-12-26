@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1678,9 +1680,14 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                 ),
                 Expanded(
                   child: _loading
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                              color: BldrWorkoutColorsV2.gold))
+                      ? const BldrRedacted(
+                          loading: true,
+                          child: BldrRedactedRows(
+                              count: 8,
+                              leading: BldrRedactedLeading.square,
+                              leadingSize: 56,
+                              padding: EdgeInsets.fromLTRB(28, 8, 28, 24),
+                              scrollable: true))
                       : _filteredExercises.isEmpty
                           ? Center(
                               child: Text('—', style: BldrWorkoutTextV2.hint),

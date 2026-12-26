@@ -664,10 +664,11 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
             ValueListenableBuilder<List<String>?>(
               valueListenable: muscles,
               builder: (_, list, __) => list == null
+                  // Redacted: linha de grupos musculares (seção da sheet).
                   ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(
-                          color: BldrWeekColorsV2.gold, strokeWidth: 2),
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: BldrRedacted(
+                          loading: true, child: Bone.text(words: 4)),
                     )
                   : list.isEmpty
                       ? const SizedBox.shrink()

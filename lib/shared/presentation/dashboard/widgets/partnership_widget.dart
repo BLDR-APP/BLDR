@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
@@ -92,13 +94,12 @@ class _PartnershipWidgetState extends State<PartnershipWidget> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppTheme.dividerGray, width: 1),
         ),
-        child: const Center(
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-                color: AppTheme.accentGold, strokeWidth: 2),
-          ),
+        child: const BldrRedacted(
+          loading: true,
+          child: BldrRedactedRows(
+              count: 1,
+              leading: BldrRedactedLeading.square,
+              padding: EdgeInsets.all(16)),
         ),
       );
     }

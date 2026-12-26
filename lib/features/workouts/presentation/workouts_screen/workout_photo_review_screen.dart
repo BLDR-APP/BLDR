@@ -4,6 +4,8 @@
 // fuzzy matches and remove not-found ones, then pushes CreateWorkoutScreen
 // pre-populated with the confirmed exercises.
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
@@ -556,8 +558,14 @@ class _ExerciseSearchSheetState extends State<_ExerciseSearchSheet> {
           ),
           Expanded(
             child: _loading
-                ? const Center(
-                    child: CircularProgressIndicator(color: _gold))
+                ? const BldrRedacted(
+                    loading: true,
+                    child: BldrRedactedRows(
+                        count: 6,
+                        leading: BldrRedactedLeading.square,
+                        leadingSize: 48,
+                        padding: EdgeInsets.fromLTRB(20, 8, 20, 24),
+                        scrollable: true))
                 : ListView.builder(
                     controller: sc,
                     padding: EdgeInsets.symmetric(

@@ -11,6 +11,7 @@
 // Background: API renders background=transparent as white (#FFFFFF) in JPEG,
 // so both card backgrounds are white for a seamless result.
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -176,12 +177,10 @@ class _MuscleVisualizerWidgetState extends State<MuscleVisualizerWidget> {
 
   Widget _imageContent({required double size}) {
     if (_loading) {
-      return Center(
-        child: SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(color: _gold, strokeWidth: 2),
-        ),
+      // Redacted: osso do tamanho da imagem do mapa muscular.
+      return BldrRedacted(
+        loading: true,
+        child: Bone(width: size, height: size),
       );
     }
     if (_bytes == null) {

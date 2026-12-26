@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
@@ -103,18 +104,10 @@ class _AchievementsWidgetState extends State<AchievementsWidget> {
         border: Border.all(color: AppTheme.dividerGray, width: 1),
       ),
       child: !_loaded
-          ? const SizedBox(
-              height: 36,
-              child: Center(
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    color: AppTheme.accentGold,
-                    strokeWidth: 2,
-                  ),
-                ),
-              ),
+          // Redacted: faixa de conquistas (36 px).
+          ? const BldrRedacted(
+              loading: true,
+              child: Bone(height: 36, width: double.infinity),
             )
           : Row(
               children: [
