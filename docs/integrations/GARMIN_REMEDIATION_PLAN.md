@@ -26,3 +26,8 @@ sugerida; deploy de Edge Function uma por vez, com o `verify_jwt` do
 Compatibilidade: nenhuma mudança quebra versões antigas do app (o contrato de
 `garmin-auth status` só ganha campos). Rollback: redeploy da versão anterior
 de cada função; migrations aditivas com `drop` documentado.
+
+
+## Rev 2.1 — status (2026-12-26)
+
+Remediação local feita; publicação em HOLD. Status atualizado de cada item/requisito, plano de publicação e rollback: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md).

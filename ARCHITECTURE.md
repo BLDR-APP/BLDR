@@ -232,6 +232,18 @@ Garmin: OAuth2 PKCE (`garmin-auth`) e recepção por PUSH
 (`garmin-activities`, migration 043). OAuth: redirect HTTPS
 `garmin-oauth-callback` (sem JWT; state de uso único) → 302 fixo para
 `bldr://garmin/callback?result=…`; troca única em `_shared/garmin_connect.ts`.
+Rev 2.1 (local, não publicado): tokens em `_shared/garmin_tokens.ts`
+(`ensureFreshToken` com UPDATE condicionado a `updated_at`; `disconnectGarmin`
+classificado — 401 nunca conta como revogação); PUSH durável em
+`_shared/garmin_ingest.ts` (grava em `bldr_club.garmin_push_events` → 200 →
+processa em `EdgeRuntime.waitUntil`, retomada sem cron; migration 046 em
+proposta). Home: `HomeWearableSection` + `HomeWearableRegistry` (WHOOP
+primeiro, extras na ordem do registro, "Conectar" por último; card Garmin
+atrás de `garminHomeCardEnabled = false`). Ver
+`docs/integrations/WEARABLE_INTEGRATION_CAROUSEL.md` e
+`docs/integrations/GARMIN_REMEDIATION_LOG.md`. Dívidas: publicação (046 +
+3 funções + portal), `delete-user-account` ainda no `deleteRegistration`
+legado, branding D09 pendente de aprovação.
 **Auditoria oficial (2026-12-26, `docs/integrations/GARMIN_TECHNICAL_AUDIT.md`):** dívidas — sem refresh de token (DELETE registration falha silenciosamente após 24 h), PUSH sem guarda do bruto nem substituição de resumos atualizados, `/user/*` fora do path `partner-gateway` documentado, e a pilha de wearables da Home lê só o WHOOP (Configurações usa `GetWearableIntegrations`: duas fontes de verdade). Polar, COROS e Fitbit "Em breve".
 
 ## Apple Health — leitura ampliada (Rev. 1.1)

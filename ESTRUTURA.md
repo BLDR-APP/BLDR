@@ -61,7 +61,7 @@ lib/
 | Workout Library | `lib/features/workout_library/presentation/` |
 | Perfil / drawer (legado) | `lib/features/profile/presentation/profile_drawer/` |
 | Portal profissional | `lib/features/professional_portal/presentation/screens/` |
-| **Dashboard** | `lib/shared/presentation/dashboard/` |
+| **Dashboard** | `lib/shared/presentation/dashboard/` (seção de wearables: `wearables/` — `HomeWearableSection`, `HomeWearableRegistry`, `GarminHomeProvider`; ver `docs/integrations/WEARABLE_INTEGRATION_CAROUSEL.md`) |
 | **Splash** | `lib/shared/presentation/splash_screen/` |
 | **Onboarding** | `lib/shared/presentation/onboarding_flow/` |
 | **Mini-player (treino pausado)** | `lib/shared/presentation/widgets/bldr_mini_player.dart` |

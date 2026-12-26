@@ -58,3 +58,8 @@ são marcados CONFIDENTIAL pela Garmin: não foram versionados no Git.
 | R31 | D09 | Combined/AI | atribuição em uso por analytics/IA | O | HAVOK só WHOOP | NOT APPLICABLE | — | bloquear até contrato + atribuição |
 | R32 | D09 | Tag | Tag inalterado, só com dado Garmin | O | asset oficial intacto; card sem dados o usaria | PARTIALLY | Baixo | texto quando sem dados |
 | R33 | Contrato | — | IA, retenção, uso secundário | ? | — | NOT VERIFIED | ? | obter o contrato |
+
+
+## Rev 2.1 — status (2026-12-26)
+
+Remediação local feita; publicação em HOLD. Status atualizado de cada item/requisito, plano de publicação e rollback: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md).

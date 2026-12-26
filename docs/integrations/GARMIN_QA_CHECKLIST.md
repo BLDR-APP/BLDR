@@ -54,3 +54,20 @@ auditoria. Marcar ✔/✘ e anotar data/versão do app.
 - [ ] Loading: sem spinner de conteúdo; revisita sem skeleton (BL-40).
 - [ ] Erros: sem rede ao conectar/desconectar → mensagem pt-BR, estado intacto.
 - [ ] 320 e 440 px, `textScaler` 1,3, sem overflow.
+
+
+## Rev 2.1 — QA após publicação (pendente)
+
+Usar uma **conta de teste** em tudo que desconecta ou revoga; nunca a conta real.
+
+- [ ] `status` devolve `last_data_at` (null antes do 1º PUSH).
+- [ ] PUSH real de atividade gera uma linha `processed/stored_raw` em `garmin_push_events`, com payload só com os campos minimizados.
+- [ ] Reenvio idêntico gera `duplicates = 1` e nenhuma nova linha.
+- [ ] Token inválido na URL → 401. Corpo inválido → 400. Gravação indisponível → 500.
+- [ ] Desconexão (conta de teste) com token expirado → renova e devolve `revoked`. A Garmin para de enviar.
+- [ ] Desconexão com a Garmin fora do ar → 502 `retry`, tokens mantidos. Com `force_local` → `local_only`.
+- [ ] Deregistration feita pelo Garmin Connect → tokens apagados e Configurações mostra "desconectado".
+- [ ] Revogar `HEALTH_EXPORT` no Garmin Connect → lista de permissões atualizada.
+- [ ] Home sem Garmin habilitado: idêntica à anterior (WHOOP e "Conectar").
+- [ ] (Após aprovação e com a flag ligada) Home com Garmin conectado: card entre o WHOOP e "Conectar"; estados `awaitingFirstSync` e `active`; 320/440 px; `textScaler` 1,3.
+- [ ] Logs da função sem userId, token ou payload.

@@ -163,3 +163,8 @@ funções (2, 3, 5–7, 10), migration (5, 8, 11), secret
 | 18 | Política cobre Garmin e restringe IA; contrato não lido; permissões além do uso | política, D06/D09 | contrato | NOT VERIFIED | Plano 13, 14 |
 | 19 | P1-1…P1-6 (Plano 1–6) + atribuição (8, 9) | este relatório | — | — | autorização |
 | 20 | Não. Apta para homologação de **conexão**; não para dados nem produção | Parte VI | — | HOLD | Plano em ordem |
+
+
+## Rev 2.1 — status (2026-12-26)
+
+Remediação local feita; publicação em HOLD. Status atualizado de cada item/requisito, plano de publicação e rollback: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md).

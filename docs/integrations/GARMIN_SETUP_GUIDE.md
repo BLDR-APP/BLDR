@@ -203,3 +203,21 @@ de conectar); conectado sem `ACTIVITY_EXPORT` → "Permissões parciais";
 `reauth_required` → "Autorização expirada" + Reconectar. Não há "Sincronizar
 agora" nem horário de última sincronização (PUSH). Nenhum requisito novo de
 portal ou secret.
+
+
+## Rev 2.1 — configuração do portal e ordem de publicação (2026-12-26)
+
+Siga [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md) §Plano de publicação:
+
+1. Endpoints em On Hold.
+2. Aplicar a migration 046.
+3. Deploy de `garmin-auth`, `garmin-oauth-callback` e `garmin-activities`, uma função por vez.
+4. Cadastrar e habilitar, no API Configuration Tool, os tipos em escopo: Activities, Manually Updated Activities, Dailies, Sleeps, Stress Details, Deregistrations e User Permissions Change.
+5. Tirar do On Hold.
+
+A URL leva o parâmetro `token` com o valor do secret `GARMIN_WEBHOOK_TOKEN`. Esse valor é digitado só no portal e nunca vai para documento ou chat.
+
+Novos secrets opcionais (todos desligados por padrão):
+
+- `GARMIN_NORMALIZE_HEALTH`;
+- `GARMIN_ENFORCE_IP_ALLOWLIST`: só depois de confirmar que o IP de origem chega correto pelo `x-forwarded-for`.

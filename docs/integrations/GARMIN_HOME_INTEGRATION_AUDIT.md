@@ -87,3 +87,12 @@ Testes necessários: widget test da pilha (WHOOP só, Garmin só, os dois,
 nenhum, Garmin sem dados, Garmin reauth), revisita sem skeleton, 320/440 px
 com `textScaler` 1,3. Dependência: aprovação do conteúdo do card
 (mockup 57:383 contém dados de Health API).
+
+
+## Rev 2.1 — correção (2026-12-26, local)
+
+- Causa raiz resolvida na arquitetura: o `WhoopDashboardWidget` deu lugar ao `HomeWearableSection`, que compõe o WHOOP com os fornecedores de um registro e mantém "Conectar" por último.
+- O card Garmin aparece **por conexão** (`GarminHomeProvider` → `GetGarminStatus`, mesma fonte de Configurações), mesmo sem métricas.
+- Em produção ele está **desligado** (`garminHomeCardEnabled = false`) até a aprovação dos estados em [GARMIN_HOME_VISUAL_SPEC.md](GARMIN_HOME_VISUAL_SPEC.md). Para ligar é preciso um build novo.
+- Evidência: os 8 goldens da baseline (`8b77ec8`) continuam idênticos, e `home_wearable_section_test.dart` cobre os cenários A–J.
+- O rodapé fixo "atualizados hoje" continua no `BldrGarminCard`, que está fora da Home. A remoção depende de aprovação visual.
