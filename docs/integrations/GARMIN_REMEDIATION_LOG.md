@@ -514,3 +514,10 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - `GARMIN_WEBHOOK_TOKEN` trocado: o token exposto nos logs deixou de valer. O novo não foi guardado em nenhum lugar; para testes manuais, gerar outro.
 - Validação (sem gravar dados): header manual → 200 `{received:0}`; header errado → 401; sem header de IP não-Garmin → 403; `x-forwarded-for` forjado → 403; `?token=` → 403. `garmin_push_events` = 0, 225 atividades, conexão `connected`.
 - Pendente: no portal, URL sem query string; aguardar PUSH real (`processed`/`stored_raw`, log `client_id_matches`); depois `GARMIN_REQUIRE_CLIENT_ID=true` (com autorização).
+
+### Rev 2.3 — primeiro PUSH real aceito (26/12/2026, 16:22:57 UTC)
+- Data Generator (Activities) → POST 200 da Garmin (User-Agent `Garmin Health API`).
+- Log: `origem {"via":"garmin","client_id_present":true,"client_id_matches":true}` — a Garmin envia `garmin-client-id` e ele confere.
+- 6 eventos `activities` `processed`/`stored_raw`, 1 tentativa, sem erro, todos ligados ao usuário da conexão. Payload minimizado (15 chaves, sem GPS).
+- Isolamento: 0 atividades Garmin, 0 resumos de saúde; normalização desligada; conexão `connected`.
+- Próximo: `GARMIN_REQUIRE_CLIENT_ID=true` (autorização), depois habilitar os demais tipos no portal.
