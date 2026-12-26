@@ -33,4 +33,8 @@ Deno.test('sniff JPEG/WebP e nome do remetente', () => {
   assert(sniffImage(new TextEncoder().encode('RIFF0000WEBPVP8 ')))
   assertEquals(senderName({ user_metadata: { full_name: ' Ana ' } }), 'Ana')
   assertEquals(senderName({}), null)
+  // Auth vence o perfil; sem Auth, perfil full_name → display_name.
+  assertEquals(senderName({ user_metadata: { name: 'Auth' } }, { full_name: 'Perfil' }), 'Auth')
+  assertEquals(senderName({ user_metadata: {} }, { full_name: ' ', display_name: 'Gabi' }), 'Gabi')
+  assertEquals(senderName({}, { full_name: 'Gabriel Lima' }), 'Gabriel Lima')
 })

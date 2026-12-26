@@ -91,12 +91,19 @@ Deno.serve(async (req) => {
       screenshotUrl = signed?.signedUrl && signed.signedUrl.length <= 1000 ? signed.signedUrl : null
     }
 
+    let profile = null
+    if (!senderName(user)) {
+      const { data: p } = await app.from('user_profiles')
+        .select('full_name, display_name').eq('id', user.id).maybeSingle()
+      profile = p
+    }
+
     const { data, error } = await admin.from('feedback').insert({
       tipo: input.tipo,
       mensagem: input.mensagem,
       screenshot_url: screenshotUrl,
       user_email: email,
-      user_name: senderName(user),
+      user_name: senderName(user, profile),
       app_version: input.appVersion,
       platform: input.platform,
     }).select('protocolo').single()

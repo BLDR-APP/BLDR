@@ -91,9 +91,11 @@ export function parseFeedbackInput(body: any): FeedbackInput {
   }
 }
 
-/// Nome exibido na Central: metadados do Auth (servidor), limitado a 200.
+/// Nome exibido na Central: metadados do Auth e, se vazios, o perfil do app
+/// (public.user_profiles: full_name → display_name). Tudo do servidor.
 // deno-lint-ignore no-explicit-any
-export function senderName(user: any): string | null {
+export function senderName(user: any, profile?: any): string | null {
   const m = user?.user_metadata ?? {}
-  return clip(m.full_name ?? m.name, 200)
+  return clip(m.full_name, 200) ?? clip(m.name, 200) ??
+    clip(profile?.full_name, 200) ?? clip(profile?.display_name, 200)
 }

@@ -100,4 +100,7 @@ tabela); o app não depende dela.
 - 26/12/2026, após o GRANT: teste técnico pelo app (iOS, 2.0) gravado como
   `FB-000001` (tipo `outro`, status `novo`, prioridade `media`, e-mail da
   sessão). Sem anexo e sem `user_name` (metadados do Auth sem nome).
-- Pendente: confirmação visual na Central, envio com anexo e origem do nome.
+- Responsável confirmou FB-000001 na Central de Feedbacks.
+- Nome do remetente: Auth (`full_name` → `name`) e, se vazio, perfil do app
+  (`public.user_profiles.full_name` → `display_name`), lidos no servidor.
+- Pendente: envio com anexo e exibição do anexo na Central.
