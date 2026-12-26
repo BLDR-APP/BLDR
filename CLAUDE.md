@@ -108,6 +108,13 @@ Exceções ao Figma:
   persistência, sincronização ou compartilhamento desses dados sem
   aprovação. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
 
+### Feedback (decisão oficial)
+
+- `send-feedback` grava no Admin novo (`weaqnuktoyhvfcwzgnav`) com os
+  secrets `ADMIN_FEEDBACK_*`; `GESTAO_*` continuam com `get-whats-new` e não
+  devem ser trocados sem auditoria. Identidade sempre da sessão. Ver
+  `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
+
 ### Campos de entrada — camada única (regra permanente)
 
 - Todo campo de entrada do BLDR tem UMA única camada responsável pela

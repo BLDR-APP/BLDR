@@ -68,3 +68,14 @@ quando aplicável), em pt-BR, EN e IT (IT ainda "Em breve" no seletor).
 - [ ] Com e sem Apple Watch: sono, HRV, VO₂ retornam dados ou `hasData: false` sem erro.
 - [ ] Negar leitura: retorno é `hasData: false`, sem exibir "negado".
 - [ ] Nenhum dado novo aparece no Supabase (tabelas inalteradas).
+
+## Suporte (25/12/2026)
+
+- [ ] As 3 opções abrem o sheet com a categoria certa; trocar categoria.
+- [ ] Enviar sem descrição → erro no campo, nada enviado.
+- [ ] Anexar captura, ver miniatura, remover.
+- [ ] Enviar (teste técnico) → toast com protocolo; feedback aparece na Central do Admin com e-mail, categoria e anexo.
+- [ ] Modo avião → erro, texto e anexo preservados; reenviar funciona.
+- [ ] Toque duplo no Enviar → um único protocolo.
+- [ ] Teclado não cobre o campo; 320 pt e texto 1,3 sem overflow; PT/EN/IT.
+- [ ] Ajuda › e-mail abre o app de e-mail.

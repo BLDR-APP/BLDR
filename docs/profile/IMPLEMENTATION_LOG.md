@@ -165,3 +165,11 @@ remota, sem mudança de regra de negócio.
 - Incidente corrigido na hora: um script esvaziou o `project.pbxproj` local;
   restaurado de HEAD + `objectVersion = 54` (hash idêntico ao original,
   `d217bec`) antes de qualquer commit.
+
+## Suporte — Feedback no Admin novo (25/12/2026)
+
+Sheet v2 Relatar problema (158:128) nas três opções de Suporte; `send-feedback`
+v17 grava em `public.feedback` do Admin novo com secrets próprios
+(`ADMIN_FEEDBACK_*`), sessão validada no servidor e anexo no bucket privado
+do Admin. Detalhes: `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
+Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).

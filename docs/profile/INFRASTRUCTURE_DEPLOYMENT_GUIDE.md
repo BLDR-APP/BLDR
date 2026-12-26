@@ -403,3 +403,11 @@ fora do repositório até a validação; depois disso, restaurar = gerar novo
 secret.
 
 Passo 6 executado em 25/12/2026: execução agendada validada nos logs (200, sem aviso de transição); `CRON_AUTH_TRANSITION` removida; sem header → 401 em `enviar-lembrete` e `enviar-hidratacao`. Rollback: `supabase secrets set CRON_AUTH_TRANSITION=true`.
+
+## Suporte — Feedback no Admin novo (25/12/2026)
+
+Sheet v2 Relatar problema (158:128) nas três opções de Suporte; `send-feedback`
+v17 grava em `public.feedback` do Admin novo com secrets próprios
+(`ADMIN_FEEDBACK_*`), sessão validada no servidor e anexo no bucket privado
+do Admin. Detalhes: `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
+Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).

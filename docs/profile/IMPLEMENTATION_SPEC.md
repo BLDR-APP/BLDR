@@ -81,3 +81,11 @@ escopo: P5, P7, P8, Login/Cadastro, Esportes, Feedback. Ver
 ## Rev. 1.1 — Assinaturas e Apple Health
 
 Ver `docs/integrations/REVENUECAT_STRIPE_TRANSITION.md` e `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
+
+## Suporte — Feedback no Admin novo (25/12/2026)
+
+Sheet v2 Relatar problema (158:128) nas três opções de Suporte; `send-feedback`
+v17 grava em `public.feedback` do Admin novo com secrets próprios
+(`ADMIN_FEEDBACK_*`), sessão validada no servidor e anexo no bucket privado
+do Admin. Detalhes: `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
+Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).

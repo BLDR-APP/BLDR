@@ -1,0 +1,92 @@
+# Feedback → Central de Feedbacks (novo BLDR Admin)
+
+Atualizado em 25/12/2026 (BL-02, BL-24).
+
+## Fluxo
+
+1. Configurações › Suporte › Relatar problema / Sugerir funcionalidade /
+   Enviar feedback abrem o sheet v2 (`report_problem_sheet.dart`, Figma
+   Profile 158:128) com a categoria pré-selecionada.
+2. O app chama `send-feedback` (JWT do usuário) com `tipo`, `mensagem`,
+   `app_version`, `platform` e, opcionalmente, `screenshot_base64`.
+3. A função valida a sessão no Supabase do app (`auth.getUser`), pega
+   e-mail e nome **do usuário autenticado** e grava em `public.feedback`
+   do Admin novo (`weaqnuktoyhvfcwzgnav`).
+4. Resposta `{ protocolo }` (gerado pelo banco, `FB-000001`). O app só
+   mostra sucesso com protocolo.
+
+Categorias do app → `tipo`: Relatar problema → `bug`, Enviar sugestão →
+`sugestao`, Feedback geral → `outro`. `reclamacao` existe no banco, mas não
+é oferecido no app.
+
+## Causa raiz da falha anterior
+
+`GESTAO_SUPABASE_URL` aponta para o Admin antigo (`rfrfrpvswiczabioaofz`),
+que não resolve mais (DNS). Como `GESTAO_SUPABASE_URL`/`_SERVICE_KEY`
+também são usados por `get-whats-new` (tabelas `whats_new` e
+`whats_new_seen`, que **não existem** no Admin novo), os secrets
+compartilhados **não** foram alterados. O feedback usa secrets próprios:
+
+| Secret | Uso |
+|---|---|
+| `ADMIN_FEEDBACK_SUPABASE_URL` | URL do Admin novo |
+| `ADMIN_FEEDBACK_SERVICE_KEY` | chave secreta do mesmo projeto |
+
+Consumidores dos `GESTAO_*`: `send-feedback` (não usa mais), `get-whats-new`
+(`URL`/`SERVICE_KEY`, segue quebrado — Admin antigo fora do ar e Admin novo
+sem as tabelas), `send-push` (`GESTAO_WEBHOOK_SECRET`, sem relação).
+
+## Contrato validado (read-only, Admin novo)
+
+`public.feedback`: `id uuid`, `protocolo text` (default `'FB-'||lpad(seq,6)`,
+único), `tipo` (CHECK bug|sugestao|reclamacao|outro, default `outro`),
+`mensagem` (1–5000 após trim), `screenshot_url` (≤1000), `user_name` (≤200),
+`user_email` (≤320), `app_version` (≤40), `platform` (≤40), `status`
+(default `novo`), `prioridade` (default `media`), `resolved_at`,
+`created_at`, `updated_at`. RLS ativa; policy `feedback_insert_app`
+(insert anon/authenticated só com status/prioridade padrão). Sem coluna de
+user id: o remetente é identificado pelo e-mail vindo da sessão.
+
+Bucket do Admin `feedback`: **privado**, 10 MB, PNG/JPEG/WebP/HEIC.
+
+## Segurança
+
+- Sessão validada no servidor; `user_email`/`user_name` do payload são
+  ignorados (builds antigos ainda enviam — sem efeito).
+- `tipo` validado; mensagem obrigatória, truncada em 5000 (builds antigos
+  juntavam a conversa).
+- Limite: 5 envios por usuário em 10 min (429). Reenvio idêntico em 2 min
+  devolve o mesmo protocolo (toque duplo / nova tentativa).
+- Erros genéricos em pt-BR; logs sem dados do usuário nem valores de secret.
+- `verify_jwt = true` (antes publicado como `false`; builds antigos já
+  enviam o JWT pelo `functions.invoke`).
+
+## Anexos
+
+- Antes: o app enviava para `feedback-screenshots` no Supabase do app —
+  **bucket inexistente**; o upload falhava em silêncio e nenhum anexo
+  chegava (0 objetos, nenhum arquivo órfão).
+- Agora: imagem em base64 no corpo (≤5 MB, tipo pelos bytes: PNG, JPEG,
+  WebP). A função grava em `feedback/app/<user_id>/<uuid>.<ext>` no Admin
+  (bucket privado) e salva em `screenshot_url` uma URL assinada de 1 ano.
+- `screenshot_url` legado de builds antigos é ignorado.
+- **A confirmar no Admin:** se a Central exibe `screenshot_url` como
+  imagem (URL assinada) — sem acesso ao repositório do Admin.
+
+## Implantação e rollback
+
+Deploy: `supabase functions deploy send-feedback --project-ref
+vhxwujoymxkxyiognual` (v17 em 25/12/2026). Secrets definidos via
+`supabase secrets set --env-file` (arquivo temporário, apagado).
+
+Rollback: `git show d1482e4~1:supabase/functions/send-feedback/index.ts`
+→ restaurar e publicar só essa função; opcionalmente `supabase secrets
+unset ADMIN_FEEDBACK_SUPABASE_URL ADMIN_FEEDBACK_SERVICE_KEY` (com
+autorização). A versão antiga continuaria falhando (DNS).
+
+## Evidências
+
+- Deno: 5 testes (`_shared/feedback_test.ts`). Flutter: 6 testes
+  (`report_problem_sheet_test.dart`); suíte 886 passando.
+- Produção: sem token → 401; token inválido → 401.
+- Pendente: envio autenticado real (teste técnico) e confirmação na Central.
