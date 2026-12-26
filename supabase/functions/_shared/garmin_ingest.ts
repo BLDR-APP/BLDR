@@ -31,6 +31,9 @@ export interface StoredRow extends PushRow {
   /// Já incrementado pelo claim (conta tentativas mesmo se a instância morrer).
   attempts: number
   received_at: string
+  /// Rev 2.4: recebido com GARMIN_SIMULATION_MODE=true (Data Generator /
+  /// verificação). Nunca normalizado nem aplicado (inclusive controle).
+  simulated?: boolean
 }
 
 /// Backoff após a n-ésima tentativa falha: 2, 4, 8, 16 min… teto de 6 h.
@@ -43,7 +46,7 @@ export interface IngestDeps {
   resolveUsers(garminUserIds: string[]): Promise<Map<string, string>>
   /// INSERT … ON CONFLICT (summary_type, logical_key, content_hash) DO NOTHING.
   /// Devolve quantas linhas foram realmente inseridas. Lança em falha.
-  insertRows(rows: (PushRow & { user_id: string | null; status: string; outcome: string | null })[]): Promise<number>
+  insertRows(rows: (PushRow & { user_id: string | null; status: string; outcome: string | null; simulated?: boolean })[]): Promise<number>
 }
 
 export interface ReceiveResult {
@@ -55,7 +58,9 @@ export interface ReceiveResult {
   out_of_scope: number
 }
 
-export async function receivePush(payload: unknown, deps: IngestDeps): Promise<ReceiveResult> {
+export async function receivePush(
+  payload: unknown, deps: IngestDeps, opts: { simulated?: boolean } = {},
+): Promise<ReceiveResult> {
   const entries = pushEntries(payload)
   const result: ReceiveResult = {
     ok: true, received: entries.length, stored: 0, duplicates: 0, unknown_user: 0, out_of_scope: 0,
@@ -67,7 +72,7 @@ export async function receivePush(payload: unknown, deps: IngestDeps): Promise<R
 
   const rows = []
   for (const { type, entry } of entries) {
-    const row = await toPushRow(type, entry)
+    const row = { ...(await toPushRow(type, entry)), simulated: opts.simulated === true }
     const userId = row.garmin_user_id ? users.get(row.garmin_user_id) ?? null : null
     const scope = pushScope(type)
     if (!userId) {
@@ -159,6 +164,9 @@ async function processRow(
   // Desconectado/excluído depois da recepção: nada de recriar dados.
   // (deregistration/permissões também param: tokens já não existem.)
   if (!(await deps.isConnected(row.user_id))) return { status: 'ignored', outcome: 'disconnected' }
+  // Simulado (Data Generator): guardado só para evidência; nunca vira
+  // atividade/métrica e nunca altera conexão ou permissões reais.
+  if (row.simulated) return { status: 'processed', outcome: 'simulated' }
   switch (pushScope(row.summary_type)) {
     case 'control':
       if (row.summary_type === 'deregistrations') {

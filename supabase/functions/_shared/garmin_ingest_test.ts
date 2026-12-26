@@ -371,3 +371,37 @@ Deno.test('faixas de IP da Garmin (D02/D03 §4)', () => {
   assertEquals(clientIp(new Headers({ 'cf-connecting-ip': '204.77.162.1', 'x-forwarded-for': '1.2.3.4' })), '204.77.162.1')
   assertEquals(clientIp(new Headers({ 'x-forwarded-for': '204.77.162.1' })), null)
 })
+
+// Rev 2.4: eventos simulados nunca normalizam nem aplicam controle.
+Deno.test('simulado: marcado na recepção e nunca normalizado/aplicado', async () => {
+  // deno-lint-ignore no-explicit-any
+  const inserted: any[] = []
+  const r = await receivePush({ activities: [{ userId: 'g1', summaryId: 's1', activityId: 1, startTimeInSeconds: 1, durationInSeconds: 60 }] }, {
+    resolveUsers: async () => new Map([['g1', 'u1']]),
+    insertRows: async (rows) => { inserted.push(...rows); return rows.length },
+  }, { simulated: true })
+  assert(r.ok && inserted.length === 1 && inserted[0].simulated === true)
+
+  const calls: string[] = []
+  const finished: string[] = []
+  const rows = [
+    { id: 1, user_id: 'u1', attempts: 1, received_at: '2026-12-26T00:00:00Z', simulated: true, summary_type: 'activities', payload: { activityId: 1, startTimeInSeconds: 1, durationInSeconds: 60 } },
+    { id: 2, user_id: 'u1', attempts: 1, received_at: '2026-12-26T00:00:00Z', simulated: true, summary_type: 'deregistrations', payload: {} },
+  ]
+  // deno-lint-ignore no-explicit-any
+  const out = await processPending({
+    normalizeActivities: true, normalizeHealth: true,
+    claim: async () => rows as any,
+    finish: async (_id: number, _s: string, o: string) => { finished.push(o) },
+    isConnected: async () => true,
+    deleteTokens: async () => { calls.push('deleteTokens') },
+    updatePermissions: async () => { calls.push('perm') },
+    overlapping: async () => { calls.push('overlap'); return [] },
+    upsertActivity: async () => { calls.push('upsert'); return 'inserted' },
+    upsertHealth: async () => { calls.push('health'); return true },
+  // deno-lint-ignore no-explicit-any
+  } as any)
+  assertEquals(out.byOutcome, { simulated: 2 })
+  assertEquals(calls, [])
+  assertEquals(finished, ['simulated', 'simulated'])
+})

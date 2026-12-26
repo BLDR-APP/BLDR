@@ -4,7 +4,11 @@
 // 2. Reautenticação recente (claim amr ≤ ACCOUNT_DELETE_MAX_AUTH_AGE s,
 //    padrão 600). Com ACCOUNT_DELETE_REQUIRE_REAUTH=true → senão 401
 //    { code: 'reauth_required' }. O app novo sempre reautentica antes.
-// 3. Garmin: DELETE user/registration (exigido pela Garmin), melhor esforço.
+// 3. Garmin (Rev 2.4): disconnectGarmin com forceLocal — renova o token se
+//    preciso, DELETE user/registration e apaga os tokens ANTES de excluir o
+//    usuário (PUSH posterior vira unknown_user, sem conteúdo). Dados brutos,
+//    normalizados e derivados (garmin_push_events, garmin_health_summaries,
+//    wearable_activities) somem na cascata de auth.users.
 // 4. Stripe legado: cancela a assinatura ativa e remove o customer (mantido
 //    do comportamento anterior — a conta deixa de existir, a cobrança também).
 //    App Store / Google Play não podem ser cancelados pelo servidor: o app
@@ -14,7 +18,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@11.1.0?target=deno'
 import { jwtPayload, recentlyAuthenticated } from '../_shared/account_deletion.ts'
-import { deleteRegistration } from '../_shared/garmin.ts'
+import { deregisterUser, readGarminConfig, refreshTokens } from '../_shared/garmin.ts'
+import { disconnectGarmin, supabaseTokenDeps } from '../_shared/garmin_tokens.ts'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -46,11 +51,27 @@ Deno.serve(async (req) => {
 
   const steps: Record<string, string> = {}
   try {
-    // Garmin (melhor esforço; a linha some na cascata de auth.users).
-    const { data: garmin } = await admin.schema('bldr_club').from('garmin_tokens')
-      .select('access_token').eq('user_id', user.id).maybeSingle()
-    if (garmin?.access_token) {
-      try { steps.garmin = (await deleteRegistration(garmin.access_token)) ? 'revoked' : 'failed' } catch (_) { steps.garmin = 'failed' }
+    // Garmin: revoga e apaga tokens antes da exclusão (nunca bloqueia a exclusão).
+    const tokens = () => admin.schema('bldr_club').from('garmin_tokens')
+    const { data: garmin } = await tokens().select('user_id').eq('user_id', user.id).maybeSingle()
+    if (garmin) {
+      const cfg = readGarminConfig()
+      const deleteTokens = async (uid: string) => {
+        const { error } = await tokens().delete().eq('user_id', uid)
+        if (error) throw new Error('garmin_tokens delete')
+      }
+      try {
+        steps.garmin = cfg
+          ? await disconnectGarmin({
+            ...supabaseTokenDeps(admin, (rt) => refreshTokens(cfg, rt)),
+            deregister: (at) => deregisterUser(at),
+            deleteTokens,
+          }, user.id, { forceLocal: true })
+          : (await deleteTokens(user.id), 'local_only')
+      } catch (_) {
+        steps.garmin = 'failed'
+        await deleteTokens(user.id).catch(() => {})
+      }
     }
 
     // Stripe legado.

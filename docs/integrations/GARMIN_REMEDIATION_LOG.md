@@ -523,3 +523,12 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - Próximo: `GARMIN_REQUIRE_CLIENT_ID=true` (autorização), depois habilitar os demais tipos no portal.
 - 26/12/2026: `GARMIN_REQUIRE_CLIENT_ID=true` aplicado (autorizado). Garmin sem `garmin-client-id` correto → 401. Smoke externo: 403 (IP). Confirmação no modo obrigatório: próxima entrega real com `client_id_matches: true` e 200.
 - 26/12/2026 16:25 UTC: modo obrigatório confirmado com entrega real (Data Generator, `dailies`): `via: garmin`, `client_id_matches: true`, 2 eventos `processed`/`stored_raw`, 0 erros. Isolamento mantido (0 atividades Garmin, 0 resumos).
+
+## Rev 2.4 — Final Release (26/12/2026)
+- Eventos simulados: coluna `simulated` (migration 047), `GARMIN_SIMULATION_MODE`; simulado → `processed`/`simulated`, nunca normaliza nem aplica controle. Os 12 eventos do Data Generator são marcados pela 047.
+- Cron (047): `garmin-push-drain` (*/10, dreno com x-cron-secret do Vault), `garmin-push-stuck` (horário), `garmin-push-purge` (diário 03:30, fila operacional).
+- `delete-user-account`: `disconnectGarmin(forceLocal)` antes de excluir; dados somem na cascata.
+- HAVOK lê só WHOOP; nenhum dado Garmin chega à IA.
+- Testes: Deno 138/138; Flutter 960/960; `dart analyze lib` 0 erros.
+- Produção (047, flag de simulação, deploys) aguardando aprovação: bloqueado pelo modo automático.
+- Fechamento consolidado: `GARMIN_FINAL_RELEASE.md`.

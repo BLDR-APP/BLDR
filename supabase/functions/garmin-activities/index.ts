@@ -15,6 +15,8 @@
 //      backoff, dead-letter — Rev 2.2);
 //   4. ?mode=drain com x-cron-secret: reprocessa pendências sem novo PUSH
 //      (agendamento em HOLD).
+// GARMIN_SIMULATION_MODE=true (Rev 2.4): tudo o que chega é marcado
+// `simulated` e nunca normalizado/aplicado (Data Generator, verificação).
 // Normalização: GARMIN_NORMALIZE_ACTIVITIES / GARMIN_NORMALIZE_HEALTH
 // (desligadas). Atividade entra 'pending' e só conta após a confirmação do
 // usuário (fluxo existente), igual WHOOP.
@@ -98,7 +100,9 @@ Deno.serve(async (req) => {
   try { payload = await req.json() } catch (_) { return json({ error: 'JSON inválido' }, 400) }
 
   const admin = adminClient()
-  const received = await receivePush(payload, supabaseIngestDeps(admin))
+  const received = await receivePush(payload, supabaseIngestDeps(admin), {
+    simulated: Deno.env.get('GARMIN_SIMULATION_MODE') === 'true',
+  })
   if (!received.ok) {
     console.error('garmin-activities: falha ao gravar o PUSH (Garmin vai reenviar)')
     return json({ error: 'Falha ao registrar' }, 500)
