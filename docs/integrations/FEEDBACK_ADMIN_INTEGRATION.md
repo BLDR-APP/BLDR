@@ -97,4 +97,7 @@ tabela); o app não depende dela.
 - Deno: 5 testes (`_shared/feedback_test.ts`). Flutter: 6 testes
   (`report_problem_sheet_test.dart`); suíte 886 passando.
 - Produção: sem token → 401; token inválido → 401.
-- Pendente: envio autenticado real (teste técnico) e confirmação na Central.
+- 26/12/2026, após o GRANT: teste técnico pelo app (iOS, 2.0) gravado como
+  `FB-000001` (tipo `outro`, status `novo`, prioridade `media`, e-mail da
+  sessão). Sem anexo e sem `user_name` (metadados do Auth sem nome).
+- Pendente: confirmação visual na Central, envio com anexo e origem do nome.
