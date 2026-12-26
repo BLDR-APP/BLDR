@@ -36,7 +36,7 @@ lib/
 
 | Tela | Onde está agora |
 |---|---|
-| Login / Cadastro / OTP / Nova senha / Confirmação de e-mail | `lib/features/auth/presentation/` |
+| Login / Cadastro / OTP / Nova senha / Confirmação de e-mail | `lib/features/auth/presentation/` (v2: `login_screen/`, `sign_up_screen/`, `v2/verify_email_screen.dart`, `v2/forgot_password_screen.dart`, `login_screen/widgets/verify_otp_screen.dart`, `create_new_password_screen.dart`; componentes em `lib/design_system/bldr_auth_v2_components.dart`; regras em `domain/auth_validators.dart`) |
 | Nutrição (diário, modal de comida, busca, água) | `lib/features/nutrition/presentation/nutrition_screen/` |
 | Treinos (lista, criar, treino ativo, plano semanal, banner) | `lib/features/workouts/presentation/workouts_screen/` |
 | Progresso (medidas, gráficos, relatório) | `lib/features/progress/presentation/progress_screen/` |

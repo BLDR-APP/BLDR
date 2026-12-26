@@ -323,3 +323,18 @@ v17 grava em `public.feedback` do Admin novo com secrets próprios
 (`ADMIN_FEEDBACK_*`), sessão validada no servidor e anexo no bucket privado
 do Admin. Detalhes: `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
 Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
+
+## Authentication V2 (25/12/2026)
+
+- Telas 18:13–18:18 do Figma `Gvw6WpZygS8RrocoqjFMyR` sobre o MESMO
+  contrato de auth (SDK, payload `full_name`, redirects, listener social,
+  destino onboarding/dashboard via `AuthNavigator`).
+- Cadastro confirmado por OTP nativo (`VerifySignupOtp`, `verifyOTP signup`);
+  link legado `bldr://email-confirmation` mantido para builds antigos
+  (template com código + link — BL-29).
+- Nova senha só com `RecoveryGrant` + sessão de recuperação.
+- BL-19: `apple-revoke-token` revoga o SIWA com o `authorization_code` da
+  reautenticação (só em memória), best-effort antes de `delete-user-account`.
+- Dívidas: BL-29 (template), BL-30 (registro do aceite), BL-31 (política
+  de senha), BL-32 (QA físico). Docs: `docs/authentication/`.
+

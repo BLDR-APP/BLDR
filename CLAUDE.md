@@ -115,6 +115,13 @@ Exceções ao Figma:
   devem ser trocados sem auditoria. Identidade sempre da sessão. Ver
   `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
 
+### Autenticação V2 (decisão oficial)
+
+- Cadastro confirmado por **OTP de 6 dígitos** nativo do Supabase
+  (`VerifySignupOtp`); o link legado continua no e-mail para builds antigos.
+  Contrato de auth, UID, sessões e identidade do RevenueCat preservados.
+  Componentes em `bldr_auth_v2_components.dart`. Ver `docs/authentication/`.
+
 ### Campos de entrada — camada única (regra permanente)
 
 - Todo campo de entrada do BLDR tem UMA única camada responsável pela

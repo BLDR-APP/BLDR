@@ -1,0 +1,12 @@
+# Authentication V2 — Log de implementação
+
+| Data | Fase | Entrega | Commit |
+|---|---|---|---|
+| 25/12/2026 | A0 | Auditoria (config remota do Auth não lida: bloqueio do modo automático) | docs |
+| 25/12/2026 | A1–A5 | Componentes auth v2, Login, Cadastro, OTP de cadastro, recuperação, nova senha com guarda; 57 testes; screenshots | `92a0821` |
+| 25/12/2026 | A6 | BL-19: `apple-revoke-token` (implantada, sem secrets → 503) + revogação best-effort na exclusão; 6 testes Deno + 4 Flutter | `d1ec23f` |
+| 25/12/2026 | A7/A8 | 947 testes passando (886 → 947), analyzer 0 erros (883 → 863 avisos), build iOS Simulator e APK debug OK, documentação | docs |
+
+Removidos (sem consumidores): `login_form_widget.dart`,
+`video_background_widget.dart`, `sign_up_form.dart`,
+`password_strength_indicator.dart`, `video_background.dart`.
