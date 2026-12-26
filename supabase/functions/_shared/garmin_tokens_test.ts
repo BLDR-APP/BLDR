@@ -6,40 +6,70 @@ import {
   GARMIN_USER_PERMISSIONS_URL, GARMIN_USER_REGISTRATION_URL, type GarminTokenSet, refreshTokens,
 } from './garmin.ts'
 import {
-  type DisconnectDeps, disconnectGarmin, ensureFreshToken, type StoredTokens,
+  type DisconnectDeps, disconnectGarmin, ensureFreshToken, refreshTokenAging, type StoredTokens,
 } from './garmin_tokens.ts'
 
 const NOW = Date.UTC(2026, 11, 26, 12)
 const hours = (h: number) => new Date(NOW + h * 3600_000).toISOString()
 
+/// Garmin falso fiel ao D01 §3: cada renovação devolve um refresh novo e o
+/// usado deixa de valer (invalid_grant = 400).
+function fakeGarmin() {
+  let valid = new Set(['rt-1'])
+  const calls: string[] = []
+  return {
+    calls,
+    async refresh(rt: string): Promise<GarminTokenSet> {
+      calls.push(rt)
+      await new Promise((r) => setTimeout(r, 5)) // latência: abre a janela de corrida
+      if (!valid.has(rt)) throw new GarminAuthError('Garmin token HTTP 400', 400)
+      const next = `${rt}+`
+      valid = new Set([next])
+      return { accessToken: `at-from-${rt}`, refreshToken: next, expiresAt: hours(24), refreshExpiresAt: hours(2160), scopes: [] }
+    },
+  }
+}
+
 function store(initial: Partial<StoredTokens> | null) {
-  let row: StoredTokens | null = initial == null ? null : {
+  type Row = StoredTokens & { leaseId: string | null }
+  let row: Row | null = initial == null ? null : {
     accessToken: 'at-1', refreshToken: 'rt-1', expiresAt: hours(10), refreshExpiresAt: hours(2000),
-    updatedAt: 'v1', status: 'connected', ...initial,
+    updatedAt: 'v1', status: 'connected', leaseId: null, leaseUntil: null, ...initial,
   }
   let version = 1
-  const calls = { refresh: [] as string[], deregister: [] as string[], deleted: 0, writes: 0 }
+  let lease = 0
+  const garmin = fakeGarmin()
+  const calls = { refresh: garmin.calls, deregister: [] as string[], deleted: 0, writes: 0, claims: 0 }
   const deps = {
     read: async (_u: string) => row ? { ...row } : null,
-    async writeRefreshed(_u: string, prev: string, set: GarminTokenSet) {
-      if (!row || row.updatedAt !== prev) return false
+    async claimLease(_u: string, id: string, until: string) {
+      calls.claims++
+      if (!row || row.status !== 'connected') return false
+      if (row.leaseUntil && new Date(row.leaseUntil).getTime() >= NOW) return false
+      row = { ...row, leaseId: id, leaseUntil: until }
+      return true
+    },
+    async writeRefreshed(_u: string, id: string, set: GarminTokenSet) {
+      if (!row || row.leaseId !== id) return false
       calls.writes++
       row = {
         ...row, accessToken: set.accessToken, refreshToken: set.refreshToken ?? row.refreshToken,
-        expiresAt: set.expiresAt, updatedAt: `v${++version}`, status: 'connected',
+        expiresAt: set.expiresAt, updatedAt: `v${++version}`, status: 'connected', leaseId: null, leaseUntil: null,
       }
       return true
     },
-    async markReauth(_u: string, prev: string) {
-      if (row && row.updatedAt === prev) row = { ...row, status: 'reauth_required', updatedAt: `v${++version}` }
+    async markReauth(_u: string, id: string) {
+      if (row && row.leaseId === id) row = { ...row, status: 'reauth_required', updatedAt: `v${++version}`, leaseId: null, leaseUntil: null }
     },
-    refresh: async (rt: string): Promise<GarminTokenSet> => {
-      calls.refresh.push(rt)
-      return { accessToken: `at-from-${rt}`, refreshToken: `${rt}+`, expiresAt: hours(24), refreshExpiresAt: hours(2160), scopes: [] }
+    async markReauthNoRefresh(_u: string) {
+      if (row && !row.refreshToken) row = { ...row, status: 'reauth_required', updatedAt: `v${++version}` }
     },
+    refresh: (rt: string) => garmin.refresh(rt),
     deregister: async (at: string) => { calls.deregister.push(at); return 'revoked' as const },
     deleteTokens: async (_u: string) => { calls.deleted++; row = null },
     now: () => NOW,
+    sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, Math.min(ms, 10))),
+    newLeaseId: () => `lease-${++lease}`,
   }
   return { deps: deps as DisconnectDeps, calls, get row() { return row }, set row(r) { row = r } }
 }
@@ -67,29 +97,48 @@ Deno.test('refresh: expirado há horas também renova', async () => {
   assertEquals(s.calls.refresh, ['rt-1'])
 })
 
-// 4. Concorrência: outra execução grava antes → usamos o token dela, sem sobrescrever.
-Deno.test('refresh concorrente: perdedor adota o token do vencedor (resposta fora de ordem não sobrescreve)', async () => {
+// 4. Concorrência REAL (Rev 2.2): duas execuções em paralelo com o mesmo
+// refresh token. Sem lease, a 2ª receberia invalid_grant e marcaria reauth.
+Deno.test('refresh concorrente: só 1 chamada à Garmin; ambos recebem o token novo; nada de reauth', async () => {
+  const s = store({ expiresAt: hours(-1) })
+  const [a, b, c] = await Promise.all([
+    ensureFreshToken(s.deps, 'u'), ensureFreshToken(s.deps, 'u'), ensureFreshToken(s.deps, 'u'),
+  ])
+  assertEquals(s.calls.refresh, ['rt-1'])
+  for (const r of [a, b, c]) assertEquals(r, { kind: 'ok', accessToken: 'at-from-rt-1', refreshed: true })
+  assertEquals(s.row?.status, 'connected')
+  assertEquals(s.row?.refreshToken, 'rt-1+')
+})
+
+Deno.test('refresh concorrente: lease ativo de outro processo que não conclui → transient (nunca reauth)', async () => {
+  const s = store({ expiresAt: hours(-1), leaseUntil: new Date(NOW + 20_000).toISOString() } as Partial<StoredTokens>)
+  assertEquals(await ensureFreshToken(s.deps, 'u'), { kind: 'transient' })
+  assertEquals(s.calls.refresh.length, 0)
+  assertEquals(s.row?.status, 'connected')
+})
+
+Deno.test('lease vencido (processo morreu) é reassumido', async () => {
+  const s = store({ expiresAt: hours(-1), leaseUntil: new Date(NOW - 1).toISOString() } as Partial<StoredTokens>)
+  assertEquals((await ensureFreshToken(s.deps, 'u')).kind, 'ok')
+})
+
+Deno.test('mudança de permissões durante a renovação não descarta os tokens novos', async () => {
   const s = store({ expiresAt: hours(-1) })
   const base = s.deps.refresh
   s.deps.refresh = async (rt) => {
-    // Enquanto esta renovação está no ar, outra execução grava tokens novos.
-    s.row = { ...s.row!, accessToken: 'at-winner', expiresAt: hours(24), updatedAt: 'v-winner' }
+    s.row = { ...s.row!, updatedAt: 'v-permissions' } // garmin-activities atualizou permissões
     return await base(rt)
   }
-  const r = await ensureFreshToken(s.deps, 'u')
-  assertEquals(r, { kind: 'ok', accessToken: 'at-winner', refreshed: true })
-  assertEquals(s.row?.accessToken, 'at-winner')
-  assertEquals(s.calls.writes, 0)
+  assertEquals((await ensureFreshToken(s.deps, 'u')).kind, 'ok')
+  assertEquals(s.row?.refreshToken, 'rt-1+')
 })
 
-Deno.test('refresh concorrente: recusa do refresh antigo após o vencedor renovar não pede reconexão', async () => {
+Deno.test('refresh antigo já consumido (sequencial): a releitura com lease usa o token novo', async () => {
   const s = store({ expiresAt: hours(-1) })
-  s.deps.refresh = async () => {
-    s.row = { ...s.row!, accessToken: 'at-winner', expiresAt: hours(24), updatedAt: 'v-winner' }
-    throw new GarminAuthError('Garmin token HTTP 400', 400)
-  }
-  assertEquals(await ensureFreshToken(s.deps, 'u'), { kind: 'ok', accessToken: 'at-winner', refreshed: true })
-  assertEquals(s.row?.status, 'connected')
+  await ensureFreshToken(s.deps, 'u')
+  s.row = { ...s.row!, expiresAt: hours(-1) }
+  assertEquals((await ensureFreshToken(s.deps, 'u')).kind, 'ok')
+  assertEquals(s.calls.refresh, ['rt-1', 'rt-1+'])
 })
 
 // 5. Refresh recusado em definitivo → reauth_required, sem loop.
@@ -107,21 +156,36 @@ Deno.test('refresh rejeitado (400/401): marca reauth_required e para', async () 
   }
 })
 
-Deno.test('refresh: falha transitória tenta 1 vez a mais e devolve transient sem marcar reauth', async () => {
-  const s = store({ expiresAt: hours(-1) })
-  let n = 0
-  s.deps.refresh = async () => { n++; throw new GarminAuthError('x', 503) }
-  assertEquals(await ensureFreshToken(s.deps, 'u'), { kind: 'transient' })
-  assertEquals(n, 2)
-  assertEquals(s.row?.status, 'connected')
+Deno.test('refresh: 503/429 (não processado) repete 1 vez; rede/500 (ambíguo) NÃO repete com o mesmo refresh', async () => {
+  for (const [status, expected] of [[503, 2], [429, 2], [0, 1], [500, 1]] as const) {
+    const s = store({ expiresAt: hours(-1) })
+    let n = 0
+    s.deps.refresh = async () => { n++; throw new GarminAuthError('x', status) }
+    assertEquals(await ensureFreshToken(s.deps, 'u'), { kind: 'transient' })
+    assertEquals(n, expected)
+    assertEquals(s.row?.status, 'connected')
+  }
 })
 
-Deno.test('refresh: 2ª tentativa transitória bem-sucedida', async () => {
+Deno.test('refresh: 503 seguido de sucesso', async () => {
   const s = store({ expiresAt: hours(-1) })
   let n = 0
   const base = s.deps.refresh
-  s.deps.refresh = async (rt) => { if (++n === 1) throw new GarminAuthError('x', 0); return await base(rt) }
+  s.deps.refresh = async (rt) => { if (++n === 1) throw new GarminAuthError('x', 503); return await base(rt) }
   assertEquals((await ensureFreshToken(s.deps, 'u')).kind, 'ok')
+})
+
+Deno.test('conexão inativa > 3 meses: refresh vencido → invalid_grant → reauth; desconexão → local_only', async () => {
+  const s = store({ expiresAt: hours(-2200), refreshToken: 'rt-velho' })
+  assertEquals(await disconnectGarmin(s.deps, 'u'), 'local_only')
+  assertEquals(s.calls.deregister.length, 0)
+})
+
+Deno.test('refreshTokenAging: só perto do vencimento do refresh', () => {
+  const r = (h: number) => ({ accessToken: 'a', refreshToken: 'r', expiresAt: null, refreshExpiresAt: hours(h), updatedAt: 'v', status: 'connected' as const })
+  assert(refreshTokenAging(r(24 * 13), NOW))
+  assert(!refreshTokenAging(r(24 * 30), NOW))
+  assert(!refreshTokenAging(null, NOW))
 })
 
 Deno.test('refresh: sem refresh token guardado → reauth', async () => {

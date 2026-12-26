@@ -18,7 +18,9 @@ import {
   buildAuthorizeUrl, deregisterUser, GarminAuthError, newCodeVerifier, newState,
   readGarminConfig, refreshTokens,
 } from '../_shared/garmin.ts'
-import { disconnectGarmin, supabaseTokenDeps } from '../_shared/garmin_tokens.ts'
+import {
+  disconnectGarmin, ensureFreshToken, refreshTokenAging, supabaseTokenDeps,
+} from '../_shared/garmin_tokens.ts'
 import {
   completeConnection, isWellFormedState, supabaseConnectDeps,
 } from '../_shared/garmin_connect.ts'
@@ -59,6 +61,19 @@ Deno.serve(async (req) => {
           .eq('user_id', user.id).not('payload', 'is', null)
           .order('received_at', { ascending: false }).limit(1).maybeSingle()
         if (!lastError) lastDataAt = last?.received_at ?? null
+      }
+      // Rev 2.2: refresh token perto de vencer (3 meses, D01 §3) e conta sem
+      // PUSH → renovação oportunista aqui (condicional e rara; com lease).
+      // Sem isso, conexões inativas perderiam a capacidade de desregistrar.
+      const cfgStatus = readGarminConfig()
+      if (data && cfgStatus) {
+        const deps = supabaseTokenDeps(admin, (rt) => refreshTokens(cfgStatus, rt))
+        const work = deps.read(user.id).then(async (row) => {
+          if (refreshTokenAging(row)) await ensureFreshToken(deps, user.id, { force: true })
+        }).catch(() => {})
+        // deno-lint-ignore no-explicit-any
+        const rt = (globalThis as any).EdgeRuntime
+        if (rt?.waitUntil) rt.waitUntil(work)
       }
       return json({
         configured: readGarminConfig() != null,

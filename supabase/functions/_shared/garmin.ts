@@ -29,6 +29,13 @@ export function isTransientStatus(status: number): boolean {
   return status === 0 || status === 429 || status >= 500
 }
 
+/// Resposta em que a Garmin certamente NÃO processou o pedido (429/503):
+/// só nesse caso é seguro repetir uma renovação com o mesmo refresh token.
+/// Rede/timeout/500 são ambíguos — a rotação pode ter acontecido.
+export function isSafeToRetryRefresh(status: number): boolean {
+  return status === 429 || status === 503
+}
+
 export interface GarminConfig {
   clientId: string
   clientSecret: string
@@ -108,6 +115,9 @@ export function needsRefresh(expiresAt: string | null, now = Date.now()): boolea
   return new Date(expiresAt).getTime() - REFRESH_MARGIN_SECONDS * 1000 <= now
 }
 
+/// Timeout da chamada ao token endpoint (ms).
+export const TOKEN_TIMEOUT_MS = 10_000
+
 async function tokenRequest(params: Record<string, string>, fetchFn = fetch) {
   let res: Response
   try {
@@ -115,6 +125,9 @@ async function tokenRequest(params: Record<string, string>, fetchFn = fetch) {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(params),
+      // Abaixo do lease de renovação (garmin_tokens.ts): a resposta nunca
+      // chega depois que outro processo pode assumir.
+      signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
     })
   } catch (_) {
     throw new GarminAuthError('Garmin token sem resposta', 0)
