@@ -3,6 +3,7 @@
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
 Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
 Atualizado 2026-12-26 (Authentication V2 — Final Remediation e Closure: BL-33/35/37 concluídos; BL-18/19/29/30/31/32/38 pendentes; ver `docs/authentication/FINAL_REMEDIATION.md`).
+Atualizado 2026-12-26 (Today's Workout Consistency Audit: BL-39 em HOLD; ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`).
 
 > **Este é o backlog oficial do BLDR.** Toda pendência nova entra aqui.
 > As pendências ativas estão na seção **Pendências ativas (BL-xx)** logo
@@ -65,6 +66,7 @@ código local ou deploy).
 | BL-36 | `verifyOTP` com `OtpType.email` (C5) | Auth | Média | **Implementado (25/12/2026)** · QA físico pendente | — | QA BL-32 | `FINAL_REMEDIATION.md` §2 | Cadastro confirma por código com tipo recomendado |
 | BL-37 | `user_profiles.role` gravável pelo próprio usuário | Segurança/Banco | Alta | **Concluído (26/12/2026)**: migration 045 aplicada (trigger `user_profiles_lock_role`) | — | Nunca reaplicar migrations 20250816004909/20250817033341 | `FINAL_REMEDIATION.md` §5, §8 | Cliente não altera `role` (PGlite 3/3) |
 | BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | **Adiado** — avaliar com BL-19 em jan/2027; `delete-user-account` preservado | BL-19 | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
+| BL-39 | Treino do dia — linhas órfãs em `weekly_plan_days` (template excluído → `template_id` NULL por FK `ON DELETE SET NULL`, `template_name` mantido): Minha Semana mostra o nome; Home e Hub mostram "Sem treino planejado" | Treinos | Alta | **HOLD** — causa comprovada; correção exige decisão de produto (ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md` §6) | — | Escolher opção P1/P2/P3 da auditoria | Teste `today_workout_consistency_test.dart` + QA físico | As 3 superfícies concordam para a mesma linha |
 
 ### Concluído e validado (25/12/2026)
 

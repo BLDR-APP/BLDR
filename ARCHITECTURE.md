@@ -310,6 +310,8 @@ configurações remotas.
 
 ## Dívidas novas (2026-12-25)
 
+- **BL-39 (2026-12-26) — treino do dia com linha órfã:** excluir um template deixa `weekly_plan_days.template_id` NULL (FK `ON DELETE SET NULL`) com o `template_name`. Minha Semana mostra o nome; Home e Hub exigem ID e mostram "Sem treino planejado". Fonte única (`GetWeekPlan`) preservada; correção em HOLD. Ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`.
+
 - `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
   pré-preencher o formulário Stripe legado.
 - Testes rodam com `TZ=UTC` (B20 ainda aberto).
