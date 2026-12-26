@@ -29,7 +29,9 @@ class GarminHomeProvider implements HomeWearableProvider {
   Future<bool> loadConnected() async {
     final r = await getIt<GetGarminStatus>()();
     final s = r.valueOrNull;
-    if (s == null) return peekConnected() ?? false;
+    // Falha de leitura ≠ desconectado: a seção decide (último estado
+    // conhecido / nova tentativa). Nunca esconder uma conexão por erro.
+    if (s == null) throw StateError('garmin status indisponível');
     getIt<SwrCache>().put(garminHomeSwrKey, s, ttl: SwrTtl.medium);
     return _visible(s);
   }

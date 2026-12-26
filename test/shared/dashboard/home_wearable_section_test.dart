@@ -72,6 +72,16 @@ class _Synthetic implements HomeWearableProvider {
       SizedBox(key: ValueKey('card-$id'), height: 10);
 }
 
+class _Flaky extends _Synthetic {
+  _Flaky(super.id);
+  @override
+  Future<bool> loadConnected() async {
+    loads++;
+    if (loads == 1) throw StateError('transient');
+    return true;
+  }
+}
+
 void main() {
   setUp(() async {
     await getIt.reset();
@@ -156,6 +166,7 @@ void main() {
   testWidgets('G: falha de um fornecedor não afeta WHOOP nem os demais', (t) async {
     setup(whoop: true, providers: [_Synthetic('garmin', fail: true), _Synthetic('synthetic-x')]);
     await pump(t);
+    await t.pump(const Duration(seconds: 4)); // nova tentativa também falha
     expect(order(t), ['whoop', 'wearable-synthetic-x', 'connect:true']);
     expect(t.takeException(), isNull);
   });
@@ -164,6 +175,26 @@ void main() {
     setup(whoop: false, providers: [_Synthetic('garmin', fail: true, peek: true)]);
     await pump(t);
     expect(order(t), ['wearable-garmin', 'connect:true']);
+  });
+
+  testWidgets('falha transitória sem snapshot: nova tentativa mostra a conexão existente', (t) async {
+    final p = _Flaky('garmin');
+    setup(whoop: true, providers: [p]);
+    await pump(t);
+    expect(order(t), ['whoop', 'connect:true']);
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(order(t), ['whoop', 'wearable-garmin', 'connect:true']);
+    expect(p.loads, 2);
+  });
+
+  testWidgets('falha com snapshot conectado: card continua (não some por erro)', (t) async {
+    final p = _Synthetic('garmin', fail: true, peek: true);
+    setup(whoop: true, providers: [p]);
+    await pump(t);
+    await t.pump(const Duration(seconds: 5));
+    expect(order(t), ['whoop', 'wearable-garmin', 'connect:true']);
+    expect(p.loads, 1);
   });
 
   testWidgets('I: revisita usa o snapshot na hora; resposta tardia atualiza', (t) async {

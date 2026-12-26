@@ -25,6 +25,7 @@ class HomeWearableSection extends StatefulWidget {
 
 class _HomeWearableSectionState extends State<HomeWearableSection> {
   static const _providerTimeout = Duration(seconds: 15);
+  static const _providerRetryDelay = Duration(seconds: 3);
   static const _throttleMinutes = 30;
 
   bool _checked = false;
@@ -73,13 +74,22 @@ class _HomeWearableSectionState extends State<HomeWearableSection> {
     }
   }
 
-  /// Isolado: erro ou timeout de um fornecedor só esconde o card dele.
-  Future<void> _loadProvider(HomeWearableProvider p) async {
+  /// Isolado: erro ou timeout de um fornecedor nunca afeta os outros.
+  /// Falha ≠ desconexão: mantém o último estado conhecido; sem nenhum,
+  /// tenta mais uma vez antes de desistir (Rev 2.2, S7). Métricas
+  /// indisponíveis não escondem o card — só a conexão decide.
+  Future<void> _loadProvider(HomeWearableProvider p, {bool retry = true}) async {
     bool connected;
     try {
       connected = await p.loadConnected().timeout(_providerTimeout);
     } catch (_) {
-      connected = _extraConnected[p.id] ?? false;
+      final known = _extraConnected[p.id];
+      if (known != null) return;
+      if (retry) {
+        await Future<void>.delayed(_providerRetryDelay);
+        if (mounted) await _loadProvider(p, retry: false);
+      }
+      return;
     }
     if (!mounted || _extraConnected[p.id] == connected) return;
     setState(() => _extraConnected[p.id] = connected);
