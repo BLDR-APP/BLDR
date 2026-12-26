@@ -60,7 +60,7 @@ Deno.test('exchange: envia code_verifier e HTTP de erro vira GarminAuthError', a
   await assertRejects(() => exchangeCode(cfg, 'c', 'v', (async () => new Response('no', { status: 400 })) as typeof fetch), GarminAuthError)
 })
 
-Deno.test('desconexão: 404/401 da Garmin contam como já revogado; 500 não', async () => {
+Deno.test('legado deleteRegistration (delete-user-account): 404/401 contam como removido; 500 não', async () => {
   const f = (s: number) => (async () => new Response(null, { status: s })) as typeof fetch
   assert(await deleteRegistration('t', f(204)))
   assert(await deleteRegistration('t', f(404)))

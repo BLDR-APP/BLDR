@@ -4,15 +4,21 @@
 //                 a URL de autorização para o ASWebAuthenticationSession.
 //   exchange    → { code, state }: compatibilidade; o fluxo atual conclui em
 //                 garmin-oauth-callback (redirect_uri HTTPS).
-//   status      → { connected, status, permissions } (sem tokens).
-//   disconnect  → DELETE user/registration na Garmin + remove os tokens.
+//   status      → { connected, status, permissions, last_data_at } (sem tokens).
+//   disconnect  → { force_local? }: renova o token se preciso, DELETE
+//                 user/registration e remove os tokens. Resposta
+//                 { connected:false, outcome } com outcome revoked |
+//                 already_removed | local_only (revogação não confirmada) |
+//                 not_connected; falha temporária → 502 { outcome: 'retry' }.
+//                 Nunca trata 401 como revogação (Garmin Rev 2.1, R1.3).
 // Sem GARMIN_CLIENT_ID/SECRET/REDIRECT_URI → 503 "não configurada" (estado
 // real; o app mostra "Em breve"/indisponível, nunca conexão simulada).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import {
-  buildAuthorizeUrl, deleteRegistration, GarminAuthError, newCodeVerifier, newState,
-  readGarminConfig,
+  buildAuthorizeUrl, deregisterUser, GarminAuthError, newCodeVerifier, newState,
+  readGarminConfig, refreshTokens,
 } from '../_shared/garmin.ts'
+import { disconnectGarmin, supabaseTokenDeps } from '../_shared/garmin_tokens.ts'
 import {
   completeConnection, isWellFormedState, supabaseConnectDeps,
 } from '../_shared/garmin_connect.ts'
@@ -44,31 +50,50 @@ Deno.serve(async (req) => {
     if (action === 'status') {
       const { data } = await tokens.select('status, permissions, connected_at')
         .eq('user_id', user.id).maybeSingle()
+      // Último PUSH real deste usuário (recepção durável, migration 046).
+      // Sem a tabela ainda (antes da migration): null, sem erro para o app.
+      let lastDataAt: string | null = null
+      if (data) {
+        const { data: last, error: lastError } = await admin.schema('bldr_club')
+          .from('garmin_push_events').select('received_at')
+          .eq('user_id', user.id).not('payload', 'is', null)
+          .order('received_at', { ascending: false }).limit(1).maybeSingle()
+        if (!lastError) lastDataAt = last?.received_at ?? null
+      }
       return json({
         configured: readGarminConfig() != null,
         connected: data != null,
         status: data?.status ?? null,
         permissions: data?.permissions ?? [],
         connected_at: data?.connected_at ?? null,
+        last_data_at: lastDataAt,
       })
     }
 
+    const cfg = readGarminConfig()
+
     if (action === 'disconnect') {
-      const { data } = await tokens.select('access_token').eq('user_id', user.id).maybeSingle()
-      let garminRevoked = true
-      if (data?.access_token) {
-        try { garminRevoked = await deleteRegistration(data.access_token) } catch (_) { garminRevoked = false }
+      if (!cfg) {
+        // Sem credenciais do app não há como renovar nem revogar: só apagar.
+        await tokens.delete().eq('user_id', user.id)
+        return json({ connected: false, outcome: 'local_only' })
       }
-      if (!garminRevoked) {
-        // Mantém o token para nova tentativa: não deixar a Garmin enviando
+      const outcome = await disconnectGarmin({
+        ...supabaseTokenDeps(admin, (rt) => refreshTokens(cfg, rt)),
+        deregister: (at) => deregisterUser(at),
+        async deleteTokens(userId) {
+          const { error } = await tokens.delete().eq('user_id', userId)
+          if (error) throw new Error('garmin_tokens delete')
+        },
+      }, user.id, { forceLocal: body?.force_local === true })
+      if (outcome === 'retry') {
+        // Tokens mantidos para nova tentativa: não deixar a Garmin enviando
         // dados de alguém que acredita ter desconectado.
-        return json({ error: 'Não foi possível revogar o acesso na Garmin. Tente novamente.' }, 502)
+        return json({ error: 'Não foi possível revogar o acesso na Garmin. Tente novamente.', outcome }, 502)
       }
-      await tokens.delete().eq('user_id', user.id)
-      return json({ connected: false })
+      return json({ connected: false, outcome })
     }
 
-    const cfg = readGarminConfig()
     if (!cfg) return json({ error: 'Integração Garmin ainda não configurada' }, 503)
     const states = admin.schema('bldr_club').from('garmin_oauth_states')
 

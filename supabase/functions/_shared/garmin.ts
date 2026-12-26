@@ -1,16 +1,33 @@
 // Garmin Connect Developer Program — OAuth2 PKCE e chamadas da Wellness API.
 // Fonte: "OAuth2.0 PKCE Specification" (developerportal.garmin.com,
-// OAuth2PKCE_1.pdf), consultada em 25/12/2026. Nada além do que o documento
-// confirma é presumido aqui; formatos de PUSH ficam em garmin-activities.
+// OAuth2PKCE 2.0.pdf, D01), relida em 26/12/2026. Nada além do que o
+// documento confirma é presumido aqui; formatos de PUSH ficam em
+// garmin_push.ts.
 
 export const GARMIN_AUTHORIZE_URL = 'https://connect.garmin.com/oauth2Confirm'
 export const GARMIN_TOKEN_URL = 'https://diauth.garmin.com/di-oauth2-service/oauth/token'
-export const GARMIN_API = 'https://apis.garmin.com/wellness-api/rest'
+/// Endpoints de usuário (id, permissões, registro): D01 §4–§8 documentam
+/// `partner-gateway/rest/user/…`. O caminho `wellness-api/rest/user/…` usado
+/// até a Rev 2.1 não aparece na documentação atual (D06 rev. 1.2.1, "User
+/// endpoints updated").
+export const GARMIN_PARTNER_API = 'https://apis.garmin.com/partner-gateway/rest'
+export const GARMIN_USER_ID_URL = `${GARMIN_PARTNER_API}/user/id`
+export const GARMIN_USER_PERMISSIONS_URL = `${GARMIN_PARTNER_API}/user/permissions`
+export const GARMIN_USER_REGISTRATION_URL = `${GARMIN_PARTNER_API}/user/registration`
 /// O documento recomenda renovar 600 s antes do vencimento.
 export const REFRESH_MARGIN_SECONDS = 600
 
 export class GarminConfigError extends Error {}
-export class GarminAuthError extends Error {}
+/// Erro de autorização da Garmin. `status` = HTTP do endpoint (0 = sem
+/// resposta). Nunca carrega corpo de resposta (pode ecoar parâmetros).
+export class GarminAuthError extends Error {
+  constructor(message: string, readonly status = 0) { super(message) }
+}
+
+/// Falha que vale repetir: rede, 429 ou 5xx.
+export function isTransientStatus(status: number): boolean {
+  return status === 0 || status === 429 || status >= 500
+}
 
 export interface GarminConfig {
   clientId: string
@@ -92,14 +109,19 @@ export function needsRefresh(expiresAt: string | null, now = Date.now()): boolea
 }
 
 async function tokenRequest(params: Record<string, string>, fetchFn = fetch) {
-  const res = await fetchFn(GARMIN_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(params),
-  })
+  let res: Response
+  try {
+    res = await fetchFn(GARMIN_TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(params),
+    })
+  } catch (_) {
+    throw new GarminAuthError('Garmin token sem resposta', 0)
+  }
   if (!res.ok) {
     // Nunca registrar o corpo (pode ecoar parâmetros).
-    throw new GarminAuthError(`Garmin token HTTP ${res.status}`)
+    throw new GarminAuthError(`Garmin token HTTP ${res.status}`, res.status)
   }
   return parseTokenResponse(await res.json())
 }
@@ -126,27 +148,59 @@ export function refreshTokens(cfg: GarminConfig, refreshToken: string, fetchFn =
   }, fetchFn)
 }
 
-export async function garminGet(path: string, accessToken: string, fetchFn = fetch) {
-  const res = await fetchFn(`${GARMIN_API}${path}`, {
+/// GET autenticado numa URL absoluta da Garmin (constantes acima).
+export async function garminGet(url: string, accessToken: string, fetchFn = fetch) {
+  const res = await fetchFn(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
   })
-  if (res.status === 401) throw new GarminAuthError('Garmin 401')
-  if (!res.ok) throw new Error(`Garmin GET ${path} HTTP ${res.status}`)
+  if (res.status === 401) throw new GarminAuthError('Garmin 401', 401)
+  if (!res.ok) throw new Error(`Garmin GET HTTP ${res.status}`)
   return await res.json()
 }
 
+/// Resultado do DELETE user/registration (D01 §6). Só `revoked` é
+/// confirmação de revogação. 401 NÃO prova revogação: o token pode só ter
+/// vencido.
+export type DeregistrationResult =
+  | 'revoked' // 2xx
+  | 'not_found' // 404: não há registro para este token
+  | 'unauthorized' // 401/403: token recusado
+  | 'transient' // rede, 429, 5xx: repetir depois
+  | 'failed' // outra resposta
+
 /// Exigido pela Garmin quando o app oferece "Desconectar" / "Excluir conta".
-export async function deleteRegistration(accessToken: string, fetchFn = fetch) {
-  const res = await fetchFn(`${GARMIN_API}/user/registration`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
-  // 401/404: registro já removido do lado Garmin — seguir com a limpeza local.
-  return res.ok || res.status === 401 || res.status === 404
+export async function deregisterUser(
+  accessToken: string, fetchFn = fetch,
+): Promise<DeregistrationResult> {
+  let res: Response
+  try {
+    res = await fetchFn(GARMIN_USER_REGISTRATION_URL, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+  } catch (_) {
+    return 'transient'
+  }
+  if (res.ok) return 'revoked'
+  if (res.status === 404) return 'not_found'
+  if (res.status === 401 || res.status === 403) return 'unauthorized'
+  if (isTransientStatus(res.status)) return 'transient'
+  return 'failed'
 }
 
 // deno-lint-ignore no-explicit-any
 export function parsePermissions(body: any): string[] {
   const list = Array.isArray(body) ? body : Array.isArray(body?.permissions) ? body.permissions : []
   return list.filter((p: unknown): p is string => typeof p === 'string')
+}
+
+/// LEGADO — só para `delete-user-account`, que não pode ser alterado sem
+/// autorização (Garmin Rev 2.1, R1.4). Mantém o contrato booleano anterior
+/// (401/404 contados como já removido). Fluxos novos usam `deregisterUser` +
+/// `disconnectGarmin` (garmin_tokens.ts). Proposta de troca em
+/// docs/integrations/GARMIN_REMEDIATION_LOG.md §R1.4.
+/// @deprecated
+export async function deleteRegistration(accessToken: string, fetchFn = fetch) {
+  const r = await deregisterUser(accessToken, fetchFn)
+  return r === 'revoked' || r === 'not_found' || r === 'unauthorized'
 }

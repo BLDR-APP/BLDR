@@ -6,7 +6,7 @@
 // Dependências injetadas para testes sem rede/banco.
 import {
   exchangeCode, GarminAuthError, type GarminConfig, garminGet, type GarminTokenSet,
-  parsePermissions,
+  GARMIN_USER_ID_URL, GARMIN_USER_PERMISSIONS_URL, parsePermissions,
 } from './garmin.ts'
 
 /// Retorno fixo ao app. Nunca vem da requisição (sem open redirect).
@@ -88,10 +88,10 @@ export function supabaseConnectDeps(admin: any, cfg: GarminConfig): ConnectDeps 
     },
     exchange: (code, verifier) => exchangeCode(cfg, code, verifier),
     async garminUserId(at) {
-      const body = await garminGet('/user/id', at)
+      const body = await garminGet(GARMIN_USER_ID_URL, at)
       return typeof body?.userId === 'string' ? body.userId : null
     },
-    permissions: async (at) => parsePermissions(await garminGet('/user/permissions', at)),
+    permissions: async (at) => parsePermissions(await garminGet(GARMIN_USER_PERMISSIONS_URL, at)),
     async linkedToOther(garminUserId, userId) {
       const { data } = await tokens().select('user_id')
         .eq('garmin_user_id', garminUserId).neq('user_id', userId).maybeSingle()
