@@ -190,3 +190,244 @@ Isso exige autorização, porque é uma função crítica.
 6. **`local_only` em credencial inválida:** apaga localmente sem fingir revogação, porque não há como agir na Garmin.
 7. **Allowlist de IP opcional e desligada:** o IP real atrás do proxy do Supabase precisa ser confirmado antes de ligar.
 8. **`deleteRegistration` legado mantido** com o mesmo contrato, para não alterar `delete-user-account`.
+
+---
+
+# Rev 2.2 — Pre-Deployment Gate & Final Stabilization (26/12/2026)
+
+> Ponto de partida: `be49ec2`. Correções só locais. Continua sem deploy, migration, secret, portal ou dado real.
+
+## S0 — Baseline e integridade do Git
+
+- HEAD = `origin/main` = `be49ec2` no início. A ponta compilava e passava nos testes: 1030 Flutter, 111 Deno, 863 issues com 0 erros, 8 goldens, builds ok.
+- **Inconsistência registrada:** os commits intermediários `feb70b9` e `7d0d7c7` **não compilam o app**. A remoção do `whoop_dashboard_widget.dart`, que já estava preparada, entrou no `feb70b9`, mas o `dashboard.dart` só foi ajustado no `194972b`. O histórico **não** foi reescrito (sem force push).
+- Impacto: um `git bisect` ou checkout nesses dois commits quebra o build. As Edge Functions desses commits estão íntegras. Não use esses dois commits como alvo de rollback do app; use `8b77ec8` ou `194972b`+.
+
+## S1 — Ciclo de vida do token (revisado)
+
+**Problema encontrado.** A concorrência otimista da Rev 2.1 protegia só a **gravação**: duas funções podiam enviar o **mesmo** refresh token à Garmin. O D01 §3 diz que cada renovação devolve um refresh novo e que se deve usar "o último recebido". A segunda chamada recebia `invalid_grant` e marcava `reauth_required` **antes** de a primeira gravar. Depois, a gravação da primeira falhava pela condição. Resultado: tokens novos perdidos e usuário obrigado a reconectar.
+
+**Correção, a menor segura** (`_shared/garmin_tokens.ts`, colunas `refresh_lease_id` e `refresh_lease_until` na 046):
+
+1. Só quem ganha o **lease** (UPDATE condicional, 30 s) chama a Garmin. O lease protege a **operação externa**, não só a gravação.
+2. A gravação e o `reauth` dependem do `lease_id`, não do `updated_at`. Uma mudança de permissões no meio não derruba a renovação.
+3. Quem perde o lease espera o vencedor (até cerca de 5 s) e usa o token dele. Se ele não aparecer, devolve `transient`, **nunca** `reauth`.
+4. `invalid_grant` (400/401) só é tratado como recusa definitiva por quem detém o lease.
+5. **Repetição só em 429/503** (pedido certamente não processado). Rede, timeout ou 500 são ambíguos, porque a rotação pode ter ocorrido: não repete com o mesmo refresh e devolve `transient`.
+6. Timeout de 10 s no token endpoint, menor que o lease.
+
+Testes reais de concorrência: 3 renovações paralelas resultam em **1** chamada à Garmin, 3 sucessos e nenhum `reauth`. Cobertos também: lease ativo de outro processo, lease vencido reassumido, permissões alteradas durante a renovação e reutilização sequencial.
+
+| Pergunta (S1) | Resposta |
+|---|---|
+| 1. Rotação | Refresh novo gravado a cada renovação. Se a resposta não trouxer refresh, o atual é mantido. |
+| 2–4. Concorrência | O lease protege a chamada externa. Testado com chamadas paralelas. |
+| 5. `invalid_grant` | `reauth_required`, só com o lease. A desconexão vira `local_only`. |
+| 6. Expiração e falhas | Margem de 600 s. Transitório devolve `transient` sem marcar reauth. |
+| 7. Inativas | Refresh vence em 3 meses. Renovação oportunista quando o refresh tem 14 dias ou menos de vida, no PUSH **e** no `status` (ao abrir Configurações). Sem cron. Sem PUSH e sem abrir o app por mais de 3 meses: a desconexão vira `local_only` (risco residual R-1). |
+| 8. Desconectar após expirar | Renova (com lease) e faz o DELETE. Testado. |
+| 9. Conexões existentes | Colunas nullable (`lease null` = livre). A conexão real atual segue sem ação. **Dependência:** `garmin-auth` e `garmin-activities` novas exigem a 046 aplicada antes. |
+
+**Risco residual R-1 (ambiguidade).** Se a Garmin rotacionar e a resposta se perder (rede ou timeout), o refresh guardado fica velho. A próxima renovação recebe `invalid_grant` e o usuário precisa reconectar. Isso é inerente ao protocolo e não tem correção do lado do BLDR.
+
+## S2 — Recepção durável (revisada)
+
+Sequência implementada: **Receive → Authenticate** (token em tempo constante e IP opcional) **→ Validate** (tamanho e JSON) **→ Persist** (INSERT em lote) **→ ACK 200 → Process** (`waitUntil`) **→ Normalize** (desligado).
+
+- **Persistência antes do 200:** se a gravação falhar, responde 500 e a Garmin reenvia de hora em hora por 7 dias. A gravação é uma consulta de usuários mais um INSERT em lote, de dezenas de ms, bem abaixo do prazo de 30 s.
+- **Background:** `EdgeRuntime.waitUntil` (o mecanismo do Supabase Edge Runtime). Sem ele (local), aguarda antes de responder.
+- **Claim atômico** (`garmin_claim_push_events`, `FOR UPDATE SKIP LOCKED`): dois processadores nunca pegam a mesma linha. Testado em SQL isolado e em Deno.
+- **Interrompido** (instância morreu em `processing`): o lease de 5 min vence e a linha volta a ser elegível. As tentativas contam no claim, então uma linha que derruba a instância não entra em loop.
+- **Retry:** backoff exponencial de 2, 4, 8, 16 min, com teto de 6 h, e no máximo 5 tentativas. Depois disso a linha vira **`dead`**: fica guardada, aparece nas contagens e não é purgada por 90 dias. `garmin_mark_stuck_dead` cobre linhas presas.
+- **Inválido permanente:** `ignored/invalid` (sem retry).
+- **Desconectado após a recepção:** `ignored/disconnected`, sem recriar dados.
+- **Idempotência:** (tipo, chave lógica, hash do conteúdo). Os efeitos são condicionais (veja S5).
+
+**Pergunta obrigatória.** *Se o processamento falhar após o 200 e nenhum novo PUSH chegar, como o evento é recuperado?*
+
+- **Hoje (código local):** pelo **modo dreno** `POST garmin-activities?mode=drain` com o header `x-cron-secret` (secret `CRON_SECRET` já existente, sem modo de transição). Ele executa o mesmo `processPending` (claim, lease, backoff). Sem uma chamada ao dreno, a linha **fica no banco** como `received`/`error`/`processing` e não se perde, mas **não é processada** até o próximo PUSH de qualquer usuário ou uma chamada manual ao dreno.
+- **Proposta (HOLD — autorização específica):** um job pg_cron a cada 10 min que chama o dreno via `pg_net`, com o `CRON_SECRET` lido do Vault. Também diário: `garmin_mark_stuck_dead()` e `garmin_purge_push_events()`. O SQL do agendamento fica para depois da autorização (cria job em produção).
+- Até o cron ser aprovado, o critério de publicação inclui um alarme: monitorar `select status, count(*) … where status in ('received','error','processing') and received_at < now() - interval '1 hour'` e acionar o dreno manualmente.
+
+## S3 — Parecer sobre a migration 046 (revisada)
+
+| Item | Parecer |
+|---|---|
+| RLS | `garmin_push_events`: RLS ativo e **FORCE**, sem policy (só service_role). `garmin_health_summaries`: SELECT do próprio usuário. Testado. |
+| Grants | `revoke all` de public, anon e authenticated. Funções `security definer` com `search_path` fixo e execução só por service_role. Testado (anon e authenticated negados). |
+| Isolamento | Testado: o usuário A não vê os resumos de B; anon não vê nada. |
+| Índices | Elegíveis (`next_attempt_at`), `processing` (`claimed_at`), usuário e purge. |
+| Constraints | Status fechado, `attempts ≥ 0`, unicidade de idempotência e **payload exige usuário** (testado). |
+| Integridade referencial | `user_id → auth.users ON DELETE CASCADE` (testado). |
+| Compatibilidade | Só tabelas novas e colunas nullable. As funções antigas (v5/v3/v4) continuam funcionando com a 046 aplicada. |
+| Atividades existentes | Nenhuma linha alterada (testado: contagem e status preservados). |
+| Locks | `lock_timeout 5s`. `ADD COLUMN` nullable sem default só mexe no catálogo (ms). |
+| Retenção | Veja S4. |
+| Idempotência | Reaplicação testada, inclusive depois do rollback. |
+| Rollback | **Reescrito:** renomeia as tabelas (`*_rollback_046`) e não apaga dados. As colunas ficam. Testado. |
+| Dados após publicação | Preservados no rollback. Exclusão definitiva só com autorização. |
+
+**Teste:** `supabase/tests/garmin_046_migration_test.ts`, 8 casos em **Postgres isolado (PGlite, em memória)**, com stubs de auth e papéis. Nenhuma consulta foi feita em produção nesta revisão.
+
+**Parecer:** GO técnico para aplicação, **quando autorizada**, na ordem da S9.
+
+## S4 — Retenção, privacidade e minimização
+
+- **Justificativa dos 30 dias** (proposta, **não** aprovada como definitiva): cobre o backoff (até cerca de 6 h × 5), o diagnóstico de payload real antes de ligar a normalização e o reprocessamento depois de uma correção.
+- **Guardado:** só os campos listados em `minimizedPayload` (atividade sem GPS; dailies com FC de repouso; sleeps com score; stress com Body Battery), mais IDs Garmin e tempos.
+- **Descartado antes da persistência:** conteúdo de usuário desconhecido, tipos fora do escopo (Women's Health, activityDetails/GPS, epochs, entre outros) e todos os campos não listados.
+- **Expiração real:** `garmin_purge_push_events()` remove só `processed`/`ignored` vencidos e `dead` com mais de 90 dias. Pendentes nunca são purgados. **Não há agendamento** (HOLD junto com o cron do dreno). Sem ele, nada expira sozinho.
+- **Desconexão:** os tokens são apagados. Eventos pendentes daquele usuário viram `ignored/disconnected`, sem recriar dados. **Pendente de decisão de produto:** apagar `garmin_health_summaries` e o payload dos eventos do usuário na desconexão. Proposta: sim, na mesma transação da desconexão (`delete from garmin_health_summaries where user_id = ?; update garmin_push_events set payload = null where user_id = ?`).
+- **Exclusão de conta:** `ON DELETE CASCADE` remove eventos e resumos (testado). PUSH que chegar depois vira `unknown_user`, sem conteúdo. O `garmin_user_id` fica guardado por até 30 dias nessas linhas (identificador pseudônimo; risco residual R-3).
+- **Licença Garmin:** não lida. Retenção, uso secundário e IA continuam sendo **gate** (R33).
+- **Política de privacidade do BLDR:** já menciona Garmin. **Falta** declarar a retenção dos eventos brutos e a exclusão na desconexão. O texto depende da decisão acima (HOLD).
+- Women's Health, GPS, HAVOK e BAE: nada coletado nem habilitado.
+
+## S5 — Parecer sobre a atualização de resumos
+
+Fonte: D02 §5.1, que diz que *updates* têm o mesmo início e tipo e "duração igual ou maior", e que "the latest summary should always take precedence".
+
+Regra revisada (`healthReplaces`):
+
+- Duração **maior** substitui.
+- Duração **igual** substitui só se foi **entregue depois** (`received_at` do evento). Com isso, o reenvio atrasado de uma versão antiga não vence a nova (testado).
+- Duração **menor** não é uma atualização pela definição oficial. É a reentrega de uma versão anterior e não substitui. A linha fica guardada como `superseded`, sem perda silenciosa.
+
+A Health API não oferece versão nem timestamp de modificação. O `summaryId` não tem garantia documentada de estabilidade entre versões, por isso a chave é (usuário, tipo, início).
+
+**Atividades** (D03): não há regra de duração, e uma edição (`manuallyUpdatedActivities`) pode **reduzir** a duração. **Correção:** vale a entrega mais recente (`source_event_at`, coluna nova na 046), nunca a duração (testado com edição de 3600 para 1200 s).
+
+Proteções mantidas:
+
+- Atividade confirmada ou descartada nunca muda (XP uma vez só).
+- `summaryId` é único por provedor.
+- `findOverlap` (50% ou mais) evita duplicar com WHOOP, Apple Health ou BLDR.
+
+## S6 — Proposta para `delete-user-account` (NÃO aplicada)
+
+Mudança mínima no bloco Garmin (linhas 49–54). Os demais passos, inclusive Apple, Google, WHOOP, RevenueCat e Stripe, ficam intactos:
+
+```ts
+// antes: steps.garmin = (await deleteRegistration(garmin.access_token)) ? 'revoked' : 'failed'
+const cfg = readGarminConfig()
+steps.garmin = cfg
+  ? await disconnectGarmin({
+      ...supabaseTokenDeps(admin, (rt) => refreshTokens(cfg, rt)),
+      deregister: (at) => deregisterUser(at),
+      deleteTokens: async (uid) => { await admin.schema('bldr_club').from('garmin_tokens').delete().eq('user_id', uid) },
+    }, user.id, { forceLocal: true }).catch(() => 'local_only')
+  : 'local_only'
+```
+
+- **Renovação:** feita, com lease.
+- **Revogação:** `revoked` ou `already_removed`.
+- **Falha transitória ou credencial inválida:** `forceLocal` garante `local_only`. A exclusão **nunca** é bloqueada.
+- **Dados Garmin:** a exclusão do `auth.users` apaga por cascade eventos, resumos, tokens e atividades.
+- **Eventos pendentes:** apagados pelo cascade. Os que estiverem em processamento caem no guard `disconnected`, porque os tokens já não existem.
+- **Sem recriação:** PUSH posterior vira `unknown_user`, sem conteúdo.
+- **Orientação manual:** quando `steps.garmin = 'local_only'`, a resposta da função inclui `garmin_manual_revoke: true`. O app mostra: "Remova o BLDR em Garmin Connect › Configurações › Aplicativos conectados". O texto depende de aprovação e dos `.arb`.
+
+**Status:** HOLD, aguardando autorização específica para alterar e publicar.
+
+## S7 — Carrossel
+
+- O WHOOP permanece em **fluxo especial**, embutido na seção por compatibilidade (lógica e pixels idênticos). Não houve nova refatoração.
+- **Problema encontrado:** se `GetGarminStatus` falhasse sem snapshot, o card sumia (falha era tratada como "desconectado").
+- **Correção:** o provider lança erro em vez de devolver `false`. A seção mantém o último estado conhecido e, sem nenhum, faz **uma** nova tentativa após 3 s. Métricas indisponíveis nunca escondem o card; só a conexão decide. Testes novos cobrem os dois casos.
+- O card Garmin continua atrás de `garminHomeCardEnabled = false`. Os 8 goldens continuam idênticos.
+
+## S8 — Tabela definitiva do portal (API Configuration Tool)
+
+Evidência do proprietário (sem alteração):
+
+- Daily Health Stats, Activity, Women's Health, Courses e Training aparecem como Approved/Enabled, com **0 endpoints**.
+- URLs vazias.
+- Partner Verification ainda não executado.
+- Enterprise não contratado.
+
+Nenhum PING/PULL nem histórico é pressuposto (Starter = push-only).
+
+**URL (todas as linhas):** `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities?token=<GARMIN_WEBHOOK_TOKEN>`. O valor é digitado só no portal. Os nomes abaixo são os tipos de resumo da documentação; o rótulo exato pode variar no portal, e é preciso conferir a correspondência ao cadastrar.
+
+**Prioritários (ativar nesta ordem):**
+
+| # | Endpoint (portal) | Tipo PUSH | Campos usados | Finalidade | Persistência | Normalização | Enabled | On Hold | Critério de teste |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Deregistrations | `deregistrations` | userId | revogação pelo usuário | evento (sem conteúdo) | apaga tokens | Sim | não | remover o app no Garmin Connect (conta de teste) apaga os tokens |
+| 2 | User Permissions Change | `userPermissionsChange` | userId, permissions, changeTimeInSeconds | atualizar permissões | evento | atualiza lista | Sim | não | desligar o compartilhamento atualiza `permissions` |
+| 3 | Activities | `activities` | §6.1 minimizado (sem GPS) | atividades para confirmação/XP | evento → `wearable_activities` | `GARMIN_NORMALIZE_ACTIVITIES` (off) | Sim | sim até validar | Data Generator gera linha `processed/stored_raw` |
+| 4 | Manually Updated Activities | `manuallyUpdatedActivities` | idem | edições | idem | idem (vale a entrega mais recente) | Sim | sim até validar | editar uma atividade gera uma segunda linha; update só se `pending` |
+| 5 | Dailies | `dailies` | restingHeartRateInBeatsPerMinute, calendarDate, offset | FC de repouso no card | evento → `garmin_health_summaries` | `GARMIN_NORMALIZE_HEALTH` (off) | Sim | sim até validar | versão maior substitui (§5.1) |
+| 6 | Sleeps | `sleeps` | overallSleepScore.value, durationInSeconds | sono no card | idem | idem | Sim | sim até validar | idem |
+| 7 | Stress Details | `stressDetails` | timeOffsetBodyBatteryValues | Body Battery no card | idem | idem | Sim | sim até validar | último offset gravado |
+
+**Futuros (não configurar agora):** Activity Details, Activity Files (callbackURL, 50/min), Epochs, HRV, Pulse Ox, Respiration, Body Composition, User Metrics, Health Snapshot, Blood Pressure, Skin Temperature. Exigem consumidor aprovado e minimização.
+
+**Fora do escopo (deixar URL vazia ou desabilitado):** Women's Health (todos os tipos), Training API e Courses API (proibidos nesta revisão), MoveIQ, Nutrition e Hydration. Recomendação: desmarcar as APIs Women's Health, Courses e Training na configuração do app, se o portal permitir, para que não apareçam no consentimento (minimização). Isso depende de autorização.
+
+## S9 — Publicação controlada (não executada)
+
+Dependências:
+
+- `garmin-auth` e `garmin-activities` novas **exigem** a 046 (colunas de lease, claim e `garmin_push_events`).
+- `garmin-oauth-callback` nova independe dela (só muda o endpoint de `/user/*`).
+- As funções antigas funcionam com a 046 aplicada. Portanto: **migration primeiro, funções depois**, e qualquer subconjunto publicado continua coerente.
+
+| # | Etapa | Interromper / rollback se… |
+|---|---|---|
+| 1 | Gates: este relatório aprovado, autorização de migration e deploy. Contrato lido **antes da etapa 12**. | falta qualquer autorização |
+| 2 | Confirmar no portal: 0 endpoints e URLs vazias | houver endpoint ativo: colocar On Hold antes de seguir |
+| 3 | Aplicar a 046 (`db query --remote … -f`) | erro ou lock timeout: parar (a transação desfaz) |
+| 4 | Verificações pós-migration (somente leitura, no fim do SQL) | qualquer privilégio indevido ou contagem de atividades diferente: rollback (rename) |
+| 5 | `supabase functions deploy garmin-auth --project-ref vhxwujoymxkxyiognual` | `status` com erro no app: redeploy da v5 |
+| 6 | `… deploy garmin-oauth-callback …` | conexão de **conta de teste** falha: redeploy da v3 |
+| 7 | `… deploy garmin-activities …` | smoke (8) falha: redeploy da v4 |
+| 8 | Smoke sem conta real: POST sem token → 401; token certo e corpo vazio → 200 `{received:0}`; JSON inválido → 400; dreno sem `x-cron-secret` → 401 | qualquer resposta diferente: redeploy anterior |
+| 9 | Portal: cadastrar a URL nos 7 prioritários, os de dados **On Hold** | erro de revisão de domínio: aguardar 24–48 h |
+| 10 | Data Generator da Garmin, se disponível no portal, com usuário de teste | 500 ou nenhuma linha gravada: On Hold e análise |
+| 11 | Recepção e persistência: linhas `processed/stored_raw`, payload minimizado, nenhum `dead`, nenhuma pendência com mais de 1 h | `dead` ou pendência parada: On Hold e dreno manual |
+| 12 | Normalização validada com payload real; ligar `GARMIN_NORMALIZE_*` (secret, autorização) | valores incoerentes: remover o secret (as linhas continuam como raw) |
+| 13 | Aprovação no Figma e build com `garminHomeCardEnabled = true` | regressão visual: build com a flag false |
+| 14 | QA físico (`GARMIN_QA_CHECKLIST.md`) | qualquer item crítico falhar: voltar à etapa anterior |
+| 15 | Partner Verification (portal) | reprovação: corrigir e reexecutar |
+
+Rollback geral: veja §Rollback (Rev 2.1). A 046 agora tem rollback que preserva dados.
+
+## Parecer GO/HOLD individual
+
+| Item | Parecer |
+|---|---|
+| Migration 046 | **GO técnico**, HOLD de autorização |
+| Cron do dreno, purge e dead (pg_cron) | **HOLD** (autorização específica; proposta acima) |
+| `garmin-auth` | **GO** após a 046 |
+| `garmin-oauth-callback` | **GO** (independente) |
+| `garmin-activities` | **GO** após a 046; dados reais só com o dreno agendado ou monitoramento manual |
+| `delete-user-account` | **HOLD** (proposta S6) |
+| Portal: Deregistrations e Permissions | **GO** após a etapa 8 |
+| Portal: Activities e Health | **GO CONDICIONAL** (On Hold até o Data Generator) |
+| Normalização | **HOLD** (payload real e contrato) |
+| Card Garmin na Home | **HOLD** (Figma) |
+| Branding D09 | **HOLD** (Figma) |
+| Contrato Garmin | **HOLD** (jurídico): gate da normalização, retenção e qualquer IA |
+| Partner Verification | **HOLD** (depois do QA) |
+
+## Riscos residuais
+
+- **R-1:** rotação com a resposta perdida exige reconexão (inerente ao protocolo).
+- **R-2:** sem o cron, pendências esperam o próximo PUSH ou o dreno manual.
+- **R-3:** `garmin_user_id` em linhas `unknown_user` por até 30 dias, e nada expira enquanto o purge não for agendado.
+- **R-4:** o rótulo exato dos endpoints no portal precisa ser conferido.
+- **R-5:** a allowlist de IP fica desligada até confirmar o `x-forwarded-for` atrás do proxy.
+- **R-6:** os commits `feb70b9` e `7d0d7c7` não compilam o app.
+- **R-7:** resumos com duração menor entregues depois são tratados como reentrega; se a Garmin algum dia mandar uma correção legítima menor, ela fica guardada como `superseded` e exige revisão.
+
+## Decisões tomadas sem orientação explícita (Rev 2.2)
+
+1. **Lease de 30 s em colunas novas de `garmin_tokens`**, em vez de lock no banco. Funciona via PostgREST e não precisa de RPC.
+2. Repetir a renovação **só em 429/503**.
+3. Renovação oportunista também no `status`, condicionada a 14 dias e com lease.
+4. Backoff de 2^n min, teto de 6 h, 5 tentativas, estado `dead` retido por 90 dias.
+5. Dreno autenticado pelo `CRON_SECRET` já existente, sem modo de transição.
+6. Precedência em empate de duração pela ordem de entrega da Garmin. Atividades pela entrega mais recente.
+7. Rollback por rename, nunca drop.
+8. Teste SQL com PGlite (Postgres em WASM), porque não há Postgres ou Docker local.

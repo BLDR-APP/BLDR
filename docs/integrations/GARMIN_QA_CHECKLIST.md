@@ -71,3 +71,14 @@ Usar uma **conta de teste** em tudo que desconecta ou revoga; nunca a conta real
 - [ ] Home sem Garmin habilitado: idêntica à anterior (WHOOP e "Conectar").
 - [ ] (Após aprovação e com a flag ligada) Home com Garmin conectado: card entre o WHOOP e "Conectar"; estados `awaitingFirstSync` e `active`; 320/440 px; `textScaler` 1,3.
 - [ ] Logs da função sem userId, token ou payload.
+
+
+## Rev 2.2 — Pre-Deployment Gate (2026-12-26)
+
+Itens adicionais, todos pendentes:
+- [ ] Dreno: `POST garmin-activities?mode=drain` sem `x-cron-secret` → 401; com o secret → contagens.
+- [ ] Nenhuma linha `processing` com mais de 5 min, nem `error` vencida, depois do dreno.
+- [ ] Duas aberturas simultâneas de Configurações com o token vencido (conta de teste) → uma renovação, sem `reauth_required`.
+- [ ] Data Generator: Activities e Dailies geram `processed/stored_raw`; reenvio dá `duplicates`.
+- [ ] Portal: Women's Health, Training e Courses sem URL.
+ Detalhes, parecer GO/HOLD por etapa e sequência de publicação: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md) §Rev 2.2.

@@ -244,6 +244,12 @@ atrás de `garminHomeCardEnabled = false`). Ver
 `docs/integrations/GARMIN_REMEDIATION_LOG.md`. Dívidas: publicação (046 +
 3 funções + portal), `delete-user-account` ainda no `deleteRegistration`
 legado, branding D09 pendente de aprovação.
+Rev 2.2: renovação sob **lease** (`refresh_lease_id/until`; só o detentor
+chama a Garmin); claim atômico `garmin_claim_push_events` (SKIP LOCKED,
+lease 5 min, backoff, `dead`); `?mode=drain` com `x-cron-secret` para
+recuperar sem novo PUSH (agendamento em HOLD); guard `disconnected`; teste
+SQL isolado (PGlite) em `supabase/tests/garmin_046_migration_test.ts`.
+Dívida: commits `feb70b9`/`7d0d7c7` não compilam o app (histórico mantido).
 **Auditoria oficial (2026-12-26, `docs/integrations/GARMIN_TECHNICAL_AUDIT.md`):** dívidas — sem refresh de token (DELETE registration falha silenciosamente após 24 h), PUSH sem guarda do bruto nem substituição de resumos atualizados, `/user/*` fora do path `partner-gateway` documentado, e a pilha de wearables da Home lê só o WHOOP (Configurações usa `GetWearableIntegrations`: duas fontes de verdade). Polar, COROS e Fitbit "Em breve".
 
 ## Apple Health — leitura ampliada (Rev. 1.1)

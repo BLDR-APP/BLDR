@@ -31,3 +31,8 @@ de cada função; migrations aditivas com `drop` documentado.
 ## Rev 2.1 — status (2026-12-26)
 
 Remediação local feita; publicação em HOLD. Status atualizado de cada item/requisito, plano de publicação e rollback: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md).
+
+
+## Rev 2.2 — Pre-Deployment Gate (2026-12-26)
+
+Itens 2, 3, 5 e 6 revisados. Lease de renovação: só um processo usa cada refresh token. Claim atômico com backoff e `dead`. Modo dreno. Precedência por ordem de entrega. Atividade editada pode reduzir duração. Rollback da 046 sem perda de dados. Novos itens em HOLD: cron do dreno e purge, proposta de `delete-user-account` (S6) e exclusão de dados Garmin na desconexão (decisão de produto). Detalhes, parecer GO/HOLD por etapa e sequência de publicação: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md) §Rev 2.2.

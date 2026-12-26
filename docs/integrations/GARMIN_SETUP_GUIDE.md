@@ -221,3 +221,8 @@ Novos secrets opcionais (todos desligados por padrão):
 
 - `GARMIN_NORMALIZE_HEALTH`;
 - `GARMIN_ENFORCE_IP_ALLOWLIST`: só depois de confirmar que o IP de origem chega correto pelo `x-forwarded-for`.
+
+
+## Rev 2.2 — Pre-Deployment Gate (2026-12-26)
+
+A tabela definitiva dos endpoints (prioritários, futuros e fora do escopo) e a ordem de ativação estão no §S8 do log. O modo dreno usa o secret existente `CRON_SECRET`; o agendamento depende de autorização. Detalhes, parecer GO/HOLD por etapa e sequência de publicação: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md) §Rev 2.2.

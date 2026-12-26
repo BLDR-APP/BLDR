@@ -63,3 +63,8 @@ são marcados CONFIDENTIAL pela Garmin: não foram versionados no Git.
 ## Rev 2.1 — status (2026-12-26)
 
 Remediação local feita; publicação em HOLD. Status atualizado de cada item/requisito, plano de publicação e rollback: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md).
+
+
+## Rev 2.2 — Pre-Deployment Gate (2026-12-26)
+
+R07 reforçado: só o refresh token mais recente é usado; a concorrência é protegida por lease, com teste. R18/R19: claim atômico, retomada de execuções interrompidas, backoff e dead-letter. R20: empate de duração resolvido pela ordem de entrega (§5.1, "latest takes precedence"). R17 continua NOT VERIFIED: o proprietário confirmou 0 endpoints e URLs vazias no portal. Detalhes, parecer GO/HOLD por etapa e sequência de publicação: [GARMIN_REMEDIATION_LOG.md](GARMIN_REMEDIATION_LOG.md) §Rev 2.2.
