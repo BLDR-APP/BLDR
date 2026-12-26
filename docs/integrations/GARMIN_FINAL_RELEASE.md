@@ -172,7 +172,9 @@ Não usar a conta Garmin principal nas etapas destrutivas (13–18).
 - Deno `_shared` (Garmin): 41 ok. HAVOK (inclui Garmin, gate, readers, equivalência, regressão legada): 93 ok.
 - Flutter `test/features`: todos ok (inclui `garmin_rev25_test.dart`, 33 casos: estados × 320/440/1,3×; `garmin_analytics_engine_test.dart`, equivalência Dart↔TS).
 - `dart analyze lib`: 0 erros.
-- Build iOS (simulador): ok. Build Android: ver o relatório da entrega.
+- Build iOS (simulador, `xcodebuild`): ok. Build Android (`flutter build apk --debug`): ok
+  (o `JAVA_HOME` do ambiente aponta para um Android Studio inexistente; o build
+  usou o JDK do "Android Studio 2.app" só no comando).
 - Capturas reais (widget renderizado): `garmin_rev25_shots/GARMIN_REV25/`. O
   logotipo Garmin não renderiza no ambiente de teste do Flutter; capturas de
   aparelho entram no QA §9 item 19.
@@ -186,7 +188,13 @@ Não usar a conta Garmin principal nas etapas destrutivas (13–18).
 - Secrets: `GARMIN_SIMULATION_MODE=false`, `GARMIN_NORMALIZE_*=true`.
   O `secrets set` incrementa o número de versão de todas as funções sem
   alterar código (`updated_at` inalterado).
-- `gerar-resposta-havok`: ver o relatório da entrega (flags Garmin ausentes →
-  comportamento idêntico).
+- `gerar-resposta-havok` publicada (versão da plataforma 57, `verify_jwt=false`
+  preservado): sem JWT 401, JWT inválido 401, OPTIONS 200. Flags Garmin e V3
+  ausentes → comportamento idêntico ao anterior.
 - Evidência de preservação: 12 simulados (`stored_raw`) intactos; 0 linhas
   Garmin normalizadas antes de entregas reais; WHOOP sem alteração de código.
+
+## 12. Commits
+
+- `201c116` — código, migration 048, testes e documentação da Rev 2.5.
+- Registro da publicação: commit seguinte (este documento).
