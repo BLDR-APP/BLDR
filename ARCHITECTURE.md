@@ -377,3 +377,12 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   - RPC `claim_requested_username` (migration 044) aplicada em 26/12/2026.
   - Testes SQL isolados: `supabase/tests/` (PGlite).
 
+- **HAVOK Analytics V3 (Fase 12, 2026-12-26):** o BAE em Dart continua como
+  referência. A Edge Function usa um espelho TS
+  (`gerar-resposta-havok/analytics/`) com equivalência verificada pelas
+  fixtures comuns (`test/fixtures/analytics_equivalence/`, testes Dart e
+  Deno). Está atrás de `HAVOK_ANALYTICS_V3` (OFF): com a flag desligada, o
+  comportamento é idêntico. Dívida: duas implementações a manter em
+  sincronia (procedimento no ADR); `workoutAnalytics()` legado continua no
+  `index.ts` até a V3 virar padrão. ADR:
+  `docs/redesign/ADR_HAVOK_ANALYTICS_V3.md`.

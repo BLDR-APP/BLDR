@@ -166,6 +166,12 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
 `supabase/functions/_shared/` (cron com segredo, FCM, Garmin, exclusão de
 conta, preferências de notificação). Deploy uma por vez — ver `CLAUDE.md`.
 
+HAVOK: `gerar-resposta-havok` (`index.ts` + `havok_v2.ts`). Analytics V3
+(espelho TS do BAE, flag `HAVOK_ANALYTICS_V3`, OFF) em
+`gerar-resposta-havok/analytics/`. As fixtures compartilhadas com o Dart
+ficam em `test/fixtures/analytics_equivalence/`. Ver
+`docs/redesign/ADR_HAVOK_ANALYTICS_V3.md`.
+
 Garmin: `garmin-auth` (JWT: start/status/disconnect), `garmin-oauth-callback`
 (redirect HTTPS da Garmin, sem JWT, state de uso único → 302 para
 `bldr://garmin/callback`), `garmin-activities` (PUSH; auth em `_shared/garmin_webhook_auth.ts`: IP + `garmin-client-id`). Conclusão do OAuth

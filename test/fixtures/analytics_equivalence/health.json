@@ -1,0 +1,202 @@
+[
+ {
+  "name": "whoop_paginated",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-02-01T00:00:00Z"
+  },
+  "pageSize": 2,
+  "maxPages": 10,
+  "connected": true,
+  "rows": [
+   {
+    "id": "w1",
+    "user_id": "u1",
+    "date": "2026-01-10",
+    "recovery_score": 60,
+    "hrv_rmssd": 50.5,
+    "resting_hr": 55,
+    "strain_score": 10.2,
+    "sleep_score": 80,
+    "sleep_duration": 420,
+    "synced_at": "2026-01-31T00:00:00Z"
+   },
+   {
+    "id": "w2",
+    "user_id": "u1",
+    "date": "2026-01-09",
+    "recovery_score": 70,
+    "hrv_rmssd": null,
+    "resting_hr": 52,
+    "strain_score": 8.0,
+    "sleep_score": 85,
+    "sleep_duration": 450,
+    "synced_at": "2026-01-31T00:00:00Z"
+   },
+   {
+    "id": "w3",
+    "user_id": "u1",
+    "date": "2026-01-08",
+    "recovery_score": null,
+    "hrv_rmssd": 48.0,
+    "resting_hr": null,
+    "strain_score": 12.5,
+    "sleep_score": null,
+    "sleep_duration": null,
+    "synced_at": "2026-01-31T00:00:00Z"
+   },
+   {
+    "id": "w0",
+    "user_id": "u1",
+    "date": "2025-12-20",
+    "recovery_score": 10,
+    "hrv_rmssd": 1,
+    "resting_hr": 1,
+    "strain_score": 1,
+    "sleep_score": 1,
+    "sleep_duration": 1,
+    "synced_at": "2026-01-31T00:00:00Z"
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "whoop": {
+    "state": "data",
+    "days": 3,
+    "metrics": {
+     "recovery_score": {
+      "unit": "score",
+      "values": [
+       60,
+       70
+      ]
+     },
+     "hrv_rmssd": {
+      "unit": "ms",
+      "values": [
+       50.5,
+       48.0
+      ]
+     },
+     "resting_heart_rate": {
+      "unit": "bpm",
+      "values": [
+       55,
+       52
+      ]
+     },
+     "strain": {
+      "unit": "score",
+      "values": [
+       10.2,
+       8.0,
+       12.5
+      ]
+     },
+     "sleep_score": {
+      "unit": "score",
+      "values": [
+       80,
+       85
+      ]
+     },
+     "sleep_duration": {
+      "unit": "minutes",
+      "values": [
+       420,
+       450
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "whoop_disconnected_is_partial",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-02-01T00:00:00Z"
+  },
+  "pageSize": 2,
+  "maxPages": 10,
+  "connected": false,
+  "rows": [],
+  "expected": {
+   "status": "partial",
+   "whoop": {
+    "state": "disconnected",
+    "days": 0,
+    "metrics": {
+     "recovery_score": {
+      "unit": "score",
+      "values": []
+     },
+     "hrv_rmssd": {
+      "unit": "ms",
+      "values": []
+     },
+     "resting_heart_rate": {
+      "unit": "bpm",
+      "values": []
+     },
+     "strain": {
+      "unit": "score",
+      "values": []
+     },
+     "sleep_score": {
+      "unit": "score",
+      "values": []
+     },
+     "sleep_duration": {
+      "unit": "minutes",
+      "values": []
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "whoop_connected_empty",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-02-01T00:00:00Z"
+  },
+  "pageSize": 2,
+  "maxPages": 10,
+  "connected": true,
+  "rows": [],
+  "expected": {
+   "status": "empty",
+   "whoop": {
+    "state": "empty",
+    "days": 0,
+    "metrics": {
+     "recovery_score": {
+      "unit": "score",
+      "values": []
+     },
+     "hrv_rmssd": {
+      "unit": "ms",
+      "values": []
+     },
+     "resting_heart_rate": {
+      "unit": "bpm",
+      "values": []
+     },
+     "strain": {
+      "unit": "score",
+      "values": []
+     },
+     "sleep_score": {
+      "unit": "score",
+      "values": []
+     },
+     "sleep_duration": {
+      "unit": "minutes",
+      "values": []
+     }
+    }
+   }
+  }
+ }
+]

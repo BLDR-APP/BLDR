@@ -68,7 +68,12 @@ class ProgressRepositoryImpl implements ProgressRepository {
           endDate: endDate,
           limit: limit,
         );
-        return rows.map(_measurementFromMap).toList();
+        // Linha sem valor numérico não é medição: descartada aqui em vez de
+        // virar 0 (BL-41 / ADR_HAVOK_ANALYTICS_V3). Só a listagem muda.
+        return rows
+            .where((row) => row['value'] is num)
+            .map(_measurementFromMap)
+            .toList();
       });
 
   @override

@@ -91,7 +91,10 @@ class ProgressAnalyticsQuery {
       limit: limit,
     );
     return r.map((m) => const ProgressAnalyticsEngine()
-        .summarize(range: range, measurements: m));
+        .summarize(range: range, measurements: m)
+        .withCompleteness(m.length >= limit
+            ? ProgressReadCompleteness.possiblyTruncated
+            : ProgressReadCompleteness.complete));
   }
 }
 

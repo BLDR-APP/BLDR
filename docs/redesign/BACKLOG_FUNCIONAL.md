@@ -5,6 +5,7 @@ Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health 
 Atualizado 2026-12-26 (Authentication V2 — Final Remediation e Closure: BL-33/35/37 concluídos; BL-18/19/29/30/31/32/38 pendentes; ver `docs/authentication/FINAL_REMEDIATION.md`).
 Atualizado 2026-12-26 (Garmin Full Remediation Rev 2.1: correções locais de token, desconexão, recepção durável e carrossel; publicação em HOLD; ver `docs/integrations/GARMIN_REMEDIATION_LOG.md`).
 Atualizado 2026-12-26 (Rev 2.1: BL-39 P2 GO / P3 GO condicional; BL-40 GO implementação).
+Atualizado 2026-12-26 (BL-41 HAVOK Analytics V3: 12.1–12.6 GO, flag OFF, sem deploy).
 Atualizado 2026-12-26 (BL-39 GO condicional; BL-40 Redacted global em andamento).
 Atualizado 2026-12-26 (Today's Workout Consistency Audit: BL-39 em HOLD; ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`).
 
@@ -71,6 +72,7 @@ código local ou deploy).
 | BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | **Adiado** — avaliar com BL-19 em jan/2027; `delete-user-account` preservado | BL-19 | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
 | BL-39 | Treino do dia — linhas órfãs em `weekly_plan_days` (template excluído → `template_id` NULL por FK `ON DELETE SET NULL`) | Treinos | Alta | **P2 GO (técnico) · P3 GO condicional (2026-12-26 Rev 2.1)** — aviso de vínculos (pessoal e Club), exclusão atômica (1 DELETE + CASCADE); prevenção NÃO integral (opção A mantida, recomendada). HOLD localizado: `club_template_id` sem FK (proposta `docs/workouts/proposals/BL39_club_template_fk.sql`, testada em PGlite, não aplicada). 7 registros intocados | — | QA físico; decidir proposta FK Club e saneamento (opcionais) | `today_workout_consistency_test.dart`, `home_today_card_test.dart`, `bl39_workout_integrity_test.ts` | As 3 superfícies concordam |
 | BL-40 | Redacted Loading global | Design/UX | Média | **GO implementação (2026-12-26 Rev 2.1)** — 121 indicadores: 70 convertidos, 51 exceções justificadas, 0 pendentes; `minVisible` 0, cross-fade 150 ms; delay de 800 ms do HAVOK removido. Pendente: QA físico | — | QA físico (`REDACTED_LOADING_V1.md` Rev 2.1) | `bldr_redacted_test.dart`, `bldr_redacted_placeholders_test.dart` | Nenhum spinner de conteúdo sem justificativa |
+| BL-41 | HAVOK Analytics V3 (Fase 12) | HAVOK/Analytics | Alta | **12.1–12.6.1 GO (2026-12-26), não commitado** — espelho TS do BAE atrás de `HAVOK_ANALYTICS_V3` (OFF) + allowlist server-side (vazia); completude de Progress equivalente; nulo em medição descartado em `ProgressRepositoryImpl.measurements()` (aprovado), sem divergência Dart/TS; FREE+CLUB; status por capacidade; Apple Health/Garmin `unavailable`; resumo nutricional `client_reported`. Pendente: 12.7 (deploy + ativação), autorização separada | — | 12.7 | `analytics_equivalence_test.dart`, `analytics/equivalence_test.ts`, `analytics/analytics_test.ts` | Flag ON em produção com regressão HAVOK verde e latência medida |
 
 ### Concluído e validado (25/12/2026)
 

@@ -12,13 +12,18 @@ import {
   type HavokIntent,
   type HavokResponseV2,
   responseIntentConstraint,
-  responseSchemaPrompt,
   routeIntent,
   shouldRefreshThreadSummary,
   validateNutritionSnapshot,
   validateResponseV2,
   whoopDailySelect,
 } from "./havok_v2.ts";
+import {
+  analyticsV3EnabledFor,
+  deviceContextWithinLimit,
+  prepareHavokContext,
+} from "./analytics/havok_v3.ts";
+import { buildSystemPrompt, buildUserPrompt } from "./system_prompt.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,12 +31,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 const model = "claude-haiku-4-5-20251001";
-const labels: Record<string, string> = {
-  pt: "português do Brasil",
-  en: "English",
-  it: "italiano",
-};
-
 function json(text: string): unknown {
   return JSON.parse(text.replace(/```json/gi, "").replace(/```/g, "").trim());
 }
@@ -47,7 +46,11 @@ async function optional<T>(
   }
 }
 
-async function askClaude(prompt: string, locale: string): Promise<string> {
+async function askClaude(
+  prompt: string,
+  locale: string,
+  extraSystem = "",
+): Promise<string> {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY não configurada.");
   const response = await fetch("https://api.anthropic.com/v1/messages", {
@@ -60,9 +63,7 @@ async function askClaude(prompt: string, locale: string): Promise<string> {
     body: JSON.stringify({
       model,
       max_tokens: 1400,
-      system: `Você é HAVOK, o coach de performance do BLDR. Responda em ${
-        labels[locale] ?? labels.pt
-      }. BLDR calcula; você interpreta apenas fatos no contexto. Não invente métricas, não diagnostique, não execute ações e não transforme atividades WHOOP em treinos BLDR. ${responseSchemaPrompt()}`,
+      system: buildSystemPrompt(locale, extraSystem),
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -535,7 +536,13 @@ serve(async (req) => {
     }
     stage = "context";
     const intent = routeIntent(message);
-    const [history, summary, context] = await Promise.all([
+    // Rollout restrito: flag global E allowlist server-side, pela identidade
+    // do auth.getUser. Nada no payload do cliente participa da decisão.
+    const v3 = analyticsV3EnabledFor((k) => Deno.env.get(k), user.id);
+    const rawDevice = body.deviceContext ?? body.context;
+    // V3: payload do aparelho acima do limite é descartado inteiro.
+    const device = v3 && !deviceContextWithinLimit(rawDevice) ? {} : rawDevice;
+    const [history, summary, legacyContext] = await Promise.all([
       optional(() =>
         client.schema("bldr_club").from("havok_messages").select(
           "role, content",
@@ -551,17 +558,22 @@ serve(async (req) => {
         client,
         user.id,
         intent,
-        deviceContext(body.deviceContext ?? body.context),
+        deviceContext(device),
       ),
     ]);
-    const transcript = ((history as any[] | null) ?? []).reverse().map((item) =>
-      `${item.role === "user" ? "Usuário" : "HAVOK"}: ${item.content}`
-    ).join("\n");
-    const prompt = `${responseIntentConstraint(intent)}\nContexto factual:\n${
-      JSON.stringify(context)
-    }\nResumo: ${(summary as any)?.summary ?? "(sem resumo)"}\nHistórico:\n${
-      transcript || "(início)"
-    }\nPergunta: ${message}`;
+    if (v3) stage = "analytics_v3";
+    const { context, extraSystem, telemetry } = await prepareHavokContext({
+      enabled: v3,
+      legacy: legacyContext,
+      client,
+      userId: user.id,
+      intent,
+      message,
+    });
+    // Só contagens/tempos: nada de métricas, ids ou texto do usuário.
+    if (telemetry) console.log("havok analytics_v3", JSON.stringify(telemetry));
+    // deno-lint-ignore no-explicit-any
+    const prompt = buildUserPrompt(responseIntentConstraint(intent), context, summary, history as any[] | null, message);
     stage = "user_message_persistence";
     const { error: userError } = await client.schema("bldr_club").from(
       "havok_messages",
@@ -571,6 +583,7 @@ serve(async (req) => {
     const rawResponse = await askClaude(
       prompt,
       typeof body.locale === "string" ? body.locale : "pt",
+      extraSystem,
     );
     stage = "v2_response_validation";
     const normalized = normalizeOptionalResponseFields(json(rawResponse));

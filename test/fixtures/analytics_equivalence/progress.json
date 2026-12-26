@@ -1,0 +1,194 @@
+[
+ {
+  "name": "weight_and_waist",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-04-01T00:00:00Z"
+  },
+  "limit": 50,
+  "rows": [
+   {
+    "measurement_type": "weight",
+    "value": 76.5,
+    "unit": "kg",
+    "measured_at": "2026-03-05T00:00:00Z"
+   },
+   {
+    "measurement_type": "weight",
+    "value": 78.0,
+    "unit": "kg",
+    "measured_at": "2026-02-05T00:00:00Z"
+   },
+   {
+    "measurement_type": "waist",
+    "value": 90.0,
+    "unit": "cm",
+    "measured_at": "2026-01-10T00:00:00Z"
+   },
+   {
+    "measurement_type": "weight",
+    "value": 80.0,
+    "unit": "kg",
+    "measured_at": "2026-01-05T00:00:00Z"
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "measurements": {
+    "weight": {
+     "unit": "kg",
+     "first": 80.0,
+     "latest": 76.5,
+     "absoluteChange": -3.5,
+     "percentChange": -4.375,
+     "points": [
+      {
+       "at": "2026-01-05T00:00:00.000Z",
+       "value": 80.0
+      },
+      {
+       "at": "2026-02-05T00:00:00.000Z",
+       "value": 78.0
+      },
+      {
+       "at": "2026-03-05T00:00:00.000Z",
+       "value": 76.5
+      }
+     ]
+    },
+    "waist": {
+     "unit": "cm",
+     "first": 90.0,
+     "latest": 90.0,
+     "absoluteChange": 0.0,
+     "percentChange": 0.0,
+     "points": [
+      {
+       "at": "2026-01-10T00:00:00.000Z",
+       "value": 90.0
+      }
+     ]
+    }
+   },
+   "completeness": "complete",
+   "limitations": []
+  }
+ },
+ {
+  "name": "no_measurements",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-04-01T00:00:00Z"
+  },
+  "limit": 50,
+  "rows": [],
+  "expected": {
+   "status": "empty",
+   "measurements": {},
+   "completeness": "complete",
+   "limitations": []
+  }
+ },
+ {
+  "name": "limit_reached_possibly_truncated",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-04-01T00:00:00Z"
+  },
+  "limit": 2,
+  "rows": [
+   {
+    "measurement_type": "weight",
+    "value": 76.5,
+    "unit": "kg",
+    "measured_at": "2026-03-05T00:00:00Z"
+   },
+   {
+    "measurement_type": "weight",
+    "value": 78.0,
+    "unit": "kg",
+    "measured_at": "2026-02-05T00:00:00Z"
+   },
+   {
+    "measurement_type": "waist",
+    "value": 90.0,
+    "unit": "cm",
+    "measured_at": "2026-01-10T00:00:00Z"
+   },
+   {
+    "measurement_type": "weight",
+    "value": 80.0,
+    "unit": "kg",
+    "measured_at": "2026-01-05T00:00:00Z"
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "completeness": "possibly_truncated",
+   "limitations": [
+    "Leitura atingiu o limite de 2 medi\u00e7\u00f5es do per\u00edodo; pode haver registros mais antigos n\u00e3o inclu\u00eddos."
+   ],
+   "measurements": {
+    "weight": {
+     "unit": "kg",
+     "first": 78.0,
+     "latest": 76.5,
+     "absoluteChange": -1.5,
+     "percentChange": -1.923076923076923,
+     "points": [
+      {
+       "at": "2026-02-05T00:00:00.000Z",
+       "value": 78.0
+      },
+      {
+       "at": "2026-03-05T00:00:00.000Z",
+       "value": 76.5
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "null_value_is_not_zero",
+  "range": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-04-01T00:00:00Z"
+  },
+  "limit": 50,
+  "rows": [
+   {
+    "measurement_type": "weight",
+    "value": null,
+    "unit": "kg",
+    "measured_at": "2026-02-05T00:00:00Z"
+   },
+   {
+    "measurement_type": "weight",
+    "value": 80.0,
+    "unit": "kg",
+    "measured_at": "2026-01-05T00:00:00Z"
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "completeness": "complete",
+   "limitations": [],
+   "measurements": {
+    "weight": {
+     "unit": "kg",
+     "first": 80.0,
+     "latest": 80.0,
+     "absoluteChange": 0.0,
+     "percentChange": 0.0,
+     "points": [
+      {
+       "at": "2026-01-05T00:00:00.000Z",
+       "value": 80.0
+      }
+     ]
+    }
+   }
+  }
+ }
+]

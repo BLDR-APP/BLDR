@@ -1,0 +1,714 @@
+[
+ {
+  "name": "free_club_mixed_previous_period",
+  "range": {
+   "start": "2026-09-01T00:00:00Z",
+   "end": "2026-09-08T00:00:00Z"
+  },
+  "comparePreviousPeriod": true,
+  "pageSize": 2,
+  "maxPages": 10,
+  "exercises": {
+   "ex1": {
+    "id": "ex1",
+    "exercise_db_id": "db1",
+    "primary_muscle_group": "chest"
+   },
+   "ex2": {
+    "id": "ex2",
+    "exercise_db_id": null,
+    "primary_muscle_group": "legs"
+   }
+  },
+  "sessions": [
+   {
+    "source": "personal",
+    "session": {
+     "id": "p1",
+     "user_id": "u1",
+     "name": "Treino p1",
+     "started_at": "2026-09-02T09:00:00Z",
+     "completed_at": "2026-09-02T10:00:00Z",
+     "total_duration_seconds": 3600
+    },
+    "sets": [
+     {
+      "id": "p1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 50,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 8,
+      "weight_kg": 60,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s3",
+      "set_number": 3,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": null,
+      "weight_kg": null,
+      "completed_at": null,
+      "is_skipped": true,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p2",
+     "user_id": "u1",
+     "name": "Treino p2",
+     "started_at": "2026-09-02T17:30:00Z",
+     "completed_at": "2026-09-02T18:00:00Z",
+     "total_duration_seconds": 1800
+    },
+    "sets": [
+     {
+      "id": "p2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p2s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": null,
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p3",
+     "user_id": "u1",
+     "name": "Treino p3",
+     "started_at": "2026-09-06T10:00:00Z",
+     "completed_at": null,
+     "total_duration_seconds": null
+    },
+    "sets": [
+     {
+      "id": "p3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 999,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c1",
+     "user_id": "u1",
+     "name": "Treino c1",
+     "started_at": "2026-09-05T08:00:00Z",
+     "completed_at": "2026-09-05T09:00:00Z",
+     "total_duration_seconds": 0
+    },
+    "sets": [
+     {
+      "id": "c1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 55,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "c1s2",
+      "set_number": 1,
+      "order_index": 1,
+      "exercise_id": null,
+      "reps": 10,
+      "weight_kg": null,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": "Prancha"
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c2",
+     "user_id": "u1",
+     "name": "Treino c2",
+     "started_at": "2026-08-28T08:00:00Z",
+     "completed_at": "2026-08-28T09:00:00Z",
+     "total_duration_seconds": 2400
+    },
+    "sets": [
+     {
+      "id": "c2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 10,
+      "weight_kg": 80,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c3",
+     "user_id": "u1",
+     "name": "Treino c3",
+     "started_at": "2026-08-10T08:00:00Z",
+     "completed_at": "2026-08-10T09:00:00Z",
+     "total_duration_seconds": 600
+    },
+    "sets": [
+     {
+      "id": "c3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 1,
+      "weight_kg": 1,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "metrics": {
+    "completedSessions": 3,
+    "activeDays": 2,
+    "weeklyFrequency": 3.0,
+    "consistencyPercent": 28.571428571428573,
+    "totalVolumeKg": 2030.0,
+    "averageDurationSeconds": 2700.0,
+    "volumeByMuscleGroup": {
+     "chest": 1530.0,
+     "legs": 500.0
+    },
+    "completedSetsByExercise": {
+     "ex1": 3,
+     "ex2": 1
+    },
+    "previousPeriodVolumeKg": 800.0,
+    "volumeDeltaPercent": 153.75
+   }
+  }
+ },
+ {
+  "name": "empty_history",
+  "range": {
+   "start": "2026-09-01T00:00:00Z",
+   "end": "2026-09-08T00:00:00Z"
+  },
+  "comparePreviousPeriod": true,
+  "pageSize": 2,
+  "maxPages": 10,
+  "exercises": {},
+  "sessions": [],
+  "expected": {
+   "status": "empty",
+   "metrics": {
+    "completedSessions": 0,
+    "activeDays": 0,
+    "weeklyFrequency": 0.0,
+    "consistencyPercent": 0.0,
+    "totalVolumeKg": 0.0,
+    "averageDurationSeconds": null,
+    "volumeByMuscleGroup": {},
+    "completedSetsByExercise": {},
+    "previousPeriodVolumeKg": null,
+    "volumeDeltaPercent": null
+   }
+  }
+ },
+ {
+  "name": "page_limit_exceeded_is_failure",
+  "range": {
+   "start": "2026-09-01T00:00:00Z",
+   "end": "2026-09-08T00:00:00Z"
+  },
+  "comparePreviousPeriod": true,
+  "pageSize": 1,
+  "maxPages": 1,
+  "exercises": {
+   "ex1": {
+    "id": "ex1",
+    "exercise_db_id": "db1",
+    "primary_muscle_group": "chest"
+   },
+   "ex2": {
+    "id": "ex2",
+    "exercise_db_id": null,
+    "primary_muscle_group": "legs"
+   }
+  },
+  "sessions": [
+   {
+    "source": "personal",
+    "session": {
+     "id": "p1",
+     "user_id": "u1",
+     "name": "Treino p1",
+     "started_at": "2026-09-02T09:00:00Z",
+     "completed_at": "2026-09-02T10:00:00Z",
+     "total_duration_seconds": 3600
+    },
+    "sets": [
+     {
+      "id": "p1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 50,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 8,
+      "weight_kg": 60,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s3",
+      "set_number": 3,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": null,
+      "weight_kg": null,
+      "completed_at": null,
+      "is_skipped": true,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p2",
+     "user_id": "u1",
+     "name": "Treino p2",
+     "started_at": "2026-09-02T17:30:00Z",
+     "completed_at": "2026-09-02T18:00:00Z",
+     "total_duration_seconds": 1800
+    },
+    "sets": [
+     {
+      "id": "p2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p2s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": null,
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p3",
+     "user_id": "u1",
+     "name": "Treino p3",
+     "started_at": "2026-09-06T10:00:00Z",
+     "completed_at": null,
+     "total_duration_seconds": null
+    },
+    "sets": [
+     {
+      "id": "p3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 999,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c1",
+     "user_id": "u1",
+     "name": "Treino c1",
+     "started_at": "2026-09-05T08:00:00Z",
+     "completed_at": "2026-09-05T09:00:00Z",
+     "total_duration_seconds": 0
+    },
+    "sets": [
+     {
+      "id": "c1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 55,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "c1s2",
+      "set_number": 1,
+      "order_index": 1,
+      "exercise_id": null,
+      "reps": 10,
+      "weight_kg": null,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": "Prancha"
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c2",
+     "user_id": "u1",
+     "name": "Treino c2",
+     "started_at": "2026-08-28T08:00:00Z",
+     "completed_at": "2026-08-28T09:00:00Z",
+     "total_duration_seconds": 2400
+    },
+    "sets": [
+     {
+      "id": "c2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 10,
+      "weight_kg": 80,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c3",
+     "user_id": "u1",
+     "name": "Treino c3",
+     "started_at": "2026-08-10T08:00:00Z",
+     "completed_at": "2026-08-10T09:00:00Z",
+     "total_duration_seconds": 600
+    },
+    "sets": [
+     {
+      "id": "c3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 1,
+      "weight_kg": 1,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "status": "failure",
+   "failure": {
+    "code": "ValidationFailure",
+    "message": "O intervalo excede o limite de p\u00e1ginas permitido para analytics."
+   }
+  }
+ },
+ {
+  "name": "no_previous_comparison",
+  "range": {
+   "start": "2026-09-01T00:00:00Z",
+   "end": "2026-09-08T00:00:00Z"
+  },
+  "comparePreviousPeriod": false,
+  "pageSize": 2,
+  "maxPages": 10,
+  "exercises": {
+   "ex1": {
+    "id": "ex1",
+    "exercise_db_id": "db1",
+    "primary_muscle_group": "chest"
+   },
+   "ex2": {
+    "id": "ex2",
+    "exercise_db_id": null,
+    "primary_muscle_group": "legs"
+   }
+  },
+  "sessions": [
+   {
+    "source": "personal",
+    "session": {
+     "id": "p1",
+     "user_id": "u1",
+     "name": "Treino p1",
+     "started_at": "2026-09-02T09:00:00Z",
+     "completed_at": "2026-09-02T10:00:00Z",
+     "total_duration_seconds": 3600
+    },
+    "sets": [
+     {
+      "id": "p1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 50,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 8,
+      "weight_kg": 60,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p1s3",
+      "set_number": 3,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": null,
+      "weight_kg": null,
+      "completed_at": null,
+      "is_skipped": true,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p2",
+     "user_id": "u1",
+     "name": "Treino p2",
+     "started_at": "2026-09-02T17:30:00Z",
+     "completed_at": "2026-09-02T18:00:00Z",
+     "total_duration_seconds": 1800
+    },
+    "sets": [
+     {
+      "id": "p2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "p2s2",
+      "set_number": 2,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 5,
+      "weight_kg": 100,
+      "completed_at": null,
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "personal",
+    "session": {
+     "id": "p3",
+     "user_id": "u1",
+     "name": "Treino p3",
+     "started_at": "2026-09-06T10:00:00Z",
+     "completed_at": null,
+     "total_duration_seconds": null
+    },
+    "sets": [
+     {
+      "id": "p3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 999,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c1",
+     "user_id": "u1",
+     "name": "Treino c1",
+     "started_at": "2026-09-05T08:00:00Z",
+     "completed_at": "2026-09-05T09:00:00Z",
+     "total_duration_seconds": 0
+    },
+    "sets": [
+     {
+      "id": "c1s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 10,
+      "weight_kg": 55,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     },
+     {
+      "id": "c1s2",
+      "set_number": 1,
+      "order_index": 1,
+      "exercise_id": null,
+      "reps": 10,
+      "weight_kg": null,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": "Prancha"
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c2",
+     "user_id": "u1",
+     "name": "Treino c2",
+     "started_at": "2026-08-28T08:00:00Z",
+     "completed_at": "2026-08-28T09:00:00Z",
+     "total_duration_seconds": 2400
+    },
+    "sets": [
+     {
+      "id": "c2s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex2",
+      "reps": 10,
+      "weight_kg": 80,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   },
+   {
+    "source": "bldrClub",
+    "session": {
+     "id": "c3",
+     "user_id": "u1",
+     "name": "Treino c3",
+     "started_at": "2026-08-10T08:00:00Z",
+     "completed_at": "2026-08-10T09:00:00Z",
+     "total_duration_seconds": 600
+    },
+    "sets": [
+     {
+      "id": "c3s1",
+      "set_number": 1,
+      "order_index": 0,
+      "exercise_id": "ex1",
+      "reps": 1,
+      "weight_kg": 1,
+      "completed_at": "2026-09-01T00:00:00Z",
+      "is_skipped": false,
+      "free_name": null
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "status": "success",
+   "metrics": {
+    "completedSessions": 3,
+    "activeDays": 2,
+    "weeklyFrequency": 3.0,
+    "consistencyPercent": 28.571428571428573,
+    "totalVolumeKg": 2030.0,
+    "averageDurationSeconds": 2700.0,
+    "volumeByMuscleGroup": {
+     "chest": 1530.0,
+     "legs": 500.0
+    },
+    "completedSetsByExercise": {
+     "ex1": 3,
+     "ex2": 1
+    },
+    "previousPeriodVolumeKg": null,
+    "volumeDeltaPercent": null
+   }
+  }
+ }
+]

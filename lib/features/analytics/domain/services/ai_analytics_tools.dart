@@ -1,6 +1,7 @@
 import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/features/analytics/domain/entities/ai_tool_contracts.dart';
 import 'package:bldr_fitness/features/analytics/domain/entities/workout_analytics.dart';
+import 'package:bldr_fitness/features/analytics/domain/entities/progress_analytics.dart';
 import 'package:bldr_fitness/features/analytics/domain/services/analytics_queries.dart';
 
 const workoutAnalyticsToolId = 'getWorkoutAnalytics';
@@ -66,6 +67,11 @@ class WorkoutAnalyticsTool implements AiAnalyticsTool {
   }
 }
 
+/// Mensagem espelhada em `gerar-resposta-havok/analytics/tools.ts`.
+String progressPossiblyTruncatedLimitation(int limit) =>
+    'Leitura atingiu o limite de $limit medições do período; pode haver '
+    'registros mais antigos não incluídos.';
+
 class ProgressAnalyticsTool implements AiAnalyticsTool {
   final ProgressAnalyticsQuery _query;
 
@@ -92,7 +98,15 @@ class ProgressAnalyticsTool implements AiAnalyticsTool {
           : AiToolStatus.success,
       period: arguments.period,
       sources: const ['user_measurements'],
+      limitations: [
+        if (summary.completeness == ProgressReadCompleteness.possiblyTruncated)
+          progressPossiblyTruncatedLimitation(arguments.limit ?? 50),
+      ],
       metrics: {
+        'completeness': summary.completeness ==
+                ProgressReadCompleteness.possiblyTruncated
+            ? 'possibly_truncated'
+            : 'complete',
         'measurements': {
           for (final entry in summary.measurements.entries)
             entry.key: {

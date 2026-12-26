@@ -30,9 +30,21 @@ class ProgressMetricSummary {
       this.percentChange});
 }
 
+/// Completude da leitura de medições. A fonte só devolve até `limit`
+/// linhas: atingir o limite NÃO prova truncamento, apenas que pode haver mais.
+enum ProgressReadCompleteness { complete, possiblyTruncated }
+
 class ProgressAnalyticsSummary {
   final WorkoutAnalyticsRange range;
   final Map<String, ProgressMetricSummary> measurements;
-  const ProgressAnalyticsSummary(
-      {required this.range, required this.measurements});
+  final ProgressReadCompleteness completeness;
+  const ProgressAnalyticsSummary({
+    required this.range,
+    required this.measurements,
+    this.completeness = ProgressReadCompleteness.complete,
+  });
+
+  ProgressAnalyticsSummary withCompleteness(ProgressReadCompleteness value) =>
+      ProgressAnalyticsSummary(
+          range: range, measurements: measurements, completeness: value);
 }

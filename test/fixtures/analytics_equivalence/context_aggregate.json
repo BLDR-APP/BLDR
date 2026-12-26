@@ -1,0 +1,57 @@
+[
+ {
+  "statuses": [
+   "success",
+   "empty"
+  ],
+  "expected": "success"
+ },
+ {
+  "statuses": [
+   "empty",
+   "empty"
+  ],
+  "expected": "empty"
+ },
+ {
+  "statuses": [
+   "failure",
+   "failure"
+  ],
+  "expected": "failure"
+ },
+ {
+  "statuses": [
+   "success",
+   "failure"
+  ],
+  "expected": "partial"
+ },
+ {
+  "statuses": [
+   "unavailable"
+  ],
+  "expected": "unavailable"
+ },
+ {
+  "statuses": [
+   "success",
+   "unavailable"
+  ],
+  "expected": "partial"
+ },
+ {
+  "statuses": [
+   "partial",
+   "success"
+  ],
+  "expected": "partial"
+ },
+ {
+  "statuses": [
+   "empty",
+   "unavailable"
+  ],
+  "expected": "partial"
+ }
+]

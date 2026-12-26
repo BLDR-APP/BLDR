@@ -323,6 +323,15 @@ Só com dado de uso real para saber o que vale a pena lembrar.
 
 ---
 
+## 8.7 Analytics V3 (Fase 12) — atrás de flag
+
+O contexto analítico é calculado no servidor pelo espelho TS do BAE
+(`gerar-resposta-havok/analytics/`), com status por capacidade (success,
+empty, partial, unavailable, failure), FREE + CLUB, WHOOP extensível por
+provedor, e Apple Health/Garmin `unavailable`. Flag `HAVOK_ANALYTICS_V3`
+desligada por padrão. Decisão, segurança, sincronização e rollback:
+[ADR_HAVOK_ANALYTICS_V3.md](ADR_HAVOK_ANALYTICS_V3.md).
+
 ## 9. Bloqueadores antes de lançar
 
 | # | Item | Por quê |
