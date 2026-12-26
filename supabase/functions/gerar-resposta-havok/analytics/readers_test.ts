@@ -190,3 +190,52 @@ Deno.test("schemas: colunas lidas no TS existem nas projeções do datasource Da
   const sessionsDart = /select\('''\s*(id, user_id[^']+)'''/.exec(dart)![1].split(",").map((c) => c.trim());
   for (const c of cols("SESSION_COLS")) assert(sessionsDart.includes(c), `sessão: ${c}`);
 });
+
+// Garmin Rev 2.5: leitores reais (fake PostgREST), isolamento e gate.
+const GARMIN_ON = {
+  HAVOK_GARMIN_AI: "true", GARMIN_AI_CONTRACT_AUTHORIZED: "true",
+  GARMIN_AI_ALLOWED_PROVIDERS: "anthropic", GARMIN_AI_POLICY_VERSION: "v1",
+};
+function garminTables(over: Record<string, Row[]> = {}) {
+  return {
+    garmin_tokens: [{ user_id: U, status: "connected", permissions: ["HEALTH_EXPORT"] }],
+    wearable_ai_consents: [{ user_id: U, provider: "garmin", purpose: "havok_personalized_inference", policy_version: "v1", revoked_at: null }],
+    garmin_health_summaries: [
+      { user_id: U, summary_type: "sleeps", calendar_date: "2026-01-10", metrics: { overallSleepScore: 80, sleepDurationInSeconds: 28800 } },
+      { user_id: "u2", summary_type: "sleeps", calendar_date: "2026-01-11", metrics: { overallSleepScore: 11 } },
+    ],
+    wearable_activities: [
+      { user_id: U, provider: "garmin", started_at: "2026-01-10T10:00:00+00:00", duration_seconds: 600, distance_km: 2, average_heart_rate: 140, activity_type: "RUNNING" },
+      { user_id: U, provider: "whoop", started_at: "2026-01-10T12:00:00+00:00", duration_seconds: 999, distance_km: 9, average_heart_rate: 99, activity_type: "X" },
+    ],
+    ...over,
+  };
+}
+const garminOf = (client: unknown, get: Record<string, string>) =>
+  // deno-lint-ignore no-explicit-any
+  healthProviders(client as any, U, range, { get: (k) => get[k], trace: { reason: null } })[2];
+
+Deno.test("Garmin reader: só o próprio usuário e só provider garmin", async () => {
+  const { client } = fakeDb(garminTables(), { ignoreUserFilterOn: "garmin_health_summaries" });
+  const r = await garminOf(client, GARMIN_ON).read(range, 30, 50);
+  assertEquals(r.state, "data");
+  const m = r.metrics as { days: number; metrics: Record<string, { values: number[] }>; activities: { count: number } };
+  assertEquals(m.metrics.garmin_sleep_score.values, [80]); // u2 descartado mesmo sem filtro do banco
+  assertEquals(m.activities.count, 1); // WHOOP não vira Garmin
+});
+
+Deno.test("Garmin reader: sem opções/flag → nenhuma consulta Garmin", async () => {
+  const { client, calls } = fakeDb(garminTables());
+  // deno-lint-ignore no-explicit-any
+  assertEquals((await healthProviders(client as any, U, range)[2].read(range, 30, 50)).state, "unavailable");
+  assertEquals((await garminOf(client, {}).read(range, 30, 50)).state, "unavailable");
+  assert(!calls.some((c) => c.startsWith("garmin_") || c.startsWith("wearable_")));
+});
+
+Deno.test("Garmin reader: consentimento revogado/ausente bloqueia antes das métricas", async () => {
+  for (const consents of [[], [{ user_id: U, provider: "garmin", purpose: "havok_personalized_inference", policy_version: "v1", revoked_at: "2026-01-01" }]]) {
+    const { client, calls } = fakeDb(garminTables({ wearable_ai_consents: consents }));
+    assertEquals((await garminOf(client, GARMIN_ON).read(range, 30, 50)).state, "unavailable");
+    assert(!calls.some((c) => c.startsWith("garmin_health_summaries")));
+  }
+});

@@ -19,6 +19,26 @@ class FakeGarminDatasource implements GarminDatasource {
     if (r is Exception) throw r;
     return Map<String, dynamic>.from(r as Map);
   }
+
+  @override
+  String? get userId => 'u1';
+  final summaries = <Map<String, dynamic>>[];
+  Map<String, dynamic>? consentRow;
+  @override
+  Future<List<Map<String, dynamic>>> healthSummaries(
+          String userId, String fromDate, String toDate) async =>
+      summaries;
+  @override
+  Future<Map<String, dynamic>?> aiConsent(String userId) async => consentRow;
+  @override
+  Future<void> upsertAiConsent(String userId,
+      {required bool granted, required String policyVersion}) async {
+    consentRow = {
+      'policy_version': policyVersion,
+      'granted_at': '2026-12-26T00:00:00Z',
+      'revoked_at': granted ? null : '2026-12-26T01:00:00Z',
+    };
+  }
 }
 
 void main() {

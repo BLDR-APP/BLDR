@@ -9262,4 +9262,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workout_delete_linked_confirm => 'Delete workout';
+
+  @override
+  String get garmin_connect_name => 'Garmin Connect™';
+
+  @override
+  String garmin_status_updated_at(String time) {
+    return 'Garmin data · updated at $time';
+  }
+
+  @override
+  String garmin_status_updated_on(String date, String time) {
+    return 'Garmin data · updated $date, $time';
+  }
+
+  @override
+  String get garmin_status_awaiting => 'Waiting for the first Garmin sync';
+
+  @override
+  String garmin_status_stale(String date) {
+    return 'Last Garmin sync: $date';
+  }
+
+  @override
+  String get garmin_status_reauth => 'Reconnect your Garmin Connect™ account';
+
+  @override
+  String get garmin_status_permissions => 'Turn on sharing in Garmin Connect™';
+
+  @override
+  String get garmin_status_error => 'Garmin data unavailable right now';
+
+  @override
+  String get garmin_ai_section => 'HAVOK AND GARMIN DATA';
+
+  @override
+  String get garmin_ai_allow => 'Allow HAVOK to use Garmin data';
+
+  @override
+  String get garmin_ai_allow_sub =>
+      'Off. The Garmin integration works normally without it.';
+
+  @override
+  String get garmin_ai_on => 'HAVOK allowed to use Garmin data';
+
+  @override
+  String get garmin_ai_on_sub => 'On. Tap to revoke at any time.';
+
+  @override
+  String get garmin_ai_unavailable_sub =>
+      'Available after Garmin\'s approval. You\'ll be able to allow it here.';
+
+  @override
+  String get garmin_ai_sheet_title => 'HAVOK and your Garmin data';
+
+  @override
+  String get garmin_ai_sheet_data =>
+      'Data used: sleep (Sleep Score and duration), Body Battery, stress level, resting HR, steps and activity summaries. No GPS.';
+
+  @override
+  String get garmin_ai_sheet_purpose =>
+      'Purpose: HAVOK, BLDR\'s AI assistant, uses this data only to answer your questions with training and wellness guidance. Not a medical diagnosis.';
+
+  @override
+  String get garmin_ai_sheet_how =>
+      'How it works: BLDR computes averages and trends and sends the model only the summary each question needs. Your Garmin data never trains or improves AI models and never becomes HAVOK memory.';
+
+  @override
+  String get garmin_ai_sheet_third =>
+      'Third parties: the model is operated by Anthropic (USA), as BLDR\'s processor, with no training use.';
+
+  @override
+  String get garmin_ai_sheet_revoke =>
+      'Revoking: turn it off here at any time. HAVOK stops accessing your Garmin data immediately; the Garmin integration keeps working.';
+
+  @override
+  String get garmin_ai_accept => 'ALLOW';
+
+  @override
+  String get garmin_ai_revoke_title => 'Revoke HAVOK\'s access?';
+
+  @override
+  String get garmin_ai_revoke_body =>
+      'HAVOK will stop using your Garmin data immediately. Your Garmin connection and Home card stay.';
+
+  @override
+  String get garmin_ai_revoke => 'Revoke';
+
+  @override
+  String get garmin_ai_saved => 'Permission saved.';
+
+  @override
+  String get garmin_ai_revoked => 'Permission revoked.';
 }

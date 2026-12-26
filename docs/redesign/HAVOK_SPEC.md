@@ -332,6 +332,16 @@ provedor, e Apple Health/Garmin `unavailable`. Flag `HAVOK_ANALYTICS_V3`
 desligada por padrão. Decisão, segurança, sincronização e rollback:
 [ADR_HAVOK_ANALYTICS_V3.md](ADR_HAVOK_ANALYTICS_V3.md).
 
+### 8.7.1 Garmin no HAVOK (Rev 2.5)
+
+Provider `garmin` no mesmo registro de saúde, liberado só pelo AI Compliance
+Gate (`analytics/garmin.ts`): V3 + `HAVOK_GARMIN_AI` + autorização contratual
++ provedor permitido + versão do texto + finalidade + conexão/permissão +
+consentimento ativo. Bloqueado → `unavailable` sem nenhuma leitura. Com dado
+Garmin no turno: prompt de atribuição (sem equiparar WHOOP, sem diagnóstico) e
+nenhuma memória gravada. Desligado em produção. Ver
+`docs/integrations/GARMIN_FINAL_RELEASE.md` §5.
+
 ## 9. Bloqueadores antes de lançar
 
 | # | Item | Por quê |

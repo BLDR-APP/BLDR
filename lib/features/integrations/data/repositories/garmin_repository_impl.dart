@@ -75,4 +75,57 @@ class GarminRepositoryImpl implements GarminRepository {
           _failure(e, 'Não foi possível desconectar a Garmin.'));
     }
   }
+
+  static String _day(DateTime d) =>
+      d.toIso8601String().split('T').first;
+
+  @override
+  Future<Result<List<GarminDailyMetrics>>> dailyMetrics(
+      {required DateTime from, required DateTime to}) async {
+    final uid = _ds.userId;
+    if (uid == null) {
+      return const Result.failure(AuthFailure('Sessão expirada.'));
+    }
+    try {
+      final rows = await _ds.healthSummaries(uid, _day(from), _day(to));
+      return Result.success(garminDaysFromRows(rows, uid));
+    } catch (e) {
+      return Result.failure(
+          ServerFailure('Não foi possível ler os dados Garmin.', cause: e));
+    }
+  }
+
+  @override
+  Future<Result<GarminAiConsent?>> aiConsent() async {
+    final uid = _ds.userId;
+    if (uid == null) {
+      return const Result.failure(AuthFailure('Sessão expirada.'));
+    }
+    try {
+      return Result.success(GarminAiConsent.fromRow(await _ds.aiConsent(uid)));
+    } catch (e) {
+      return Result.failure(ServerFailure(
+          'Não foi possível ver sua escolha sobre o HAVOK.',
+          cause: e));
+    }
+  }
+
+  @override
+  Future<Result<void>> setAiConsent({required bool granted}) async {
+    final uid = _ds.userId;
+    if (uid == null) {
+      return const Result.failure(AuthFailure('Sessão expirada.'));
+    }
+    try {
+      await _ds.upsertAiConsent(uid,
+          granted: granted, policyVersion: garminAiPolicyVersion);
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(ServerFailure(
+          granted
+              ? 'Não foi possível salvar sua autorização.'
+              : 'Não foi possível revogar sua autorização.',
+          cause: e));
+    }
+  }
 }

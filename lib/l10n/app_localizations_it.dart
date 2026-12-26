@@ -9303,4 +9303,99 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get workout_delete_linked_confirm => 'Elimina allenamento';
+
+  @override
+  String get garmin_connect_name => 'Garmin Connect™';
+
+  @override
+  String garmin_status_updated_at(String time) {
+    return 'Dati Garmin · aggiornati alle $time';
+  }
+
+  @override
+  String garmin_status_updated_on(String date, String time) {
+    return 'Dati Garmin · aggiornati il $date, $time';
+  }
+
+  @override
+  String get garmin_status_awaiting =>
+      'In attesa della prima sincronizzazione Garmin';
+
+  @override
+  String garmin_status_stale(String date) {
+    return 'Ultima sincronizzazione Garmin: $date';
+  }
+
+  @override
+  String get garmin_status_reauth => 'Ricollega il tuo account Garmin Connect™';
+
+  @override
+  String get garmin_status_permissions =>
+      'Attiva la condivisione in Garmin Connect™';
+
+  @override
+  String get garmin_status_error => 'Dati Garmin non disponibili al momento';
+
+  @override
+  String get garmin_ai_section => 'HAVOK E DATI GARMIN';
+
+  @override
+  String get garmin_ai_allow => 'Consenti a HAVOK di usare i dati Garmin';
+
+  @override
+  String get garmin_ai_allow_sub =>
+      'Disattivato. L\'integrazione Garmin funziona normalmente anche senza.';
+
+  @override
+  String get garmin_ai_on => 'HAVOK autorizzato a usare i dati Garmin';
+
+  @override
+  String get garmin_ai_on_sub =>
+      'Attivo. Tocca per revocare in qualsiasi momento.';
+
+  @override
+  String get garmin_ai_unavailable_sub =>
+      'Disponibile dopo l\'approvazione di Garmin. Potrai autorizzarlo qui.';
+
+  @override
+  String get garmin_ai_sheet_title => 'HAVOK e i tuoi dati Garmin';
+
+  @override
+  String get garmin_ai_sheet_data =>
+      'Dati usati: sonno (Sleep Score e durata), Body Battery, livello di stress, FC a riposo, passi e riepiloghi delle attività. Niente GPS.';
+
+  @override
+  String get garmin_ai_sheet_purpose =>
+      'Finalità: HAVOK, l\'assistente IA di BLDR, usa questi dati solo per rispondere alle tue domande con indicazioni su allenamento e benessere. Non è una diagnosi medica.';
+
+  @override
+  String get garmin_ai_sheet_how =>
+      'Come funziona: BLDR calcola medie e tendenze e invia al modello solo il riepilogo necessario per ogni domanda. I tuoi dati Garmin non addestrano né migliorano modelli di IA e non diventano memoria di HAVOK.';
+
+  @override
+  String get garmin_ai_sheet_third =>
+      'Terze parti: il modello è gestito da Anthropic (USA), come responsabile del trattamento per BLDR, senza uso per l\'addestramento.';
+
+  @override
+  String get garmin_ai_sheet_revoke =>
+      'Revoca: disattiva qui in qualsiasi momento. HAVOK smette subito di accedere ai tuoi dati Garmin; l\'integrazione Garmin continua a funzionare.';
+
+  @override
+  String get garmin_ai_accept => 'AUTORIZZA';
+
+  @override
+  String get garmin_ai_revoke_title => 'Revocare l\'accesso di HAVOK?';
+
+  @override
+  String get garmin_ai_revoke_body =>
+      'HAVOK smetterà subito di usare i tuoi dati Garmin. La connessione Garmin e la card nella Home restano.';
+
+  @override
+  String get garmin_ai_revoke => 'Revoca';
+
+  @override
+  String get garmin_ai_saved => 'Autorizzazione salvata.';
+
+  @override
+  String get garmin_ai_revoked => 'Autorizzazione revocata.';
 }

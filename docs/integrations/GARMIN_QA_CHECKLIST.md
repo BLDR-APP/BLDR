@@ -1,3 +1,6 @@
+> **Rev 2.5:** o checklist único de QA físico (iOS e Android) está em
+> `GARMIN_FINAL_RELEASE.md` §9. Este arquivo fica como histórico.
+
 # Garmin — Checklist de homologação física (G7.6)
 
 Executar com conta Garmin real e relógio. Nada aqui foi executado na

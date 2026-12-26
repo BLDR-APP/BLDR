@@ -9,7 +9,8 @@ Regras comuns a todas as métricas:
 - **Atualização (D02 §5.1):** mesmo usuário, tipo e início. A versão com duração maior ou igual substitui a anterior (`healthReplaces`). Uma versão mais curta que chegue depois é ignorada.
 - **Ausência:** um campo ausente fica ausente. Nunca vira 0, e a UI mostra "--".
 - **Permissão:** `HEALTH_EXPORT` para os resumos de saúde e `ACTIVITY_EXPORT` para atividades. Sem a permissão, nada chega.
-- **Consumidores hoje:** nenhum. A normalização está desligada (`GARMIN_NORMALIZE_HEALTH` e `GARMIN_NORMALIZE_ACTIVITIES` sem valor) e o card da Home também (HOLD R4.5). HAVOK e BAE estão bloqueados até haver contrato (R33).
+- **Rev 2.5 (26/12/2026):** normalização ATIVA (`GARMIN_NORMALIZE_*=true`); `dailies` passa a guardar `averageStressLevel`, `maxStressLevel` (−1/−2 → ausente) e `steps`. Consumidores: card da Home, `GarminAnalyticsEngine` (BAE) e o HAVOK só via AI Compliance Gate (`GARMIN_FINAL_RELEASE.md` §5).
+- **Consumidores (até a Rev 2.4):** nenhum. A normalização está desligada (`GARMIN_NORMALIZE_HEALTH` e `GARMIN_NORMALIZE_ACTIVITIES` sem valor) e o card da Home também (HOLD R4.5). HAVOK e BAE estão bloqueados até haver contrato (R33).
 
 ## Saúde → `public.garmin_health_summaries` (proposta 046), em `metrics` (jsonb)
 

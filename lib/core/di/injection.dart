@@ -369,7 +369,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       GarminRepositoryImpl(GarminDatasource(SupabaseService.instance.client)));
   getIt.registerFactory(() => GetGarminStatus(getIt<GarminRepository>()));
   // Home: fornecedores extras da seção de wearables (Garmin Rev 2.1, R4).
-  // Garmin fora até a aprovação visual (garminHomeCardEnabled = false).
+  // Garmin Rev 2.5: --dart-define=GARMIN_HOME_CARD=true (QA autorizado);
+  // público só após o aviso de 30 dias à Garmin (FRM-0952 §6.6).
   getIt.registerLazySingleton<HomeWearableRegistry>(() => HomeWearableRegistry([
         if (garminHomeCardEnabled) GarminHomeProvider(),
       ]));
@@ -393,6 +394,10 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(
       () => CompleteGarminConnection(getIt<GarminRepository>()));
   getIt.registerFactory(() => DisconnectGarmin(getIt<GarminRepository>()));
+  getIt.registerFactory(
+      () => GetGarminDailyMetrics(getIt<GarminRepository>()));
+  getIt.registerFactory(() => GetGarminAiConsent(getIt<GarminRepository>()));
+  getIt.registerFactory(() => SetGarminAiConsent(getIt<GarminRepository>()));
 
   getIt.registerLazySingleton<SupabaseWearableActivityDatasource>(
       () => SupabaseWearableActivityDatasource(

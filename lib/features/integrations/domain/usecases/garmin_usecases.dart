@@ -27,3 +27,27 @@ class DisconnectGarmin {
   const DisconnectGarmin(this._repo);
   Future<Result<void>> call() => _repo.disconnect();
 }
+
+/// Métricas diárias Garmin (Home e BAE determinístico).
+class GetGarminDailyMetrics {
+  final GarminRepository _repo;
+  const GetGarminDailyMetrics(this._repo);
+  Future<Result<List<GarminDailyMetrics>>> call(
+          {required DateTime from, required DateTime to}) =>
+      _repo.dailyMetrics(from: from, to: to);
+}
+
+class GetGarminAiConsent {
+  final GarminRepository _repo;
+  const GetGarminAiConsent(this._repo);
+  Future<Result<GarminAiConsent?>> call() => _repo.aiConsent();
+}
+
+/// Revogar interrompe imediatamente novos acessos do HAVOK (o servidor lê o
+/// consentimento a cada requisição; fail-closed).
+class SetGarminAiConsent {
+  final GarminRepository _repo;
+  const SetGarminAiConsent(this._repo);
+  Future<Result<void>> call({required bool granted}) =>
+      _repo.setAiConsent(granted: granted);
+}

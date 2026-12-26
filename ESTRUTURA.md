@@ -175,7 +175,12 @@ ficam em `test/fixtures/analytics_equivalence/`. Ver
 Garmin: `garmin-auth` (JWT: start/status/disconnect), `garmin-oauth-callback`
 (redirect HTTPS da Garmin, sem JWT, state de uso único → 302 para
 `bldr://garmin/callback`), `garmin-activities` (PUSH; auth em `_shared/garmin_webhook_auth.ts`: IP + `garmin-client-id`). Conclusão do OAuth
-única em `_shared/garmin_connect.ts`.
+única em `_shared/garmin_connect.ts`. Rev 2.5: consentimento de IA em
+`public.wearable_ai_consents` (048); card da Home em
+`lib/shared/presentation/dashboard/wearables/garmin_home_card_section.dart`;
+BAE Garmin em `lib/features/analytics/domain/services/garmin_analytics_engine.dart`
+(espelho TS `gerar-resposta-havok/analytics/garmin.ts`, com o AI Compliance
+Gate); fixture `test/fixtures/analytics_equivalence/garmin.json`.
 
 Deep links `bldr://` (hosts e Activity Android): Deep Link Registry em
 `ARCHITECTURE.md`. Manifest: `android/app/src/main/AndroidManifest.xml`.

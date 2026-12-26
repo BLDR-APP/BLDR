@@ -6,6 +6,10 @@ import { type CanonicalSession, mapSession, type WorkoutPage, type WorkoutSource
 import { mapMeasurement, type Measurement } from "./progress.ts";
 import { type DailyPage, type HealthProvider, mapWhoopRow, unavailableProvider, whoopProvider } from "./health.ts";
 import type { AnalyticsSources } from "./tools.ts";
+import {
+  type GarminActivity, type GarminDay, garminDaysFromRows, type GarminGateTrace, garminProvider,
+  GARMIN_AI_PURPOSE, HAVOK_AI_PROVIDER,
+} from "./garmin.ts";
 
 // deno-lint-ignore no-explicit-any
 type Client = any;
@@ -155,22 +159,73 @@ function whoopDailyReader(client: Client, userId: string, range: Period) {
   };
 }
 
-/// Provedores de saúde desta fase. Garmin entra aqui no futuro (provider
-/// próprio), sem alterar tools/context — hoje `unavailable` por política.
-export function healthProviders(client: Client, userId: string, range: Period): HealthProvider[] {
+export interface GarminOptions { get: (k: string) => string | undefined; trace: GarminGateTrace }
+
+const GARMIN_DAILY_LIMIT = 400;
+const GARMIN_ACTIVITY_LIMIT = 200;
+
+/// Leituras Garmin (RLS do usuário + filtro explícito). Só chamadas depois do
+/// gate de ambiente; conexão/consentimento antes de qualquer métrica.
+function garminReads(client: Client, userId: string) {
+  const day = (d: Date) => d.toISOString().split("T")[0];
+  return {
+    async connection() {
+      const { data, error } = await client.schema("bldr_club").from("garmin_tokens")
+        .select("status, permissions").eq("user_id", userId).maybeSingle();
+      if (error) throw server("garmin_connection");
+      return data ? { status: data.status ?? null, permissions: Array.isArray(data.permissions) ? data.permissions : [] } : null;
+    },
+    async consent() {
+      const { data, error } = await client.from("wearable_ai_consents")
+        .select("policy_version, revoked_at").eq("user_id", userId)
+        .eq("provider", "garmin").eq("purpose", GARMIN_AI_PURPOSE).maybeSingle();
+      if (error) throw server("garmin_consent");
+      return data ?? null;
+    },
+    async days(range: Period): Promise<GarminDay[]> {
+      const { data, error } = await client.from("garmin_health_summaries")
+        .select("user_id, summary_type, calendar_date, metrics")
+        .eq("user_id", userId).gte("calendar_date", day(range.start)).lt("calendar_date", day(range.end))
+        .order("calendar_date", { ascending: true }).limit(GARMIN_DAILY_LIMIT);
+      if (error) throw server("garmin_days");
+      return garminDaysFromRows((data ?? []).filter((r: { user_id: string }) => r.user_id === userId));
+    },
+    async activities(range: Period): Promise<GarminActivity[]> {
+      const { data, error } = await client.from("wearable_activities")
+        .select("user_id, started_at, duration_seconds, distance_km, average_heart_rate, activity_type")
+        .eq("user_id", userId).eq("provider", "garmin")
+        .gte("started_at", range.start.toISOString()).lt("started_at", range.end.toISOString())
+        .order("started_at", { ascending: true }).limit(GARMIN_ACTIVITY_LIMIT);
+      if (error) throw server("garmin_activities");
+      const num = (v: unknown) => v == null ? null : Number.isFinite(Number(v)) ? Number(v) : null;
+      return (data ?? []).filter((r: { user_id: string }) => r.user_id === userId).map((r: Record<string, unknown>) => ({
+        startedAt: String(r.started_at), durationSeconds: num(r.duration_seconds), distanceKm: num(r.distance_km),
+        averageHeartRate: num(r.average_heart_rate), activityType: typeof r.activity_type === "string" ? r.activity_type : null,
+      }));
+    },
+  };
+}
+
+/// Provedores de saúde. Garmin é um provider do mesmo registro, protegido pelo
+/// AI Compliance Gate (fail-closed: sem opções → nunca lido).
+export function healthProviders(client: Client, userId: string, range: Period, garmin?: GarminOptions): HealthProvider[] {
   return [
     whoopProvider(whoopDailyReader(client, userId, range)),
     unavailableProvider("appleHealth", "apple_health"),
-    unavailableProvider("garmin", "garmin"),
+    garmin
+      ? garminProvider(garminReads(client, userId), {
+        get: garmin.get, userId, purpose: GARMIN_AI_PURPOSE, aiProvider: HAVOK_AI_PROVIDER,
+      }, garmin.trace)
+      : unavailableProvider("garmin", "garmin"),
   ];
 }
 
-export function supabaseSources(client: Client, userId: string, range: Period, comparePrevious: boolean): AnalyticsSources {
+export function supabaseSources(client: Client, userId: string, range: Period, comparePrevious: boolean, garmin?: GarminOptions): AnalyticsSources {
   const dur = range.end.getTime() - range.start.getTime();
   const from = new Date(range.start.getTime() - (comparePrevious ? dur : 0));
   return {
     workoutPages: workoutPageReader(client, userId, from, range.end),
     measurements: measurementsReader(client, userId),
-    healthProviders: healthProviders(client, userId, range),
+    healthProviders: healthProviders(client, userId, range, garmin),
   };
 }

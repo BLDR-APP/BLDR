@@ -205,8 +205,10 @@ Deno.test("telemetria V3 só tem contagens, status e tempos", async () => {
   const { telemetry } = await applyAnalyticsV3({}, {
     client: null, userId: "u1", intent: "RECOVERY_ANALYSIS", message: "sono", sources: empty, now: new Date(P.end),
   });
-  assertEquals(Object.keys(telemetry!).sort(), ["bytes", "capabilities", "ms", "status"]);
-  assert(Object.values(telemetry!).every((v) => typeof v === "number" || ["success", "empty", "partial", "unavailable", "failure"].includes(v as string)));
+  assertEquals(Object.keys(telemetry!).sort(), ["bytes", "capabilities", "garmin", "ms", "status"]);
+  assertEquals(telemetry!.garmin, null); // sem env → Garmin nunca avaliado (fail-closed)
+  const { garmin: _g, ...rest } = telemetry!;
+  assert(Object.values(rest).every((v) => typeof v === "number" || ["success", "empty", "partial", "unavailable", "failure"].includes(v as string)));
 });
 Deno.test("conteúdo do banco não cria campos de controle no contexto (ações/permissões)", async () => {
   const hostile: AnalyticsSources = {

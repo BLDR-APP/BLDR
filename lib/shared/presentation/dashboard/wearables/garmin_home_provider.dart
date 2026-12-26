@@ -5,13 +5,14 @@ import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
 import 'package:bldr_fitness/features/integrations/domain/home/garmin_home_state.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
-import 'package:bldr_fitness/features/integrations/presentation/widgets/bldr_garmin_card.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/wearables/garmin_home_card_section.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/wearables/home_wearable_registry.dart';
 
-/// HOLD R4.5: o card Garmin na Home só é habilitado após a aprovação dos
-/// estados visuais (spec em docs/integrations/GARMIN_HOME_VISUAL_SPEC.md).
-/// Enquanto false, a Home de produção é idêntica à anterior.
-const garminHomeCardEnabled = false;
+/// Garmin Rev 2.5: card implementado. Ligado por build
+/// (`--dart-define=GARMIN_HOME_CARD=true`) para QA autorizado; a ativação
+/// pública depende do aviso prévio de 30 dias à Garmin (FRM-0952 §6.6).
+/// Desligado → Home de produção idêntica à anterior.
+const garminHomeCardEnabled = bool.fromEnvironment('GARMIN_HOME_CARD');
 
 const garminHomeSwrKey = 'home/wearable/garmin';
 
@@ -41,8 +42,7 @@ class GarminHomeProvider implements HomeWearableProvider {
 
   @override
   Widget buildCard(BuildContext context) {
-    // Métricas reais chegam com a leitura de garmin_health_summaries (após
-    // a migration 046). Até lá, "--" — nunca valores fictícios.
-    return const BldrGarminCard();
+    // Métricas reais de garmin_health_summaries; sem dado → "--".
+    return const GarminHomeCardSection(statusKey: garminHomeSwrKey);
   }
 }

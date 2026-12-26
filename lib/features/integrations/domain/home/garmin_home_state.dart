@@ -39,3 +39,46 @@ GarminHomeState resolveGarminHomeState(GarminStatus? s, DateTime now) {
       ? GarminHomeState.stale
       : GarminHomeState.active;
 }
+
+/// Rodapé do card (Rev 2.5): sempre derivado do estado real; nunca
+/// "atualizado hoje" sem `lastDataAt` de hoje.
+enum GarminCardFooter {
+  updatedToday,
+  updatedOn,
+  awaitingFirstSync,
+  stale,
+  reauthRequired,
+  permissionsMissing,
+  temporaryError,
+}
+
+GarminCardFooter resolveGarminCardFooter(GarminHomeState state,
+    {required DateTime? lastDataAt,
+    required DateTime now,
+    required bool metricsFailed}) {
+  switch (state) {
+    case GarminHomeState.reauthRequired:
+      return GarminCardFooter.reauthRequired;
+    case GarminHomeState.permissionsMissing:
+      return GarminCardFooter.permissionsMissing;
+    case GarminHomeState.awaitingFirstSync:
+    case GarminHomeState.hidden:
+      return GarminCardFooter.awaitingFirstSync;
+    case GarminHomeState.stale:
+      return metricsFailed
+          ? GarminCardFooter.temporaryError
+          : GarminCardFooter.stale;
+    case GarminHomeState.active:
+      if (metricsFailed) return GarminCardFooter.temporaryError;
+      final l = lastDataAt!.toLocal();
+      final n = now.toLocal();
+      return l.year == n.year && l.month == n.month && l.day == n.day
+          ? GarminCardFooter.updatedToday
+          : GarminCardFooter.updatedOn;
+  }
+}
+
+/// Métricas só aparecem quando a conexão está ativa e com compartilhamento
+/// (reauth/permissões revogadas → "--": dado pode não refletir o estado).
+bool garminCardShowsMetrics(GarminHomeState s) =>
+    s == GarminHomeState.active || s == GarminHomeState.stale;

@@ -341,7 +341,7 @@ Deno.test('normalização desligada: guarda e marca stored_raw, sem criar ativid
 
 // Regras puras.
 Deno.test('saúde: só campos oficiais; ausente continua ausente (nunca zero)', () => {
-  assertEquals(normalizeHealthSummary('dailies', daily({ restingHeartRateInBeatsPerMinute: undefined }))?.metrics, {})
+  assertEquals(normalizeHealthSummary('dailies', daily({ restingHeartRateInBeatsPerMinute: undefined, steps: undefined }))?.metrics, {})
   const s = normalizeHealthSummary('sleeps', { userId: GU, startTimeInSeconds: 10, durationInSeconds: 28800, overallSleepScore: { value: 87, qualifierKey: 'GOOD' } })
   assertEquals(s?.metrics, { overallSleepScore: 87, sleepDurationInSeconds: 28800 })
   const st = normalizeHealthSummary('stressDetails', { userId: GU, startTimeInSeconds: 100, durationInSeconds: 540, timeOffsetBodyBatteryValues: { '0': 55, '360': 59, '180': 56 } })
@@ -353,7 +353,8 @@ Deno.test('saúde: só campos oficiais; ausente continua ausente (nunca zero)', 
 Deno.test('chaves e minimização', () => {
   assertEquals(logicalKey('dailies', daily()), `${GU}:1798167600`)
   assertEquals(logicalKey('activities', activity()), `${GU}:S-1`)
-  assertEquals(minimizedPayload('dailies', daily())?.steps, undefined)
+  assertEquals(minimizedPayload('dailies', daily())?.steps, 9000) // Rev 2.5
+  assertEquals(minimizedPayload('dailies', daily({ spo2: 97 }))?.spo2, undefined)
   assertEquals(canonicalJson({ b: 1, a: [{ d: 2, c: 1 }] }), '{"a":[{"c":1,"d":2}],"b":1}')
   assert(healthReplaces(null, 1) && healthReplaces(10, 10) && !healthReplaces(10, 9))
   assert(healthReplaces(10, 10, '2026-12-26T10:00:00Z', '2026-12-26T11:00:00Z'))

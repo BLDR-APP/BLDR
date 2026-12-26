@@ -4,6 +4,7 @@ import type { HavokIntent } from "../havok_v2.ts";
 import { capabilitiesFor, periodFor } from "./capabilities.ts";
 import { buildContext } from "./context.ts";
 import { supabaseSources } from "./readers.ts";
+import type { GarminGateReason, GarminGateTrace } from "./garmin.ts";
 import type { AnalyticsSources } from "./tools.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -43,7 +44,15 @@ export const ANALYTICS_PROMPT = [
   "use como estimativa do próprio usuário e não o apresente como fato confirmado. Apple Health e Garmin não estão disponíveis nesta fase.",
 ].join(" ");
 
-export interface V3Telemetry { capabilities: number; status: string; bytes: number; ms: number }
+export interface V3Telemetry { capabilities: number; status: string; bytes: number; ms: number; garmin?: GarminGateReason | null }
+
+/// Só quando o AI Compliance Gate liberou dados Garmin nesta requisição.
+export const GARMIN_PROMPT = [
+  "Exceção Garmin: quando analytics trouxer o provedor \"garmin\" com dados, eles vêm do Garmin Connect do usuário,",
+  "com consentimento específico para IA. Atribua como \"Dados Garmin\". Use os nomes Garmin (Body Battery, nível de estresse Garmin,",
+  "Sleep Score Garmin) e NUNCA os trate como equivalentes a métricas WHOOP (Recovery, Strain). Correlações são descritivas, não causais.",
+  "Orientação de bem-estar e treino apenas: sem diagnóstico médico, sem alegação clínica.",
+].join(" ");
 
 /// Recebe o contexto do fluxo antigo e devolve o contexto V3:
 /// - remove as análises antigas que o BAE substitui (sem números concorrentes);
@@ -55,6 +64,8 @@ export async function applyAnalyticsV3(
     // deno-lint-ignore no-explicit-any
     client: any; userId: string; intent: HavokIntent; message: string; now?: Date;
     sources?: AnalyticsSources; // injetável em testes
+    get?: (k: string) => string | undefined; // env do AI Compliance Gate Garmin
+    garminTrace?: GarminGateTrace;
   },
 ): Promise<{ context: Record<string, unknown>; telemetry: V3Telemetry | null }> {
   const caps = capabilitiesFor(opts.intent, opts.message);
@@ -75,7 +86,9 @@ export async function applyAnalyticsV3(
 
   const started = Date.now();
   const period = periodFor(opts.intent, opts.now ?? new Date());
-  const sources = opts.sources ?? supabaseSources(opts.client, opts.userId, period, true);
+  const trace = opts.garminTrace ?? { reason: null };
+  const sources = opts.sources ?? supabaseSources(opts.client, opts.userId, period, true,
+    opts.get ? { get: opts.get, trace } : undefined);
   let analytics: unknown;
   let status = "failure";
   try {
@@ -103,7 +116,7 @@ export async function applyAnalyticsV3(
   }
   context.analytics = analytics;
   const bytes = new TextEncoder().encode(JSON.stringify(analytics)).length;
-  return { context, telemetry: { capabilities: caps.length, status, bytes, ms: Date.now() - started } };
+  return { context, telemetry: { capabilities: caps.length, status, bytes, ms: Date.now() - started, garmin: trace.reason } };
 }
 
 /// Ponto único usado pelo index.ts. Desligado → devolve o MESMO objeto de
@@ -114,8 +127,12 @@ export async function prepareHavokContext(opts: {
   // deno-lint-ignore no-explicit-any
   client: any; userId: string; intent: HavokIntent; message: string;
   now?: Date; sources?: AnalyticsSources;
-}): Promise<{ context: Record<string, unknown>; extraSystem: string; telemetry: V3Telemetry | null }> {
-  if (!opts.enabled) return { context: opts.legacy, extraSystem: "", telemetry: null };
-  const applied = await applyAnalyticsV3(opts.legacy, opts);
-  return { context: applied.context, extraSystem: applied.telemetry ? ANALYTICS_PROMPT : "", telemetry: applied.telemetry };
+  get?: (k: string) => string | undefined; garminTrace?: GarminGateTrace;
+}): Promise<{ context: Record<string, unknown>; extraSystem: string; telemetry: V3Telemetry | null; garminUsed: boolean }> {
+  if (!opts.enabled) return { context: opts.legacy, extraSystem: "", telemetry: null, garminUsed: false };
+  const trace = opts.garminTrace ?? { reason: null };
+  const applied = await applyAnalyticsV3(opts.legacy, { ...opts, garminTrace: trace });
+  const garminUsed = trace.reason === "allowed";
+  const extra = applied.telemetry ? ANALYTICS_PROMPT + (garminUsed ? `\n${GARMIN_PROMPT}` : "") : "";
+  return { context: applied.context, extraSystem: extra, telemetry: applied.telemetry, garminUsed };
 }

@@ -16720,6 +16720,162 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Excluir treino'**
   String get workout_delete_linked_confirm;
+
+  /// No description provided for @garmin_connect_name.
+  ///
+  /// In pt, this message translates to:
+  /// **'Garmin Connect™'**
+  String get garmin_connect_name;
+
+  /// No description provided for @garmin_status_updated_at.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados Garmin · atualizado às {time}'**
+  String garmin_status_updated_at(String time);
+
+  /// No description provided for @garmin_status_updated_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados Garmin · atualizado em {date}, {time}'**
+  String garmin_status_updated_on(String date, String time);
+
+  /// No description provided for @garmin_status_awaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando a primeira sincronização da Garmin'**
+  String get garmin_status_awaiting;
+
+  /// No description provided for @garmin_status_stale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última sincronização Garmin: {date}'**
+  String garmin_status_stale(String date);
+
+  /// No description provided for @garmin_status_reauth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconecte sua conta Garmin Connect™'**
+  String get garmin_status_reauth;
+
+  /// No description provided for @garmin_status_permissions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ative o compartilhamento no Garmin Connect™'**
+  String get garmin_status_permissions;
+
+  /// No description provided for @garmin_status_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados Garmin indisponíveis no momento'**
+  String get garmin_status_error;
+
+  /// No description provided for @garmin_ai_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK E DADOS GARMIN'**
+  String get garmin_ai_section;
+
+  /// No description provided for @garmin_ai_allow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permitir que o HAVOK use dados Garmin'**
+  String get garmin_ai_allow;
+
+  /// No description provided for @garmin_ai_allow_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativado. A integração Garmin funciona normalmente sem isso.'**
+  String get garmin_ai_allow_sub;
+
+  /// No description provided for @garmin_ai_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK autorizado a usar dados Garmin'**
+  String get garmin_ai_on;
+
+  /// No description provided for @garmin_ai_on_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativado. Toque para revogar a qualquer momento.'**
+  String get garmin_ai_on_sub;
+
+  /// No description provided for @garmin_ai_unavailable_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disponível após a liberação da Garmin. Você poderá autorizar aqui.'**
+  String get garmin_ai_unavailable_sub;
+
+  /// No description provided for @garmin_ai_sheet_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK e seus dados Garmin'**
+  String get garmin_ai_sheet_title;
+
+  /// No description provided for @garmin_ai_sheet_data.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados usados: sono (Sleep Score e duração), Body Battery, nível de estresse, FC de repouso, passos e resumos de atividades. Nada de GPS.'**
+  String get garmin_ai_sheet_data;
+
+  /// No description provided for @garmin_ai_sheet_purpose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Finalidade: o HAVOK, assistente de IA do BLDR, usa esses dados só para responder às suas perguntas com orientações de treino e bem-estar. Não é diagnóstico médico.'**
+  String get garmin_ai_sheet_purpose;
+
+  /// No description provided for @garmin_ai_sheet_how.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona: o BLDR calcula médias e tendências e envia ao modelo apenas o resumo necessário para cada pergunta. Seus dados Garmin não treinam nem melhoram modelos de IA e não viram memória do HAVOK.'**
+  String get garmin_ai_sheet_how;
+
+  /// No description provided for @garmin_ai_sheet_third.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terceiros: o modelo é operado pela Anthropic (EUA), como processador do BLDR, sem uso para treinamento.'**
+  String get garmin_ai_sheet_third;
+
+  /// No description provided for @garmin_ai_sheet_revoke.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogação: desative aqui a qualquer momento. O HAVOK para de acessar seus dados Garmin na hora; a integração Garmin continua funcionando.'**
+  String get garmin_ai_sheet_revoke;
+
+  /// No description provided for @garmin_ai_accept.
+  ///
+  /// In pt, this message translates to:
+  /// **'AUTORIZAR'**
+  String get garmin_ai_accept;
+
+  /// No description provided for @garmin_ai_revoke_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar autorização do HAVOK?'**
+  String get garmin_ai_revoke_title;
+
+  /// No description provided for @garmin_ai_revoke_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK deixará de usar seus dados Garmin imediatamente. Sua conexão Garmin e o card na Home continuam.'**
+  String get garmin_ai_revoke_body;
+
+  /// No description provided for @garmin_ai_revoke.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar'**
+  String get garmin_ai_revoke;
+
+  /// No description provided for @garmin_ai_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autorização salva.'**
+  String get garmin_ai_saved;
+
+  /// No description provided for @garmin_ai_revoked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autorização revogada.'**
+  String get garmin_ai_revoked;
 }
 
 class _AppLocalizationsDelegate

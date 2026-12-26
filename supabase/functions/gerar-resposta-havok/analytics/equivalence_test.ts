@@ -113,3 +113,14 @@ for (const f of load("context_aggregate.json")) {
     assertEquals(aggregate(f.statuses as ToolStatus[]), f.expected);
   });
 }
+
+// Garmin Rev 2.5: mesmo motor determinístico do Dart (GarminAnalyticsEngine).
+import { garminDaysFromRows, garminMetrics } from "./garmin.ts";
+Deno.test("equivalência Garmin: fixtures compartilhadas", () => {
+  for (const f of load("garmin.json")) {
+    const days = garminDaysFromRows(f.rows.filter((r: { user_id: string }) => r.user_id === f.userId));
+    const acts = f.activities.map((a: Record<string, unknown>) => a);
+    const got = garminMetrics({ start: new Date(f.range.start), end: new Date(f.range.end) }, days, acts);
+    deepEquals(got, f.expected, f.name);
+  }
+});

@@ -135,7 +135,8 @@ const ACTIVITY_FIELDS = [
 ]
 const HEALTH_FIELDS: Record<string, string[]> = {
   dailies: ['userId', 'summaryId', 'calendarDate', 'startTimeInSeconds',
-    'startTimeOffsetInSeconds', 'durationInSeconds', 'restingHeartRateInBeatsPerMinute'],
+    'startTimeOffsetInSeconds', 'durationInSeconds', 'restingHeartRateInBeatsPerMinute',
+    'averageStressLevel', 'maxStressLevel', 'steps'],
   sleeps: ['userId', 'summaryId', 'calendarDate', 'startTimeInSeconds',
     'startTimeOffsetInSeconds', 'durationInSeconds', 'overallSleepScore'],
   stressDetails: ['userId', 'summaryId', 'calendarDate', 'startTimeInSeconds',
@@ -245,6 +246,14 @@ export function normalizeHealthSummary(type: string, e: Json): NormalizedHealth 
   if (type === 'dailies') {
     const rhr = num(e.restingHeartRateInBeatsPerMinute)
     if (rhr != null && rhr > 0) metrics.restingHeartRateInBeatsPerMinute = Math.round(rhr)
+    // Rev 2.5: estresse (escala Garmin 0–100; -1/-2 = dados insuficientes →
+    // ausente, nunca 0) e passos. Significado original preservado.
+    const avgStress = num(e.averageStressLevel)
+    if (avgStress != null && avgStress >= 0 && avgStress <= 100) metrics.averageStressLevel = Math.round(avgStress)
+    const maxStress = num(e.maxStressLevel)
+    if (maxStress != null && maxStress >= 0 && maxStress <= 100) metrics.maxStressLevel = Math.round(maxStress)
+    const steps = num(e.steps)
+    if (steps != null && steps >= 0) metrics.steps = Math.round(steps)
   } else if (type === 'sleeps') {
     const score = num(e.overallSleepScore?.value)
     if (score != null) metrics.overallSleepScore = Math.round(score)

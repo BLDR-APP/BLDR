@@ -562,13 +562,14 @@ serve(async (req) => {
       ),
     ]);
     if (v3) stage = "analytics_v3";
-    const { context, extraSystem, telemetry } = await prepareHavokContext({
+    const { context, extraSystem, telemetry, garminUsed } = await prepareHavokContext({
       enabled: v3,
       legacy: legacyContext,
       client,
       userId: user.id,
       intent,
       message,
+      get: (k) => Deno.env.get(k),
     });
     // Só contagens/tempos: nada de métricas, ids ou texto do usuário.
     if (telemetry) console.log("havok analytics_v3", JSON.stringify(telemetry));
@@ -625,7 +626,9 @@ serve(async (req) => {
     }
     const safe = { ...response, artifact, actions };
     stage = "memory_persistence";
-    await saveMemoryCandidates(client, user.id, safe.memoryCandidates);
+    // Garmin Rev 2.5 (FRM-0952 §15.11 c/e): turno com dados Garmin não cria
+    // memória persistente — nada derivado de Garmin sobrevive à revogação.
+    await saveMemoryCandidates(client, user.id, garminUsed ? [] : safe.memoryCandidates);
     stage = "assistant_message_persistence";
     const { data: saved, error } = await client.schema("bldr_club").from(
       "havok_messages",

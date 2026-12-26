@@ -7,6 +7,7 @@ import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/wearable_integration.dart';
+import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/wearable_integration_usecases.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearables/wearable_management_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearables/wearables_available_screen.dart';
@@ -17,6 +18,7 @@ import 'package:bldr_fitness/features/subscription/domain/rules/plan_overview.da
 import 'package:bldr_fitness/features/subscription/domain/usecases/subscription_usecases.dart';
 import 'package:bldr_fitness/models/subscription_plan.dart';
 
+import '../integrations/fake_garmin_repository.dart';
 import 'profile_harness.dart';
 import 'settings_v2_test.dart' show registerSettings, settingsScreen, withLocale;
 
@@ -108,6 +110,9 @@ void register({
   getIt.registerSingleton<RestoreClubPurchases>(FakeRestore());
   getIt.registerSingleton<GetWearableIntegrations>(
       FakeWearables(wearables ?? allConnected()));
+  final garmin = FakeGarminRepository();
+  getIt.registerSingleton<GetGarminAiConsent>(GetGarminAiConsent(garmin));
+  getIt.registerSingleton<SetGarminAiConsent>(SetGarminAiConsent(garmin));
 }
 
 Future<void> open(WidgetTester tester, Widget screen,

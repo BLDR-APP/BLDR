@@ -18,7 +18,7 @@ const BY_INTENT: Partial<Record<HavokIntent, string[]>> = {
 const SIGNALS: [RegExp, string][] = [
   [/(treino|exercicio|supino|agachamento|volume|serie|frequencia)/, TOOL_IDS.workout],
   [/(evolucao|progresso|peso corporal|medida|cintura|gordura)/, TOOL_IDS.progress],
-  [/(recuper|sono|dorm|hrv|strain|whoop|fadiga)/, TOOL_IDS.healthRecovery],
+  [/(recuper|sono|dorm|hrv|strain|whoop|fadiga|garmin|estresse|stress|body battery)/, TOOL_IDS.healthRecovery],
   [/(historico (alimentar|nutricional)|ultimas semanas.*(dieta|calorias))/, TOOL_IDS.nutrition],
 ];
 

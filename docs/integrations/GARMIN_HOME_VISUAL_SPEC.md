@@ -1,6 +1,6 @@
 # Card Garmin na Home — especificação para aprovação visual (HOLD R4.5)
 
-Status: **aguarda aprovação no Figma**. Enquanto não for aprovado, `garminHomeCardEnabled = false` e a Home de produção continua idêntica à de antes.
+Status (Rev 2.5, 26/12/2026): **implementado** sobre o design já definido (`BldrGarminCard`, 57:383), sem novo conceito visual. Itens 1–3 abaixo aplicados: rodapé derivado de `lastDataAt`, Garmin Tag só com dado na tela (senão "Garmin Connect™"), "HOJE" só com dado de hoje, métricas "--" com permissão revogada/reauth, Redacted no carregamento, toque abre a tela universal. Ligado por `--dart-define=GARMIN_HOME_CARD=true` (QA); público após o aviso de 30 dias (FRM-0952 §6.6, `GARMIN_PARTNER_COMMUNICATIONS.md`). Capturas: `garmin_rev25_shots/`.
 
 O componente atual, `BldrGarminCard` (usado só no showcase), tem o mesmo tamanho do card WHOOP e três métricas: Body Battery, FC de repouso e Sleep. A posição na pilha segue o carrossel: depois do WHOOP e antes do "Conectar".
 

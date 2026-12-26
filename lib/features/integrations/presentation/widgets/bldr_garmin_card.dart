@@ -5,8 +5,9 @@ import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
 /// Card ativo do Garmin (Figma 57:383). Componente VISUAL: recebe valores
-/// prontos; não existe integração Garmin no app. Só entra na pilha da Home
-/// quando houver conexão Garmin.
+/// prontos (ver `GarminHomeCardSection`). Sem dado → "--", nunca 0.
+/// Garmin Tag (asset oficial intacto) só quando há dado Garmin na tela;
+/// sem dado, o nome "Garmin Connect™" (GARMIN_HOME_VISUAL_SPEC §3).
 ///
 /// Cores exatamente as do mockup (`BldrGarminColors`), por exigência do
 /// manual de marca da Garmin. Logo oficial sem recolorir (sem
@@ -16,17 +17,32 @@ class BldrGarminCard extends StatelessWidget {
   final int? restingHr;
   final int? sleepScore;
 
+  /// Rodapé derivado do estado real (`lastDataAt`); null = rodapé legado
+  /// (só no showcase).
+  final String? statusText;
+
+  /// "HOJE" só quando o último dado é de hoje.
+  final bool showToday;
+
+  final VoidCallback? onTap;
+
   const BldrGarminCard({
     super.key,
     this.bodyBattery,
     this.restingHr,
     this.sleepScore,
+    this.statusText,
+    this.showToday = true,
+    this.onTap,
   });
+
+  bool get _hasData =>
+      bodyBattery != null || restingHr != null || sleepScore != null;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BldrSolidCard(
+    final card = BldrSolidCard(
       height: BldrStackV2.activeHeight,
       color: BldrGarminColors.surface,
       borderColor: BldrGarminColors.border,
@@ -42,20 +58,30 @@ class BldrGarminCard extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 2),
-                  child: Image.asset(
-                    'assets/images/garmin/garmin_logo_tag_white.jpg',
-                    width: 75,
-                    height: 25.773,
-                    fit: BoxFit.cover,
-                  ),
+                  child: statusText == null || _hasData
+                      ? Image.asset(
+                          'assets/images/garmin/garmin_logo_tag_white.jpg',
+                          width: 75,
+                          height: 25.773,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'Garmin',
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(l10n.garmin_connect_name,
+                              maxLines: 1,
+                              style: BldrTextV2.whoopToday
+                                  .copyWith(color: BldrGarminColors.value)),
+                        ),
                 ),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(top: 3, right: 33),
-                  child: Text(l10n.whoop_card_today_caps,
-                      style: BldrTextV2.whoopToday
-                          .copyWith(color: BldrGarminColors.today)),
-                ),
+                if (showToday)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3, right: 33),
+                    child: Text(l10n.whoop_card_today_caps,
+                        style: BldrTextV2.whoopToday
+                            .copyWith(color: BldrGarminColors.today)),
+                  ),
               ],
             ),
           ),
@@ -93,7 +119,7 @@ class BldrGarminCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text(
-              l10n.garmin_footer,
+              statusText ?? l10n.garmin_footer,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: BldrTextV2.garminFooter,
@@ -101,6 +127,12 @@ class BldrGarminCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+          behavior: HitTestBehavior.opaque, onTap: onTap, child: card),
     );
   }
 }

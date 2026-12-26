@@ -165,3 +165,15 @@ Deno.test('callback: retorno fixo ao app, sem code/token, state só se bem forma
   assertEquals(new URL(appReturnUrl('invalid', 'https://evil.example')).searchParams.get('state'), null)
   assert(!isWellFormedState('x') && !isWellFormedState(null) && isWellFormedState(goodState))
 })
+
+// Rev 2.5: estresse e passos com significado Garmin; sem dado → ausente.
+Deno.test('dailies: estresse e passos; -1 (dados insuficientes) fica ausente', async () => {
+  const { normalizeHealthSummary, minimizedPayload } = await import('./garmin_push.ts')
+  const base = { startTimeInSeconds: 1, durationInSeconds: 86400, calendarDate: '2026-12-20' }
+  const ok = normalizeHealthSummary('dailies', { ...base, averageStressLevel: 31.4, maxStressLevel: 88, steps: 9120 })!
+  if (ok.metrics.averageStressLevel !== 31 || ok.metrics.maxStressLevel !== 88 || ok.metrics.steps !== 9120) throw new Error('mapeamento')
+  const none = normalizeHealthSummary('dailies', { ...base, averageStressLevel: -1, maxStressLevel: -2 })!
+  if ('averageStressLevel' in none.metrics || 'maxStressLevel' in none.metrics || 'steps' in none.metrics) throw new Error('ausente virou valor')
+  const min = minimizedPayload('dailies', { ...base, averageStressLevel: 30, bodyBatteryChargedValue: 40, spo2: 97 })!
+  if (min.averageStressLevel !== 30 || 'spo2' in min || 'bodyBatteryChargedValue' in min) throw new Error('minimização')
+})
