@@ -119,12 +119,11 @@ class WearableActions {
         } catch (_) {
           return null; // usuário fechou a janela da Garmin
         }
-        final code = garminCallbackCode(callback, auth.state);
-        if (code == null) return 'Autorização Garmin não concluída.';
-        final done =
-            await getIt<CompleteGarminConnection>()(code: code, state: auth.state);
+        // A troca do código acontece no servidor (garmin-oauth-callback).
+        final message =
+            garminCallbackMessage(garminCallbackResult(callback, auth.state));
         _invalidate();
-        return done.failureOrNull?.message;
+        return message;
       case WearableProvider.appleHealth:
         final r = await getIt<RequestAppleHealthPermission>()();
         _invalidate();

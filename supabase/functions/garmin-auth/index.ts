@@ -2,16 +2,20 @@
 // usuário (verify_jwt = true). Ações (body.action):
 //   start       → gera state + code_verifier (guardados no servidor) e devolve
 //                 a URL de autorização para o ASWebAuthenticationSession.
-//   exchange    → { code, state }: troca o código, busca user id e permissões.
+//   exchange    → { code, state }: compatibilidade; o fluxo atual conclui em
+//                 garmin-oauth-callback (redirect_uri HTTPS).
 //   status      → { connected, status, permissions } (sem tokens).
 //   disconnect  → DELETE user/registration na Garmin + remove os tokens.
 // Sem GARMIN_CLIENT_ID/SECRET/REDIRECT_URI → 503 "não configurada" (estado
 // real; o app mostra "Em breve"/indisponível, nunca conexão simulada).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import {
-  buildAuthorizeUrl, deleteRegistration, exchangeCode, GarminAuthError,
-  garminGet, newCodeVerifier, newState, parsePermissions, readGarminConfig,
+  buildAuthorizeUrl, deleteRegistration, GarminAuthError, newCodeVerifier, newState,
+  readGarminConfig,
 } from '../_shared/garmin.ts'
+import {
+  completeConnection, isWellFormedState, supabaseConnectDeps,
+} from '../_shared/garmin_connect.ts'
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 const json = (body: unknown, status = 200) =>
@@ -77,43 +81,20 @@ Deno.serve(async (req) => {
       return json({ authorize_url: await buildAuthorizeUrl(cfg, state, verifier), state })
     }
 
+    // Compatibilidade: o caminho principal é garmin-oauth-callback (HTTPS).
     if (action === 'exchange') {
       const code = typeof body.code === 'string' ? body.code : ''
       const state = typeof body.state === 'string' ? body.state : ''
-      if (!code || !state) return json({ error: 'Código ou state ausente' }, 400)
-      const { data: pending } = await states.select('user_id, code_verifier, expires_at')
-        .eq('state', state).maybeSingle()
-      await states.delete().eq('state', state) // uso único
-      if (!pending || pending.user_id !== user.id ||
-          new Date(pending.expires_at).getTime() < Date.now()) {
-        return json({ error: 'Sessão de conexão expirada. Tente novamente.' }, 400)
+      if (!code || !isWellFormedState(state)) return json({ error: 'Código ou state ausente' }, 400)
+      const r = await completeConnection(supabaseConnectDeps(admin, cfg),
+        { state, code, expectedUserId: user.id })
+      switch (r.outcome) {
+        case 'connected': return json({ connected: true, permissions: r.permissions ?? [] })
+        case 'expired': return json({ error: 'Sessão de conexão expirada. Tente novamente.' }, 400)
+        case 'conflict': return json({ error: 'Esta conta Garmin já está conectada a outro usuário BLDR.' }, 409)
+        case 'denied': return json({ error: 'A Garmin recusou a autorização. Tente novamente.' }, 502)
+        default: return json({ error: 'Falha ao salvar a conexão Garmin' }, 500)
       }
-      const set = await exchangeCode(cfg, code, pending.code_verifier)
-      const idBody = await garminGet('/user/id', set.accessToken)
-      const garminUserId = typeof idBody?.userId === 'string' ? idBody.userId : null
-      let permissions: string[] = []
-      try { permissions = parsePermissions(await garminGet('/user/permissions', set.accessToken)) } catch (_) { /* opcional */ }
-
-      // Uma conta Garmin só pode estar ligada a um usuário BLDR.
-      if (garminUserId) {
-        const { data: other } = await tokens.select('user_id')
-          .eq('garmin_user_id', garminUserId).neq('user_id', user.id).maybeSingle()
-        if (other) return json({ error: 'Esta conta Garmin já está conectada a outro usuário BLDR.' }, 409)
-      }
-      const { error } = await tokens.upsert({
-        user_id: user.id,
-        access_token: set.accessToken,
-        refresh_token: set.refreshToken,
-        expires_at: set.expiresAt,
-        refresh_expires_at: set.refreshExpiresAt,
-        garmin_user_id: garminUserId,
-        scopes: set.scopes,
-        permissions,
-        status: 'connected',
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id' })
-      if (error) return json({ error: 'Falha ao salvar a conexão Garmin' }, 500)
-      return json({ connected: true, permissions })
     }
 
     return json({ error: 'Ação inválida' }, 400)

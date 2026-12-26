@@ -229,7 +229,9 @@ WearableManagementScreen(provider)            ← única tela (Figma 158:131)
 
 Provedor novo = entrada no enum + mapper + identidade; a tela não muda.
 Garmin: OAuth2 PKCE (`garmin-auth`) e recepção por PUSH
-(`garmin-activities`, migration 043). Polar, COROS e Fitbit "Em breve".
+(`garmin-activities`, migration 043). OAuth: redirect HTTPS
+`garmin-oauth-callback` (sem JWT; state de uso único) → 302 fixo para
+`bldr://garmin/callback?result=…`; troca única em `_shared/garmin_connect.ts`. Polar, COROS e Fitbit "Em breve".
 
 ## Apple Health — leitura ampliada (Rev. 1.1)
 

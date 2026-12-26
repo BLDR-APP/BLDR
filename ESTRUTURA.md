@@ -163,6 +163,11 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
 `supabase/functions/_shared/` (cron com segredo, FCM, Garmin, exclusão de
 conta, preferências de notificação). Deploy uma por vez — ver `CLAUDE.md`.
 
+Garmin: `garmin-auth` (JWT: start/status/disconnect), `garmin-oauth-callback`
+(redirect HTTPS da Garmin, sem JWT, state de uso único → 302 para
+`bldr://garmin/callback`), `garmin-activities` (PUSH). Conclusão do OAuth
+única em `_shared/garmin_connect.ts`.
+
 ## Para criar uma feature nova
 
 1. Crie `lib/features/<nome>/{domain,data,presentation}`.

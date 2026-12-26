@@ -22,15 +22,35 @@ class FakeGarminDatasource implements GarminDatasource {
 }
 
 void main() {
-  group('garminCallbackCode (CSRF)', () {
+  group('garminCallbackResult (CSRF)', () {
+    const ok = 'bldr://garmin/callback?result=connected&state=s';
     test('aceita só bldr://garmin com state igual', () {
-      expect(garminCallbackCode('bldr://garmin/callback?code=c1&state=s', 's'),
-          'c1');
-      expect(garminCallbackCode('bldr://garmin/callback?code=c1&state=x', 's'),
-          null);
-      expect(garminCallbackCode('bldr://whoop/callback?code=c1&state=s', 's'),
-          null);
-      expect(garminCallbackCode('bldr://garmin/callback?state=s', 's'), null);
+      expect(garminCallbackResult(ok, 's'), GarminCallbackResult.connected);
+      expect(garminCallbackResult(ok, 'x'), isNull);
+      expect(
+          garminCallbackResult(
+              'bldr://whoop/callback?result=connected&state=s', 's'),
+          isNull);
+      expect(
+          garminCallbackResult('bldr://garmin/callback?state=s', 's'), isNull);
+    });
+    test('mapeia cancelamento, expiração, conflito e falha', () {
+      for (final r in GarminCallbackResult.values) {
+        expect(
+            garminCallbackResult(
+                'bldr://garmin/callback?result=${r.name}&state=s', 's'),
+            r);
+      }
+      expect(garminCallbackResult('bldr://garmin/callback?result=invalid', 's'),
+          GarminCallbackResult.failed);
+      expect(garminCallbackMessage(GarminCallbackResult.connected), isNull);
+      expect(garminCallbackMessage(GarminCallbackResult.expired),
+          contains('expirada'));
+      expect(garminCallbackMessage(null), isNotNull);
+    });
+    test('o retorno não carrega code nem token', () {
+      expect(garminCallbackResult('bldr://garmin/callback?code=c&state=s', 's'),
+          isNull);
     });
   });
 

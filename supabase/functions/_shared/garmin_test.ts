@@ -102,3 +102,66 @@ Deno.test('dedupe entre provedores: ≥50% de sobreposição', () => {
   assertEquals(findOverlap(a, [far]), null)
   assertEquals(findOverlap(a, [far, whoop])?.id, 'w')
 })
+
+// ---- garmin_connect (callback HTTPS) ----
+import {
+  appReturnUrl, completeConnection, type ConnectDeps, isWellFormedState,
+} from './garmin_connect.ts'
+
+const goodState = 'A'.repeat(43)
+function fakeDeps(over: Partial<ConnectDeps> = {}, store = new Map<string, { user_id: string; code_verifier: string; expires_at: string }>()) {
+  const saved: string[] = []
+  const deps: ConnectDeps = {
+    consumeState: async (s) => { const v = store.get(s) ?? null; store.delete(s); return v },
+    exchange: async () => ({ accessToken: 'at', refreshToken: 'rt', expiresAt: null, refreshExpiresAt: null, scopes: [] }),
+    garminUserId: async () => 'g1',
+    permissions: async () => ['ACTIVITY_EXPORT'],
+    linkedToOther: async () => false,
+    saveTokens: async (u) => { saved.push(u); return true },
+    ...over,
+  }
+  return { deps, store, saved }
+}
+const future = () => new Date(Date.now() + 60_000).toISOString()
+
+Deno.test('callback: conecta e consome o state (replay → expired)', async () => {
+  const { deps, store, saved } = fakeDeps()
+  store.set(goodState, { user_id: 'u1', code_verifier: 'v', expires_at: future() })
+  assertEquals((await completeConnection(deps, { state: goodState, code: 'c' })).outcome, 'connected')
+  assertEquals(saved, ['u1'])
+  assertEquals((await completeConnection(deps, { state: goodState, code: 'c' })).outcome, 'expired')
+})
+
+Deno.test('callback: state vencido, desconhecido ou de outro usuário', async () => {
+  const { deps, store } = fakeDeps()
+  store.set(goodState, { user_id: 'u1', code_verifier: 'v', expires_at: new Date(Date.now() - 1).toISOString() })
+  assertEquals((await completeConnection(deps, { state: goodState, code: 'c' })).outcome, 'expired')
+  assertEquals((await completeConnection(deps, { state: 'B'.repeat(43), code: 'c' })).outcome, 'expired')
+  store.set(goodState, { user_id: 'u1', code_verifier: 'v', expires_at: future() })
+  assertEquals((await completeConnection(deps, { state: goodState, code: 'c', expectedUserId: 'u2' })).outcome, 'expired')
+})
+
+Deno.test('callback: recusa do usuário consome o state sem trocar código', async () => {
+  let exchanged = false
+  const { deps, store } = fakeDeps({ exchange: async () => { exchanged = true; throw new Error() } })
+  store.set(goodState, { user_id: 'u1', code_verifier: 'v', expires_at: future() })
+  assertEquals((await completeConnection(deps, { state: goodState, oauthError: 'access_denied' })).outcome, 'denied')
+  assert(!exchanged && !store.has(goodState))
+})
+
+Deno.test('callback: Garmin recusa troca → denied; conta de outro → conflict; falha ao salvar → failed', async () => {
+  const mk = (over: Partial<ConnectDeps>) => {
+    const f = fakeDeps(over); f.store.set(goodState, { user_id: 'u1', code_verifier: 'v', expires_at: future() }); return f.deps
+  }
+  assertEquals((await completeConnection(mk({ exchange: async () => { throw new GarminAuthError('x') } }), { state: goodState, code: 'c' })).outcome, 'denied')
+  assertEquals((await completeConnection(mk({ linkedToOther: async () => true }), { state: goodState, code: 'c' })).outcome, 'conflict')
+  assertEquals((await completeConnection(mk({ saveTokens: async () => false }), { state: goodState, code: 'c' })).outcome, 'failed')
+})
+
+Deno.test('callback: retorno fixo ao app, sem code/token, state só se bem formado', () => {
+  const u = new URL(appReturnUrl('connected', goodState))
+  assertEquals(`${u.protocol}//${u.host}${u.pathname}`, 'bldr://garmin/callback')
+  assertEquals([...u.searchParams.keys()].sort(), ['result', 'state'])
+  assertEquals(new URL(appReturnUrl('invalid', 'https://evil.example')).searchParams.get('state'), null)
+  assert(!isWellFormedState('x') && !isWellFormedState(null) && isWellFormedState(goodState))
+})

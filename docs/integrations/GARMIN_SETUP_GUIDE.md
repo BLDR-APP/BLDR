@@ -65,11 +65,10 @@ A integração **não está operacional** até concluir os §3–§7.
    da Home (`BldrGarminCard`) — fora do escopo atual. Courses/Training/Women's
    Health: não necessários.
 3. Permissões a solicitar: `ACTIVITY_EXPORT` (obrigatória).
-4. **Redirect URI:** `bldr://garmin/callback` (mesmo padrão do WHOOP; o
-   scheme `bldr` já está no Info.plist — nenhuma mudança nativa). Se o portal
-   exigir HTTPS, **parar**: será preciso uma página de redirecionamento no
-   site ou Universal Link (Associated Domains = arquivo protegido) — decisão
-   do responsável.
+4. **Redirect URI:**
+   `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-oauth-callback`
+   (o portal recusou `bldr://garmin/callback` em 25/12/2026: "The OAuth
+   redirect URL must start with http:// or https://"). Ver §2.1.
 5. **Endpoint de PUSH** (para cada tipo habilitado, inclusive Deregistration
    e User Permission):
    `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities?token=<GARMIN_WEBHOOK_TOKEN>`
@@ -80,13 +79,37 @@ A integração **não está operacional** até concluir os §3–§7.
 7. Ambiente: usar o ambiente de avaliação/teste que o portal oferecer para a
    primeira conexão; pedir produção conforme o processo do programa.
 
+### 2.1 Fluxo do callback HTTPS (25/12/2026)
+
+1. App → `garmin-auth` `start` (JWT): cria `state` (32 bytes, uso único,
+   10 min) ligado ao usuário e o `code_verifier` em
+   `bldr_club.garmin_oauth_states`; devolve a URL de autorização.
+2. `FlutterWebAuth2` abre a Garmin (`callbackUrlScheme: 'bldr'`).
+3. Garmin → `GET garmin-oauth-callback?code=…&state=…` (sem JWT,
+   `verify_jwt = false`). A função apaga o `state` numa só operação
+   (replay → `expired`), confere a validade, troca o código com o
+   `code_verifier` do servidor e salva os tokens
+   (`_shared/garmin_connect.ts`, mesma lógica do `exchange` de
+   `garmin-auth`, mantido por compatibilidade).
+4. Resposta: sempre `302` para o endereço **fixo**
+   `bldr://garmin/callback?result=<connected|denied|expired|conflict|failed|invalid>&state=…`
+   — sem open redirect, sem code/token na URL, `Cache-Control: no-store`.
+5. O app confere o `state` (CSRF) e mostra o resultado; cancelar a janela
+   não gera erro.
+
+**Android:** o `flutter_web_auth_2` 4.x exige a
+`com.linusu.flutter_web_auth_2.CallbackActivity` (scheme `bldr`) no
+`AndroidManifest.xml`, que hoje não existe — sem ela a janela não volta ao
+app (WHOOP e Garmin). Arquivo nativo protegido: pendente de decisão do
+responsável (BL-09).
+
 ## 3. Supabase — secrets
 
 | Nome (exato) | Finalidade | Origem |
 |---|---|---|
 | `GARMIN_CLIENT_ID` | client_id OAuth | portal |
 | `GARMIN_CLIENT_SECRET` | client_secret OAuth | portal |
-| `GARMIN_REDIRECT_URI` | `bldr://garmin/callback` | fixo |
+| `GARMIN_REDIRECT_URI` | `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-oauth-callback` (idêntico ao portal) | fixo |
 | `GARMIN_WEBHOOK_TOKEN` | autentica o PUSH | **já criado** |
 | `GARMIN_NORMALIZE_ACTIVITIES` | `true` após §7 | manual |
 

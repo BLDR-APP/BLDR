@@ -244,6 +244,12 @@ verify_jwt = false
 enabled = true
 verify_jwt = true
 
+# redirect_uri HTTPS da Garmin: chamado pelo navegador, sem JWT; autenticado
+# pelo state de uso único criado em garmin-auth (PKCE, 10 min).
+[functions.garmin-oauth-callback]
+enabled = true
+verify_jwt = false
+
 # Receptor de PUSH da Garmin: sem JWT; autenticado por ?token=GARMIN_WEBHOOK_TOKEN.
 [functions.garmin-activities]
 enabled = true
