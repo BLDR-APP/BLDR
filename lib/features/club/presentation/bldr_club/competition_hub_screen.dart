@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
@@ -178,7 +180,7 @@ class _CompetitionHubScreenState extends State<CompetitionHubScreen> {
             const SizedBox(height: 16),
 
             if (_isLoading)
-              const Center(child: CircularProgressIndicator(color: gold))
+              const BldrRedacted(loading: true, child: BldrRedactedCards(count: 2, height: 90, padding: EdgeInsets.zero, scrollable: false))
             else if (_mySquads.isEmpty)
               _buildEmptyList()
             else

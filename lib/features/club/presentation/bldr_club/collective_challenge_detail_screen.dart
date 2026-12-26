@@ -1,4 +1,6 @@
 // lib/presentation/bldr_club/collective_challenge_detail_screen.dart
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -604,7 +606,7 @@ class _CollectiveChallengeDetailScreenState
     if (_loading) {
       return const Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: _gold)),
+        body: SafeArea(child: BldrRedacted(loading: true, child: BldrRedactedCards(count: 4, height: 120, padding: EdgeInsets.all(20), scrollable: true))),
       );
     }
 

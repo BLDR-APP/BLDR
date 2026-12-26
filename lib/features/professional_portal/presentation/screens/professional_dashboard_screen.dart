@@ -1,5 +1,7 @@
 // lib/features/professional_portal/presentation/screens/professional_dashboard_screen.dart
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/features/professional_portal/data/repositories/professional_repository.dart';
@@ -239,7 +241,7 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
   Widget _buildBody() {
     // 1. Estado de Carregamento
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const BldrRedacted(loading: true, child: BldrRedactedCards(count: 4, height: 96, padding: EdgeInsets.all(20), scrollable: true));
     }
 
     // 2. Estado de Erro

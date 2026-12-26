@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
@@ -686,10 +687,7 @@ class CommunityPrivatePostsScreenState extends State<CommunityPrivatePostsScreen
     final l10n = AppLocalizations.of(context);
     final Widget body;
     if (_loading) {
-      body = const Center(
-        child: CircularProgressIndicator(
-            color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-      );
+      body = const BldrRedacted(loading: true, child: BldrRedactedCards(count: 3, height: 220, padding: EdgeInsets.all(BldrCommunityV2.pageX), scrollable: true));
     } else if (_error != null) {
       body = Center(
         child: Padding(

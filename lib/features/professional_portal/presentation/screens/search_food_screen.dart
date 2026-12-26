@@ -1,5 +1,7 @@
 // lib/features/professional_portal/presentation/screens/search_food_screen.dart
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/nutrition/domain/usecases/nutrition_usecases.dart';
 import 'package:bldr_fitness/features/nutrition/presentation/mappers/legacy_ui_maps.dart';
@@ -87,7 +89,7 @@ class _SearchFoodScreenState extends State<SearchFoodScreen> {
 
   Widget _buildResults() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 8, leading: BldrRedactedLeading.square, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true));
     }
     if (_errorMessage.isNotEmpty) {
       return Center(child: Text(_errorMessage, style: TextStyle(color: Colors.grey)));

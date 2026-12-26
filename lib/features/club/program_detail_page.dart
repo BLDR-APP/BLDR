@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -59,7 +61,7 @@ class _ProgramDetailPageState extends State<ProgramDetailPage> {
         title: Text(p?.name ?? 'Programa'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const BldrRedacted(loading: true, child: BldrRedactedCards(count: 3, height: 96, padding: EdgeInsets.all(20), scrollable: true))
           : _error.isNotEmpty
           ? _ErrorState(msg: _error, onRetry: _load)
           : p == null

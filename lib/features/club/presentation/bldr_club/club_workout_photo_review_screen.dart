@@ -4,6 +4,8 @@
 // Mesmo fluxo de WorkoutPhotoReviewScreen, mas redireciona para
 // ClubCreateWorkoutScreen no formato que ela espera.
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
@@ -586,9 +588,7 @@ class _ClubExerciseSearchSheetState
           ),
           Expanded(
             child: _loading
-                ? const Center(
-                    child:
-                        CircularProgressIndicator(color: _gold))
+                ? const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.square, leadingSize: 48, padding: EdgeInsets.all(20), scrollable: true))
                 : ListView.builder(
                     controller: sc,
                     padding: EdgeInsets.symmetric(

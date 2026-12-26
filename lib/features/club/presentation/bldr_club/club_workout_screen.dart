@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -5,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
-import 'package:bldr_fitness/core/async/swr_cache.dart';
-import 'package:bldr_fitness/features/club/club_service.dart';
 import 'package:bldr_fitness/features/workouts/presentation/widgets/template_delete_confirmation.dart';
 import 'package:bldr_fitness/features/workouts/domain/usecases/week_plan_usecases.dart';
+import 'package:bldr_fitness/core/async/swr_cache.dart';
+import 'package:bldr_fitness/features/club/club_service.dart';
 import 'package:bldr_fitness/features/club/models.dart';
 import 'package:bldr_fitness/features/club/program_detail_page.dart';
 import 'package:bldr_fitness/features/club/programs_page.dart';
@@ -378,8 +380,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
                     future: _fetchExercises(data.id),
                     builder: (context, snap) {
                       if (snap.connectionState != ConnectionState.done) {
-                        return const Center(
-                            child: CircularProgressIndicator(color: _gold));
+                        return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.square, leadingSize: 48, padding: EdgeInsets.all(20), scrollable: true));
                       }
                       final list = snap.data ?? [];
                       if (list.isEmpty) {
@@ -639,9 +640,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
                 // ── conteúdo (rolável) ──────────────────────────────────
                 Expanded(
                   child: loading
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                              color: BldrColors.goldBright))
+                      ? const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.square, leadingSize: 48, padding: EdgeInsets.all(20), scrollable: true))
                       : exercises.isEmpty
                           ? Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1117,10 +1116,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
                     child: _loadingLibrary
                         ? const Padding(
                             padding: EdgeInsets.only(top: 24),
-                            child: Center(
-                                child: CircularProgressIndicator(
-                                    color: _gold)),
-                          )
+                            child: BldrRedacted(loading: true, child: BldrRedactedCards(count: 1, height: 160)))
                         : items.isEmpty
                             ? Padding(
                                 padding: EdgeInsets.only(top: 24),
@@ -1350,7 +1346,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
     if (_myWorkoutsLoading) {
       return const Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator(color: BldrColors.goldBright)));
+          child: BldrRedacted(loading: true, child: BldrRedactedCards(count: 3, height: 84)));
     }
     if (_myWorkouts.isEmpty) {
       return Padding(
@@ -1619,9 +1615,7 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
         if (_programsLoading)
           const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(
-                child: CircularProgressIndicator(color: BldrColors.goldBright)),
-          )
+            child: BldrRedacted(loading: true, child: BldrRedactedCards(count: 2, height: 96)))
         else if (_programs.isEmpty)
           Padding(
             padding: BldrSpacing.pageInsets,
@@ -2295,17 +2289,9 @@ class _ClubCurrentWeekCardState extends State<_ClubCurrentWeekCard> {
           ],
           const SizedBox(height: 16),
           if (_loading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: SizedBox(
-                  height: 32,
-                  width: 32,
-                  child: CircularProgressIndicator(
-                      color: BldrColors.goldBright, strokeWidth: 2),
-                ),
-              ),
-            )
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: BldrRedacted(loading: true, child: Bone(height: 44, width: double.infinity)))
           else ...[
             Row(
               children: _days.map(_buildDayCol).toList(),

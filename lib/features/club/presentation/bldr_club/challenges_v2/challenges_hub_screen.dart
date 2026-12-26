@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
@@ -207,10 +209,7 @@ class _ChallengesHubScreenState extends State<ChallengesHubScreen> {
 
   Widget _body(AppLocalizations l10n) {
     if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(
-            color: BldrCommunityColorsV2.gold, strokeWidth: 2),
-      );
+      return const BldrRedacted(loading: true, child: BldrRedactedCards(count: 4, height: 120, padding: EdgeInsets.all(BldrCommunityV2.pageX), scrollable: true));
     }
     if (_failed) {
       return Center(

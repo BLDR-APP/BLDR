@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/club/domain/repositories/arena_repository.dart';
@@ -90,7 +92,7 @@ class ArenaHistorySheet extends StatelessWidget {
               future: _fetchHistory(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: gold));
+                  return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 5, leading: BldrRedactedLeading.avatar, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true));
                 }
 
                 if (snapshot.hasError) {

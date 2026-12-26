@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Pacote para formatação de data
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -53,7 +55,7 @@ class _WorkoutLibraryScreenState extends State<WorkoutLibraryScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: goldColor));
+      return const BldrRedacted(loading: true, child: BldrRedactedCards(count: 4, height: 96, padding: EdgeInsets.all(20), scrollable: true));
     }
     if (_error != null) {
       return Center(child: Text(_error!, style: const TextStyle(color: Colors.redAccent)));

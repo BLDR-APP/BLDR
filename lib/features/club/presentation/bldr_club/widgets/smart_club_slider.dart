@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -23,11 +24,7 @@ class ClubDashboardConnector extends StatelessWidget {
       stream: getIt<ArenaRepository>().myParticipationStream(),
       builder: (context, squadSnap) {
         if (squadSnap.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-              height: 90,
-              child: Center(
-                  child: CircularProgressIndicator(
-                      color: Color(0xFFD4AF37))));
+          return const BldrRedacted(loading: true, child: Bone(height: 90, width: double.infinity));
         }
 
         // Collect all active participation arena IDs (may be >1)

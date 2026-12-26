@@ -1,5 +1,7 @@
 // lib/features/professional_portal/presentation/screens/client_workout_list_screen.dart
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/professional_portal/data/repositories/professional_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Para formatar a data
@@ -122,7 +124,7 @@ class _ClientWorkoutListScreenState extends State<ClientWorkoutListScreen> {
         future: _plansFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const BldrRedacted(loading: true, child: BldrRedactedCards(count: 4, height: 96, padding: EdgeInsets.all(20), scrollable: true));
           }
           if (snapshot.hasError) {
             return Center(child: Text('Erro: ${snapshot.error}'));

@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -413,7 +415,7 @@ class _RunCardWidgetState extends State<RunCardWidget> {
           const SizedBox(height: 8),
 
           if (_isLoading)
-            const Center(child: LinearProgressIndicator(color: _gold))
+            const BldrRedacted(loading: true, child: BldrRedactedRows(count: 2, leading: BldrRedactedLeading.square, leadingSize: 40, padding: EdgeInsets.zero, scrollable: false))
           else if (_lastActivities.isNotEmpty)
             Column(
               children: _lastActivities.map((activity) {

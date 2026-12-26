@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
@@ -551,8 +553,7 @@ class _HavokSheetState extends State<HavokSheet> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
-          child: CircularProgressIndicator(color: BldrColors.goldBright));
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 5, leading: BldrRedactedLeading.avatar, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true));
     }
     if (_error != null) {
       return Center(child: Text(_error!, style: BldrText.description));

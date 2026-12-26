@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -123,8 +125,7 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
         ],
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: BldrColors.goldBright))
+          ? const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.none, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true))
           : _memories.isEmpty
               ? const Center(
                   child: Padding(

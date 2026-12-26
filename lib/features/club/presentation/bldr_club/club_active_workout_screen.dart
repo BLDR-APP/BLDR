@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -816,9 +818,13 @@ class _ClubActiveWorkoutScreenState extends State<ClubActiveWorkoutScreen>
         body: BldrBackground(
           child: SafeArea(
             child: _loading
-                ? const Center(
-                    child:
-                        CircularProgressIndicator(color: BldrColors.goldBright))
+              ? const BldrRedacted(
+                  loading: true,
+                  child: BldrRedactedCards(
+                      count: 4,
+                      height: 120,
+                      padding: EdgeInsets.all(20),
+                      scrollable: true))
                 : _loadError != null
                     ? Center(
                         child: Column(
@@ -1173,10 +1179,10 @@ class _ClubActiveWorkoutScreenState extends State<ClubActiveWorkoutScreen>
           fit: StackFit.expand,
           children: [
             if (_isPrefetching)
-              const Center(
-                child: CircularProgressIndicator(
-                    color: BldrColors.goldBright, strokeWidth: 2),
-              )
+              const BldrRedacted(
+                      loading: true,
+                      revealDelay: Duration.zero,
+                      child: Bone(width: double.infinity, height: double.infinity))
             else if (gifUrl != null)
               ColorFiltered(
                 colorFilter: const ColorFilter.mode(
@@ -1184,10 +1190,10 @@ class _ClubActiveWorkoutScreenState extends State<ClubActiveWorkoutScreen>
                 child: CachedNetworkImage(
                   imageUrl: gifUrl,
                   fit: BoxFit.contain,
-                  placeholder: (_, __) => const Center(
-                    child: CircularProgressIndicator(
-                        color: BldrColors.goldBright, strokeWidth: 2),
-                  ),
+                  placeholder: (_, __) => const BldrRedacted(
+                      loading: true,
+                      revealDelay: Duration.zero,
+                      child: Bone(width: double.infinity, height: double.infinity)),
                   errorWidget: (_, __, ___) => const Center(
                     child: Icon(Icons.fitness_center,
                         color: BldrColors.textMuted, size: 32),

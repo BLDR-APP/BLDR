@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
@@ -196,7 +198,12 @@ class _TribunalScreenState extends State<TribunalScreen> {
           // LISTA DE MENSAGENS
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: gold))
+                ? const BldrRedacted(
+                    loading: true,
+                    child: BldrRedactedRows(
+                        count: 8,
+                        padding: EdgeInsets.all(16),
+                        scrollable: true))
                 : _posts.isEmpty
                 ? _buildEmptyState()
                 : ListView.builder(

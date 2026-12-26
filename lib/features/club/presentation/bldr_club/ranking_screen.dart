@@ -1,4 +1,6 @@
 // lib/presentation/bldr_club/ranking_screen.dart
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
@@ -123,7 +125,7 @@ class _RankingScreenState extends State<RankingScreen> {
                 ),
 
                 if (_isLoading)
-                  const Expanded(child: Center(child: CircularProgressIndicator(color: _gold)))
+                  const Expanded(child: BldrRedacted(loading: true, child: BldrRedactedRows(count: 8, leading: BldrRedactedLeading.avatar, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true)))
                 else
                   Expanded(
                     child: RefreshIndicator(

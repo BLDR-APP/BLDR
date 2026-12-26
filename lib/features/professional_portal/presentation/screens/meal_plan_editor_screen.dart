@@ -1,5 +1,7 @@
 // lib/features/professional_portal/presentation/screens/meal_plan_editor_screen.dart
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/professional_portal/data/repositories/professional_repository.dart';
 import 'package:bldr_fitness/features/professional_portal/presentation/screens/search_food_screen.dart';
 import 'package:bldr_fitness/features/nutrition/domain/entities/macro_nutrients.dart';
@@ -236,7 +238,7 @@ class _MealPlanEditorScreenState extends State<MealPlanEditorScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 8, leading: BldrRedactedLeading.square, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true));
     }
     if (_errorMessage.isNotEmpty || _mealPlan == null) {
       return Center(child: Text('Erro: $_errorMessage'));

@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -223,8 +225,7 @@ class _ArenaDetailsScreenState extends State<ArenaDetailsScreen> {
                 Expanded(
                   child: Center(
                     child: _loading
-                        ? const CircularProgressIndicator(
-                            color: BldrCommunityColorsV2.gold, strokeWidth: 2)
+                        ? const BldrRedacted(loading: true, child: BldrRedactedCards(count: 3, height: 110, padding: EdgeInsets.all(20), scrollable: true))
                         : Text(l10n.sq_load_error,
                             style: BldrCommunityTextV2.sheetSub),
                   ),
