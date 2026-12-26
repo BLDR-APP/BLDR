@@ -2,6 +2,7 @@
 
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
 Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
+Atualizado 2026-12-26 (Authentication V2 — Final Remediation: BL-19 e BL-32..BL-38; ver `docs/authentication/FINAL_REMEDIATION.md`).
 
 > **Este é o backlog oficial do BLDR.** Toda pendência nova entra aqui.
 > As pendências ativas estão na seção **Pendências ativas (BL-xx)** logo
