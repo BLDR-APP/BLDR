@@ -36,7 +36,7 @@ import 'package:bldr_fitness/shared/presentation/dashboard/widgets/consistency_h
 import 'package:bldr_fitness/shared/presentation/dashboard/widgets/goal_card_widget.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/widgets/greeting_header_widget.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/widgets/havok_insight_widget.dart';
-import 'package:bldr_fitness/shared/presentation/dashboard/widgets/whoop_dashboard_widget.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/wearables/home_wearable_section.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/widgets/nutrition_progress_widget.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/widgets/partnership_widget.dart';
 import 'package:bldr_fitness/features/integrations/data/widget_data_service.dart';
@@ -543,7 +543,7 @@ class _DashboardState extends State<Dashboard>
                       const SizedBox(height: BldrSpacingV2.chipsToWearable),
 
                       // 04 — wearable (WHOOP) na pilha genérica.
-                      const WhoopDashboardWidget(),
+                      const HomeWearableSection(),
 
                       const SizedBox(height: BldrSpacingV2.wearableToTrain),
 

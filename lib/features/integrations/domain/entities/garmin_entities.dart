@@ -7,11 +7,16 @@ class GarminStatus {
   final bool reauthRequired;
   final List<String> permissions;
 
+  /// Momento do último PUSH com dados recebido pelo backend (null = nunca,
+  /// ou backend anterior à Rev 2.1). Nunca é "atualizado hoje" inventado.
+  final DateTime? lastDataAt;
+
   const GarminStatus({
     required this.configured,
     required this.connected,
     this.reauthRequired = false,
     this.permissions = const [],
+    this.lastDataAt,
   });
 
   static const unavailable = GarminStatus(configured: false, connected: false);
@@ -24,6 +29,9 @@ class GarminStatus {
           for (final p in (json['permissions'] as List? ?? const []))
             if (p is String) p,
         ],
+        lastDataAt: json['last_data_at'] is String
+            ? DateTime.tryParse(json['last_data_at'] as String)
+            : null,
       );
 }
 

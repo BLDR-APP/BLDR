@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/wearables/garmin_home_provider.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entities.dart';
@@ -96,7 +97,13 @@ Future<Result<List<WearableIntegration>>> fetchWearables() =>
 class WearableActions {
   WearableActions._();
 
-  static void _invalidate() => getIt<SwrCache>().invalidate(wearablesSwrKey);
+  static void _invalidate() {
+    final cache = getIt<SwrCache>();
+    cache.invalidate(wearablesSwrKey);
+    // Home: conexão mudou → a seção de wearables relê (Rev 2.1, R4).
+    cache.invalidate('home/whoop');
+    cache.invalidate(garminHomeSwrKey);
+  }
 
   static Future<String?> connect(
       BuildContext context, WearableIntegration w) async {

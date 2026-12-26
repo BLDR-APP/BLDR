@@ -1,5 +1,7 @@
 import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datasource.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/wearables/garmin_home_provider.dart';
+import 'package:bldr_fitness/shared/presentation/dashboard/wearables/home_wearable_registry.dart';
 import 'package:bldr_fitness/features/integrations/data/repositories/garmin_repository_impl.dart';
 import 'package:bldr_fitness/features/integrations/domain/repositories/garmin_repository.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
@@ -366,6 +368,11 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerLazySingleton<GarminRepository>(() =>
       GarminRepositoryImpl(GarminDatasource(SupabaseService.instance.client)));
   getIt.registerFactory(() => GetGarminStatus(getIt<GarminRepository>()));
+  // Home: fornecedores extras da seção de wearables (Garmin Rev 2.1, R4).
+  // Garmin fora até a aprovação visual (garminHomeCardEnabled = false).
+  getIt.registerLazySingleton<HomeWearableRegistry>(() => HomeWearableRegistry([
+        if (garminHomeCardEnabled) GarminHomeProvider(),
+      ]));
   getIt.registerLazySingleton<AppleHealthAccess>(
       () => AppleHealthAccessImpl(getIt<HealthKitService>()));
   // Rev. 1.1 — leitura ampliada do Apple Health (sem consumidores).
