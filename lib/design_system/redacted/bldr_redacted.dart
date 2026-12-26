@@ -16,8 +16,11 @@ export 'package:skeletonizer/skeletonizer.dart'
 ///   constantes (nunca use case, analytics ou navegação). Toques ficam
 ///   bloqueados enquanto redacted.
 /// - Anti-flicker: o osso só aparece se o carregamento passar de
-///   [revealDelay]; antes disso o layout fica reservado e invisível. Depois de
-///   aparecer, fica no mínimo [minVisible].
+///   [revealDelay]; antes disso o layout fica reservado e invisível. Se o
+///   dado chegar nesse intervalo, o conteúdo entra na hora (sem osso).
+/// - Sem duração mínima: [minVisible] é 0 por padrão (Rev 2.1 — o conteúdo
+///   real nunca espera timer do osso). A troca osso → conteúdo é um
+///   cross-fade de [switchDuration] em que o conteúdo já está visível.
 /// - Movimento reduzido: osso estático, sem shimmer nem cross-fade.
 /// - Leitor de tela: um único "Carregando" por seção.
 class BldrRedacted extends StatefulWidget {
@@ -26,7 +29,7 @@ class BldrRedacted extends StatefulWidget {
     required this.loading,
     required this.child,
     this.revealDelay = const Duration(milliseconds: 150),
-    this.minVisible = const Duration(milliseconds: 350),
+    this.minVisible = Duration.zero,
   });
 
   final bool loading;
@@ -35,6 +38,9 @@ class BldrRedacted extends StatefulWidget {
   final Duration minVisible;
 
   static const shimmerDuration = Duration(milliseconds: 1600);
+
+  /// Cross-fade osso → conteúdo (referência 120–180 ms; não é espera).
+  static const switchDuration = Duration(milliseconds: 150);
 
   @override
   State<BldrRedacted> createState() => _BldrRedactedState();
@@ -79,6 +85,10 @@ class _BldrRedactedState extends State<BldrRedacted> {
       _phase = _Phase.content;
       return;
     }
+    if (widget.minVisible <= Duration.zero) {
+      _phase = _Phase.content;
+      return;
+    }
     final elapsed = DateTime.now().difference(_shownAt!);
     final wait = widget.minVisible - elapsed;
     if (wait <= Duration.zero) {
@@ -106,6 +116,8 @@ class _BldrRedactedState extends State<BldrRedacted> {
       enabled: busy,
       ignoreContainers: true,
       enableSwitchAnimation: !reduced,
+      switchAnimationConfig: const SwitchAnimationConfig(
+          duration: BldrRedacted.switchDuration),
       effect: reduced
           ? const SolidColorEffect(color: BldrColorsV2.redactedBone)
           : const ShimmerEffect(
