@@ -521,3 +521,4 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - 6 eventos `activities` `processed`/`stored_raw`, 1 tentativa, sem erro, todos ligados ao usuário da conexão. Payload minimizado (15 chaves, sem GPS).
 - Isolamento: 0 atividades Garmin, 0 resumos de saúde; normalização desligada; conexão `connected`.
 - Próximo: `GARMIN_REQUIRE_CLIENT_ID=true` (autorização), depois habilitar os demais tipos no portal.
+- 26/12/2026: `GARMIN_REQUIRE_CLIENT_ID=true` aplicado (autorizado). Garmin sem `garmin-client-id` correto → 401. Smoke externo: 403 (IP). Confirmação no modo obrigatório: próxima entrega real com `client_id_matches: true` e 200.
