@@ -94,8 +94,9 @@ class WidgetDataService {
       final planDays = planResult.valueOrNull ?? [];
       final todayWeekday = today.weekday;
       final todayDay = planDays.where((d) => d.diaSemana == todayWeekday).firstOrNull;
-      if (todayDay?.treino != null) {
-        effectiveWorkoutName = todayDay!.treino!.name;
+      // BL-39: só treino com template (iniciável); nome sem ID não aparece.
+      if (todayDay?.treino?.id?.isNotEmpty == true && !todayDay!.isRestDay) {
+        effectiveWorkoutName = todayDay.treino!.name;
         effectiveWorkoutTemplateId = todayDay.treino!.id ?? '';
       }
     }

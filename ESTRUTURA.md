@@ -39,6 +39,7 @@ lib/
 | Login / Cadastro / OTP / Nova senha / Confirmação de e-mail | `lib/features/auth/presentation/` (v2: `login_screen/`, `sign_up_screen/`, `v2/verify_email_screen.dart`, `v2/forgot_password_screen.dart`, `v2/pending_username_listener.dart`, `login_screen/widgets/verify_otp_screen.dart`, `create_new_password_screen.dart`; componentes em `lib/design_system/bldr_auth_v2_components.dart`; regras em `domain/auth_validators.dart`; status em `domain/entities/auth_v2_outcomes.dart`; e-mail lembrado em `data/datasources/remembered_email_store.dart`) |
 | Nutrição (diário, modal de comida, busca, água) | `lib/features/nutrition/presentation/nutrition_screen/` |
 | Treinos (lista, criar, treino ativo, plano semanal, banner) | `lib/features/workouts/presentation/workouts_screen/` |
+| Treinos — widgets compartilhados (confirmação de exclusão com vínculos do plano, BL-39) | `lib/features/workouts/presentation/widgets/` |
 | Progresso (medidas, gráficos, relatório) | `lib/features/progress/presentation/progress_screen/` |
 | Conquistas (toast, provider, galeria) | `lib/features/achievements/presentation/achievements/` |
 | BLDR Club (tudo: treinos, comunidade, ranking, arenas, corrida, HAVOK…) | `lib/features/club/presentation/bldr_club/` |

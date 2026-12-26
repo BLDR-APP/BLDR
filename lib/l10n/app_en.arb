@@ -3680,5 +3680,12 @@
   "auth2_apple_authorize_title": "Disconnect your Apple ID",
   "auth2_apple_authorize_body": "Your account has an Apple ID linked. Confirm with Apple so BLDR can revoke that access along with the deletion.",
   "auth2_apple_authorize_confirm": "CONTINUE WITH APPLE",
-  "auth2_apple_authorize_skip": "Skip"
+  "auth2_apple_authorize_skip": "Skip",
+  "workout_unavailable_title": "Workout unavailable",
+  "workout_unavailable_body": "The planned workout is no longer available.",
+  "workout_unavailable_cta": "ADJUST PLAN",
+  "workout_unavailable_tag": "Unavailable",
+  "workout_delete_linked_title": "Delete workout?",
+  "workout_delete_linked_body": "This workout is on {count, plural, =1{1 day} other{{count} days}} of your weekly plan. If you delete it, those days will show “Workout unavailable” until you adjust your plan. Your history is not changed.",
+  "workout_delete_linked_confirm": "Delete workout"
 }

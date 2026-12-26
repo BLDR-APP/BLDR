@@ -16678,6 +16678,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pular'**
   String get auth2_apple_authorize_skip;
+
+  /// No description provided for @workout_unavailable_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino indisponível'**
+  String get workout_unavailable_title;
+
+  /// No description provided for @workout_unavailable_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O treino planejado não está mais disponível.'**
+  String get workout_unavailable_body;
+
+  /// No description provided for @workout_unavailable_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'AJUSTAR PLANEJAMENTO'**
+  String get workout_unavailable_cta;
+
+  /// No description provided for @workout_unavailable_tag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indisponível'**
+  String get workout_unavailable_tag;
+
+  /// No description provided for @workout_delete_linked_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir treino?'**
+  String get workout_delete_linked_title;
+
+  /// No description provided for @workout_delete_linked_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este treino está em {count, plural, =1{1 dia} other{{count} dias}} do seu planejamento semanal. Ao excluí-lo, esses dias ficarão como “Treino indisponível” até você ajustar o planejamento. Seu histórico não é alterado.'**
+  String workout_delete_linked_body(int count);
+
+  /// No description provided for @workout_delete_linked_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir treino'**
+  String get workout_delete_linked_confirm;
 }
 
 class _AppLocalizationsDelegate

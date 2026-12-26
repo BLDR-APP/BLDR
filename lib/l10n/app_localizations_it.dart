@@ -9273,4 +9273,34 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get auth2_apple_authorize_skip => 'Salta';
+
+  @override
+  String get workout_unavailable_title => 'Allenamento non disponibile';
+
+  @override
+  String get workout_unavailable_body =>
+      'L\'allenamento pianificato non è più disponibile.';
+
+  @override
+  String get workout_unavailable_cta => 'MODIFICA PIANO';
+
+  @override
+  String get workout_unavailable_tag => 'Non disponibile';
+
+  @override
+  String get workout_delete_linked_title => 'Eliminare l\'allenamento?';
+
+  @override
+  String workout_delete_linked_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return 'Questo allenamento è in $_temp0 del tuo piano settimanale. Se lo elimini, quei giorni risulteranno “Allenamento non disponibile” finché non modifichi il piano. La cronologia non cambia.';
+  }
+
+  @override
+  String get workout_delete_linked_confirm => 'Elimina allenamento';
 }

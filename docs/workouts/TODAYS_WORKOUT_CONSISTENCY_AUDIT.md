@@ -107,3 +107,132 @@ Não implementado (condição de HOLD: muda regra de negócio ou dados):
 4. Excluir esse template em Meus Treinos → reproduz a linha órfã.
 5. Repetir com rede ruim: nenhum "Sem treino planejado" antes do skeleton
    terminar.
+
+---
+
+# Rev 2.0 — Remediação P2 + P3 (2026-12-26)
+
+Autorizado: P2 + P3. Não autorizado: P1 isolada, alteração dos registros
+órfãos, migrations.
+
+## A1 — Exclusão de template (P3)
+
+**Caminhos de exclusão** (`DeleteWorkoutTemplate` → `WorkoutService.deleteWorkoutTemplate`):
+
+| Caminho | Tratamento |
+|---|---|
+| Hub → sheet do treino → Excluir (`workouts_screen.dart`) | aviso de vínculos |
+| Detalhes do treino → Excluir (`workout_details_screen.dart`) | aviso de vínculos |
+| Onboarding → "gerar de novo" (`onboarding_completion_screen.dart`) | sem aviso: o plano novo substitui os dias logo em seguida (`saveWeeklyPlan`) |
+| Templates do Club (`DeleteClubTemplate`) | fora do escopo (`club_template_id` sem FK; ver riscos) |
+| Versões antigas do app | excluem sem aviso; o resultado é a mesma linha órfã, agora tratada (P2) |
+
+**Referências no banco** (consulta read-only):
+
+| Tabela | FK | Efeito da exclusão |
+|---|---|---|
+| `workout_template_exercises` | `ON DELETE CASCADE` | exercícios do template removidos |
+| `user_workouts.workout_template_id` | `ON DELETE SET NULL` | **histórico, XP e evolução preservados** |
+| `weekly_plan_days.template_id` | `ON DELETE SET NULL` | dia vira "treino removido" (nome mantido) |
+| `weekly_plan_overrides.template_id` | `ON DELETE SET NULL` | idem, nos ajustes da semana |
+
+**Decisão de integridade:** a anulação do ID acontece **no mesmo comando
+DELETE** (FK), portanto já é atômica, idempotente, isolada pelo RLS do dono e
+vale para qualquer caminho e versão do app. Por isso **não foi preciso backend
+novo**: o estado resultante ("treino removido") passou a ser um estado
+reconhecido (P2), distinto de descanso, sem treino e concluído. Não há
+limpeza extra no cliente (nada de operações independentes que deixariam o
+plano alterado se a exclusão falhasse).
+
+**Aviso** (`template_delete_confirmation.dart` + `GetTemplatePlanUsage`): antes
+de confirmar, conta os dias do recorrente e dos ajustes da semana atual + 4
+futuras que usam o template. Com vínculos, `BldrV2ConfirmDialog` com
+"Excluir treino?" e o número de dias, dizendo que eles ficarão como "Treino
+indisponível" — o que o banco realmente faz. Sem vínculos, ou se a consulta
+falhar, o diálogo atual da tela é mantido. PT/EN/IT.
+
+**Proposta de backend (não necessária, não aplicada):** se o produto quiser que
+a exclusão transforme o dia em "sem treino" (apagando também o nome), seria
+uma RPC `delete_workout_template(p_id)` `security invoker` fazendo, numa
+transação, `update weekly_plan_days/overrides set template_name = null where
+template_id = p_id and user_id = auth.uid()` seguido do `delete`. Contra: apaga
+a informação "treino removido" que o P2 agora mostra. Recomendação: não fazer.
+
+## A2 — Estado "Treino indisponível" (P2)
+
+Regra única `TodayWorkoutResolver.isUnavailable(PlanDay)`: dia de treino (não
+descanso) com nome e sem ID, **lido com sucesso do backend**.
+
+| Superfície | Antes | Depois |
+|---|---|---|
+| Home | "Sem treino planejado" | "Treino indisponível" + "AJUSTAR PLANEJAMENTO ›" → Minha Semana (`TodayWorkoutState.unavailable`, mesma casca `BldrTrainCardV2`) |
+| Workout Hub | sem hero | mesmo card, no lugar do hero; abre a Minha Semana |
+| Minha Semana | nome (D4) | nome (D4) + "Indisponível" na linha de grupos; trocar/remover pelos fluxos atuais; nada obrigatório |
+| Treino de Hoje / Active Workout | não iniciava (sem ID) | continua sem iniciar; cenários válidos inalterados |
+| Widget iOS | mostrava o nome | só treino com ID (contrato nativo inalterado: nome vazio = sem treino) |
+
+Falha de rede: Home e Hub tratavam a falha do `GetWeekPlan` como plano vazio
+(`valueOrNull ?? []`) e mostravam "sem treino". Agora vira erro: a Home mostra
+o card de erro existente; o Hub mantém o conteúdo em tela e avisa por toast.
+`GetWeekPlan` continua a fonte única; cache, skeleton e timezone intocados.
+
+## A3 — Registros órfãos existentes (proposta, não executada)
+
+- Dry run (read-only, 2026-12-26): **7 linhas, 2 contas**, todas em
+  `weekly_plan_days`, `source='user'`; 0 em `weekly_plan_overrides`.
+- Critério: `tipo='treino' and template_id is null and club_template_id is
+  null and coalesce(template_name,'') <> ''`. Hoje coincide com todas as
+  linhas só com nome (D4 legítimo e órfão não se distinguem no banco; ambos
+  não são iniciáveis e passam a ser mostrados como "Indisponível").
+- Com o P2, os registros **já são exibidos corretamente**; saneamento não é
+  necessário para a consistência. Se autorizado no futuro (deixar como "sem
+  treino"):
+  ```sql
+  create table if not exists public._bl39_backup as
+    select * from public.weekly_plan_days where false;
+  insert into public._bl39_backup select * from public.weekly_plan_days
+   where tipo='treino' and template_id is null and club_template_id is null
+     and coalesce(template_name,'') <> '';
+  update public.weekly_plan_days d set template_name = null
+    from public._bl39_backup b
+   where d.user_id = b.user_id and d.dia_semana = b.dia_semana;
+  -- rollback:
+  -- update public.weekly_plan_days d set template_name = b.template_name
+  --   from public._bl39_backup b
+  --  where d.user_id = b.user_id and d.dia_semana = b.dia_semana;
+  ```
+  Não recria templates nem associa a outros treinos; histórico intocado.
+
+## A5 — Testes
+
+`today_workout_consistency_test.dart`, de 6 para 18 testes: regra única,
+precedência dos estados, ajuste da semana sobre órfã, `GetTemplatePlanUsage`
+(nenhum, um, vários dias, descanso não conta, falha), diálogo (sem vínculos
+mantém o atual; com vínculos em PT/EN/IT; cancelar não exclui).
+Suíte: 983 verdes. `dart analyze lib`: 0 erros, 863 issues (baseline).
+
+Sem teste automatizado (vão para o QA físico): renderização do card na Home e no
+Hub (não há harness de widget para essas telas), cold start, app resume,
+widget iOS no aparelho.
+
+## Riscos residuais
+
+- Template do Club excluído: `club_template_id` não tem FK, então a linha fica
+  com ID morto; o card tenta iniciar e falha com o toast existente. Fora do
+  escopo (BL-39 nota).
+- Versões antigas: continuam sem aviso; o estado resultante é tratado.
+- `WorkoutService.deleteWorkoutTemplate` faz dois DELETEs (exercícios e depois
+  template); falha no meio deixa o template sem exercícios. Preexistente; o
+  CASCADE tornaria o primeiro desnecessário.
+
+## QA físico (complemento ao §8)
+
+1. Excluir um template que está em 2 dias → aviso "Excluir treino?" com "2 dias".
+2. Cancelar → nada muda. Confirmar → os dias aparecem "Indisponível" na
+   Minha Semana; Home e Hub mostram "Treino indisponível" se for hoje.
+3. "AJUSTAR PLANEJAMENTO" abre a Minha Semana; trocar o treino → Home/Hub
+   voltam a mostrar o treino e o botão de iniciar.
+4. Modo avião na Home → card de erro (não "Sem treino planejado").
+5. Template sem vínculos → diálogo antigo.
+6. Widget iOS no dia órfão → sem nome de treino.
+7. EN e IT: textos dos itens 1–3.

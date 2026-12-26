@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:bldr_fitness/features/workouts/presentation/widgets/template_delete_confirmation.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
@@ -66,6 +67,9 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   List<Map<String, dynamic>> _bldrWorkouts = [];
   Map<String, BldrMuscleMapData> _muscleDataByTemplateId = {};
   Map<String, dynamic>? _todayWorkout;
+
+  /// BL-39: dia de hoje com treino só pelo nome (template excluído).
+  bool _todayUnavailable = false;
   BldrMuscleMapData? _todayMuscleData;
   WorkoutSession? _completedTodayWorkout;
   bool _isLoading = true;
@@ -134,6 +138,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     _myWorkouts = s.myWorkouts;
     _muscleDataByTemplateId = s.muscleData;
     _todayWorkout = s.todayWorkout;
+    _todayUnavailable = s.todayUnavailable;
     _todayMuscleData = s.todayMuscleData;
     _templatesById = s.templatesById;
     _todayTemplateEntity = s.todayTemplate;
@@ -149,6 +154,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           myWorkouts: _myWorkouts,
           muscleData: _muscleDataByTemplateId,
           todayWorkout: _todayWorkout,
+          todayUnavailable: _todayUnavailable,
           todayMuscleData: _todayMuscleData,
           templatesById: _templatesById,
           todayTemplate: _todayTemplateEntity,
@@ -181,7 +187,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       if (templates == null) {
         throw Exception(templatesResult.failureOrNull?.message);
       }
-      final plan = weeklyPlanResult.valueOrNull ?? const [];
+      // BL-39: falha ao ler o plano é erro (mantém o que está em tela),
+      // nunca "sem treino do dia".
+      final plan = weeklyPlanResult.valueOrNull;
+      if (plan == null) {
+        throw Exception(weeklyPlanResult.failureOrNull?.message);
+      }
       final completedSessions = completedResult.valueOrNull ?? const [];
       final now = DateTime.now();
       final completedOnDate = TodayWorkoutResolver.completedOnDate(
@@ -261,6 +272,8 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                 'source': assignedToday?.source ?? todayTemplate.source,
               };
         _todayMuscleData = todayData;
+        _todayUnavailable = todayTemplate == null &&
+            TodayWorkoutResolver.isUnavailable(todayRow);
         _templatesById = {
           for (final t in templates)
             if (t.id != null) t.id!: t,
@@ -438,13 +451,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   void _confirmDelete(BuildContext sheetCtx, Map<String, dynamic> template,
       {bool closeSheet = true}) async {
     final l10n = AppLocalizations.of(context);
-    final ok = await BldrV2ConfirmDialog.show(
+    final ok = await confirmTemplateDeletion(
       sheetCtx,
-      title: l10n.workouts_delete_title,
-      message: l10n.workouts_delete_body(template['name']),
-      cancelLabel: l10n.common_cancel,
-      confirmLabel: l10n.common_delete,
-      destructive: true,
+      templateId: template['id'] as String,
+      fallbackTitle: l10n.workouts_delete_title,
+      fallbackMessage: l10n.workouts_delete_body(template['name']),
+      fallbackConfirm: l10n.common_delete,
     );
     if (!ok || !mounted) return;
     if (closeSheet && sheetCtx.mounted) Navigator.pop(sheetCtx);
@@ -462,6 +474,33 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
         context.toast.error(l10n.workouts_delete_error(e.toString()));
       }
     }
+  }
+
+  Future<void> _openWeeklyPlan() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const WeeklyPlanScreen()),
+    );
+    await _loadData();
+    _weekCardKey.currentState?.reload();
+  }
+
+  /// BL-39 — treino de hoje indisponível: mesma casca e textos do card da
+  /// Home; não há como iniciar, só ajustar a semana.
+  Widget _buildTodayUnavailable() {
+    final l10n = AppLocalizations.of(context);
+    return BldrTrainCardV2(
+      key: const ValueKey('hub-today-unavailable'),
+      label: l10n.dashboard_v2_workout_today_label,
+      title: l10n.workout_unavailable_title,
+      detail: l10n.workout_unavailable_body,
+      meta: '',
+      cta: BldrOutlineCta(
+        label: l10n.workout_unavailable_cta,
+        trailingChevron: true,
+        onPressed: _openWeeklyPlan,
+      ),
+    );
   }
 
   // ── build ─────────────────────────────────────────────────────────────────
@@ -547,6 +586,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                   padding:
                       const EdgeInsets.fromLTRB(_hubPx - 2, 18, _hubPx - 2, 0),
                   sliver: SliverToBoxAdapter(child: _buildTodayHero()),
+                )
+              else if (_todayUnavailable)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(_hubPx, 18, _hubPx, 0),
+                  sliver: SliverToBoxAdapter(child: _buildTodayUnavailable()),
                 ),
 
               // ── Minha semana ────────────────────────────────────────
@@ -555,15 +599,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                 sliver: SliverToBoxAdapter(
                   child: CurrentWeekCardWidget(
                     key: _weekCardKey,
-                    onViewPlan: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const WeeklyPlanScreen()),
-                      );
-                      await _loadData();
-                      _weekCardKey.currentState?.reload();
-                    },
+                    onViewPlan: _openWeeklyPlan,
                   ),
                 ),
               ),
@@ -1266,6 +1302,7 @@ class _HubSnapshot {
     required this.myWorkouts,
     required this.muscleData,
     required this.todayWorkout,
+    required this.todayUnavailable,
     required this.todayMuscleData,
     required this.templatesById,
     required this.todayTemplate,
@@ -1277,6 +1314,7 @@ class _HubSnapshot {
   final List<Map<String, dynamic>> myWorkouts;
   final Map<String, BldrMuscleMapData> muscleData;
   final Map<String, dynamic>? todayWorkout;
+  final bool todayUnavailable;
   final BldrMuscleMapData? todayMuscleData;
   final Map<String, WorkoutTemplate> templatesById;
   final WorkoutTemplate? todayTemplate;

@@ -9232,4 +9232,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auth2_apple_authorize_skip => 'Skip';
+
+  @override
+  String get workout_unavailable_title => 'Workout unavailable';
+
+  @override
+  String get workout_unavailable_body =>
+      'The planned workout is no longer available.';
+
+  @override
+  String get workout_unavailable_cta => 'ADJUST PLAN';
+
+  @override
+  String get workout_unavailable_tag => 'Unavailable';
+
+  @override
+  String get workout_delete_linked_title => 'Delete workout?';
+
+  @override
+  String workout_delete_linked_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'This workout is on $_temp0 of your weekly plan. If you delete it, those days will show “Workout unavailable” until you adjust your plan. Your history is not changed.';
+  }
+
+  @override
+  String get workout_delete_linked_confirm => 'Delete workout';
 }

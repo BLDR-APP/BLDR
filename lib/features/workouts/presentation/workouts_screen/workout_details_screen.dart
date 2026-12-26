@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/features/workouts/presentation/widgets/template_delete_confirmation.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -132,13 +133,12 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
     final name = _template?.name ?? widget.fallbackName;
-    final ok = await BldrV2ConfirmDialog.show(
+    final ok = await confirmTemplateDeletion(
       context,
-      title: l10n.wd_delete_title,
-      message: l10n.wd_delete_body(name),
-      cancelLabel: l10n.common_cancel,
-      confirmLabel: l10n.wd_delete,
-      destructive: true,
+      templateId: widget.templateId,
+      fallbackTitle: l10n.wd_delete_title,
+      fallbackMessage: l10n.wd_delete_body(name),
+      fallbackConfirm: l10n.wd_delete,
     );
     if (!ok || !mounted) return;
     final result = await getIt<DeleteWorkoutTemplate>()(widget.templateId);

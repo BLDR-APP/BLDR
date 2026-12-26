@@ -9291,4 +9291,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth2_apple_authorize_skip => 'Pular';
+
+  @override
+  String get workout_unavailable_title => 'Treino indisponível';
+
+  @override
+  String get workout_unavailable_body =>
+      'O treino planejado não está mais disponível.';
+
+  @override
+  String get workout_unavailable_cta => 'AJUSTAR PLANEJAMENTO';
+
+  @override
+  String get workout_unavailable_tag => 'Indisponível';
+
+  @override
+  String get workout_delete_linked_title => 'Excluir treino?';
+
+  @override
+  String workout_delete_linked_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return 'Este treino está em $_temp0 do seu planejamento semanal. Ao excluí-lo, esses dias ficarão como “Treino indisponível” até você ajustar o planejamento. Seu histórico não é alterado.';
+  }
+
+  @override
+  String get workout_delete_linked_confirm => 'Excluir treino';
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/features/workouts/domain/entities/today_workout_resolver.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -253,9 +254,13 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
             plan: d,
             state: state,
             label: label,
-            groups: tpl == null
-                ? ''
-                : HomeV2Format.muscleGroups(tpl).replaceAll(' · ', ' + '),
+            // BL-39: nome sem template (excluído) — mantém o nome (D4) e
+            // marca "Indisponível"; trocar/remover seguem os fluxos atuais.
+            groups: TodayWorkoutResolver.isUnavailable(d)
+                ? AppLocalizations.of(context).workout_unavailable_tag
+                : (tpl == null
+                    ? ''
+                    : HomeV2Format.muscleGroups(tpl).replaceAll(' · ', ' + ')),
             doneSession: done,
             clubSessionId: clubDone,
           );

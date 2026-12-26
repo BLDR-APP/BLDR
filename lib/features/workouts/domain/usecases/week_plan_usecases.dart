@@ -241,3 +241,32 @@ class ClearWeekDayOverride {
   Future<Result<void>> call(DateTime weekStart, int day) =>
       _repo.deleteOverrides(weekStart, [day]);
 }
+
+/// BL-39 (P3) — quantos dias do planejamento (recorrente + ajustes da semana
+/// atual e das [ApplyWeekAdjustment.maxFutureWeeks] seguintes) usam o
+/// template [templateId]. Só leitura; a exclusão avisa antes de confirmar.
+/// Histórico (`user_workouts`) não conta: a FK preserva a sessão.
+class GetTemplatePlanUsage {
+  final WeeklyPlanRepository _repo;
+  const GetTemplatePlanUsage(this._repo);
+
+  Future<Result<int>> call(String templateId, {DateTime? now}) async {
+    final recurring = await _repo.getWeeklyPlan();
+    final days = recurring.valueOrNull;
+    if (days == null) return Result.failure(recurring.failureOrNull!);
+    var count = days
+        .where((d) => !d.isRestDay && d.treino?.id == templateId)
+        .length;
+    final start = WeekCalendar.weekStartFor(now ?? DateTime.now());
+    for (var w = 0; w <= ApplyWeekAdjustment.maxFutureWeeks; w++) {
+      final weekStart = DateTime(start.year, start.month, start.day + 7 * w);
+      final overrides = await _repo.getOverrides(weekStart);
+      final list = overrides.valueOrNull;
+      if (list == null) return Result.failure(overrides.failureOrNull!);
+      count += list
+          .where((o) => o.tipo != 'descanso' && o.treino?.id == templateId)
+          .length;
+    }
+    return Result.success(count);
+  }
+}

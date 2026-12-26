@@ -310,7 +310,7 @@ configurações remotas.
 
 ## Dívidas novas (2026-12-25)
 
-- **BL-39 (2026-12-26) — treino do dia com linha órfã:** excluir um template deixa `weekly_plan_days.template_id` NULL (FK `ON DELETE SET NULL`) com o `template_name`. Minha Semana mostra o nome; Home e Hub exigem ID e mostram "Sem treino planejado". Fonte única (`GetWeekPlan`) preservada; correção em HOLD. Ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`.
+- **BL-39 (2026-12-26) — treino do dia com linha órfã:** excluir um template anula `template_id` (FK `ON DELETE SET NULL`) e mantém o nome. Agora é um estado reconhecido: `TodayWorkoutResolver.isUnavailable` (regra única) → `TodayWorkoutState.unavailable` na Home, card equivalente no Hub, tag na Minha Semana; o widget iOS só usa treino com ID. Exclusão avisa os dias vinculados (`GetTemplatePlanUsage`). Falha do `GetWeekPlan` é erro, não plano vazio. Ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md` Rev 2.0.
 
 - `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
   pré-preencher o formulário Stripe legado.

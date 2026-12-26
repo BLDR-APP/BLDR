@@ -318,6 +318,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => SaveWeeklyPlan(getIt<WeeklyPlanRepository>()));
   getIt.registerFactory(() => GetWeeklyPlan(getIt<WeeklyPlanRepository>()));
   getIt.registerFactory(() => GetWeekPlan(getIt<WeeklyPlanRepository>()));
+  getIt.registerFactory(
+      () => GetTemplatePlanUsage(getIt<WeeklyPlanRepository>()));
   getIt.registerFactory(() => ApplyWeekAdjustment(
       getIt<WeeklyPlanRepository>(), getIt<ResolveClubAccess>()));
   getIt

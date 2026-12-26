@@ -16,6 +16,7 @@ import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.d
 import 'package:bldr_fitness/features/workouts/domain/entities/paused_workout_summary.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/workout_session.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/plan_day_type_resolver.dart';
+import 'package:bldr_fitness/features/workouts/domain/entities/today_workout_resolver.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/workout_template.dart';
 import 'package:bldr_fitness/features/workouts/domain/usecases/workout_usecases.dart'
     as uc;
@@ -68,6 +69,9 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
   /// `PlanDay.isRestDay` do dia de hoje.
   bool _todayIsRest = false;
 
+  /// BL-39: o dia tem treino só pelo nome (template excluído).
+  bool _todayUnavailable = false;
+
   /// Detalhes (séries + exercícios) do treino em andamento — grupos
   /// musculares. Mesma busca usada pelo card concluído.
   WorkoutSession? _inProgressDetails;
@@ -88,6 +92,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
       _todayTemplate = snap.todayTemplate;
       _rawPaused = snap.rawPaused;
       _todayIsRest = snap.todayIsRest;
+      _todayUnavailable = snap.todayUnavailable;
       _completedToday = snap.completedToday;
       _todayDetails = snap.todayDetails;
       _inProgressDetails = snap.inProgressDetails;
@@ -105,6 +110,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
         todayTemplate: _todayTemplate,
         rawPaused: _rawPaused,
         todayIsRest: _todayIsRest,
+        todayUnavailable: _todayUnavailable,
         completedToday: _completedToday,
         todayDetails: _todayDetails,
         inProgressDetails: _inProgressDetails,
@@ -144,7 +150,11 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
       // B8: lê o treino de hoje do Supabase (weekly_plan_days).
       // Filtra pelo dia da semana atual (1=seg … 7=dom).
       final planResult = await getIt<GetWeekPlan>()(WeekCalendar.weekStartFor(DateTime.now()));
-      final planDays = planResult.valueOrNull ?? [];
+      // BL-39: falha ao ler o plano é erro, nunca "sem treino planejado".
+      final planDays = planResult.valueOrNull;
+      if (planDays == null) {
+        throw Exception(planResult.failureOrNull?.message);
+      }
       // Regra única do tipo do dia (mesma da WeeklyPlanScreen e do hub):
       // linha do plano decide; sem linha, rest_days; vazio, frequência.
       final config = (await getIt<uc.GetWeeklyPlanConfig>()()).valueOrNull;
@@ -156,6 +166,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
       final todayWeekday = DateTime.now().weekday;
       final todayPlanDay =
           planDays.where((d) => d.diaSemana == todayWeekday).firstOrNull;
+      final todayUnavailable = TodayWorkoutResolver.isUnavailable(todayPlanDay);
       // Descanso com template guardado não é treino do dia.
       final todayTemplate = (todayPlanDay?.treino?.id != null &&
               !todayPlanDay!.isRestDay)
@@ -226,6 +237,7 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
           _todayTemplate = todayTemplate;
           _rawPaused = rawPaused;
           _todayIsRest = todayIsRest;
+          _todayUnavailable = todayUnavailable;
           _completedToday = completedToday;
           isLoading = false;
           hasError = false;
@@ -420,12 +432,14 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
       completedToday: _completedToday != null,
       hasTodayTemplate: _todayTemplate != null,
       todayIsRestDay: _todayIsRest,
+      todayIsUnavailable: _todayUnavailable,
     );
     return switch (state) {
       TodayWorkoutState.inProgress => _buildInProgressCardV2(),
       TodayWorkoutState.done => _buildDoneCardV2(_completedToday!),
       TodayWorkoutState.planned => _buildStartWorkoutCard(),
       TodayWorkoutState.rest => _buildRestCardV2(),
+      TodayWorkoutState.unavailable => _buildUnavailableCardV2(),
       TodayWorkoutState.noPlan => _buildNoPlanCardV2(),
     };
   }
@@ -467,6 +481,23 @@ class _ActiveWorkoutCardWidgetState extends State<ActiveWorkoutCardWidget> {
       cta: BldrOutlineCta(
         label: l10n.dashboard_rest_cta,
         variant: BldrCtaVariant.neutral,
+        trailingChevron: true,
+        onPressed: _openWeeklyPlan,
+      ),
+    );
+  }
+
+  /// BL-39 — treino planejado indisponível (template excluído). Mesma casca
+  /// do "sem plano" (57:385); CTA abre a Minha Semana para ajustar.
+  Widget _buildUnavailableCardV2() {
+    final l10n = AppLocalizations.of(context);
+    return _v2Card(
+      label: l10n.dashboard_v2_workout_today_label,
+      title: l10n.workout_unavailable_title,
+      detail: l10n.workout_unavailable_body,
+      meta: '',
+      cta: BldrOutlineCta(
+        label: l10n.workout_unavailable_cta,
         trailingChevron: true,
         onPressed: _openWeeklyPlan,
       ),
@@ -828,6 +859,7 @@ class _TodayCardSnapshot {
     required this.todayTemplate,
     required this.rawPaused,
     required this.todayIsRest,
+    required this.todayUnavailable,
     required this.completedToday,
     required this.todayDetails,
     required this.inProgressDetails,
@@ -838,6 +870,7 @@ class _TodayCardSnapshot {
   final Map<String, dynamic>? todayTemplate;
   final List<PausedWorkoutSummary> rawPaused;
   final bool todayIsRest;
+  final bool todayUnavailable;
   final WorkoutSession? completedToday;
   final WorkoutTemplate? todayDetails;
   final WorkoutSession? inProgressDetails;

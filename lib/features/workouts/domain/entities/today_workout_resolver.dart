@@ -5,6 +5,27 @@ import 'package:bldr_fitness/features/workouts/domain/entities/workout_session.d
 /// Resolve o treino explicitamente atribuído em `weekly_plan_days` pelo ID.
 /// Não usa nome do split nem escolhe um template default.
 abstract final class TodayWorkoutResolver {
+  /// BL-39 — referência de treino indisponível CONFIRMADA: dia de treino
+  /// cuja linha (já lida do backend) guarda só o nome, sem ID de template —
+  /// o template foi excluído (FK `ON DELETE SET NULL`) ou é um plano legado
+  /// sem ID. Não é iniciável. Regra única para Home, Hub, Minha Semana e
+  /// widget. Falha de rede nunca chega aqui (o plano não é lido).
+  static bool isUnavailable(PlanDay? day) {
+    if (day == null || day.isRestDay) return false;
+    final t = day.treino;
+    if (t == null) return false;
+    final id = t.id;
+    return (id == null || id.isEmpty) && t.name.trim().isNotEmpty;
+  }
+
+  /// Linha do dia [weekday] (1–7) no plano efetivo, se houver.
+  static PlanDay? dayOf(Iterable<PlanDay> plan, int weekday) {
+    for (final d in plan) {
+      if (d.diaSemana == weekday) return d;
+    }
+    return null;
+  }
+
   static WorkoutSession? completedOnDate({
     required Iterable<WorkoutSession> sessions,
     required DateTime date,

@@ -3680,5 +3680,12 @@
   "auth2_apple_authorize_title": "Scollega l'ID Apple",
   "auth2_apple_authorize_body": "Il tuo account ha un ID Apple collegato. Conferma con Apple perché BLDR revochi questo accesso insieme all'eliminazione.",
   "auth2_apple_authorize_confirm": "CONTINUA CON APPLE",
-  "auth2_apple_authorize_skip": "Salta"
+  "auth2_apple_authorize_skip": "Salta",
+  "workout_unavailable_title": "Allenamento non disponibile",
+  "workout_unavailable_body": "L'allenamento pianificato non è più disponibile.",
+  "workout_unavailable_cta": "MODIFICA PIANO",
+  "workout_unavailable_tag": "Non disponibile",
+  "workout_delete_linked_title": "Eliminare l'allenamento?",
+  "workout_delete_linked_body": "Questo allenamento è in {count, plural, =1{1 giorno} other{{count} giorni}} del tuo piano settimanale. Se lo elimini, quei giorni risulteranno “Allenamento non disponibile” finché non modifichi il piano. La cronologia non cambia.",
+  "workout_delete_linked_confirm": "Elimina allenamento"
 }
