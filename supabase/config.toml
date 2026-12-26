@@ -280,3 +280,10 @@ timeout_seconds = 120
 [functions.revenuecat-webhook]
 enabled = true
 verify_jwt = false
+
+# BL-19: revoga o Sign in with Apple antes da exclusão da conta. JWT do
+# usuário obrigatório; secrets APPLE_SIWA_* (sem eles responde 503 e o app
+# segue com a exclusão).
+[functions.apple-revoke-token]
+enabled = true
+verify_jwt = true

@@ -12,7 +12,33 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseAuthDatasource {
   final SupabaseClient _client;
 
-  SupabaseAuthDatasource(this._client);
+  SupabaseAuthDatasource(this._client, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  // authorization_code do último Sign in with Apple, só em memória. Usado
+  // uma única vez para revogar a credencial Apple na exclusão (BL-19); a
+  // Apple o aceita por 5 min.
+  String? _appleCode;
+  DateTime? _appleCodeAt;
+  static const appleCodeMaxAge = Duration(minutes: 4);
+
+  /// Entrega (e descarta) o código Apple se ainda estiver válido.
+  String? takeFreshAppleAuthorizationCode() {
+    final code = _appleCode, at = _appleCodeAt;
+    _appleCode = null;
+    _appleCodeAt = null;
+    if (code == null || at == null) return null;
+    return _clock().difference(at) <= appleCodeMaxAge ? code : null;
+  }
+
+  /// Revoga o Sign in with Apple do usuário logado (edge function
+  /// `apple-revoke-token`). Lança se a função falhar; quem chama decide.
+  Future<void> revokeAppleCredentials(String authorizationCode) async {
+    await _client.functions.invoke('apple-revoke-token',
+        body: {'authorization_code': authorizationCode});
+  }
 
   User? get currentUser => _client.auth.currentUser;
 
@@ -89,6 +115,9 @@ class SupabaseAuthDatasource {
       ],
       nonce: hashedNonce,
     );
+
+    _appleCode = credential.authorizationCode;
+    _appleCodeAt = _clock();
 
     final idToken = credential.identityToken;
     if (idToken == null) {

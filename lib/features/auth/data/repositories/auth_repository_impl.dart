@@ -110,6 +110,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> deleteAccount() => _guard(() async {
+        // BL-19: revoga o Sign in with Apple com o código da reautenticação
+        // recente. Best-effort — nunca impede a exclusão (exigência da App
+        // Store); sem código fresco (outro provedor, app sem reauth) segue.
+        final appleCode = _datasource.takeFreshAppleAuthorizationCode();
+        if (appleCode != null) {
+          try {
+            await _datasource.revokeAppleCredentials(appleCode);
+          } catch (_) {/* registrado no servidor; exclusão continua */}
+        }
         await _datasource.deleteAccountViaEdgeFunction();
         await _datasource.signOut();
       });
