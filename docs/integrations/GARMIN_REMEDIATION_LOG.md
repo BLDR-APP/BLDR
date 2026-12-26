@@ -508,3 +508,9 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 4. Aguardar reenvio/Data Generator → linha `processed`/`stored_raw` e log
    `client_id_matches: true`.
 5. Só então `GARMIN_REQUIRE_CLIENT_ID=true` (ajuste de secret, com autorização).
+
+### Rev 2.3 — publicação (26/12/2026, autorizada)
+- `garmin-activities` publicada (v6 do código; versão 8 na plataforma), `verify_jwt = false`.
+- `GARMIN_WEBHOOK_TOKEN` trocado: o token exposto nos logs deixou de valer. O novo não foi guardado em nenhum lugar; para testes manuais, gerar outro.
+- Validação (sem gravar dados): header manual → 200 `{received:0}`; header errado → 401; sem header de IP não-Garmin → 403; `x-forwarded-for` forjado → 403; `?token=` → 403. `garmin_push_events` = 0, 225 atividades, conexão `connected`.
+- Pendente: no portal, URL sem query string; aguardar PUSH real (`processed`/`stored_raw`, log `client_id_matches`); depois `GARMIN_REQUIRE_CLIENT_ID=true` (com autorização).

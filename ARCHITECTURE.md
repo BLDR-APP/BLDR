@@ -249,7 +249,7 @@ chama a Garmin); claim atômico `garmin_claim_push_events` (SKIP LOCKED,
 lease 5 min, backoff, `dead`); `?mode=drain` com `x-cron-secret` para
 recuperar sem novo PUSH (agendamento em HOLD); guard `disconnected`; teste
 SQL isolado (PGlite) em `supabase/tests/garmin_046_migration_test.ts`.
-Dívida: commits `feb70b9`/`7d0d7c7` não compilam o app (histórico mantido). Publicado em 2026-12-26: migration 046 (`supabase/migrations/20261226000046_garmin_durable_push.sql`), garmin-auth v6, garmin-oauth-callback v4, garmin-activities v5; endpoints do portal ainda não cadastrados. Rev 2.3 (local): PUSH autenticado por IP de origem (`cf-connecting-ip`) + `garmin-client-id` (`_shared/garmin_webhook_auth.ts`); nenhuma credencial na URL, porque a Garmin descarta a query string.
+Dívida: commits `feb70b9`/`7d0d7c7` não compilam o app (histórico mantido). Publicado em 2026-12-26: migration 046 (`supabase/migrations/20261226000046_garmin_durable_push.sql`), garmin-auth v6, garmin-oauth-callback v4, garmin-activities v5; endpoints do portal ainda não cadastrados. Rev 2.3 (publicada em 2026-12-26): PUSH autenticado por IP de origem (`cf-connecting-ip`) + `garmin-client-id` (`_shared/garmin_webhook_auth.ts`); nenhuma credencial na URL, porque a Garmin descarta a query string.
 **Auditoria oficial (2026-12-26, `docs/integrations/GARMIN_TECHNICAL_AUDIT.md`):** dívidas — sem refresh de token (DELETE registration falha silenciosamente após 24 h), PUSH sem guarda do bruto nem substituição de resumos atualizados, `/user/*` fora do path `partner-gateway` documentado, e a pilha de wearables da Home lê só o WHOOP (Configurações usa `GetWearableIntegrations`: duas fontes de verdade). Polar, COROS e Fitbit "Em breve".
 
 ## Apple Health — leitura ampliada (Rev. 1.1)
