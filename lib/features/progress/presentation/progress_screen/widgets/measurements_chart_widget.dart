@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -249,9 +250,10 @@ class _MeasurementsChartWidgetState extends State<MeasurementsChartWidget> {
         _buildMeasurementSelector(),
         const SizedBox(height: 18),
         if (_isLoading)
-          const SizedBox(
-            height: 160,
-            child: Center(child: CircularProgressIndicator(color: BldrColors.goldBright)),
+          // Redacted Loading: osso com a área exata do gráfico (160 px).
+          const BldrRedacted(
+            loading: true,
+            child: Bone(height: 160, width: double.infinity),
           )
         // PC3 — UM único empty state para todo o bloco de métrica
         // (some o "Nenhum dado disponível" repetido do resumo + gráfico).

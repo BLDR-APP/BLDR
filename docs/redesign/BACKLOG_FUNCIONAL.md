@@ -3,6 +3,7 @@
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
 Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
 Atualizado 2026-12-26 (Authentication V2 — Final Remediation e Closure: BL-33/35/37 concluídos; BL-18/19/29/30/31/32/38 pendentes; ver `docs/authentication/FINAL_REMEDIATION.md`).
+Atualizado 2026-12-26 (BL-39 GO condicional; BL-40 Redacted global em andamento).
 Atualizado 2026-12-26 (Today's Workout Consistency Audit: BL-39 em HOLD; ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`).
 
 > **Este é o backlog oficial do BLDR.** Toda pendência nova entra aqui.
@@ -67,6 +68,7 @@ código local ou deploy).
 | BL-37 | `user_profiles.role` gravável pelo próprio usuário | Segurança/Banco | Alta | **Concluído (26/12/2026)**: migration 045 aplicada (trigger `user_profiles_lock_role`) | — | Nunca reaplicar migrations 20250816004909/20250817033341 | `FINAL_REMEDIATION.md` §5, §8 | Cliente não altera `role` (PGlite 3/3) |
 | BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | **Adiado** — avaliar com BL-19 em jan/2027; `delete-user-account` preservado | BL-19 | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
 | BL-39 | Treino do dia — linhas órfãs em `weekly_plan_days` (template excluído → `template_id` NULL por FK `ON DELETE SET NULL`) | Treinos | Alta | **GO condicional (2026-12-26)** — P2 implementado ("Treino indisponível" em Home/Hub/Minha Semana; widget iOS sem o nome); P3 = aviso de vínculos antes de excluir, integridade garantida pela FK (sem backend novo). Pendente: QA físico; 7 registros existentes sem alteração (proposta no doc §A3) | — | QA físico; decidir saneamento (opcional) | `today_workout_consistency_test.dart` (18) | As 3 superfícies concordam |
+| BL-40 | Redacted Loading global — 73 spinners de conteúdo pendentes (telas secundárias, sheets, legado) + decisão sobre `minVisible` 350 ms e delays do HAVOK/onboarding | Design/UX | Média | **Em andamento** — inventário de 121 indicadores e 6 conversões (2026-12-26); ver `docs/redesign/REDACTED_LOADING_V1.md` Rev 2.0 | — | Passadas por módulo (plano no doc) | Testes de placeholder inerte por tela | Nenhum spinner de conteúdo sem justificativa |
 
 ### Concluído e validado (25/12/2026)
 

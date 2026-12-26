@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/workouts/presentation/widgets/template_delete_confirmation.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -171,10 +172,12 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                 child: _header(l10n, t?.name ?? widget.fallbackName),
               ),
               Expanded(
+                // Redacted Loading: o próprio conteúdo com template placeholder.
                 child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                            color: BldrDetailsColorsV2.gold))
+                    ? BldrRedacted(
+                        loading: true,
+                        child: _content(l10n, _placeholderTemplate),
+                      )
                     : _error || t == null
                         ? _errorState(l10n)
                         : _content(l10n, t),
@@ -300,6 +303,19 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
           ]),
         ),
       );
+
+  /// Placeholder inerte (forma; sem ID, sem mídia, sem requisição).
+  static const _placeholderTemplate = WorkoutTemplate(
+    name: 'Treino placeholder',
+    isPublic: false,
+    estimatedDurationMinutes: 45,
+    exercises: [
+      TemplateExercise(orderIndex: 0, sets: 3, reps: 10, freeName: 'Exercício placeholder'),
+      TemplateExercise(orderIndex: 1, sets: 3, reps: 10, freeName: 'Exercício placeholder'),
+      TemplateExercise(orderIndex: 2, sets: 3, reps: 10, freeName: 'Exercício placeholder'),
+      TemplateExercise(orderIndex: 3, sets: 3, reps: 10, freeName: 'Exercício placeholder'),
+    ],
+  );
 
   Widget _content(AppLocalizations l10n, WorkoutTemplate t) {
     final sets = WorkoutDetailsFormat.totalSets(t);

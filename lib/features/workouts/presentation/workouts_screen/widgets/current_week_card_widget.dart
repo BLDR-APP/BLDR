@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/workouts/domain/usecases/week_plan_usecases.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/week_override.dart';
 import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
@@ -307,35 +308,33 @@ class CurrentWeekCardWidgetState extends State<CurrentWeekCardWidget> {
           ],
         ),
         const SizedBox(height: 14),
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: SizedBox(
-                height: 28,
-                width: 28,
-                child: CircularProgressIndicator(
-                    color: BldrColors.goldBright, strokeWidth: 2),
+        // Redacted Loading: faixa da semana e métricas reais com placeholder.
+        BldrRedacted(
+          loading: _loading,
+          child: Column(children: [
+            _loading
+                ? BldrWeekStrip(
+                    letters: const ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+                    states: List.filled(7, BldrWeekDayState.pending),
+                    todayIndex: DateTime.now().weekday - 1,
+                    onTaps: List.filled(7, null),
+                  )
+                : _buildWeekRow(),
+            const SizedBox(height: 18),
+            IntrinsicHeight(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _metric(_loading ? '0' : '$completed', l10n.hub_week_workouts),
+                  _divider(),
+                  _metric(_loading ? '0' : '$_extrasCount', l10n.hub_week_extras),
+                  _divider(),
+                  _metric(_loading ? '0' : '${_weekXp ?? 0}', l10n.hub_week_xp),
+                ],
               ),
             ),
-          )
-        else
-          _buildWeekRow(),
-        if (!_loading) ...[
-          const SizedBox(height: 18),
-          IntrinsicHeight(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _metric('$completed', l10n.hub_week_workouts),
-                _divider(),
-                _metric('$_extrasCount', l10n.hub_week_extras),
-                _divider(),
-                _metric('${_weekXp ?? 0}', l10n.hub_week_xp),
-              ],
-            ),
-          ),
-        ],
+          ]),
+        ),
       ],
     );
   }

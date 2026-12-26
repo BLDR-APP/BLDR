@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_community_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
@@ -254,13 +255,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _body(AppLocalizations l10n) {
+    final now = DateTime.now();
     if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(
-            color: BldrCommunityColorsV2.gold, strokeWidth: 2),
+      // Redacted Loading: os próprios tiles com notificações placeholder.
+      return BldrRedacted(
+        loading: true,
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+              BldrCommunityV2.pageX, 12, BldrCommunityV2.pageX, 48),
+          children: [
+            for (var i = 0; i < 6; i++)
+              _tile(
+                  l10n,
+                  ClubNotification(
+                    id: 'placeholder-$i',
+                    title: 'Notificação placeholder',
+                    message: 'Mensagem de exemplo da notificação',
+                    isRead: true,
+                    createdAt: now,
+                  ),
+                  now),
+          ],
+        ),
       );
     }
-    final now = DateTime.now();
     final visible = _items
         .where((n) => NotificationRules.inTab(
             NotificationRules.kind(n.type, n.title), _tab))

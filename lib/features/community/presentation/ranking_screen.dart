@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_challenge_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_community_v2_components.dart';
@@ -254,12 +255,29 @@ class _RankingScreenState extends State<RankingScreen> {
 
   List<Widget> _body(AppLocalizations l10n) {
     if (_loading) {
-      return const [
-        Padding(
-          padding: EdgeInsets.only(top: 48),
-          child: Center(
-            child: CircularProgressIndicator(
-                color: BldrCommunityColorsV2.gold, strokeWidth: 2),
+      // Redacted Loading: pódio e linhas reais com entradas placeholder.
+      final ph = [
+        for (var i = 1; i <= 8; i++)
+          RankingEntry(
+              position: i,
+              userId: 'placeholder-$i',
+              displayName: 'Atleta placeholder',
+              value: 1000),
+      ];
+      return [
+        BldrRedacted(
+          loading: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.rank_top3, style: BldrRankingTextV2.label),
+              const SizedBox(height: 8),
+              _podium(l10n, ph.take(3).toList()),
+              const SizedBox(height: 14),
+              Text(l10n.rank_list, style: BldrRankingTextV2.label),
+              const SizedBox(height: 8),
+              for (final e in ph.skip(3)) _row(l10n, e),
+            ],
           ),
         ),
       ];

@@ -343,3 +343,247 @@ offset quando a aba é descartada e o restaura ao voltar. Teste:
 - Candidatos: metas/medidas/nutrição analítica em Progresso, Perfil com
   placeholder a frio, telas do Club de desafios/programas, persistência
   opcional (R2 v2).
+
+---
+
+## Rev 2.0 — Global Standardization (2026-12-26) — inventário e primeira conversão
+
+Baseline: `cbf236d` (após a Frente A da BL-39), 983 testes verdes, `dart analyze lib`
+0 erros / 863 issues. **Status: GO CONDICIONAL** — padrão confirmado e
+inventário completo; a conversão global **não está concluída** (73 pendentes).
+
+### Diagnóstico
+
+As fases F0–F5 converteram as abas principais (Home, Nutrição, Treinos hub,
+Esportes, Progresso, Comunidade v2, Perfil, Club, Portal, HAVOK) por seção, mas
+deixaram **spinners de conteúdo em telas secundárias, sheets e telas legadas**
+(Club antigo, Portal Profissional, Configurações legadas, sheets da Comunidade
+e Nutrição). É daí que vem a coexistência de padrões vista pelo responsável.
+Não houve regressão do sistema: o que falta é cobertura.
+
+### Inventário (B1)
+
+121 indicadores (`CircularProgressIndicator`, `LinearProgressIndicator`,
+`CupertinoActivityIndicator`) em `lib/`. Classificação semi-automática pelo
+contexto do código (condição de loading, tamanho, botão/ação, `value:`),
+revisada por amostragem — a lista linha a linha abaixo deve ser confirmada em
+cada passo de conversão antes de mexer.
+
+| Módulo | Total | Convertidos | Exceções | Pendentes |
+|---|---|---|---|---|
+| auth | 1 | 0 | 0 | 1 |
+| club/esportes/comunidade(club) | 40 | 1 | 14 | 25 |
+| community | 9 | 1 | 0 | 8 |
+| design_system | 4 | 0 | 3 | 1 |
+| havok | 10 | 0 | 5 | 5 |
+| integrations | 2 | 0 | 1 | 1 |
+| nutrition | 3 | 0 | 0 | 3 |
+| professional_portal | 10 | 0 | 4 | 6 |
+| profile | 14 | 0 | 4 | 10 |
+| progress | 5 | 1 | 1 | 3 |
+| shared | 5 | 0 | 3 | 2 |
+| subscription | 4 | 0 | 4 | 0 |
+| widgets | 3 | 0 | 1 | 2 |
+| workout_library | 1 | 0 | 1 | 0 |
+| workouts | 10 | 3 | 1 | 6 |
+| **Total** | **121** | **6** | **42** | **73** |
+
+| Ocorrência | Cat. | Status |
+|---|---|---|
+| `design_system/bldr_components.dart:1209` | D | exceção (ação) |
+| `design_system/bldr_auth_v2_components.dart:344` | D | exceção (ação) |
+| `design_system/bldr_integrations_v2_components.dart:328` | A | pendente |
+| `design_system/bldr_workout_v2_components.dart:743` | D | exceção (ação) |
+| `club/program_detail_page.dart:62` | A | pendente |
+| `club/programs_page.dart:59` | A | pendente |
+| `club/presentation/bldr_club/arena_history_sheet.dart:93` | A | pendente |
+| `club/presentation/bldr_club/collective_challenge_detail_screen.dart:607` | A | pendente |
+| `club/presentation/bldr_club/collective_challenge_detail_screen.dart:1125` | D | exceção (ação) |
+| `club/presentation/bldr_club/collective_challenge_detail_screen.dart:1729` | E | exceção (progresso real) |
+| `club/presentation/bldr_club/collective_challenge_detail_screen.dart:2005` | D | exceção (ação) |
+| `club/presentation/bldr_club/create_checkin_sheet.dart:381` | D | exceção (ação) |
+| `club/presentation/bldr_club/club_create_workout_screen.dart:1157` | A | pendente |
+| `club/presentation/bldr_club/notifications_screen.dart:259` | A | **convertido** |
+| `club/presentation/bldr_club/comunidade_screen.dart:574` | C | pendente (seção/paginação — revisar) |
+| `club/presentation/bldr_club/comunidade_screen.dart:690` | A | pendente |
+| `club/presentation/bldr_club/plano_performance_detail_screen.dart:212` | E | exceção (progresso real) |
+| `club/presentation/bldr_club/ranking_screen.dart:126` | A | pendente |
+| `club/presentation/bldr_club/club_workout_photo_review_screen.dart:591` | A | pendente |
+| `club/presentation/bldr_club/arena_details_screen.dart:226` | A | pendente |
+| `club/presentation/bldr_club/squad_chat_screen.dart:152` | A | pendente |
+| `club/presentation/bldr_club/competition_hub_screen.dart:181` | A | pendente |
+| `club/presentation/bldr_club/club_cardio_session_screen.dart:403` | E | exceção (progresso real) |
+| `club/presentation/bldr_club/club_cardio_session_screen.dart:451` | D | exceção (ação) |
+| `club/presentation/bldr_club/esportes_screen.dart:655` | A | pendente |
+| `club/presentation/bldr_club/tribunal_screen.dart:199` | D | exceção (ação) |
+| `club/presentation/bldr_club/corrida/run_card_widget.dart:416` | A | pendente |
+| `club/presentation/bldr_club/trackers/pool_tracker_screen.dart:333` | E | exceção (progresso real) |
+| `club/presentation/bldr_club/corrida/activity_detail_screen.dart:130` | D | exceção (ação) |
+| `club/presentation/bldr_club/club_workout_screen.dart:380` | A | pendente |
+| `club/presentation/bldr_club/club_workout_screen.dart:641` | A | pendente |
+| `club/presentation/bldr_club/club_workout_screen.dart:1072` | A | pendente |
+| `club/presentation/bldr_club/club_workout_screen.dart:1304` | A | pendente |
+| `club/presentation/bldr_club/club_workout_screen.dart:1495` | D | exceção (ação) |
+| `club/presentation/bldr_club/club_workout_screen.dart:1574` | A | pendente |
+| `club/presentation/bldr_club/club_workout_screen.dart:2255` | A | pendente |
+| `club/presentation/bldr_club/club_active_workout_screen.dart:821` | A | pendente |
+| `club/presentation/bldr_club/club_active_workout_screen.dart:1177` | C | pendente (mídia/imagem: placeholder próprio) |
+| `club/presentation/bldr_club/club_active_workout_screen.dart:1188` | C | pendente (mídia/imagem: placeholder próprio) |
+| `club/presentation/bldr_club/havok/recipe_results_screen.dart:74` | D | exceção (ação) |
+| `club/presentation/bldr_club/havok/havok_sheet.dart:555` | A | pendente |
+| `club/presentation/bldr_club/havok/havok_sheet.dart:610` | A | pendente |
+| `club/presentation/bldr_club/havok/recipe_library_screen.dart:78` | A | pendente |
+| `club/presentation/bldr_club/havok/workout_detail_screen.dart:315` | D | exceção (ação) |
+| `club/presentation/bldr_club/havok/workout_detail_screen.dart:337` | D | exceção (ação) |
+| `club/presentation/bldr_club/corrida/summary_share_screen.dart:149` | D | exceção (ação) |
+| `club/presentation/bldr_club/havok/free_workout_screen.dart:120` | D | exceção (ação) |
+| `club/presentation/bldr_club/trackers/tracker_share_screen.dart:595` | D | exceção (ação) |
+| `club/presentation/bldr_club/widgets/smart_club_slider.dart:29` | A | pendente |
+| `club/presentation/bldr_club/havok/havok_memory_sheet.dart:127` | A | pendente |
+| `club/presentation/bldr_club/challenges_v2/challenges_hub_screen.dart:211` | A | pendente |
+| `progress/presentation/progress_screen/widgets/measurements_chart_widget.dart:254` | A | **convertido** |
+| `progress/presentation/progress_screen/widgets/photo_progress_widget.dart:430` | D | exceção (ação) |
+| `progress/presentation/progress_screen/widgets/photo_progress_widget.dart:447` | A | pendente |
+| `club/presentation/bldr_club/havok/havok_hub.dart:175` | D | exceção (ação) |
+| `club/presentation/bldr_club/havok/workout_library_screen.dart:56` | A | pendente |
+| `club/presentation/bldr_club/widgets/squad_member_card.dart:147` | E | exceção (progresso real) |
+| `progress/presentation/progress_screen/widgets/nutrition_analytics_widget.dart:217` | A | pendente |
+| `auth/presentation/wait_for_confirmation_screen.dart:107` | A | pendente |
+| `progress/presentation/progress_screen/widgets/goal_tracking_widget.dart:440` | A | pendente |
+| `workouts/presentation/workouts_screen/workout_details_screen.dart:176` | A | **convertido** |
+| `workouts/presentation/workouts_screen/weekly_plan_screen.dart:668` | A | pendente |
+| `workouts/presentation/workouts_screen/weekly_plan_screen.dart:991` | A | **convertido** |
+| `workouts/presentation/workouts_screen/active_workout_screen.dart:903` | A | pendente |
+| `workouts/presentation/workouts_screen/active_workout_screen.dart:1216` | C | pendente (mídia/imagem: placeholder próprio) |
+| `workouts/presentation/workouts_screen/active_workout_screen.dart:1229` | C | pendente (mídia/imagem: placeholder próprio) |
+| `workouts/presentation/workouts_screen/workout_photo_review_screen.dart:560` | A | pendente |
+| `professional_portal/presentation/screens/professional_dashboard_screen.dart:242` | A | pendente |
+| `professional_portal/presentation/screens/professional_login_screen.dart:108` | D | exceção (ação) |
+| `workouts/presentation/workouts_screen/workouts_screen.dart:1103` | D | exceção (ação) |
+| `professional_portal/presentation/screens/client_diet_screen.dart:143` | A | pendente |
+| `professional_portal/presentation/screens/professional_register_screen.dart:181` | D | exceção (ação) |
+| `workouts/presentation/workouts_screen/create_workout_screen.dart:1682` | A | pendente |
+| `professional_portal/presentation/screens/client_workout_list_screen.dart:125` | A | pendente |
+| `workouts/presentation/workouts_screen/widgets/current_week_card_widget.dart:317` | A | **convertido** |
+| `professional_portal/presentation/screens/meal_plan_editor_screen.dart:239` | A | pendente |
+| `professional_portal/presentation/screens/workout_plan_editor_screen.dart:173` | D | exceção (ação) |
+| `professional_portal/presentation/screens/workout_plan_editor_screen.dart:199` | A | pendente |
+| `professional_portal/presentation/screens/professional_paywall_screen.dart:141` | D/F | exceção (pagamento/OAuth/geração) |
+| `professional_portal/presentation/screens/search_food_screen.dart:90` | A | pendente |
+| `workout_library/presentation/plan_detail_screen.dart:398` | D | exceção (ação) |
+| `subscription/presentation/checkout_screen/checkout_screen.dart:378` | D/F | exceção (pagamento/OAuth/geração) |
+| `subscription/presentation/checkout_screen/checkout_screen.dart:400` | D/F | exceção (pagamento/OAuth/geração) |
+| `subscription/presentation/checkout_screen/checkout_screen.dart:732` | D/F | exceção (pagamento/OAuth/geração) |
+| `subscription/presentation/checkout_screen/widgets/payment_form_widget.dart:132` | D/F | exceção (pagamento/OAuth/geração) |
+| `integrations/presentation/wearable_workout_confirmation_screen.dart:170` | A | pendente |
+| `profile/presentation/privacy_screen.dart:117` | A | pendente |
+| `profile/presentation/privacy_screen.dart:130` | A | pendente |
+| `profile/presentation/hub_v2/profile_share_sheet.dart:176` | D | exceção (ação) |
+| `integrations/presentation/whoop_connect_screen.dart:165` | D/F | exceção (pagamento/OAuth/geração) |
+| `profile/presentation/profile_drawer/profile_screen.dart:1458` | A | pendente |
+| `profile/presentation/settings/settings_screen.dart:494` | D | exceção (ação) |
+| `profile/presentation/settings/settings_screen.dart:580` | C | pendente (seção/paginação — revisar) |
+| `profile/presentation/settings/settings_screen.dart:625` | A | pendente |
+| `profile/presentation/settings/settings_screen.dart:674` | A | pendente |
+| `profile/presentation/settings_v2/integrations_screen.dart:241` | D | exceção (ação) |
+| `profile/presentation/hub_v2/edit_profile_screen.dart:421` | C | pendente (seção/paginação — revisar) |
+| `profile/presentation/hub_v2/edit_profile_screen.dart:475` | D | exceção (ação) |
+| `profile/presentation/goals_screen.dart:293` | C | pendente (seção/paginação — revisar) |
+| `profile/presentation/hub_v2/follow_list_screen.dart:179` | C | pendente (seção/paginação — revisar) |
+| `community/presentation/ranking_screen.dart:261` | A | **convertido** |
+| `community/presentation/hub_v2/community_comments_panel_v2.dart:408` | A | pendente |
+| `community/presentation/workout_detail_sheet.dart:124` | A | pendente |
+| `profile/presentation/privacy_v2/privacy_v2_screen.dart:247` | C | pendente (seção/paginação — revisar) |
+| `community/presentation/hub_v2/community_create_post_sheet_v2.dart:773` | A | pendente |
+| `community/presentation/hub_v2/community_create_post_sheet_v2.dart:956` | A | pendente |
+| `community/presentation/hub_v2/community_squads_tab_v2.dart:98` | A | pendente |
+| `community/presentation/hub_v2/community_social_profile_screen.dart:171` | A | pendente |
+| `community/presentation/community_profile_search_screen.dart:128` | A | pendente |
+| `community/presentation/hub_v2/community_content_sheets_v2.dart:234` | A | pendente |
+| `nutrition/presentation/nutrition_screen/widgets/v2/nutrition_add_food_sheets.dart:675` | C | pendente (seção/paginação — revisar) |
+| `nutrition/presentation/nutrition_screen/widgets/v2/nutrition_add_food_sheets.dart:815` | C | pendente (seção/paginação — revisar) |
+| `nutrition/presentation/nutrition_screen/widgets/v2/nutrition_saved_meal_sheets.dart:360` | C | pendente (seção/paginação — revisar) |
+| `shared/presentation/onboarding_completion_screen.dart:207` | D/F | exceção (pagamento/OAuth/geração) |
+| `shared/presentation/onboarding_flow/widgets/navigation_buttons_widget.dart:73` | D/F | exceção (pagamento/OAuth/geração) |
+| `shared/presentation/dashboard/widgets/partnership_widget.dart:99` | C | pendente (seção/paginação — revisar) |
+| `shared/presentation/onboarding_flow/onboarding_flow.dart:445` | E | exceção (progresso real) |
+| `shared/presentation/dashboard/widgets/achievements_widget.dart:112` | C | pendente (seção/paginação — revisar) |
+| `widgets/continue_workout_card.dart:140` | E | exceção (progresso real) |
+| `widgets/muscle_visualizer_widget.dart:183` | C | pendente (seção/paginação — revisar) |
+| `widgets/custom_image_widget.dart:46` | C | pendente (mídia/imagem: placeholder próprio) |
+
+Categorias: A conteúdo inicial · C seção/mídia/paginação · D ação · E progresso
+real · F nativo/externo. Nenhuma ocorrência G (spinner junto com skeleton da
+mesma operação) foi encontrada nas telas já convertidas.
+
+### Convertidos nesta revisão (B2)
+
+Todos com o **widget real + placeholder constante e inerte** (sem ID, mídia,
+requisição ou navegação) dentro de `BldrRedacted`, mesmo layout do conteúdo:
+
+| Tela | Antes | Depois |
+|---|---|---|
+| Minha Semana — grade | spinner 60 px | a grade de 7 dias (`_DayCard`) redacted |
+| Hub — card "Minha semana" | spinner 28 px; métricas surgiam depois (salto) | faixa `BldrWeekStrip` + métricas redacted, sem salto |
+| Detalhes do treino | spinner de tela | `_content` com template placeholder |
+| Notificações | spinner de tela | 6 tiles reais redacted |
+| Comunidade — Ranking | spinner | pódio + linhas reais redacted |
+| Evolução — gráfico de medidas | spinner em caixa de 160 px | osso com a área exata do gráfico |
+
+### Achados que dependem de decisão (não alterados)
+
+- **`BldrRedacted.minVisible = 350 ms`** (F0, aprovado e validado em aparelho):
+  depois que o osso aparece, segura o conteúdo até 350 ms mesmo com dado
+  pronto. Conflita com a regra B3.1 nº 1/3 ("sem duração mínima artificial").
+  O `revealDelay` de 150 ms é bom (carga rápida nunca mostra osso). Proposta:
+  `minVisible` → 0 ou ~120 ms. Mudança global → precisa de aprovação.
+- **Delays que seguram conteúdo:** `havok_hub.dart:134` (800 ms após gerar,
+  antes de abrir o treino) e `onboarding_completion_screen.dart:78/81`
+  (2 × 500 ms de passos). HAVOK e onboarding estão fora do escopo de
+  comportamento; proposta de remoção registrada.
+- **Delays justificados:** telas de compartilhar (300–800 ms esperando o
+  `RepaintBoundary` pintar), `muscle_visualizer_service` e
+  `exercise_db_rapid_service` (limite de taxa/backoff), `dashboard.dart:133`
+  (pedido de avaliação, não é loading), `level_up_modal` (animação).
+
+### Exceções justificadas (mantêm indicador próprio)
+
+D (ação): CTAs de auth/login/cadastro/OTP, salvar, enviar, compartilhar,
+entrar/sair de desafio, gerar com HAVOK, sincronizar integração, upload de foto.
+E: barras de progresso de desafios, metas, piscina, cardio, onboarding.
+D/F: checkout/RevenueCat, paywall do Portal, conexão WHOOP (OAuth),
+geração do plano no onboarding.
+C (mídia): GIFs de exercício (`CachedNetworkImage.placeholder`) e prefetch no
+Active Workout — estado operacional, fica como está.
+
+### Plano para fechar os pendentes (próximas passadas, por módulo)
+
+1. Comunidade/Club v2: desafios, squads, chat, perfil social, comentários,
+   sheets de conteúdo (≈ 15).
+2. Perfil/Configurações: privacidade legada, seguidores (paginação), metas,
+   edição (≈ 10).
+3. Treinos: criar treino (lista da biblioteca), revisão de fotos, wearable (≈ 6).
+4. Nutrição: listas dos sheets de busca/refeições salvas (3).
+5. Club legado e Portal Profissional (≈ 30): converter ou documentar como
+   legado, caso a caso.
+
+Cada passada: confirmar a categoria, placeholder com o widget real, teste de
+placeholder inerte, comparação com o mockup.
+
+### Testes
+
+Suíte completa: 983 verdes (sem teste novo: as telas convertidas não têm
+harness de widget; o comportamento de `BldrRedacted` já é coberto em
+`test/core/async/` e `test/design_system/`). `dart analyze lib`: 0 erros,
+863 issues (igual ao baseline). Build iOS/Android não necessário (só Dart).
+
+### QA físico (iPhone e Android)
+
+1. Rede lenta (Network Link Conditioner "3G"): Minha Semana, card da semana no
+   Hub, Detalhes do treino, Notificações, Ranking, gráfico de medidas → osso
+   com a forma do conteúdo, nunca spinner.
+2. Rede rápida: nenhum osso visível (abaixo de 150 ms).
+3. Voltar a essas telas: conteúdo na hora quando há cache.
+4. Reduzir movimento ligado: osso estático.
+5. Fonte 1,3× e 320 px: osso e conteúdo com o mesmo tamanho, sem corte.
+6. Ações (salvar, enviar, entrar em desafio) continuam com o indicador no botão.

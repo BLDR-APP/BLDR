@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/today_workout_resolver.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
@@ -984,16 +985,11 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
               const SizedBox(height: 24),
               _weekNav(l10n, training),
               const SizedBox(height: 18),
-              if (_loading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 60),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                        color: BldrWeekColorsV2.gold, strokeWidth: 2),
-                  ),
-                )
-              else
-                _grid(),
+              // Redacted Loading: a própria grade com 7 dias placeholder.
+              BldrRedacted(
+                loading: _loading,
+                child: _grid(days: _loading ? _placeholderDays() : _days),
+              ),
               const SizedBox(height: 24),
               Text(l10n.ms_management, style: BldrWeekTextV2.section),
               const SizedBox(height: 12),
@@ -1140,17 +1136,31 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
     );
   }
 
-  Widget _grid() {
-    if (_days.length != 7) return const SizedBox.shrink();
+  /// Placeholder inerte da grade (forma, nunca dado exibido).
+  List<_DayVM> _placeholderDays() => [
+        for (var d = 1; d <= 7; d++)
+          _DayVM(
+            dia: d,
+            date: WeekCalendar.dayOf(_weekStart, d),
+            plan: PlanDay(diaSemana: d, tipo: 'treino'),
+            state: _DayState.planned,
+            label: 'Treino placeholder',
+            groups: 'Peito + Ombro',
+          ),
+      ];
+
+  Widget _grid({List<_DayVM>? days}) {
+    final list = days ?? _days;
+    if (list.length != 7) return const SizedBox.shrink();
     return LayoutBuilder(builder: (_, c) {
       final half = (c.maxWidth - 9) / 2;
       Widget pair(int a, int b) => IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _cell(_days[a], width: half)),
+                Expanded(child: _cell(list[a], width: half)),
                 const SizedBox(width: 9),
-                Expanded(child: _cell(_days[b], width: half)),
+                Expanded(child: _cell(list[b], width: half)),
               ],
             ),
           );
@@ -1162,7 +1172,7 @@ class _WeeklyPlanScreenState extends State<WeeklyPlanScreen> {
         pair(4, 5),
         const SizedBox(height: 21),
         // Domingo (7º card) ocupa a linha toda.
-        _cell(_days[6], width: c.maxWidth, wide: true),
+        _cell(list[6], width: c.maxWidth, wide: true),
       ]);
     });
   }
