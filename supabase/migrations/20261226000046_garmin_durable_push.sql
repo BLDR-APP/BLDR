@@ -1,4 +1,4 @@
--- PROPOSTA — NÃO APLICADA. Garmin Rev 2.1 (R2/R3), revisada na Rev 2.2 (S1–S5).
+-- APLICADA em produção em 2026-12-26 (Garmin Rev 2.2, autorizada pelo proprietário). Antes: proposta GARMIN_046.
 -- Aplicação individual (SQL Editor ou
 -- `supabase db query --remote=vhxwujoymxkxyiognual --yes -f <este arquivo>`),
 -- nunca db push. Pré-requisito do deploy de garmin-auth/garmin-activities

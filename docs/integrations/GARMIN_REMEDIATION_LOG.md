@@ -76,7 +76,7 @@ Isso exige autorização, porque é uma função crítica.
 
 ## Migrations propostas
 
-- `docs/integrations/proposals/GARMIN_046_durable_push.sql`, que cria:
+- `supabase/migrations/20261226000046_garmin_durable_push.sql`, que cria:
   - `bldr_club.garmin_push_events`: RLS sem policy, só service_role;
   - `public.garmin_health_summaries`: RLS com leitura do próprio usuário;
   - 6 colunas opcionais em `wearable_activities`.
@@ -93,7 +93,7 @@ Isso exige autorização, porque é uma função crítica.
 ## Plano de publicação (ordem segura)
 
 1. **Portal, antes de tudo:** no API Configuration Tool, colocar os endpoints em **On Hold**. Os PUSH ficam retidos e não se perdem.
-2. Aplicar a 046: `supabase db query --remote=vhxwujoymxkxyiognual --yes -f docs/integrations/proposals/GARMIN_046_durable_push.sql`. Depois, rodar as verificações com `--read-only`.
+2. Aplicar a 046: `supabase db query --remote=vhxwujoymxkxyiognual --yes -f supabase/migrations/20261226000046_garmin_durable_push.sql`. Depois, rodar as verificações com `--read-only`.
 3. Deploy, uma função por vez:
    - `supabase functions deploy garmin-auth --project-ref vhxwujoymxkxyiognual`;
    - em seguida `garmin-oauth-callback`;
@@ -431,3 +431,28 @@ Rollback geral: veja §Rollback (Rev 2.1). A 046 agora tem rollback que preserva
 6. Precedência em empate de duração pela ordem de entrega da Garmin. Atividades pela entrega mais recente.
 7. Rollback por rename, nunca drop.
 8. Teste SQL com PGlite (Postgres em WASM), porque não há Postgres ou Docker local.
+
+## Rev 2.2 — Publicação executada (26/12/2026, autorizada: "Authorize 046 + deploys")
+
+Etapas 3–8 da S9. Nada além disso foi feito: portal, secrets, normalização, card, `delete-user-account` e o cron continuam como estavam.
+
+| Etapa | Resultado |
+|---|---|
+| Pré-checagem (somente leitura) | 225 `wearable_activities`, 1 conexão Garmin, tabelas novas inexistentes. A única consulta longa era a replicação do Realtime, sem lock nas tabelas afetadas. |
+| 3. Migration 046 | Aplicada (`supabase/migrations/20261226000046_garmin_durable_push.sql`), sem erro. |
+| 4. Pós-migration (somente leitura) | Tabelas criadas. anon e authenticated **sem** acesso a `garmin_push_events` nem ao claim. `garmin_health_summaries` só com SELECT para authenticated (RLS ativo). RLS e FORCE em `garmin_push_events`, sem policy. 2 colunas de lease e 7 de atividade. **225 atividades (inalterado)**. Conexão Garmin preservada (`connected`, lease nulo). 0 eventos. As funções `security definer` pertencem a `postgres` (bypassrls), então o claim funciona com FORCE RLS. |
+| 5. `garmin-auth` | **v6** (antes v5), `verify_jwt = true`. Smoke: sem JWT → 401. |
+| 6. `garmin-oauth-callback` | **v4** (antes v3). Smoke: sem state → 302 para `bldr://garmin/callback?result=invalid`. |
+| 7. `garmin-activities` | **v5** (antes v4), `verify_jwt = false`. |
+| 8. Smoke sem conta real | GET → 405; POST sem token → 401; token errado → 401; dreno sem `x-cron-secret` → 401 (o `CRON_SECRET` existe, senão seria 503). **Não executado:** POST com o token correto, porque exigiria ler o valor do secret, o que não é permitido. Fica para a etapa 10 (Data Generator). |
+| `delete-user-account` | v54, não tocado. |
+
+**Rollback disponível:** redeploy de garmin-auth v5, callback v3 e activities v4 (commit `6c89a8d`). Todas funcionam com a 046 aplicada. Da 046: bloco de rollback por rename.
+
+**Próximas etapas (dependem de autorização ou de ação do proprietário):**
+
+- **9.** Portal: cadastrar os 7 endpoints prioritários, os de dados em On Hold (tabela §S8).
+- **10.** Data Generator.
+- **11.** Validação de recepção e persistência.
+- **Cron do dreno e do purge:** HOLD.
+- **12–15.** Normalização, card, QA e Partner Verification: HOLD.

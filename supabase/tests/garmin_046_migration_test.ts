@@ -9,7 +9,7 @@ function assertEquals(a: unknown, b: unknown, m = '') {
 }
 
 const migration = await Deno.readTextFile(
-  new URL('../../docs/integrations/proposals/GARMIN_046_durable_push.sql', import.meta.url),
+  new URL('../../supabase/migrations/20261226000046_garmin_durable_push.sql', import.meta.url),
 )
 
 const STUBS = `
