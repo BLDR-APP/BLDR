@@ -532,3 +532,10 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - Testes: Deno 138/138; Flutter 960/960; `dart analyze lib` 0 erros.
 - Produção (047, flag de simulação, deploys) aguardando aprovação: bloqueado pelo modo automático.
 - Fechamento consolidado: `GARMIN_FINAL_RELEASE.md`.
+
+### Rev 2.4 — publicação (26/12/2026, autorizada)
+- Migration 047 aplicada: 12/12 eventos marcados `simulated`; jobs `garmin-push-drain` (*/10), `garmin-push-stuck` (:07), `garmin-push-purge` (03:30) ativos.
+- `GARMIN_SIMULATION_MODE=true`. Publicadas: `garmin-activities` (versão 12 na plataforma) e `delete-user-account` (versão 60), ambas `verify_jwt=false` como antes.
+- Validação: 1º dreno agendado (16:40 UTC) `succeeded`, HTTP 200 `{processed:0, errors:0}`; dreno sem secret 401; webhook de fora 403; delete sem JWT 401, GET 405.
+- Preservação: 226 atividades (todas WHOOP), 0 atividades Garmin, 0 resumos, conexão `connected`.
+- Antes de usuários reais: desligar `GARMIN_SIMULATION_MODE` junto com a ativação da normalização (após contrato).

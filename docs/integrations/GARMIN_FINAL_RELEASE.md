@@ -10,9 +10,9 @@ HAVOK/BAE, Partner Verification e QA manual. Sem valores de credenciais.
 | Autenticação (OAuth, refresh, webhooks, client-id) | **GO** | Rev 2.2/2.3; `GARMIN_REQUIRE_CLIENT_ID=true`; PUSH reais com `client_id_matches: true` |
 | Endpoints Activities, Dailies, Sleeps, Stress Details | **GO** | Data Generator 26/12: 6 + 2 + 2 + 2 eventos `processed`, 0 erros |
 | Endpoints Manually Updated Activities, Deregistrations, User Permissions Change | **CONDITIONAL GO** | Código e testes prontos (precedência por entrega, `deleteTokens`, `updatePermissions`); falta cadastro/teste no portal (§2) |
-| Isolamento de eventos simulados | **CONDITIONAL GO** | Código + migration 047 prontos (`simulated`, `GARMIN_SIMULATION_MODE`); aguardando aplicação em produção |
-| Reprocessamento, dead letter, limpeza (cron) | **CONDITIONAL GO** | Migration 047 (3 jobs) pronta; aguardando aplicação |
-| Exclusão de conta (`delete-user-account`) | **CONDITIONAL GO** | Revogação via `disconnectGarmin` + cascata; aguardando deploy |
+| Isolamento de eventos simulados | **GO** | 047 aplicada; 12 simulados marcados; `GARMIN_SIMULATION_MODE=true` |
+| Reprocessamento, dead letter, limpeza (cron) | **GO** | 3 jobs ativos; 1º dreno 200 |
+| Exclusão de conta (`delete-user-account`) | **GO (código e deploy)** | v60 publicada; validação real em conta de teste no QA §6 |
 | Normalização (`GARMIN_NORMALIZE_*`) | **CONDITIONAL GO** | Implementada e testada; NÃO ativada: sem contrato/licença disponível que autorize processamento e retenção (§3) |
 | Card Garmin na Home | **CONDITIONAL GO** | Implementado (`garminHomeCardEnabled=false`); depende da normalização e da aprovação de branding |
 | HAVOK × BAE | **CONDITIONAL GO (bloqueado por desenho)** | Nenhum caminho Garmin → IA (§4); ativação exige cláusula contratual |
