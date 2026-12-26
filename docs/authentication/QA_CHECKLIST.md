@@ -30,3 +30,47 @@ Usar e-mails de teste próprios. Não excluir contas reais nem comprar.
 
 ## Exclusão (após secrets Apple)
 - [ ] Conta Apple de teste: reautenticar → excluir → log `revoked`
+
+## Complemento — Final Technical Review (25/12/2026)
+
+Classe: **[A]** automatizado (já coberto em `test/`), **[S]** simulado
+(fake/fixture, sem provedor real), **[F]** físico (aparelho + conta de teste).
+
+### Sessão
+- [ ] [F] Cold start com sessão existente → app direto, sem flash de login
+- [ ] [F] Voltar do background após mais de 1 h → sessão renovada (refresh) sem logout
+- [ ] [F] Logout → login; nenhum dado da conta anterior visível
+- [ ] [F] Troca de conta A → B: perfil, treinos, CLUB e cache são da conta B (isolamento do `SwrCache`)
+- [ ] [F] Cache de outro usuário não aparece após trocar de conta
+
+### Confirmação de cadastro
+- [x] [A] OTP correto/incorreto/incompleto, reenvio após 60 s (`auth_v2_test.dart`)
+- [ ] [F] Link do e-mail no **build novo** → confirma e abre o app
+- [ ] [F] Link do e-mail no **build antigo** → confirma
+- [ ] [F] Fechar o app antes de confirmar → reabrir → login → verificação → OTP confirma
+- [ ] [F] Usar o código depois de clicar no link (e vice-versa) → segundo uso recusado, sem conta ou perfil duplicado
+- [ ] [F] Reenviar → o código antigo ainda vale? (registrar o resultado)
+
+### Username
+- [x] [A] Salvo após OTP; ocupado → aviso e conta segue
+- [ ] [F] Confirmado por link / após reinício / outro aparelho → **username não é aplicado (P1, conhecido até C1)**
+- [ ] [F] Perfil mostra o username escolhido no fluxo OTP
+
+### RecoveryGrant
+- [x] [A] Sem grant ou sem sessão → tela bloqueada
+- [ ] [F] Recuperação interrompida (fechar no passo da nova senha) → registrar que o app abre logado (pré-existente)
+
+### Social
+- [x] [S] Apple cancelado → aviso, sem navegar (fake)
+- [ ] [F] Apple cancelado na sheet do sistema e Google fechado no navegador → tela volta utilizável
+
+### Revogação Apple
+- [x] [A] Falha na revogação não bloqueia a exclusão (fake)
+- [x] [S] Troca de código e revogação com fetch fake (Deno)
+- [ ] [F] Sem secrets: excluir conta Apple **de teste** → exclusão concluída, log `not_configured`
+- [ ] [F] (após C3 + secrets) log `revoked` e BLDR removido de "Iniciar sessão com a Apple"
+
+### RevenueCat e integrações
+- [ ] [F] Assinante de teste (sandbox): login → acesso CLUB; logout → login em outra conta → sem acesso herdado
+- [ ] [F] RevenueCat App User ID = UID do Supabase após login social e OTP
+- [ ] [F] Sem regressão: WHOOP, Apple Health, notificações, HAVOK e comunidade abrem normalmente após novo login
