@@ -84,6 +84,14 @@ Rollback: `git show d1482e4~1:supabase/functions/send-feedback/index.ts`
 unset ADMIN_FEEDBACK_SUPABASE_URL ADMIN_FEEDBACK_SERVICE_KEY` (com
 autorização). A versão antiga continuaria falhando (DNS).
 
+## Falha no primeiro envio real (25/12/2026)
+
+`service_role` não tinha USAGE em `public.feedback_protocolo_seq` (default
+do `protocolo`) → todo insert falhava. Correção: `admin_sql/20261225_feedback_protocolo_seq_grant.sql`,
+aplicada pelo responsável no SQL Editor do Admin. Observação: a policy
+`feedback_insert_app` não tem efeito (anon/authenticated sem INSERT na
+tabela); o app não depende dela.
+
 ## Evidências
 
 - Deno: 5 testes (`_shared/feedback_test.ts`). Flutter: 6 testes
