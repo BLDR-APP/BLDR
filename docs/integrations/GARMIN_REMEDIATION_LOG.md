@@ -456,3 +456,23 @@ Etapas 3–8 da S9. Nada além disso foi feito: portal, secrets, normalização,
 - **11.** Validação de recepção e persistência.
 - **Cron do dreno e do purge:** HOLD.
 - **12–15.** Normalização, card, QA e Partner Verification: HOLD.
+
+## Rotação do `GARMIN_WEBHOOK_TOKEN` (26/12/2026, autorizada pelo proprietário)
+
+- O valor original não foi recuperável:
+  - nenhum arquivo local nem o histórico do shell o contém;
+  - a cópia no Vault existe, mas a CLI não decifra (`permission denied for function _crypto_aead_det_decrypt`).
+- Dependências verificadas antes de rotacionar:
+  - só `garmin-activities` lê o secret;
+  - 0 eventos Garmin recebidos, nem em `garmin_push_events` nem em `wearable_webhook_events`;
+  - nenhum cron job nem função SQL usa o secret;
+  - o portal está com 0 endpoints, conforme o proprietário.
+- Novo token de 256 bits (`openssl rand`), gravado **só** nesse secret por `--env-file` temporário (600), apagado logo depois. O digest do secret confere com o token gerado.
+- Validação da `garmin-activities` v5:
+  - token novo e corpo `{}` → 200 `{received:0}`;
+  - token errado → 401; sem token → 401; JSON inválido → 400;
+  - nenhuma linha gravada; conexão Garmin intacta.
+- A URL completa foi entregue na área de transferência do Mac. O valor não está no Git, nos docs nem nos logs desta sessão.
+- **Pendências:**
+  - A cópia do token no Vault (`GARMIN_WEBHOOK_TOKEN`) ficou **desatualizada**. Hoje nada a usa; atualizar exige autorização.
+  - Os logs de requisição da plataforma Supabase podem registrar a query string. Isso é inerente à autenticação por `?token=` exigida pela Garmin.
