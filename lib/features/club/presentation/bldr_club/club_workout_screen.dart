@@ -7,6 +7,8 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/features/club/club_service.dart';
+import 'package:bldr_fitness/features/workouts/presentation/widgets/template_delete_confirmation.dart';
+import 'package:bldr_fitness/features/workouts/domain/usecases/week_plan_usecases.dart';
 import 'package:bldr_fitness/features/club/models.dart';
 import 'package:bldr_fitness/features/club/program_detail_page.dart';
 import 'package:bldr_fitness/features/club/programs_page.dart';
@@ -794,7 +796,54 @@ class _ClubWorkoutsScreenState extends State<ClubWorkoutsScreen>
     );
   }
 
-  void _confirmDelete(BuildContext sheetCtx, Map<String, dynamic> template) {
+  /// BL-39 (P3): template do Club no planejamento → aviso oficial com os dias
+  /// vinculados (mesmo dos templates pessoais); sem vínculos, diálogo atual.
+  Future<void> _confirmDelete(
+      BuildContext sheetCtx, Map<String, dynamic> template) async {
+    final id = template['id'].toString();
+    final usage = await getIt<GetTemplatePlanUsage>()(id);
+    if (!mounted || !sheetCtx.mounted) return;
+    if ((usage.valueOrNull ?? 0) > 0) {
+      final ok = await confirmTemplateDeletion(sheetCtx,
+          templateId: id,
+          fallbackTitle: 'Excluir treino',
+          fallbackMessage: '',
+          fallbackConfirm: 'Excluir');
+      if (!ok || !mounted || !sheetCtx.mounted) return;
+      Navigator.pop(sheetCtx);
+      await _deleteClubTemplate(template);
+      return;
+    }
+    _confirmDeleteLegacy(sheetCtx, template);
+  }
+
+  Future<void> _deleteClubTemplate(Map<String, dynamic> template) async {
+    try {
+      final delResult =
+          await getIt<DeleteClubTemplate>()(template['id'].toString());
+      final delFailure = delResult.failureOrNull;
+      if (delFailure != null) throw Exception(delFailure.message);
+      if (mounted) {
+        _loadMyWorkouts();
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('"${template['name']}" excluído'),
+          backgroundColor: BldrColors.surface,
+          behavior: SnackBarBehavior.floating,
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Erro ao excluir: $e'),
+          backgroundColor: const Color(0xFFC84040),
+          behavior: SnackBarBehavior.floating,
+        ));
+      }
+    }
+  }
+
+  void _confirmDeleteLegacy(
+      BuildContext sheetCtx, Map<String, dynamic> template) {
     showDialog(
       context: sheetCtx,
       builder: (dCtx) => AlertDialog(

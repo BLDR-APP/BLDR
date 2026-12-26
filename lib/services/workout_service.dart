@@ -257,12 +257,12 @@ class WorkoutService {
   }
 
   /// Delete a workout template and all its exercises.
+  /// BL-39 (C1.2): um único DELETE — `workout_template_exercises` é apagado
+  /// pelo `ON DELETE CASCADE` no mesmo comando (atômico; antes, falha entre
+  /// dois DELETEs deixava o template sem exercícios). Histórico
+  /// (`user_workouts`) e plano ficam com `SET NULL`.
   Future<void> deleteWorkoutTemplate(String id) async {
     try {
-      await _client
-          .from('workout_template_exercises')
-          .delete()
-          .eq('workout_template_id', id);
       await _client.from('workout_templates').delete().eq('id', id);
     } catch (error) {
       throw Exception('Failed to delete workout template: $error');

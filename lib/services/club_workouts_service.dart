@@ -763,10 +763,8 @@ class ClubWorkoutsService {
   /// Exclui um template pessoal do usuário logado.
   Future<void> deleteClubWorkoutTemplate(String templateId) async {
     try {
-      await _client
-          .from('club_workout_template_exercises')
-          .delete()
-          .eq('workout_template_id', templateId);
+      // BL-39 (C1.2): um único DELETE; os exercícios saem pelo
+      // `ON DELETE CASCADE` (club_wte__template_fk) no mesmo comando.
       await _client
           .from('club_workout_templates')
           .delete()

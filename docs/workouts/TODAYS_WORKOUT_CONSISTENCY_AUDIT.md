@@ -236,3 +236,83 @@ widget iOS no aparelho.
 5. Template sem vínculos → diálogo antigo.
 6. Widget iOS no dia órfão → sem nome de treino.
 7. EN e IT: textos dos itens 1–3.
+
+---
+
+# Rev 2.1 — Integridade final (2026-12-26)
+
+## Status
+
+- **P2: GO** (técnico; QA físico pendente). Home, Hub, Minha Semana, Treino de
+  Hoje, Active Workout e widget iOS preservados. Agora com teste de widget do
+  card da Home (`test/features/workouts/presentation/home_today_card_test.dart`:
+  válido, órfão, sem treino, descanso, falha de rede, EN/IT).
+- **P3: GO CONDICIONAL — prevenção NÃO integral.** O app avisa antes de excluir
+  (agora também no caminho do Club) e a exclusão é atômica, mas excluir um
+  template vinculado **continua criando** a referência nominal indisponível
+  (opção A abaixo). Versões antigas excluem sem aviso.
+
+## C1.1 — `club_template_id`
+
+- Origem: `club_workout_templates.id` (uuid), gravado como **text** em
+  `weekly_plan_days`/`weekly_plan_overrides`, **sem FK**.
+- Acesso: RLS por dono (`created_by`/`user_id`) ou `is_public`; **não depende
+  da assinatura**. Perder o CLUB não esconde nem exclui o template (o gate é
+  na UI, `ResolveClubAccess`) — perda comercial ≠ exclusão.
+- Exclusão: `club_wte__template_fk` `ON DELETE CASCADE` (exercícios);
+  `club_user_workouts.workout_template_id` `ON DELETE SET NULL` (histórico
+  preservado); o plano fica com ID morto.
+- Produção (read-only): 5 linhas com `club_template_id`, **0 mortas** hoje.
+- Template inexistente hoje: Home mostra "planejado"; iniciar falha com o
+  toast existente (não inicia treino inexistente). Distinguir "removido" de
+  "falha temporária" no app exigiria trocar `.single()` por `maybeSingle()` nos
+  serviços compartilhados (contrato) → **HOLD localizado**.
+- **Proposta** (não aplicada): `docs/workouts/proposals/BL39_club_template_fk.sql`
+  — pré-checagem que aborta com ID inválido/morto, `text → uuid`, FK
+  `ON DELETE SET NULL` nas duas tabelas, rollback. Testada em PGlite
+  (`supabase/tests/bl39_workout_integrity_test.ts`: anula o plano na exclusão,
+  aborta sem alterar com ID morto, rollback volta ao estado anterior).
+
+## C1.2 — Os dois DELETEs
+
+| | Antes | Depois |
+|---|---|---|
+| `WorkoutService.deleteWorkoutTemplate` | DELETE exercícios → DELETE template | **um DELETE** do template |
+| `ClubWorkoutsService.deleteClubWorkoutTemplate` | idem | **um DELETE** |
+
+- O primeiro DELETE era redundante: as duas FKs de exercícios são
+  `ON DELETE CASCADE`. Falha entre os dois deixava o template **sem
+  exercícios** (perda de dados). Agora é um comando atômico.
+- A cascata roda mesmo com RLS (ações referenciais ignoram RLS) — provado em
+  PGlite; outro usuário continua sem conseguir excluir.
+- Histórico e XP intactos (`SET NULL`). Versões antigas: sem mudança no banco.
+  Sem RPC/migration.
+
+## C1.3 — Prevenção: A × B
+
+| | A. Preservar referência nominal (atual) | B. Limpar referências futuras na exclusão |
+|---|---|---|
+| Como | FK `SET NULL` + "Treino indisponível" | RPC transacional que anula `template_name` dos dias atuais/futuros e exclui |
+| Usuário vê | o que estava planejado e que sumiu; decide trocar/remover | o dia vira "sem treino", sem rastro |
+| Atomicidade | já atômica (FK) | exige RPC nova (backend) |
+| Versões antigas | tratadas (P2) | continuam gerando órfãos até atualizarem |
+| Risco | nenhum novo | migration + contrato novo; apaga informação |
+| Recomendação | **manter A** | só se o produto quiser "sem rastro" |
+
+Nenhuma regra de negócio adicional foi alterada.
+
+## C1.4 — Registros existentes
+
+Os 7 registros órfãos continuam intocados; tratamento P2 preservado; proposta
+de saneamento (§A3) mantida, sem execução.
+
+## Testes
+
+PGlite: 5 novos (`bl39_workout_integrity_test.ts`). Flutter: +7 (card da Home).
+Suíte: 1004 verdes. Builds iOS e Android OK.
+
+## QA físico (complemento)
+
+1. Excluir template do Club que está no plano → aviso com o número de dias.
+2. Excluir template pessoal → exercícios somem junto; histórico mantém o treino.
+3. Sem rede durante a exclusão → nada muda (sem template "vazio").
