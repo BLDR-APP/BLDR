@@ -72,15 +72,21 @@ class _OnboardingCompletionScreenState extends State<OnboardingCompletionScreen>
     super.dispose();
   }
 
+  /// Passos narrativos ENQUANTO a geração (real, até 55 s) roda em paralelo;
+  /// não atrasam o resultado: `_generate` troca a fase assim que termina.
+  /// Rev 2.1: só avança — nunca recua um passo depois do resultado.
   Future<void> _runSteps() async {
-    if (!mounted) return;
-    setState(() => _stepIndex = 1);
+    void advance(int to) {
+      if (mounted && _phase == _Phase.generating && _stepIndex < to) {
+        setState(() => _stepIndex = to);
+      }
+    }
+
+    advance(1);
     await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
-    setState(() => _stepIndex = 2);
+    advance(2);
     await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
-    setState(() => _stepIndex = 3);
+    advance(3);
   }
 
   Future<void> _generate() async {

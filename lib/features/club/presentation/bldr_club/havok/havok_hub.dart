@@ -130,8 +130,8 @@ class _TrainingModuleState extends State<_TrainingModule> {
       }
 
       if (!mounted) return;
-      setState(() => _loadingMessage = _loadingSteps[2]);
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Rev 2.1: sem espera cosmética de 800 ms — o treino já está em memória
+      // (resposta da edge function) e abre na hora.
 
       // Navega direto para o treino recém-gerado com o dado já devolvido
       // pela edge function — sem SELECT adicional (HAVOK_SPEC.md §10).
