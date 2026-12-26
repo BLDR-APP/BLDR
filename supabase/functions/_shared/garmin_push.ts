@@ -279,10 +279,31 @@ export function latestBodyBattery(
   return best ? { value: Math.round(best.value), atSeconds: startTime + best.off } : null
 }
 
-/// D02 §5.1: a versão atualizada tem duração ≥ à anterior e substitui. Uma
-/// versão mais curta chegando depois (fora de ordem) não substitui.
-export function healthReplaces(existingDuration: number | null, incomingDuration: number): boolean {
-  return existingDuration == null || incomingDuration >= existingDuration
+/// D02 §5.1: "Updates are summary data records … with the same start time
+/// and summary type … and a duration that is either equal to or greater than
+/// the previous", e "the latest summary should always take precedence".
+/// Logo: duração maior substitui; duração IGUAL substitui só se foi entregue
+/// depois (o reenvio atrasado de uma versão antiga não vence a nova); mais
+/// curta não é uma atualização pela definição oficial — é a reentrega de uma
+/// versão anterior (retry da Garmin) e não substitui. Ela continua guardada
+/// em garmin_push_events (outcome `superseded`), nunca perdida em silêncio.
+export function healthReplaces(
+  existingDuration: number | null, incomingDuration: number,
+  existingReceivedAt: string | null = null, incomingReceivedAt: string | null = null,
+): boolean {
+  if (existingDuration == null) return true
+  if (incomingDuration > existingDuration) return true
+  if (incomingDuration < existingDuration) return false
+  if (!existingReceivedAt || !incomingReceivedAt) return true
+  return new Date(incomingReceivedAt).getTime() >= new Date(existingReceivedAt).getTime()
+}
+
+/// Atividades (D03): a doc não traz versão nem regra de duração; uma edição
+/// (manuallyUpdatedActivities) pode REDUZIR duração/métricas. Vale a entrega
+/// mais recente da Garmin (`received_at` do evento), nunca a duração.
+export function activityEventIsNewer(appliedAt: string | null, incomingAt: string): boolean {
+  if (!appliedAt) return true
+  return new Date(incomingAt).getTime() >= new Date(appliedAt).getTime()
 }
 
 // ── Validação de origem (D02/D03 §4: faixas de IP da Garmin) ───────────────

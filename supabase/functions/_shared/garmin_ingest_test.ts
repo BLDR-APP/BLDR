@@ -2,10 +2,10 @@
 // fora de ordem, falhas e eventos de controle. Fixtures SINTÉTICAS.
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import {
-  type IngestDeps, MAX_ATTEMPTS, type ProcessDeps, processPending, receivePush, type StoredRow,
+  backoffMs, type IngestDeps, MAX_ATTEMPTS, type ProcessDeps, processPending, receivePush, type StoredRow,
 } from './garmin_ingest.ts'
 import {
-  canonicalJson, clientIp, healthReplaces, ipInGarminRanges, latestBodyBattery, logicalKey,
+  activityEventIsNewer, canonicalJson, clientIp, healthReplaces, ipInGarminRanges, latestBodyBattery, logicalKey,
   minimizedPayload, normalizeHealthSummary, pushScope,
 } from './garmin_push.ts'
 
@@ -48,36 +48,55 @@ function memoryDb(opts: { failInsert?: boolean; users?: Record<string, string> }
 
 function processor(db: ReturnType<typeof memoryDb>, over: Partial<ProcessDeps> = {}) {
   const state = {
-    activities: new Map<string, { status: string; data: Record<string, unknown> }>(),
-    health: new Map<string, { duration_s: number; metrics: Record<string, unknown> }>(),
+    activities: new Map<string, { status: string; data: Record<string, unknown>; eventAt: string }>(),
+    health: new Map<string, { duration_s: number; metrics: Record<string, unknown>; receivedAt: string }>(),
     tokensDeleted: [] as string[], permissions: [] as string[][], refreshed: [] as string[],
+    connected: new Set([BU]),
+    clock: Date.UTC(2026, 11, 26, 12),
   }
   // deno-lint-ignore no-explicit-any
-  const st = (r: any) => r.status as string
+  const m = (r: any) => r as { status: string; claimed_at?: number; next_attempt_at?: number; outcome?: string }
   const deps: ProcessDeps = {
     normalizeActivities: true, normalizeHealth: true,
-    pending: async (limit) => db.rows.filter((r) => ['received', 'error'].includes(st(r)) && r.attempts < MAX_ATTEMPTS).slice(0, limit),
-    async finish(id, status, outcome, delta) {
-      const r = db.rows.find((x) => x.id === id)!
-      // deno-lint-ignore no-explicit-any
-      Object.assign(r as any, { status, outcome, attempts: r.attempts + delta })
+    now: () => state.clock,
+    // Mesma semântica do RPC garmin_claim_push_events (migration 046).
+    async claim(limit) {
+      const lease = 5 * 60_000
+      const eligible = db.rows.filter((r) => {
+        const x = m(r)
+        const due = (x.next_attempt_at ?? 0) <= state.clock
+        return r.attempts < MAX_ATTEMPTS && (
+          (['received', 'error'].includes(x.status) && due) ||
+          (x.status === 'processing' && (x.claimed_at ?? 0) < state.clock - lease))
+      }).slice(0, limit)
+      for (const r of eligible) {
+        Object.assign(r, { status: 'processing', claimed_at: state.clock, attempts: r.attempts + 1 })
+      }
+      return eligible.map((r) => ({ ...r }))
     },
-    deleteTokens: async (u) => { state.tokensDeleted.push(u) },
+    async finish(id, status, outcome, next) {
+      const r = db.rows.find((x) => x.id === id)!
+      if (m(r).status !== 'processing') return
+      Object.assign(r, { status, outcome, next_attempt_at: next ? new Date(next).getTime() : undefined })
+    },
+    isConnected: async (u) => state.connected.has(u),
+    deleteTokens: async (u) => { state.tokensDeleted.push(u); state.connected.delete(u) },
     updatePermissions: async (_u, p) => { state.permissions.push(p) },
     overlapping: async () => [],
-    async upsertActivity(_u, a) {
+    async upsertActivity(_u, a, eventAt) {
       const id = String(a.external_activity_id)
       const cur = state.activities.get(id)
-      if (!cur) { state.activities.set(id, { status: 'pending', data: a }); return 'inserted' }
+      if (!cur) { state.activities.set(id, { status: 'pending', data: a, eventAt }); return 'inserted' }
       if (cur.status !== 'pending') return 'kept'
-      cur.data = a
+      if (!activityEventIsNewer(cur.eventAt, eventAt)) return 'stale'
+      Object.assign(cur, { data: a, eventAt })
       return 'updated'
     },
-    async upsertHealth(u, h, replaces) {
+    async upsertHealth(u, h, eventAt) {
       const k = `${u}:${h.summary_type}:${h.start_time_s}`
       const cur = state.health.get(k)
-      if (!replaces(cur?.duration_s ?? null)) return false
-      state.health.set(k, { duration_s: h.duration_s, metrics: h.metrics })
+      if (!healthReplaces(cur?.duration_s ?? null, h.duration_s, cur?.receivedAt ?? null, eventAt)) return false
+      state.health.set(k, { duration_s: h.duration_s, metrics: h.metrics, receivedAt: eventAt })
       return true
     },
     maybeRefreshToken: async (u) => { state.refreshed.push(u) },
@@ -180,27 +199,96 @@ Deno.test('falha ao gravar: ok=false (endpoint responde 500 e a Garmin reenvia)'
   assertEquals(r2.ok, false)
 })
 
-// 7/8. Falha de processamento → fica pendente e é retomada (limite de tentativas).
-Deno.test('falha de processamento: linha em error é retomada e para após MAX_ATTEMPTS', async () => {
+// 7/8. Falha de processamento → backoff, retomada, dead-letter (Rev 2.2).
+Deno.test('falha de processamento: error com backoff; retomada só após next_attempt_at; dead após MAX_ATTEMPTS', async () => {
   const db = memoryDb()
   await receivePush({ activities: [activity()] }, db.ingest)
   let fail = true
   const p = processor(db, {
     upsertActivity: async () => { if (fail) throw new Error('activity_insert'); return 'inserted' },
   })
-  const first = await processPending(p.deps)
-  assertEquals(first.errors, 1)
+  assertEquals((await processPending(p.deps)).errors, 1)
   // deno-lint-ignore no-explicit-any
   assertEquals((db.rows[0] as any).status, 'error')
   fail = false
-  const second = await processPending(p.deps)
-  assertEquals(second.processed, 1)
+  assertEquals((await processPending(p.deps)).processed, 0) // ainda em backoff
+  p.state.clock += backoffMs(1)
+  assertEquals((await processPending(p.deps)).processed, 1)
 
   const db2 = memoryDb()
   await receivePush({ activities: [activity()] }, db2.ingest)
   const q = processor(db2, { upsertActivity: async () => { throw new Error('boom') } })
-  for (let i = 0; i < MAX_ATTEMPTS + 2; i++) await processPending(q.deps)
+  for (let i = 0; i < MAX_ATTEMPTS + 3; i++) { await processPending(q.deps); q.state.clock += 7 * 3600_000 }
   assertEquals(db2.rows[0].attempts, MAX_ATTEMPTS)
+  // deno-lint-ignore no-explicit-any
+  assertEquals((db2.rows[0] as any).status, 'dead') // mantido para revisão, nunca perdido em silêncio
+  assertEquals([backoffMs(1), backoffMs(3), backoffMs(20)], [120_000, 480_000, 6 * 3600_000])
+})
+
+Deno.test('instância morreu no meio (processing sem finish): lease vence e a linha é retomada', async () => {
+  const db = memoryDb()
+  await receivePush({ activities: [activity()] }, db.ingest)
+  const crash = processor(db, { finish: async () => { throw new Error('killed') }, upsertActivity: async () => { throw new Error('killed') } })
+  await processPending(crash.deps) // claim feito; nada finalizado
+  // deno-lint-ignore no-explicit-any
+  assertEquals((db.rows[0] as any).status, 'processing')
+  const p = processor(db)
+  p.state.clock = crash.state.clock
+  assertEquals((await processPending(p.deps)).processed, 0) // lease ainda vale
+  p.state.clock += 6 * 60_000
+  assertEquals((await processPending(p.deps)).processed, 1)
+  assertEquals(p.state.activities.size, 1)
+})
+
+Deno.test('dois processadores concorrentes: cada linha é processada uma única vez', async () => {
+  const db = memoryDb()
+  await receivePush({ activities: [activity({ summaryId: 'A' }), activity({ summaryId: 'B' })] }, db.ingest)
+  const p = processor(db)
+  let inserts = 0
+  const base = p.deps.upsertActivity
+  p.deps.upsertActivity = async (...args) => { inserts++; return await base(...args) }
+  const [x, y] = await Promise.all([processPending(p.deps), processPending(p.deps)])
+  assertEquals(x.processed + y.processed, 2)
+  assertEquals(inserts, 2)
+})
+
+Deno.test('sem novo PUSH: o dreno (mesmo processPending) recupera pendências', async () => {
+  const db = memoryDb()
+  await receivePush({ dailies: [daily()] }, db.ingest)
+  // nenhum processamento após o 200 (waitUntil não rodou)
+  const drain = processor(db)
+  assertEquals((await processPending(drain.deps, 200)).processed, 1)
+})
+
+Deno.test('desconectado após a recepção: evento pendente não recria dados', async () => {
+  const db = memoryDb()
+  await receivePush({ activities: [activity()], dailies: [daily()] }, db.ingest)
+  const p = processor(db)
+  p.state.connected.clear()
+  const out = await processPending(p.deps)
+  assertEquals(out.byOutcome.disconnected, 2)
+  assertEquals(p.state.activities.size + p.state.health.size, 0)
+})
+
+Deno.test('mesma duração fora de ordem: a entrega mais nova vence; atividade editada pode reduzir duração', async () => {
+  const db = memoryDb()
+  await receivePush({ dailies: [daily({ restingHeartRateInBeatsPerMinute: 50 })] }, db.ingest) // id 1, t=1s
+  await receivePush({ dailies: [daily({ restingHeartRateInBeatsPerMinute: 51 })] }, db.ingest) // id 2, t=2s
+  const p = processor(db)
+  // processa a mais nova primeiro (ex.: a antiga estava em backoff)
+  const [older, newer] = db.rows
+  Object.assign(older, { next_attempt_at: Number.MAX_SAFE_INTEGER })
+  await processPending(p.deps)
+  Object.assign(older, { next_attempt_at: 0 })
+  await processPending(p.deps)
+  assertEquals([...p.state.health.values()][0].metrics.restingHeartRateInBeatsPerMinute, 51)
+  void newer
+
+  await receivePush({ activities: [activity({ durationInSeconds: 3600 })] }, db.ingest)
+  await processPending(p.deps)
+  await receivePush({ manuallyUpdatedActivities: [activity({ durationInSeconds: 1200 })] }, db.ingest)
+  await processPending(p.deps)
+  assertEquals(p.state.activities.get('S-1')!.data.duration_seconds, 1200) // edição legítima aplicada
 })
 
 // 9. Deregistration.
@@ -268,6 +356,9 @@ Deno.test('chaves e minimização', () => {
   assertEquals(minimizedPayload('dailies', daily())?.steps, undefined)
   assertEquals(canonicalJson({ b: 1, a: [{ d: 2, c: 1 }] }), '{"a":[{"c":1,"d":2}],"b":1}')
   assert(healthReplaces(null, 1) && healthReplaces(10, 10) && !healthReplaces(10, 9))
+  assert(healthReplaces(10, 10, '2026-12-26T10:00:00Z', '2026-12-26T11:00:00Z'))
+  assert(!healthReplaces(10, 10, '2026-12-26T11:00:00Z', '2026-12-26T10:00:00Z'))
+  assert(activityEventIsNewer(null, 'x') && !activityEventIsNewer('2026-12-26T11:00:00Z', '2026-12-26T10:00:00Z'))
 })
 
 // 12. Origem não autorizada (allowlist opcional).
