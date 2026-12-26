@@ -164,3 +164,5 @@ v17 grava em `public.feedback` do Admin novo com secrets próprios
 (`ADMIN_FEEDBACK_*`), sessão validada no servidor e anexo no bucket privado
 do Admin. Detalhes: `docs/integrations/FEEDBACK_ADMIN_INTEGRATION.md`.
 Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
+
+Decisões (26/12/2026): anexo no sheet Relatar problema aprovado; opção Ajuda mantida em Suporte (fora do frame 158:125).

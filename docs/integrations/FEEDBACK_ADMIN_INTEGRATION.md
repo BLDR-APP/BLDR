@@ -2,6 +2,13 @@
 
 Atualizado em 25/12/2026 (BL-02, BL-24).
 
+## Decisões do responsável (26/12/2026)
+
+- Linha "Anexar captura de tela (opcional)" no sheet 158:128: **aprovada**
+  (adaptação além do frame).
+- Opção **Ajuda** (e-mail `suporte@bldrapp.com.br`), ausente no Figma
+  158:125: **mantida**.
+
 ## Fluxo
 
 1. Configurações › Suporte › Relatar problema / Sugerir funcionalidade /
