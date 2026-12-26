@@ -9025,4 +9025,243 @@ class AppLocalizationsPt extends AppLocalizations {
   String pv2_report_sent(String protocolo) {
     return 'Recebemos sua mensagem. Protocolo $protocolo.';
   }
+
+  @override
+  String get auth2_back => 'Voltar';
+
+  @override
+  String get auth2_login_title => 'Bem-vindo de volta';
+
+  @override
+  String get auth2_login_subtitle => 'Entre para continuar sua jornada.';
+
+  @override
+  String get auth2_apple => 'Continuar com a Apple';
+
+  @override
+  String get auth2_google => 'Fazer login com o Google';
+
+  @override
+  String get auth2_or => 'ou';
+
+  @override
+  String get auth2_email_label => 'E-mail';
+
+  @override
+  String get auth2_email_hint => 'seu@email.com';
+
+  @override
+  String get auth2_password_label => 'Senha';
+
+  @override
+  String get auth2_password_hint => '••••••••';
+
+  @override
+  String get auth2_show_password => 'Mostrar senha';
+
+  @override
+  String get auth2_hide_password => 'Ocultar senha';
+
+  @override
+  String get auth2_forgot => 'Esqueci minha senha';
+
+  @override
+  String get auth2_login_cta => 'Entrar';
+
+  @override
+  String get auth2_no_account => 'Ainda não tem uma conta?';
+
+  @override
+  String get auth2_create_account => 'Criar conta';
+
+  @override
+  String get auth2_login_legal_prefix => 'Ao continuar, você concorda com os';
+
+  @override
+  String get auth2_signup_legal_prefix => 'Li e concordo com os';
+
+  @override
+  String get auth2_terms => 'Termos de Uso';
+
+  @override
+  String get auth2_and => 'e a';
+
+  @override
+  String get auth2_privacy => 'Política de Privacidade';
+
+  @override
+  String get auth2_legal_suffix => '.';
+
+  @override
+  String get auth2_link_error => 'Não foi possível abrir o link.';
+
+  @override
+  String get auth2_email_invalid => 'Informe um e-mail válido.';
+
+  @override
+  String get auth2_password_required => 'Informe sua senha.';
+
+  @override
+  String get auth2_name_invalid => 'Informe um nome com pelo menos 2 letras.';
+
+  @override
+  String get auth2_username_invalid =>
+      '3 a 30 caracteres: letras minúsculas, números, ponto ou _.';
+
+  @override
+  String get auth2_password_weak => 'A senha não atende aos requisitos.';
+
+  @override
+  String get auth2_password_mismatch => 'As senhas não coincidem.';
+
+  @override
+  String get auth2_terms_required =>
+      'Aceite os Termos de Uso e a Política de Privacidade para continuar.';
+
+  @override
+  String get auth2_apple_canceled => 'Login com a Apple cancelado.';
+
+  @override
+  String get auth2_signup_title => 'Crie sua conta';
+
+  @override
+  String get auth2_signup_subtitle => 'Defina seus dados de acesso ao BLDR.';
+
+  @override
+  String get auth2_name_label => 'Nome';
+
+  @override
+  String get auth2_name_hint => 'Seu nome';
+
+  @override
+  String get auth2_username_label => 'Username';
+
+  @override
+  String get auth2_username_hint => 'seuusername';
+
+  @override
+  String get auth2_username_helper =>
+      'Será como outros usuários encontrarão você no BLDR.';
+
+  @override
+  String get auth2_confirm_password_label => 'Confirmar senha';
+
+  @override
+  String get auth2_req_length => '8+ caracteres';
+
+  @override
+  String get auth2_req_upper => '1 letra maiúscula';
+
+  @override
+  String get auth2_req_digit => '1 número';
+
+  @override
+  String get auth2_signup_cta => 'Criar conta';
+
+  @override
+  String get auth2_have_account => 'Já possui uma conta?';
+
+  @override
+  String get auth2_login_link => 'Entrar';
+
+  @override
+  String get auth2_verify_eyebrow => 'Verifique seu e-mail';
+
+  @override
+  String get auth2_verify_title => 'Confirme seu e-mail';
+
+  @override
+  String get auth2_verify_subtitle =>
+      'Enviamos um código de 6 dígitos para confirmar que este e-mail é seu.';
+
+  @override
+  String get auth2_verify_cta => 'Confirmar e-mail';
+
+  @override
+  String get auth2_resend_prompt => 'Não recebeu?';
+
+  @override
+  String get auth2_resend_action => 'Reenviar código';
+
+  @override
+  String get auth2_wrong_email_prompt => 'E-mail incorreto?';
+
+  @override
+  String get auth2_wrong_email_action => 'Alterar e-mail';
+
+  @override
+  String get auth2_code_resent => 'Código reenviado.';
+
+  @override
+  String get auth2_code_invalid => 'Código inválido ou expirado.';
+
+  @override
+  String get auth2_code_incomplete => 'Digite os 6 dígitos do código.';
+
+  @override
+  String get auth2_email_verified => 'E-mail confirmado.';
+
+  @override
+  String get auth2_username_taken =>
+      'Esse username já está em uso. Você pode escolher outro no seu perfil.';
+
+  @override
+  String get auth2_forgot_eyebrow => 'Recuperar senha';
+
+  @override
+  String get auth2_forgot_title => 'Recupere sua senha';
+
+  @override
+  String get auth2_forgot_subtitle =>
+      'Informe o e-mail da sua conta. Enviaremos um código de verificação para você.';
+
+  @override
+  String get auth2_forgot_cta => 'Enviar código';
+
+  @override
+  String get auth2_remember_prompt => 'Lembrou sua senha?';
+
+  @override
+  String get auth2_back_to_login => 'Voltar ao login';
+
+  @override
+  String get auth2_code_eyebrow => 'Verificação';
+
+  @override
+  String get auth2_code_title => 'Digite o código';
+
+  @override
+  String get auth2_code_subtitle =>
+      'Enviamos um código de 6 dígitos para seu e-mail.';
+
+  @override
+  String get auth2_code_cta => 'Verificar código';
+
+  @override
+  String get auth2_newpass_eyebrow => 'Nova senha';
+
+  @override
+  String get auth2_newpass_title => 'Crie uma nova senha';
+
+  @override
+  String get auth2_newpass_subtitle =>
+      'Escolha uma senha diferente da anterior para proteger sua conta.';
+
+  @override
+  String get auth2_newpass_label => 'Nova senha';
+
+  @override
+  String get auth2_newpass_cta => 'Alterar senha';
+
+  @override
+  String get auth2_newpass_success => 'Senha alterada.';
+
+  @override
+  String get auth2_recovery_expired =>
+      'Sua sessão de recuperação expirou. Solicite um novo código.';
+
+  @override
+  String auth2_resend_in(String time) {
+    return 'Reenviar em $time';
+  }
 }

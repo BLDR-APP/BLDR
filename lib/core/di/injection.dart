@@ -173,6 +173,7 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => SignInWithGoogle(getIt<AuthRepository>()));
   getIt.registerFactory(() => ResendConfirmationEmail(getIt<AuthRepository>()));
   getIt.registerFactory(() => SendPasswordResetOtp(getIt<AuthRepository>()));
+  getIt.registerFactory(() => VerifySignupOtp(getIt<AuthRepository>()));
   getIt.registerFactory(() => VerifyPasswordResetOtp(getIt<AuthRepository>()));
   getIt.registerFactory(() => UpdatePassword(getIt<AuthRepository>()));
   getIt.registerFactory(() => DeleteAccount(getIt<AuthRepository>()));

@@ -1,168 +1,123 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
-import 'package:pinput/pinput.dart';
+import 'package:flutter/services.dart';
 
-import 'package:bldr_fitness/core/app_export.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_auth_v2_components.dart';
+import 'package:bldr_fitness/features/auth/domain/auth_validators.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:bldr_fitness/features/auth/presentation/create_new_password_screen.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/routes/app_routes.dart';
 
+/// Recuperação de senha — código (Figma 18:16). Mesmo fluxo operacional de
+/// antes: `VerifyPasswordResetOtp` (OTP `email` do Supabase) abre a sessão
+/// de recuperação e só então a tela de nova senha é aberta.
 class VerifyOtpScreen extends StatefulWidget {
   final String email;
-  const VerifyOtpScreen({Key? key, required this.email}) : super(key: key);
+  const VerifyOtpScreen({super.key, required this.email});
 
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _otpController = TextEditingController();
-  bool _isLoading = false;
+  final _code = TextEditingController();
+  bool _loading = false;
+  bool _error = false;
 
   @override
   void dispose() {
-    _otpController.dispose();
+    _code.dispose();
     super.dispose();
   }
 
-  Future<void> _handleVerifyOtp() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
-
-    final result = await getIt<VerifyPasswordResetOtp>()(
-      email: widget.email,
-      token: _otpController.text,
-    );
-
-    result.fold(
-      onSuccess: (_) {
-        if (mounted) {
-          Navigator.pushReplacementNamed(
-              context, AppRoutes.createNewPasswordScreen);
-        }
-      },
-      onFailure: (_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(AppLocalizations.of(context).otp_invalid_code_error),
-              backgroundColor: AppTheme.errorRed,
-              behavior: SnackBarBehavior.floating));
-        }
-      },
-    );
-
-    if (mounted) {
-      setState(() => _isLoading = false);
+  Future<bool> _resend() async {
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    final result = await getIt<SendPasswordResetOtp>()(widget.email);
+    if (!mounted) return false;
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      toast.error(failure.message, dedupeKey: 'auth-resend');
+      return false;
     }
+    toast.success(l.auth2_code_resent, dedupeKey: 'auth-resend');
+    return true;
+  }
+
+  Future<void> _verify() async {
+    if (_loading) return;
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    if (!AuthValidators.isOtp(_code.text)) {
+      setState(() => _error = true);
+      toast.error(l.auth2_code_incomplete, dedupeKey: 'auth-otp');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
+    final result = await getIt<VerifyPasswordResetOtp>()(
+        email: widget.email, token: _code.text);
+    if (!mounted) return;
+    if (result.isFailure) {
+      HapticFeedback.lightImpact();
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+      toast.error(l.auth2_code_invalid, dedupeKey: 'auth-otp');
+      return;
+    }
+    Navigator.pushReplacementNamed(context, AppRoutes.createNewPasswordScreen,
+        arguments: const RecoveryGrant());
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final defaultPinTheme = PinTheme(
-      width: 13.w,
-      height: 13.w,
-      textStyle: AppTheme.darkTheme.textTheme.headlineMedium?.copyWith(
-        color: AppTheme.textPrimary,
-      ),
-      decoration: BoxDecoration(
-        color: AppTheme.cardDark.withValues(alpha: 0.6),
-        border: Border.all(color: AppTheme.accentGold.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-    );
-
-    return Scaffold(
-      backgroundColor: AppTheme.primaryBlack,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.otp_title),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                Icons.password_rounded,
-                color: AppTheme.accentGold,
-                size: 20.w,
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                l10n.otp_heading,
-                textAlign: TextAlign.center,
-                style: AppTheme.darkTheme.textTheme.displaySmall?.copyWith(
-                  color: AppTheme.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 24.sp,
-                ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                l10n.otp_body,
-                textAlign: TextAlign.center,
-                style: AppTheme.darkTheme.textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textSecondary,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 1.h),
-              Text(
-                widget.email,
-                textAlign: TextAlign.center,
-                style: AppTheme.darkTheme.textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.accentGold,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 6.h),
-
-              Pinput(
-                controller: _otpController,
-                length: 6,
-                autofocus: true,
-                defaultPinTheme: defaultPinTheme,
-                focusedPinTheme: defaultPinTheme.copyWith(
-                  decoration: defaultPinTheme.decoration!.copyWith(
-                    border: Border.all(color: AppTheme.accentGold),
-                  ),
-                ),
-                validator: (s) {
-                  return s?.length == 6 ? null : l10n.otp_validator_error;
-                },
-              ),
-              SizedBox(height: 6.h),
-
-              ElevatedButton(
-                onPressed: _isLoading ? null : _handleVerifyOtp,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentGold,
-                  padding: EdgeInsets.symmetric(vertical: 2.h),
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.primaryBlack,
-                  ),
-                )
-                    : Text(
-                  l10n.otp_verify_btn,
-                  style: const TextStyle(color: AppTheme.primaryBlack),
-                ),
-              ),
-            ],
-          ),
+    final l = AppLocalizations.of(context);
+    return BldrAuthScaffold(
+      onBack: _loading ? null : () => Navigator.of(context).maybePop(),
+      backLabel: l.auth2_back,
+      children: [
+        const SizedBox(height: 8),
+        BldrAuthHeader(
+          eyebrow: l.auth2_code_eyebrow,
+          title: l.auth2_code_title,
+          subtitle: l.auth2_code_subtitle,
         ),
-      ),
+        const SizedBox(height: 50),
+        BldrAuthOtpField(
+          key: const ValueKey('recovery-otp'),
+          controller: _code,
+          hasError: _error,
+          enabled: !_loading,
+          onChanged: (_) {
+            if (_error) setState(() => _error = false);
+          },
+          onCompleted: (_) => _verify(),
+        ),
+        const SizedBox(height: 16),
+        Text(AuthValidators.maskEmail(widget.email),
+            textAlign: TextAlign.center, style: BldrAuthTextV2.linkMuted),
+        const SizedBox(height: 40),
+        BldrAuthCta(
+          key: const ValueKey('recovery-cta'),
+          label: l.auth2_code_cta,
+          loading: _loading,
+          onPressed: _verify,
+        ),
+        const SizedBox(height: 16),
+        BldrAuthResend(
+          prompt: l.auth2_resend_prompt,
+          action: l.auth2_resend_action,
+          countdownLabel: l.auth2_resend_in,
+          onResend: _resend,
+        ),
+      ],
     );
   }
 }

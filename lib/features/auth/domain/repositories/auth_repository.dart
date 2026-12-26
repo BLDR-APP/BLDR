@@ -40,6 +40,13 @@ abstract class AuthRepository {
     required String emailRedirectTo,
   });
 
+  /// Confirma o cadastro com o código de 6 dígitos do e-mail de confirmação
+  /// (OTP nativo do Supabase, tipo `signup`). Abre a sessão do usuário.
+  Future<Result<AuthUser>> verifySignupOtp({
+    required String email,
+    required String token,
+  });
+
   /// Envia código OTP de 6 dígitos para redefinição de senha.
   Future<Result<void>> sendPasswordResetOtp(String email);
 

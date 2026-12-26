@@ -16174,6 +16174,462 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Recebemos sua mensagem. Protocolo {protocolo}.'**
   String pv2_report_sent(String protocolo);
+
+  /// No description provided for @auth2_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get auth2_back;
+
+  /// No description provided for @auth2_login_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo de volta'**
+  String get auth2_login_title;
+
+  /// No description provided for @auth2_login_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre para continuar sua jornada.'**
+  String get auth2_login_subtitle;
+
+  /// No description provided for @auth2_apple.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar com a Apple'**
+  String get auth2_apple;
+
+  /// No description provided for @auth2_google.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer login com o Google'**
+  String get auth2_google;
+
+  /// No description provided for @auth2_or.
+  ///
+  /// In pt, this message translates to:
+  /// **'ou'**
+  String get auth2_or;
+
+  /// No description provided for @auth2_email_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get auth2_email_label;
+
+  /// No description provided for @auth2_email_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'seu@email.com'**
+  String get auth2_email_hint;
+
+  /// No description provided for @auth2_password_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha'**
+  String get auth2_password_label;
+
+  /// No description provided for @auth2_password_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'••••••••'**
+  String get auth2_password_hint;
+
+  /// No description provided for @auth2_show_password.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar senha'**
+  String get auth2_show_password;
+
+  /// No description provided for @auth2_hide_password.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar senha'**
+  String get auth2_hide_password;
+
+  /// No description provided for @auth2_forgot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci minha senha'**
+  String get auth2_forgot;
+
+  /// No description provided for @auth2_login_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get auth2_login_cta;
+
+  /// No description provided for @auth2_no_account.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não tem uma conta?'**
+  String get auth2_no_account;
+
+  /// No description provided for @auth2_create_account.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta'**
+  String get auth2_create_account;
+
+  /// No description provided for @auth2_login_legal_prefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao continuar, você concorda com os'**
+  String get auth2_login_legal_prefix;
+
+  /// No description provided for @auth2_signup_legal_prefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e concordo com os'**
+  String get auth2_signup_legal_prefix;
+
+  /// No description provided for @auth2_terms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de Uso'**
+  String get auth2_terms;
+
+  /// No description provided for @auth2_and.
+  ///
+  /// In pt, this message translates to:
+  /// **'e a'**
+  String get auth2_and;
+
+  /// No description provided for @auth2_privacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de Privacidade'**
+  String get auth2_privacy;
+
+  /// No description provided for @auth2_legal_suffix.
+  ///
+  /// In pt, this message translates to:
+  /// **'.'**
+  String get auth2_legal_suffix;
+
+  /// No description provided for @auth2_link_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o link.'**
+  String get auth2_link_error;
+
+  /// No description provided for @auth2_email_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um e-mail válido.'**
+  String get auth2_email_invalid;
+
+  /// No description provided for @auth2_password_required.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe sua senha.'**
+  String get auth2_password_required;
+
+  /// No description provided for @auth2_name_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um nome com pelo menos 2 letras.'**
+  String get auth2_name_invalid;
+
+  /// No description provided for @auth2_username_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'3 a 30 caracteres: letras minúsculas, números, ponto ou _.'**
+  String get auth2_username_invalid;
+
+  /// No description provided for @auth2_password_weak.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha não atende aos requisitos.'**
+  String get auth2_password_weak;
+
+  /// No description provided for @auth2_password_mismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'As senhas não coincidem.'**
+  String get auth2_password_mismatch;
+
+  /// No description provided for @auth2_terms_required.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceite os Termos de Uso e a Política de Privacidade para continuar.'**
+  String get auth2_terms_required;
+
+  /// No description provided for @auth2_apple_canceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Login com a Apple cancelado.'**
+  String get auth2_apple_canceled;
+
+  /// No description provided for @auth2_signup_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie sua conta'**
+  String get auth2_signup_title;
+
+  /// No description provided for @auth2_signup_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Defina seus dados de acesso ao BLDR.'**
+  String get auth2_signup_subtitle;
+
+  /// No description provided for @auth2_name_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get auth2_name_label;
+
+  /// No description provided for @auth2_name_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu nome'**
+  String get auth2_name_hint;
+
+  /// No description provided for @auth2_username_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Username'**
+  String get auth2_username_label;
+
+  /// No description provided for @auth2_username_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'seuusername'**
+  String get auth2_username_hint;
+
+  /// No description provided for @auth2_username_helper.
+  ///
+  /// In pt, this message translates to:
+  /// **'Será como outros usuários encontrarão você no BLDR.'**
+  String get auth2_username_helper;
+
+  /// No description provided for @auth2_confirm_password_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar senha'**
+  String get auth2_confirm_password_label;
+
+  /// No description provided for @auth2_req_length.
+  ///
+  /// In pt, this message translates to:
+  /// **'8+ caracteres'**
+  String get auth2_req_length;
+
+  /// No description provided for @auth2_req_upper.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 letra maiúscula'**
+  String get auth2_req_upper;
+
+  /// No description provided for @auth2_req_digit.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 número'**
+  String get auth2_req_digit;
+
+  /// No description provided for @auth2_signup_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta'**
+  String get auth2_signup_cta;
+
+  /// No description provided for @auth2_have_account.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já possui uma conta?'**
+  String get auth2_have_account;
+
+  /// No description provided for @auth2_login_link.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get auth2_login_link;
+
+  /// No description provided for @auth2_verify_eyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique seu e-mail'**
+  String get auth2_verify_eyebrow;
+
+  /// No description provided for @auth2_verify_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme seu e-mail'**
+  String get auth2_verify_title;
+
+  /// No description provided for @auth2_verify_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviamos um código de 6 dígitos para confirmar que este e-mail é seu.'**
+  String get auth2_verify_subtitle;
+
+  /// No description provided for @auth2_verify_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar e-mail'**
+  String get auth2_verify_cta;
+
+  /// No description provided for @auth2_resend_prompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não recebeu?'**
+  String get auth2_resend_prompt;
+
+  /// No description provided for @auth2_resend_action.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reenviar código'**
+  String get auth2_resend_action;
+
+  /// No description provided for @auth2_wrong_email_prompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail incorreto?'**
+  String get auth2_wrong_email_prompt;
+
+  /// No description provided for @auth2_wrong_email_action.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar e-mail'**
+  String get auth2_wrong_email_action;
+
+  /// No description provided for @auth2_code_resent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código reenviado.'**
+  String get auth2_code_resent;
+
+  /// No description provided for @auth2_code_invalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código inválido ou expirado.'**
+  String get auth2_code_invalid;
+
+  /// No description provided for @auth2_code_incomplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite os 6 dígitos do código.'**
+  String get auth2_code_incomplete;
+
+  /// No description provided for @auth2_email_verified.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail confirmado.'**
+  String get auth2_email_verified;
+
+  /// No description provided for @auth2_username_taken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse username já está em uso. Você pode escolher outro no seu perfil.'**
+  String get auth2_username_taken;
+
+  /// No description provided for @auth2_forgot_eyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuperar senha'**
+  String get auth2_forgot_eyebrow;
+
+  /// No description provided for @auth2_forgot_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recupere sua senha'**
+  String get auth2_forgot_title;
+
+  /// No description provided for @auth2_forgot_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o e-mail da sua conta. Enviaremos um código de verificação para você.'**
+  String get auth2_forgot_subtitle;
+
+  /// No description provided for @auth2_forgot_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar código'**
+  String get auth2_forgot_cta;
+
+  /// No description provided for @auth2_remember_prompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrou sua senha?'**
+  String get auth2_remember_prompt;
+
+  /// No description provided for @auth2_back_to_login.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao login'**
+  String get auth2_back_to_login;
+
+  /// No description provided for @auth2_code_eyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificação'**
+  String get auth2_code_eyebrow;
+
+  /// No description provided for @auth2_code_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código'**
+  String get auth2_code_title;
+
+  /// No description provided for @auth2_code_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviamos um código de 6 dígitos para seu e-mail.'**
+  String get auth2_code_subtitle;
+
+  /// No description provided for @auth2_code_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificar código'**
+  String get auth2_code_cta;
+
+  /// No description provided for @auth2_newpass_eyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get auth2_newpass_eyebrow;
+
+  /// No description provided for @auth2_newpass_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie uma nova senha'**
+  String get auth2_newpass_title;
+
+  /// No description provided for @auth2_newpass_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma senha diferente da anterior para proteger sua conta.'**
+  String get auth2_newpass_subtitle;
+
+  /// No description provided for @auth2_newpass_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get auth2_newpass_label;
+
+  /// No description provided for @auth2_newpass_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar senha'**
+  String get auth2_newpass_cta;
+
+  /// No description provided for @auth2_newpass_success.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha alterada.'**
+  String get auth2_newpass_success;
+
+  /// No description provided for @auth2_recovery_expired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua sessão de recuperação expirou. Solicite um novo código.'**
+  String get auth2_recovery_expired;
+
+  /// No description provided for @auth2_resend_in.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reenviar em {time}'**
+  String auth2_resend_in(String time);
 }
 
 class _AppLocalizationsDelegate

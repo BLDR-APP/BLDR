@@ -87,6 +87,14 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<AuthUser>> verifySignupOtp(
+      {required String email, required String token}) async {
+    lastCall = 'verifySignupOtp';
+    lastArgs = {'email': email, 'token': token};
+    return _userResult();
+  }
+
+  @override
   Future<Result<AuthUser>> verifyPasswordResetOtp(
       {required String email, required String token}) async {
     lastCall = 'verifyPasswordResetOtp';

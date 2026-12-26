@@ -2055,3 +2055,91 @@ abstract final class BldrIntegrationsTextV2 {
   static final planBadge = BldrTextV2.scale(
       BldrTextV2.s11, FontWeight.w700, BldrIntegrationsColorsV2.accent);
 }
+
+// ─────────────────────────────────────────────────────────────
+// AUTENTICAÇÃO v2 (Figma Gvw6WpZygS8RrocoqjFMyR, frames 18:13–18:18)
+// ─────────────────────────────────────────────────────────────
+
+/// Cores das telas de Login, Cadastro, Verificação e Recuperação v2.
+abstract final class BldrAuthColorsV2 {
+  static const Color title = Color(0xFFF5F5F5);
+  static const Color subtitle = Color(0xFF949494);
+  static const Color label = Color(0xFFB3B3B3);
+  static const Color fieldBg = Color(0xE0090909);
+  static const Color fieldBorder = Color(0xE6303030);
+  static const Color hint = Color(0xFF666666);
+  static const Color suffix = Color(0xFF7A7A7A);
+  static const Color helper = Color(0xFF6B6B6B);
+  static const Color requirement = Color(0xFF757575);
+  static const Color legal = Color(0xFF666666);
+  static const Color divider = Color(0xFF666666);
+  static const Color link = Color(0xFFD4AF37);
+  static const Color forgot = Color(0xFFE0B830);
+  static const Color backBg = Color(0xBF0A0A0A);
+  static const Color backBorder = Color(0xB3383838);
+  static const Color danger = Color(0xFFE5484D);
+  static const Color ok = Color(0xFF3DD68C);
+  static const Color appleBg = Color(0xFF000000);
+  static const Color appleBorder = Color(0xFF4D4D4D);
+  static const Color appleText = Color(0xFFFFFFFF);
+  static const Color googleBlue = Color(0xFF4285F4);
+  static const Color googleWhite = Color(0xFFFFFFFF);
+}
+
+/// Medidas fixas do frame de autenticação (440 px).
+abstract final class BldrAuthV2 {
+  static const double side = 28;
+  static const double fieldHeight = 52;
+  static const double fieldRadius = 16;
+  static const double ctaHeight = 56;
+  static const double ctaRadius = 18;
+  static const double back = 36;
+  static const double otpBox = 52;
+  static const double otpRadius = 14;
+  static const double socialHeight = 48;
+}
+
+/// Tipografia das telas de autenticação, nos degraus de [BldrTextV2].
+abstract final class BldrAuthTextV2 {
+  static TextStyle _s(double step, FontWeight w, Color c, {double? ls}) =>
+      BldrTextV2.scale(step, w, c, letterSpacing: ls);
+
+  static final title =
+      _s(BldrTextV2.s28, FontWeight.w700, BldrAuthColorsV2.title);
+  static final subtitle =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrAuthColorsV2.subtitle);
+  static final eyebrow =
+      _s(BldrTextV2.s11, FontWeight.w700, BldrAuthColorsV2.link);
+  static final label =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrAuthColorsV2.label);
+  static final field =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrAuthColorsV2.title);
+  static final hint =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrAuthColorsV2.hint);
+  static final helper =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrAuthColorsV2.helper);
+  static final error =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrAuthColorsV2.danger);
+  static final requirement =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrAuthColorsV2.requirement);
+  static final cta = _s(BldrTextV2.s12, FontWeight.w700, BldrAuthColorsV2.link);
+  static final forgot =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrAuthColorsV2.forgot);
+  static final linkMuted =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrAuthColorsV2.subtitle);
+  static final link = _s(BldrTextV2.s11, FontWeight.w500, BldrAuthColorsV2.link);
+  static final legal =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrAuthColorsV2.legal);
+  static final divider =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrAuthColorsV2.divider);
+  static final otpDigit =
+      _s(BldrTextV2.s20, FontWeight.w700, BldrAuthColorsV2.title);
+  static final apple =
+      _s(BldrTextV2.s17, FontWeight.w600, BldrAuthColorsV2.appleText);
+  static final google = TextStyle(
+      fontFamily: 'Roboto',
+      fontSize: BldrTextV2.s13,
+      fontWeight: FontWeight.w500,
+      color: BldrAuthColorsV2.googleWhite,
+      height: 1.21);
+}

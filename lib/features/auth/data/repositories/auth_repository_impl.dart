@@ -77,6 +77,17 @@ class AuthRepositoryImpl implements AuthRepository {
           ));
 
   @override
+  Future<Result<AuthUser>> verifySignupOtp({
+    required String email,
+    required String token,
+  }) =>
+      _guardUser(() async {
+        final response =
+            await _datasource.verifySignupOtp(email: email, token: token);
+        return response.user;
+      });
+
+  @override
   Future<Result<void>> sendPasswordResetOtp(String email) =>
       _guard(() => _datasource.sendPasswordResetOtp(email));
 

@@ -1,180 +1,270 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sizer/sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bldr_fitness/core/app_export.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_auth_v2_components.dart';
 import 'package:bldr_fitness/features/auth/domain/auth_failures.dart';
+import 'package:bldr_fitness/features/auth/domain/auth_validators.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:bldr_fitness/services/user_service.dart'; // <<< Import Mantido
-// -- INÍCIO DA ALTERAÇÃO: NOVOS IMPORTS --
-import 'package:bldr_fitness/features/professional_portal/presentation/screens/professional_login_screen.dart';
-import 'package:bldr_fitness/features/professional_portal/presentation/screens/professional_register_screen.dart';
-// -- FIM DA ALTERAÇÃO --
-import 'package:bldr_fitness/features/auth/presentation/login_screen/widgets/login_form_widget.dart';
-import 'package:bldr_fitness/features/auth/presentation/login_screen/widgets/video_background_widget.dart';
+import 'package:bldr_fitness/features/auth/presentation/v2/auth_navigation.dart';
+import 'package:bldr_fitness/features/auth/presentation/v2/verify_email_screen.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/theme/bldr_tokens.dart';
+import 'package:bldr_fitness/routes/app_routes.dart';
 
+/// Chave já usada pelo login anterior para lembrar o e-mail.
+const String kRememberMeEmailKey = 'rememberMeEmail';
+
+/// Login v2 (Figma 18:13). Preserva: e-mail/senha (`SignIn`), Apple e
+/// Google (`SignInWithApple`/`SignInWithGoogle` + listener de sessão), o
+/// e-mail lembrado, o destino pós-login (onboarding/dashboard) e o desvio
+/// para confirmação quando o e-mail ainda não foi confirmado.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool _isLoading = false;
-  String _errorMessage = '';
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
+  StreamSubscription<AuthUser?>? _authSub;
 
-  // --- MODIFICADO: Função _handleLogin (Ajuste no try/catch) ---
-  Future<void> _handleLogin(String email, String password) async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = '';
-    });
+  bool _loading = false;
+  bool _socialPending = false;
+  bool _navigated = false;
+  String? _emailError;
+  String? _passwordError;
 
-    // 1. Tenta fazer login (o repository já traduz os erros para pt-BR)
-    final result = await getIt<SignIn>()(email: email, password: password);
-    final failure = result.failureOrNull;
-
-    if (failure != null) {
-      if (!mounted) return;
-
-      // E-mail não confirmado -> tela de espera (a próxima tela explica)
-      if (failure is EmailNotConfirmedFailure) {
-        Navigator.pushReplacementNamed(
-            context, AppRoutes.waitForConfirmationScreen);
-        setState(() => _isLoading = false);
-        HapticFeedback.lightImpact();
-        return;
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedEmail();
+    // Apple/Google: a sessão chega pelo listener (Google volta pelo deep
+    // link bldr://login-callback), como no login anterior.
+    _authSub = getIt<AuthRepository>().authStateChanges.listen((user) {
+      if (user != null && _socialPending && mounted) {
+        _socialPending = false;
+        _goNext(checkVersion: false);
       }
+    });
+  }
 
-      setState(() {
-        _errorMessage = AppLocalizations.of(context).login_error(failure.message);
-        _isLoading = false;
-      });
-      HapticFeedback.lightImpact();
+  Future<void> _loadRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(kRememberMeEmailKey);
+    if (saved != null && saved.isNotEmpty && mounted && _email.text.isEmpty) {
+      _email.text = saved;
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _email.dispose();
+    _password.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _goNext({required bool checkVersion}) async {
+    if (_navigated) return;
+    _navigated = true;
+    await AuthNavigator.afterAuth(context, checkVersion: checkVersion);
+    if (mounted) setState(() => _loading = false);
+  }
+
+  bool _validate(AppLocalizations l) {
+    setState(() {
+      _emailError =
+          AuthValidators.isEmail(_email.text) ? null : l.auth2_email_invalid;
+      _passwordError =
+          _password.text.isEmpty ? l.auth2_password_required : null;
+    });
+    return _emailError == null && _passwordError == null;
+  }
+
+  Future<void> _signIn() async {
+    if (_loading) return;
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    if (!_validate(l)) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _loading = true);
+    _socialPending = false;
+    final email = _email.text.trim();
+    final result = await getIt<SignIn>()(email: email, password: _password.text);
+    if (!mounted) return;
+    final failure = result.failureOrNull;
+    if (failure == null) {
+      TextInput.finishAutofillContext();
+      await _goNext(checkVersion: true);
       return;
     }
+    setState(() => _loading = false);
+    if (failure is EmailNotConfirmedFailure) {
+      // Cadastro pendente: reenvia o código e abre a verificação por OTP.
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => VerifyEmailScreen(email: email, sendOnOpen: true),
+      ));
+      return;
+    }
+    HapticFeedback.lightImpact();
+    toast.error(failure.message, dedupeKey: 'auth-login');
+  }
 
-    HapticFeedback.mediumImpact();
-
-    // 2. Verifica se o onboarding JÁ foi completado (lógica original)
-    final bool hasCompletedOnboarding =
-        await getIt<UserService>().hasCompletedOnboarding();
-
+  Future<void> _social(Future<dynamic> Function() run, bool apple) async {
+    if (_loading) return;
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    setState(() => _loading = true);
+    _socialPending = true;
+    final result = await run();
     if (!mounted) return;
-
-    if (hasCompletedOnboarding) {
-      // --- Verifica a VERSÃO se já completou ---
-      // A versão esperada vem de kCurrentOnboardingVersion (onboarding_constants.dart).
-      // shouldRedoOnboarding() redireciona se a versão salva for menor que a atual.
-      final savedVersion = await getIt<UserService>().getOnboardingVersion();
-
-      if (!mounted) return;
-
-      // Navega baseado na versão
-      if (!shouldRedoOnboarding(savedVersion)) {
-        Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      _socialPending = false;
+      setState(() => _loading = false);
+      if (failure is SignInCanceledFailure) {
+        toast.info(l.auth2_apple_canceled, dedupeKey: 'auth-social');
       } else {
-        Navigator.pushReplacementNamed(context, AppRoutes.onboardingFlow);
+        toast.error(failure.message, dedupeKey: 'auth-social');
       }
-    } else {
-      // Se onboarding NÃO foi completado, vai para o onboarding (lógica original)
-      Navigator.pushReplacementNamed(context, AppRoutes.onboardingFlow);
+      return;
+    }
+    // Apple já abre a sessão aqui; se o evento de sessão chegou antes do
+    // retorno, segue direto. Google conclui pelo listener.
+    if (apple && getIt<AuthRepository>().isAuthenticated && _socialPending) {
+      _socialPending = false;
+      await _goNext(checkVersion: false);
+    } else if (!apple) {
+      setState(() => _loading = false);
     }
   }
-  // --- FIM DA MODIFICAÇÃO ---
 
-
-  void _navigateToSignUp() {
-    Navigator.pushNamed(context, AppRoutes.signUpScreen); // Ajustado para usar AppRoutes
+  Future<void> _open(String url) async {
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    if (!await AuthNavigator.openUrl(url)) toast.error(l.auth2_link_error);
   }
-
-  // --- NOVO MÉTODO PARA O DIÁLOGO ---
-  void _showProfessionalOptions(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: const Text('Acesso Profissional'),
-          content: const Text('Você já possui uma conta profissional?'),
-          actions: <Widget>[
-            TextButton(child: const Text('Cadastrar'), onPressed: () { Navigator.of(dialogContext).pop(); Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfessionalRegisterScreen())); }),
-            TextButton(child: const Text('Entrar'), onPressed: () { Navigator.of(dialogContext).pop(); Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfessionalLoginScreen())); }),
-          ],
-        );
-      },
-    );
-  }
-  // --- FIM ---
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.primaryBlack,
-      body: VideoBackgroundWidget(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min, // Ajustado para evitar overflow
-                      children: [
-                        SizedBox(height: 15.h), // Reduzido espaço superior
-                        // Mensagem de erro (se houver)
-                        if (_errorMessage.isNotEmpty)
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 4.w),
-                            margin: EdgeInsets.only(bottom: 2.h),
-                            decoration: BoxDecoration(
-                                color: AppTheme.errorRed.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppTheme.errorRed.withOpacity(0.5))
-                            ),
-                            child: Text(
-                              _errorMessage,
-                              textAlign: TextAlign.center,
-                              style: AppTheme.darkTheme.textTheme.bodyMedium?.copyWith(color: AppTheme.errorRed, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        // Formulário de Login
-                        LoginFormWidget(
-                          onLogin: _handleLogin,
-                          isLoading: _isLoading,
-                        ),
-                        SizedBox(height: 3.h), // Espaço ajustado
-                      /*
-                        // Botões "Sou Personal" / "Sou Nutricionista"
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            TextButton(
-                              onPressed: () => _showProfessionalOptions(context),
-                              child: Text('Sou Personal', style: AppTheme.darkTheme.textTheme.bodySmall?.copyWith(color: Colors.white70, decoration: TextDecoration.underline, decorationColor: Colors.white70)),
-                            ),
-                            TextButton(
-                              onPressed: () => _showProfessionalOptions(context),
-                              child: Text('Sou Nutricionista', style: AppTheme.darkTheme.textTheme.bodySmall?.copyWith(color: Colors.white70, decoration: TextDecoration.underline, decorationColor: Colors.white70)),
-                            ),
-                          ],
-                        ),
-                        */
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+    final l = AppLocalizations.of(context);
+    return BldrAuthScaffold(
+      showLogo: true,
+      children: [
+        const SizedBox(height: 32),
+        BldrAuthHeader(
+            title: l.auth2_login_title, subtitle: l.auth2_login_subtitle),
+        const SizedBox(height: 30),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 302),
+            child: BldrAppleSignInButton(
+              label: l.auth2_apple,
+              onPressed: _loading
+                  ? null
+                  : () => _social(() => getIt<SignInWithApple>()(), true),
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 26),
+        Center(
+          child: BldrGoogleSignInButton(
+            label: l.auth2_google,
+            onPressed: _loading
+                ? null
+                : () => _social(() => getIt<SignInWithGoogle>()(), false),
+          ),
+        ),
+        const SizedBox(height: 26),
+        BldrAuthOrDivider(label: l.auth2_or),
+        const SizedBox(height: 26),
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BldrAuthField(
+                key: const ValueKey('login-email'),
+                label: l.auth2_email_label,
+                hint: l.auth2_email_hint,
+                controller: _email,
+                errorText: _emailError,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email, AutofillHints.username],
+                enabled: !_loading,
+                onSubmitted: (_) => _passwordFocus.requestFocus(),
+              ),
+              const SizedBox(height: 16),
+              BldrAuthField(
+                key: const ValueKey('login-password'),
+                label: l.auth2_password_label,
+                hint: l.auth2_password_hint,
+                controller: _password,
+                focusNode: _passwordFocus,
+                password: true,
+                errorText: _passwordError,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                enabled: !_loading,
+                showPasswordLabel: l.auth2_show_password,
+                hidePasswordLabel: l.auth2_hide_password,
+                onSubmitted: (_) => _signIn(),
+              ),
+            ],
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: const ValueKey('login-forgot'),
+            onPressed: _loading
+                ? null
+                : () => Navigator.pushNamed(
+                    context, AppRoutes.forgotPasswordScreen,
+                    arguments: _email.text.trim()),
+            style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 4)),
+            child: Text(l.auth2_forgot, style: BldrAuthTextV2.forgot),
+          ),
+        ),
+        const SizedBox(height: 20),
+        BldrAuthCta(
+          key: const ValueKey('login-cta'),
+          label: l.auth2_login_cta,
+          loading: _loading,
+          onPressed: _signIn,
+        ),
+        const SizedBox(height: 26),
+        BldrAuthLinkRow(
+          prefix: l.auth2_no_account,
+          action: l.auth2_create_account,
+          onTap: _loading
+              ? null
+              : () => Navigator.pushNamed(context, AppRoutes.signUpScreen),
+        ),
+        const SizedBox(height: 60),
+        BldrAuthLegalText(
+          prefix: l.auth2_login_legal_prefix,
+          terms: l.auth2_terms,
+          middle: l.auth2_and,
+          privacy: l.auth2_privacy,
+          suffix: l.auth2_legal_suffix,
+          onTerms: () => _open(kBldrTermsUrl),
+          onPrivacy: () => _open(kBldrPrivacyUrl),
+        ),
+      ],
     );
   }
 }

@@ -50,6 +50,12 @@ class SupabaseAuthDatasource {
         emailRedirectTo: emailRedirectTo,
       );
 
+  Future<AuthResponse> verifySignupOtp({
+    required String email,
+    required String token,
+  }) =>
+      _client.auth.verifyOTP(email: email, token: token, type: OtpType.signup);
+
   Future<void> sendPasswordResetOtp(String email) =>
       _client.auth.signInWithOtp(email: email, shouldCreateUser: false);
 

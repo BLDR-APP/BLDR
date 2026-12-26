@@ -19,6 +19,7 @@ import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/crea
 import 'package:bldr_fitness/features/workouts/presentation/workouts_screen/weekly_plan_screen.dart';
 import 'package:bldr_fitness/features/auth/presentation/wait_for_confirmation_screen.dart';
 import 'package:bldr_fitness/features/auth/presentation/login_screen/widgets/verify_otp_screen.dart';
+import 'package:bldr_fitness/features/auth/presentation/v2/forgot_password_screen.dart';
 import 'package:bldr_fitness/shared/presentation/onboarding_completion_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearable_workout_confirmation_screen.dart';
 
@@ -52,6 +53,7 @@ class AppRoutes {
   static const String waitForConfirmationScreen = '/wait-for-confirmation';
   static const String createNewPasswordScreen = '/create-new-password';
   static const String verifyOtpScreen = '/verify-otp';
+  static const String forgotPasswordScreen = '/forgot-password';
   static const String activeWorkoutScreen = '/active-workout';
   static const String createWorkoutScreen = '/create-workout';
   static const String weeklyPlanScreen = '/weekly-plan';
@@ -140,6 +142,10 @@ class AppRoutes {
           workoutId: args['workoutId'] as String,
           workoutName: args['workoutName'] as String,
         );
+      },
+      forgotPasswordScreen: (context) {
+        final args = ModalRoute.of(context)?.settings.arguments;
+        return ForgotPasswordScreen(initialEmail: args is String ? args : null);
       },
       verifyOtpScreen: (context) {
         // Pega o e-mail passado como argumento

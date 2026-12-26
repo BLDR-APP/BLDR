@@ -1,198 +1,179 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
-import 'package:bldr_fitness/core/app_export.dart';
+import 'package:flutter/services.dart';
+
 import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_auth_v2_components.dart';
+import 'package:bldr_fitness/features/auth/domain/auth_validators.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
+import 'package:bldr_fitness/routes/app_routes.dart';
 
+/// Marca que a tela foi aberta pela verificação do código de recuperação.
+class RecoveryGrant {
+  const RecoveryGrant();
+}
+
+/// Redefinição de senha (Figma 18:17). Só funciona com a sessão aberta pelo
+/// código de recuperação (`RecoveryGrant` + usuário autenticado); aberta de
+/// outra forma mostra o aviso de sessão expirada. Ao concluir, volta ao
+/// login como antes.
 class CreateNewPasswordScreen extends StatefulWidget {
-  const CreateNewPasswordScreen({Key? key}) : super(key: key);
+  const CreateNewPasswordScreen({super.key});
 
   @override
-  State<CreateNewPasswordScreen> createState() => _CreateNewPasswordScreenState();
+  State<CreateNewPasswordScreen> createState() =>
+      _CreateNewPasswordScreenState();
 }
 
 class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  bool _isPasswordVisible = false;
-  bool _isConfirmPasswordVisible = false;
-  bool _isLoading = false;
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _loading = false;
+  bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _password.addListener(_refresh);
+    _confirm.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
-  Future<void> _handleUpdatePassword() async {
-    if (!_formKey.currentState!.validate()) return;
+  bool get _authorized =>
+      ModalRoute.of(context)?.settings.arguments is RecoveryGrant &&
+      getIt<GetCurrentUser>()() != null;
 
-    setState(() => _isLoading = true);
-
-    final result = await getIt<UpdatePassword>()(_passwordController.text);
-
-    if (!mounted) return;
-
-    final l10n = AppLocalizations.of(context);
-    result.fold(
-      onSuccess: (_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.new_password_success),
-            backgroundColor: AppTheme.successGreen,
-          ),
-        );
-
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          AppRoutes.loginScreen,
-              (route) => false,
-        );
-      },
-      onFailure: (failure) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.new_password_error(failure.message)),
-            backgroundColor: AppTheme.errorRed,
-          ),
-        );
-      },
-    );
-
-    if (mounted) {
-      setState(() => _isLoading = false);
+  Future<void> _submit() async {
+    if (_loading) return;
+    final l = AppLocalizations.of(context);
+    final toast = context.toast;
+    setState(() => _submitted = true);
+    if (!AuthValidators.isStrongPassword(_password.text) ||
+        _confirm.text != _password.text) {
+      HapticFeedback.lightImpact();
+      return;
     }
+    if (!_authorized) {
+      toast.error(l.auth2_recovery_expired, dedupeKey: 'auth-newpass');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _loading = true);
+    final result = await getIt<UpdatePassword>()(_password.text);
+    if (!mounted) return;
+    setState(() => _loading = false);
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      toast.error(failure.message, dedupeKey: 'auth-newpass');
+      return;
+    }
+    TextInput.finishAutofillContext();
+    toast.success(l.auth2_newpass_success, dedupeKey: 'auth-newpass');
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: AppTheme.primaryBlack,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.new_password_title),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-        child: Form(
-          key: _formKey,
+    final l = AppLocalizations.of(context);
+    final p = _password.text;
+    if (!_authorized) {
+      return BldrAuthScaffold(
+        onBack: () => Navigator.of(context)
+            .pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false),
+        backLabel: l.auth2_back,
+        children: [
+          const SizedBox(height: 8),
+          BldrAuthHeader(
+              eyebrow: l.auth2_newpass_eyebrow,
+              title: l.auth2_newpass_title,
+              subtitle: l.auth2_recovery_expired),
+          const SizedBox(height: 40),
+          BldrAuthCta(
+            key: const ValueKey('newpass-restart'),
+            label: l.auth2_forgot_cta,
+            onPressed: () => Navigator.of(context)
+                .pushReplacementNamed(AppRoutes.forgotPasswordScreen),
+          ),
+        ],
+      );
+    }
+    return BldrAuthScaffold(
+      onBack: _loading ? null : () => Navigator.of(context).maybePop(),
+      backLabel: l.auth2_back,
+      children: [
+        const SizedBox(height: 8),
+        BldrAuthHeader(
+          eyebrow: l.auth2_newpass_eyebrow,
+          title: l.auth2_newpass_title,
+          subtitle: l.auth2_newpass_subtitle,
+        ),
+        const SizedBox(height: 48),
+        AutofillGroup(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(
-                Icons.lock_reset_outlined,
-                color: AppTheme.accentGold,
-                size: 20.w,
+              BldrAuthField(
+                key: const ValueKey('newpass-password'),
+                label: l.auth2_newpass_label,
+                hint: l.auth2_password_hint,
+                controller: _password,
+                password: true,
+                enabled: !_loading,
+                errorText: _submitted && !AuthValidators.isStrongPassword(p)
+                    ? l.auth2_password_weak
+                    : null,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                showPasswordLabel: l.auth2_show_password,
+                hidePasswordLabel: l.auth2_hide_password,
               ),
-              SizedBox(height: 4.h),
-              Text(
-                l10n.new_password_heading,
-                textAlign: TextAlign.center,
-                style: AppTheme.darkTheme.textTheme.displaySmall?.copyWith(
-                  color: AppTheme.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 24.sp,
-                ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                l10n.new_password_body,
-                textAlign: TextAlign.center,
-                style: AppTheme.darkTheme.textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textSecondary,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 6.h),
-
-              TextFormField(
-                controller: _passwordController,
-                obscureText: !_isPasswordVisible,
-                style: AppTheme.darkTheme.textTheme.bodyLarge?.copyWith(color: AppTheme.textPrimary),
-                decoration: InputDecoration(
-                  labelText: l10n.new_password_field_label,
-                  hintText: l10n.new_password_field_hint,
-                  prefixIcon: Icon(Icons.lock_outline, color: AppTheme.accentGold),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                      color: AppTheme.textSecondary,
-                    ),
-                    onPressed: () {
-                      setState(() => _isPasswordVisible = !_isPasswordVisible);
-                    },
-                  ),
-                ),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return l10n.login_password_required_error;
-                  }
-                  if (value!.length < 8) {
-                    return l10n.new_password_min_length_error;
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 2.h),
-
-              TextFormField(
-                controller: _confirmPasswordController,
-                obscureText: !_isConfirmPasswordVisible,
-                style: AppTheme.darkTheme.textTheme.bodyLarge?.copyWith(color: AppTheme.textPrimary),
-                decoration: InputDecoration(
-                  labelText: l10n.new_password_confirm_label,
-                  hintText: l10n.new_password_confirm_hint,
-                  prefixIcon: Icon(Icons.lock_outline, color: AppTheme.accentGold),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                      color: AppTheme.textSecondary,
-                    ),
-                    onPressed: () {
-                      setState(() => _isConfirmPasswordVisible = !_isConfirmPasswordVisible);
-                    },
-                  ),
-                ),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return l10n.new_password_confirm_required_error;
-                  }
-                  if (value != _passwordController.text) {
-                    return l10n.new_password_passwords_mismatch_error;
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 6.h),
-
-              ElevatedButton(
-                onPressed: _isLoading ? null : _handleUpdatePassword,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentGold,
-                  padding: EdgeInsets.symmetric(vertical: 2.h),
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.primaryBlack,
-                  ),
-                )
-                    : Text(
-                  l10n.new_password_save_btn,
-                  style: const TextStyle(color: AppTheme.primaryBlack),
-                ),
+              const SizedBox(height: 16),
+              BldrAuthField(
+                key: const ValueKey('newpass-confirm'),
+                label: l.auth2_confirm_password_label,
+                hint: l.auth2_password_hint,
+                controller: _confirm,
+                password: true,
+                enabled: !_loading,
+                errorText: (_submitted || _confirm.text.isNotEmpty) &&
+                        _confirm.text != p
+                    ? l.auth2_password_mismatch
+                    : null,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                showPasswordLabel: l.auth2_show_password,
+                hidePasswordLabel: l.auth2_hide_password,
+                onSubmitted: (_) => _submit(),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 16),
+        BldrAuthRequirements(items: [
+          BldrAuthRequirement(l.auth2_req_length, AuthValidators.hasMinLength(p)),
+          BldrAuthRequirement(l.auth2_req_upper, AuthValidators.hasUppercase(p)),
+          BldrAuthRequirement(l.auth2_req_digit, AuthValidators.hasDigit(p)),
+        ]),
+        const SizedBox(height: 40),
+        BldrAuthCta(
+          key: const ValueKey('newpass-cta'),
+          label: l.auth2_newpass_cta,
+          loading: _loading,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

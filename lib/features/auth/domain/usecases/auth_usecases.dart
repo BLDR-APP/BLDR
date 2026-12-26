@@ -80,6 +80,17 @@ class ResendConfirmationEmail {
       );
 }
 
+class VerifySignupOtp {
+  final AuthRepository _repository;
+  VerifySignupOtp(this._repository);
+
+  Future<Result<AuthUser>> call({
+    required String email,
+    required String token,
+  }) =>
+      _repository.verifySignupOtp(email: email.trim(), token: token.trim());
+}
+
 class SendPasswordResetOtp {
   final AuthRepository _repository;
   const SendPasswordResetOtp(this._repository);
