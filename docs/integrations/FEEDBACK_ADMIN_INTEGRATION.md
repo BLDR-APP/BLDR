@@ -70,8 +70,7 @@ Bucket do Admin `feedback`: **privado**, 10 MB, PNG/JPEG/WebP/HEIC.
   WebP). A função grava em `feedback/app/<user_id>/<uuid>.<ext>` no Admin
   (bucket privado) e salva em `screenshot_url` uma URL assinada de 1 ano.
 - `screenshot_url` legado de builds antigos é ignorado.
-- **A confirmar no Admin:** se a Central exibe `screenshot_url` como
-  imagem (URL assinada) — sem acesso ao repositório do Admin.
+- Central exibe a URL assinada normalmente (confirmado em 26/12/2026).
 
 ## Implantação e rollback
 
@@ -106,4 +105,6 @@ tabela); o app não depende dela.
 - 26/12/2026: `FB-000002` (tipo `bug`) com nome do remetente e anexo — JPEG
   de 143 KB em `feedback/app/<user>/<uuid>.jpg` (bucket privado),
   `screenshot_url` = URL assinada.
-- Pendente: confirmar que a imagem abre na Central.
+- Responsável confirmou que a imagem do FB-000002 abre na Central.
+- Estado: integração operacional ponta a ponta. QA físico do sheet (BL-14)
+  segue pendente.
