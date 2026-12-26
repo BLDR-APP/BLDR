@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -437,7 +439,9 @@ class _GoalTrackingWidgetState extends State<GoalTrackingWidget> {
           ),
           const SizedBox(height: 16),
           if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: BldrColors.goldBright))
+            const BldrRedacted(
+                loading: true,
+                child: BldrRedactedCards(count: 2, height: 84))
           else if (activeGoals.isEmpty)
             _buildEmptyState()
           else

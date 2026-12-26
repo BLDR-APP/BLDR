@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:math';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -213,9 +215,10 @@ class _NutritionAnalyticsWidgetState extends State<NutritionAnalyticsWidget> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: BldrColors.goldBright),
-      );
+      // Redacted: cards de análise nutricional.
+      return const BldrRedacted(
+          loading: true,
+          child: BldrRedactedCards(count: 3, height: 120));
     }
 
     // PN1 — sem toggle: as duas visões empilhadas na mesma tela.

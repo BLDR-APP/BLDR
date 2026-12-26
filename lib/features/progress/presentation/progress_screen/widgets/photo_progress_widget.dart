@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:io';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -444,7 +446,9 @@ class _PhotoProgressWidgetState extends State<PhotoProgressWidget> {
           ),
           const SizedBox(height: 16),
           if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: BldrColors.goldBright))
+            const BldrRedacted(
+                loading: true,
+                child: BldrRedactedCards(count: 1, height: 140))
           else if (_progressPhotos.isEmpty)
             _buildEmptyState()
           else

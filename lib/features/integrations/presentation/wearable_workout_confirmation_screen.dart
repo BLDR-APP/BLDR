@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -166,9 +168,13 @@ class _WearableWorkoutConfirmationScreenState
         child: SafeArea(
           top: false,
           child: _loading
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    color: BldrColors.goldBright,
+              ? const BldrRedacted(
+                  loading: true,
+                  child: BldrRedactedCards(
+                    count: 3,
+                    height: 110,
+                    padding: EdgeInsets.all(20),
+                    scrollable: true,
                   ),
                 )
               : _activity == null

@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -666,16 +668,12 @@ class _AddFoodBodyState extends State<_AddFoodBody> {
         ]),
         const SizedBox(height: 12),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: BldrNutritionColorsV2.gold),
-              ),
-            ),
+          const BldrRedacted(
+            loading: true,
+            child: BldrRedactedRows(
+                count: 4,
+                leading: BldrRedactedLeading.none,
+                padding: EdgeInsets.symmetric(vertical: 8)),
           )
         else if (list.isEmpty)
           Padding(
@@ -806,16 +804,12 @@ class _RecentFavBodyState extends State<_RecentFavBody> {
             style: BldrNutritionTextV2.mealsTitle),
         const SizedBox(height: 12),
         if (list == null)
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: BldrNutritionColorsV2.gold),
-              ),
-            ),
+          const BldrRedacted(
+            loading: true,
+            child: BldrRedactedRows(
+                count: 4,
+                leading: BldrRedactedLeading.none,
+                padding: EdgeInsets.symmetric(vertical: 8)),
           )
         else if (list.isEmpty)
           Padding(

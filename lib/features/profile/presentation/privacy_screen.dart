@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
@@ -127,7 +129,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _gold))
+          ? const BldrRedacted(
+              loading: true,
+              child: BldrRedactedRows(
+                  count: 6,
+                  leading: BldrRedactedLeading.none,
+                  padding: EdgeInsets.all(16),
+                  scrollable: true))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

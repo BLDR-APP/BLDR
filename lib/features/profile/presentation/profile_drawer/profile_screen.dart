@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/design_system/bldr_nav_bar_v3.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -1454,8 +1456,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_isLoading) {
       return const Scaffold(
         backgroundColor: BldrColors.bgBase,
-        body: Center(
-            child: CircularProgressIndicator(color: BldrColors.goldBright)),
+        // Redacted: avatar + linhas do perfil.
+        body: SafeArea(
+            child: BldrRedacted(
+                loading: true,
+                child: BldrRedactedRows(
+                    count: 6,
+                    leadingSize: 48,
+                    padding: EdgeInsets.all(20),
+                    scrollable: true))),
       );
     }
 

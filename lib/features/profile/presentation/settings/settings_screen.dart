@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
+import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'dart:io';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
@@ -489,9 +491,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: BldrBackground(
         child: SafeArea(
           child: _isLoading
-              ? const Center(
-                  child:
-                      CircularProgressIndicator(color: BldrColors.goldBright))
+              ? const BldrRedacted(
+                  loading: true,
+                  child: BldrRedactedRows(
+                      count: 8,
+                      leading: BldrRedactedLeading.square,
+                      leadingSize: 32,
+                      lines: 1,
+                      padding: EdgeInsets.all(20),
+                      scrollable: true))
               : Column(
                   children: [
                     _buildHeader(),
@@ -619,12 +627,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 const BldrSettingsRow(
                                   icon: Icons.watch_outlined,
                                   title: 'Whoop',
-                                  trailing: SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
+                                  trailing: BldrRedacted(
+                                      loading: true,
+                                      child: Bone(width: 40, height: 16)),
                                 )
                               else if (_whoopConnection?.isConnected == true)
                                 BldrSettingsRow(
@@ -668,12 +673,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   const BldrSettingsRow(
                                     icon: Icons.favorite_outline,
                                     title: 'Apple Health',
-                                    trailing: SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    ),
+                                    trailing: BldrRedacted(
+                                      loading: true,
+                                      child: Bone(width: 40, height: 16)),
                                   )
                                 else if (_healthKitAuthorized)
                                   BldrSettingsRow(
