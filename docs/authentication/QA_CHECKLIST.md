@@ -74,3 +74,41 @@ Classe: **[A]** automatizado (já coberto em `test/`), **[S]** simulado
 - [ ] [F] Assinante de teste (sandbox): login → acesso CLUB; logout → login em outra conta → sem acesso herdado
 - [ ] [F] RevenueCat App User ID = UID do Supabase após login social e OTP
 - [ ] [F] Sem regressão: WHOOP, Apple Health, notificações, HAVOK e comunidade abrem normalmente após novo login
+
+## Complemento — Final Remediation (25/12/2026)
+
+Classe: **[A]** automatizado · **[S]** simulado (fake) · **[F]** físico.
+
+### C1 — Username
+- [x] [A] Cadastro envia `requested_username` (normalizado) no metadado
+- [x] [A] Listener: cold start, login após link/outro aparelho, recheck pós-onboarding
+- [x] [A] Ocupado e inválido → aviso; sem perfil → pendente sem aviso
+- [ ] [F] Cadastro com username → confirmar por **código** → concluir onboarding → perfil mostra o username
+- [ ] [F] Cadastro com username → confirmar pelo **link** (build novo) → login → onboarding → username aplicado
+- [ ] [F] Fechar o app antes de confirmar → reabrir → login → OTP → onboarding → username aplicado
+- [ ] [F] Confirmar em **outro aparelho** → logar no primeiro → username aplicado
+- [ ] [F] Username ocupado por outra conta de teste → aviso; conta segue sem username
+- [ ] [F] Usuário que já tem username → não é sobrescrito
+
+### C2 — Lembrar-me
+- [x] [A] Login OK salva e-mail; falha não altera; logout/exclusão limpam
+- [ ] [F] Login A → logout → campo vazio
+- [ ] [F] Login A → (sem logout) reabrir → e-mail de A preenchido
+- [ ] [F] Login B após logout de A → reabrir → e-mail de B
+- [ ] [F] Autofill do iOS/Android sugere a senha salva normalmente
+
+### C3 — Apple
+- [x] [A] Servidor: sub divergente/não verificável não revoga (Deno)
+- [x] [A] App: código só da mesma conta; logout/troca descartam
+- [x] [A] Settings: conta e-mail com Apple vinculado → autorização opcional → orientação manual
+- [ ] [F] (após deploy autorizado + secrets) conta Apple de teste: excluir → log `revoked`
+- [ ] [F] Conta e-mail de teste com Apple vinculado → excluir → "Continuar com a Apple" → `revoked`
+- [ ] [F] Mesmo fluxo tocando "Pular" → exclusão concluída + orientação manual
+- [ ] [F] Reautenticar com Apple ID diferente → exclusão bloqueada pela checagem de UID (já existente)
+
+### C5 — OTP `email`
+- [ ] [F] Cadastro novo → código confirma (tipo `email`)
+- [ ] [F] Código expirado (após o tempo configurado) → "inválido ou expirado"
+- [ ] [F] Reenviar → novo código confirma
+- [ ] [F] Recuperação de senha continua funcionando
+- [ ] [F] Build antigo: link confirma

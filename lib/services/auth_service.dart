@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/auth/data/datasources/remembered_email_store.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'; // <<< ADIÇÃO
 import 'package:crypto/crypto.dart'; // <<< ADIÇÃO
@@ -70,6 +71,8 @@ class AuthService {
   /// Sign out current user
   Future<void> signOut() async {
     try {
+      // C2: logout explícito também esquece o e-mail lembrado.
+      await const RememberedEmailStore().clear();
       await _client.auth.signOut();
     } catch (error) {
       throw Exception('Sign-out failed: $error');

@@ -7,7 +7,6 @@ import 'package:bldr_fitness/design_system/bldr_auth_v2_components.dart';
 import 'package:bldr_fitness/features/auth/domain/auth_validators.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/auth/presentation/v2/auth_navigation.dart';
-import 'package:bldr_fitness/features/profile/domain/usecases/profile_hub_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
@@ -16,16 +15,14 @@ const kEmailConfirmationRedirect = 'bldr://email-confirmation';
 
 /// Verificação de e-mail por OTP de 6 dígitos (Figma 18:18).
 ///
-/// Usa o OTP nativo do Supabase (`verifyOTP`, tipo `signup`) — nenhum
+/// Usa o OTP nativo do Supabase (`verifyOTP`, tipo `email`) — nenhum
 /// código é gerado, guardado ou registrado pelo app. Reenvio pelo mesmo
-/// `resend(type: signup)` de antes, com o redirect do link legado.
+/// `resend(type: signup)` de antes, com o redirect do link legado. O
+/// username opcional é aplicado pelo [PendingUsernameListener] na primeira
+/// sessão confirmada, qualquer que seja o caminho (código, link, outro
+/// aparelho).
 class VerifyEmailScreen extends StatefulWidget {
   final String email;
-
-  /// Nome e username informados no cadastro, salvos no perfil depois que a
-  /// sessão abre (o username precisa de sessão para checar unicidade).
-  final String? fullName;
-  final String? username;
 
   /// Reenvia o código ao abrir (login de conta com cadastro pendente).
   final bool sendOnOpen;
@@ -33,8 +30,6 @@ class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({
     super.key,
     required this.email,
-    this.fullName,
-    this.username,
     this.sendOnOpen = false,
   });
 
@@ -105,33 +100,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       return;
     }
     TextInput.finishAutofillContext();
-    await _saveUsername(l, toast);
-    if (!mounted) return;
     toast.success(l.auth2_email_verified, dedupeKey: 'auth-otp');
     await AuthNavigator.afterAuth(context);
-  }
-
-  /// Best-effort: a unicidade é garantida pela constraint do banco; se o
-  /// username estiver em uso, a conta segue e o usuário escolhe outro no
-  /// perfil.
-  Future<void> _saveUsername(AppLocalizations l, BldrToaster toast) async {
-    final username = widget.username;
-    final name = widget.fullName;
-    if (username == null || username.isEmpty || name == null) return;
-    try {
-      final available = await getIt<CheckUsernameAvailability>()(username);
-      if (available.valueOrNull != true) {
-        toast.warning(l.auth2_username_taken, dedupeKey: 'auth-username');
-        return;
-      }
-      final saved = await getIt<UpdateProfileIdentity>()(
-          fullName: name, username: username);
-      if (saved.isFailure) {
-        toast.warning(l.auth2_username_taken, dedupeKey: 'auth-username');
-      }
-    } catch (_) {
-      toast.warning(l.auth2_username_taken, dedupeKey: 'auth-username');
-    }
   }
 
   @override

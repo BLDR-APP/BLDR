@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:bldr_fitness/features/auth/presentation/v2/pending_username_listener.dart';
 import 'package:bldr_fitness/core/app_export.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/features/achievements/presentation/achievements/achievement_provider.dart';
@@ -305,6 +306,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         'onboarding_completed': true,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'id');
+
+      // C1: o perfil acabou de nascer — aplica o username do cadastro.
+      PendingUsernameListener.recheck();
 
       if (mounted) {
         context.read<AchievementProvider>().checkAchievements('onboarding');

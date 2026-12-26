@@ -106,11 +106,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() => _loading = true);
     final email = _email.text.trim();
     final name = _name.text.trim();
+    final username = AuthValidators.normalizeUsername(_username.text);
     final result = await getIt<SignUp>()(
       email: email,
       password: _password.text,
       fullName: name,
       emailRedirectTo: kEmailConfirmationRedirect,
+      // C1: o username opcional viaja no metadado do cadastro e é aplicado
+      // na primeira sessão confirmada (código, link, outro aparelho).
+      additionalData:
+          username.isEmpty ? null : {'requested_username': username},
     );
     if (!mounted) return;
     setState(() => _loading = false);
@@ -120,13 +125,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     TextInput.finishAutofillContext();
-    final username = AuthValidators.normalizeUsername(_username.text);
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => VerifyEmailScreen(
-        email: email,
-        fullName: name,
-        username: username.isEmpty ? null : username,
-      ),
+      builder: (_) => VerifyEmailScreen(email: email),
     ));
   }
 

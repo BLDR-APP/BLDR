@@ -337,4 +337,18 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   reautenticação (só em memória), best-effort antes de `delete-user-account`.
 - Dívidas: BL-29 (template), BL-30 (registro do aceite), BL-31 (política
   de senha), BL-32 (QA físico). Docs: `docs/authentication/`.
+- Final Remediation (25/12/2026, `FINAL_REMEDIATION.md`):
+  - Username opcional = metadado `requested_username`, aplicado por
+    `PendingUsernameListener` (raiz do app) via RPC
+    `claim_requested_username` (migration 044, não aplicada) ou fallback
+    RLS + UNIQUE; nunca sobrescreve. Perfil nasce no onboarding (produção
+    não tem trigger em `auth.users`).
+  - E-mail lembrado: `RememberedEmailStore` (data), salvo no login, limpo no
+    logout explícito/exclusão.
+  - `DeleteAccount` orquestra revogação Apple (status
+    `AppleRevocationStatus`) + exclusão; código Apple ligado ao UID;
+    servidor valida o `sub` do `id_token`. C3.4 em BL-38.
+  - OTP de cadastro: `OtpType.email`.
+  - BL-37: `user_profiles.role` gravável pelo usuário, sem consumidor;
+    contenção proposta em `docs/authentication/proposals/`.
 

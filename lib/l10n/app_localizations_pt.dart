@@ -9264,4 +9264,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String auth2_resend_in(String time) {
     return 'Reenviar em $time';
   }
+
+  @override
+  String get auth2_username_not_applied =>
+      'Não foi possível usar o username escolhido. Você pode definir um no seu perfil.';
+
+  @override
+  String get auth2_apple_manual_title => 'Desconecte o BLDR da Apple';
+
+  @override
+  String get auth2_apple_manual_body =>
+      'Sua conta foi excluída. Para remover também o acesso do BLDR ao seu Apple ID, abra Ajustes > [seu nome] > Iniciar Sessão com a Apple > BLDR e toque em Parar de usar o ID Apple.';
+
+  @override
+  String get auth2_apple_manual_ok => 'ENTENDI';
+
+  @override
+  String get auth2_apple_authorize_title => 'Desconectar o Apple ID';
+
+  @override
+  String get auth2_apple_authorize_body =>
+      'Sua conta tem o Apple ID vinculado. Confirme com a Apple para o BLDR revogar esse acesso junto com a exclusão.';
+
+  @override
+  String get auth2_apple_authorize_confirm => 'CONTINUAR COM A APPLE';
+
+  @override
+  String get auth2_apple_authorize_skip => 'Pular';
 }

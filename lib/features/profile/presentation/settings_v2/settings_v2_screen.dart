@@ -6,6 +6,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:bldr_fitness/features/profile/presentation/settings_v2/report_problem_sheet.dart';
+import 'package:bldr_fitness/design_system/bldr_auth_v2_components.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import 'package:bldr_fitness/features/profile/domain/rules/account_deletion_rules.dart';
@@ -233,17 +235,61 @@ class _SettingsV2ScreenState extends State<SettingsV2Screen>
       return;
     }
 
+    // C3.3: Apple vinculado a uma conta reautenticada por outro método →
+    // pede autorização Apple (sem trocar a sessão) para revogar. Pular ou
+    // cancelar nunca impede a exclusão; nesse caso, orientação manual.
+    if (user.hasAppleIdentity && method != ReauthMethod.apple) {
+      final authorize = await BldrV2ConfirmDialog.show(
+        context,
+        title: l10n.auth2_apple_authorize_title,
+        message: l10n.auth2_apple_authorize_body,
+        confirmLabel: l10n.auth2_apple_authorize_confirm,
+        cancelLabel: l10n.auth2_apple_authorize_skip,
+      );
+      if (!mounted) return;
+      if (authorize) await getIt<PrepareAppleRevocation>()();
+      if (!mounted) return;
+    }
+
     final navigator = Navigator.of(context, rootNavigator: true);
     final r = await getIt<DeleteAccount>()();
     if (!mounted) return;
-    if (r.isFailure) {
+    final status = r.valueOrNull;
+    if (status == null) {
       context.toast.error(l10n.pv2_settings_delete_error,
           dedupeKey: 'settings.delete');
       return;
     }
     getIt<SwrCache>().clear();
+    if (status == AppleRevocationStatus.manualRequired) {
+      await _showAppleManualRevocation(l10n);
+    }
     navigator.pushNamedAndRemoveUntil(AppRoutes.loginScreen, (_) => false);
   }
+
+  /// Orientação oficial (Apple TN3194) quando a revogação automática não
+  /// foi possível: o usuário remove o BLDR em Iniciar Sessão com a Apple.
+  Future<void> _showAppleManualRevocation(AppLocalizations l10n) =>
+      BldrV2Sheet.show<void>(
+        context,
+        title: l10n.auth2_apple_manual_title,
+        child: Builder(
+          builder: (ctx) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.auth2_apple_manual_body,
+                  key: const ValueKey('apple-manual-revocation'),
+                  style: BldrConfirmV2Text.message),
+              const SizedBox(height: 24),
+              BldrAuthCta(
+                label: l10n.auth2_apple_manual_ok,
+                onPressed: () => Navigator.of(ctx).pop(),
+              ),
+            ],
+          ),
+        ),
+      );
 
   Future<String?> _askPassword(AppLocalizations l10n) =>
       BldrV2Sheet.show<String>(

@@ -9205,4 +9205,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String auth2_resend_in(String time) {
     return 'Resend in $time';
   }
+
+  @override
+  String get auth2_username_not_applied =>
+      'We couldn\'t use the username you chose. You can set one in your profile.';
+
+  @override
+  String get auth2_apple_manual_title => 'Disconnect BLDR from Apple';
+
+  @override
+  String get auth2_apple_manual_body =>
+      'Your account was deleted. To also remove BLDR\'s access to your Apple ID, open Settings > [your name] > Sign in with Apple > BLDR and tap Stop Using Apple ID.';
+
+  @override
+  String get auth2_apple_manual_ok => 'GOT IT';
+
+  @override
+  String get auth2_apple_authorize_title => 'Disconnect your Apple ID';
+
+  @override
+  String get auth2_apple_authorize_body =>
+      'Your account has an Apple ID linked. Confirm with Apple so BLDR can revoke that access along with the deletion.';
+
+  @override
+  String get auth2_apple_authorize_confirm => 'CONTINUE WITH APPLE';
+
+  @override
+  String get auth2_apple_authorize_skip => 'Skip';
 }

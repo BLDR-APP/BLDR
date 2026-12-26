@@ -1,5 +1,6 @@
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 
 /// Contrato de autenticação do app.
 ///
@@ -41,7 +42,8 @@ abstract class AuthRepository {
   });
 
   /// Confirma o cadastro com o código de 6 dígitos do e-mail de confirmação
-  /// (OTP nativo do Supabase, tipo `signup`). Abre a sessão do usuário.
+  /// (OTP nativo do Supabase, tipo `email` — `signup` está deprecated).
+  /// Abre a sessão do usuário.
   Future<Result<AuthUser>> verifySignupOtp({
     required String email,
     required String token,
@@ -61,4 +63,22 @@ abstract class AuthRepository {
 
   /// Exclui a conta via edge function e encerra a sessão.
   Future<Result<void>> deleteAccount();
+
+  /// E-mail lembrado do último login por e-mail/senha (só o e-mail; nunca
+  /// senha). Limpo no logout explícito.
+  Future<String?> rememberedEmail();
+
+  /// Aplica, no máximo uma vez, o username opcional escolhido no cadastro
+  /// (metadado `requested_username`). Nunca sobrescreve um username já
+  /// definido; validação de formato e unicidade no servidor.
+  Future<Result<UsernameClaimOutcome>> claimRequestedUsername();
+
+  /// Obtém um authorization_code Apple novo para revogação, sem trocar a
+  /// sessão (conta com Apple vinculado cujo login principal é outro).
+  Future<Result<void>> prepareAppleRevocation();
+
+  /// Revoga o Sign in with Apple do usuário logado com o código da
+  /// reautenticação/autorização recente. Nunca lança; nunca bloqueia a
+  /// exclusão.
+  Future<AppleRevocationStatus> revokeAppleAuthorization();
 }

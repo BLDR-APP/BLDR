@@ -4,6 +4,9 @@ import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
+import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:bldr_fitness/features/auth/presentation/v2/pending_username_listener.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -381,7 +384,13 @@ class MyApp extends StatelessWidget {
                     controller: getIt<ToastController>(),
                     child: AchievementOverlay(
                       controller: getIt<ToastController>(),
-                      child: child ?? const SizedBox.shrink(),
+                      // C1: username do cadastro na 1ª sessão confirmada.
+                      child: PendingUsernameListener(
+                        repository: getIt<AuthRepository>(),
+                        claim: getIt<ClaimRequestedUsername>(),
+                        controller: getIt<ToastController>(),
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),

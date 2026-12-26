@@ -3,13 +3,14 @@
 // com a Apple, com o authorization_code dessa reautenticação.
 //
 // verify_jwt = true. O usuário vem SEMPRE da sessão (auth.getUser); só
-// revoga se a conta tiver identidade Apple. Secrets: APPLE_SIWA_TEAM_ID,
+// revoga se a conta tiver identidade Apple E o `sub` do id_token devolvido
+// pela Apple for o Apple ID vinculado a ela (BL-35). Secrets: APPLE_SIWA_TEAM_ID,
 // APPLE_SIWA_KEY_ID, APPLE_SIWA_CLIENT_ID, APPLE_SIWA_PRIVATE_KEY — sem eles
 // responde 503 not_configured e o app segue com a exclusão (best-effort,
 // nunca bloqueia a exclusão exigida pela App Store). Não loga código/token.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import {
-  hasAppleIdentity, isPlausibleCode, readAppleConfig, revokeWithAuthorizationCode,
+  appleSubjects, hasAppleIdentity, isPlausibleCode, readAppleConfig, revokeWithAuthorizationCode,
 } from '../_shared/apple_revoke.ts'
 
 const json = (body: unknown, status = 200) =>
@@ -35,8 +36,15 @@ Deno.serve(async (req) => {
   try { code = (await req.json())?.authorization_code } catch (_) { code = null }
   if (!isPlausibleCode(code)) return json({ revoked: false, reason: 'invalid_code' }, 400)
 
-  const outcome = await revokeWithAuthorizationCode(cfg, code)
+  const subjects = appleSubjects(user)
+  if (subjects.length === 0) return json({ revoked: false, reason: 'identity_unverified' }, 409)
+
+  const outcome = await revokeWithAuthorizationCode(cfg, code, subjects)
+  // Só o resultado: nunca código, token, sub ou e-mail.
   console.log(`apple-revoke-token: ${outcome}`)
   if (outcome === 'revoked') return json({ revoked: true })
-  return json({ revoked: false, reason: outcome }, outcome === 'invalid_code' ? 400 : 502)
+  const status = outcome === 'invalid_code' ? 400
+    : (outcome === 'identity_mismatch' || outcome === 'identity_unverified') ? 409
+    : 502
+  return json({ revoked: false, reason: outcome }, status)
 })

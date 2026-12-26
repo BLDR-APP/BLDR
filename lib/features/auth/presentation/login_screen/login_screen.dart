@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
@@ -17,9 +16,6 @@ import 'package:bldr_fitness/features/auth/presentation/v2/verify_email_screen.d
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/routes/app_routes.dart';
-
-/// Chave já usada pelo login anterior para lembrar o e-mail.
-const String kRememberMeEmailKey = 'rememberMeEmail';
 
 /// Login v2 (Figma 18:13). Preserva: e-mail/senha (`SignIn`), Apple e
 /// Google (`SignInWithApple`/`SignInWithGoogle` + listener de sessão), o
@@ -58,10 +54,11 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
+  /// C2: e-mail do último login bem-sucedido (salvo pelo repositório; limpo
+  /// no logout explícito). A senha fica com o autofill nativo.
   Future<void> _loadRememberedEmail() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(kRememberMeEmailKey);
-    if (saved != null && saved.isNotEmpty && mounted && _email.text.isEmpty) {
+    final saved = await getIt<GetRememberedEmail>()();
+    if (saved != null && mounted && _email.text.isEmpty) {
       _email.text = saved;
     }
   }

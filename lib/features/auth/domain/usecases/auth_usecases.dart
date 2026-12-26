@@ -1,5 +1,6 @@
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 
 /// Use cases de autenticação — um por operação de negócio.
@@ -118,9 +119,51 @@ class UpdatePassword {
       _repository.updatePassword(newPassword);
 }
 
+/// Exclui a conta. Se a conta tem identidade Apple, tenta antes revogar o
+/// Sign in with Apple (best-effort: nunca bloqueia a exclusão). Devolve o
+/// status da revogação para a tela orientar a revogação manual (TN3194).
 class DeleteAccount {
   final AuthRepository _repository;
   const DeleteAccount(this._repository);
 
-  Future<Result<void>> call() => _repository.deleteAccount();
+  Future<Result<AppleRevocationStatus>> call() async {
+    final hasApple = _repository.currentUser?.hasAppleIdentity ?? false;
+    final revocation = hasApple
+        ? await _repository.revokeAppleAuthorization()
+        : AppleRevocationStatus.notApplicable;
+    final deleted = await _repository.deleteAccount();
+    final failure = deleted.failureOrNull;
+    if (failure != null) return Result.failure(failure);
+    return Result.success(revocation);
+  }
+}
+
+/// Obtém autorização Apple para revogação (conta com Apple vinculado e
+/// reautenticada por outro método). Cancelar não impede a exclusão.
+class PrepareAppleRevocation {
+  final AuthRepository _repository;
+  const PrepareAppleRevocation(this._repository);
+
+  Future<Result<void>> call() => _repository.prepareAppleRevocation();
+}
+
+/// Aplica o username pedido no cadastro (idempotente).
+class ClaimRequestedUsername {
+  final AuthRepository _repository;
+  const ClaimRequestedUsername(this._repository);
+
+  Future<Result<UsernameClaimOutcome>> call() async {
+    if (_repository.currentUser?.requestedUsername == null) {
+      return const Result.success(UsernameClaimOutcome.none);
+    }
+    return _repository.claimRequestedUsername();
+  }
+}
+
+/// E-mail lembrado para pré-preencher o login.
+class GetRememberedEmail {
+  final AuthRepository _repository;
+  const GetRememberedEmail(this._repository);
+
+  Future<String?> call() => _repository.rememberedEmail();
 }

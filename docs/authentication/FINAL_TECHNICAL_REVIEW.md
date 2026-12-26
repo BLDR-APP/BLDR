@@ -1,5 +1,9 @@
 # Authentication V2 — Final Technical Review (Rev. 1.0)
 
+> **Status (25/12/2026):** achados tratados em `FINAL_REMEDIATION.md`.
+> Correção: a afirmação sobre `handle_new_user` vale só para os arquivos de
+> migration — em produção a função e o trigger não existem (ver §5 de lá).
+
 Data: 25/12/2026 · Revisão **read-only** do código operacional e da
 infraestrutura (nenhuma alteração de código, Supabase, secrets ou deploy).
 Baseline: commits `92a0821`, `d1ec23f`, `4cb085a`.

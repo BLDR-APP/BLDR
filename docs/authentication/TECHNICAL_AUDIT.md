@@ -18,7 +18,7 @@ Data: 25/12/2026 · Frente 02 · Figma `Gvw6WpZygS8RrocoqjFMyR` (18:13–18:18)
 | Fluxo | Chamada | Observação |
 |---|---|---|
 | Login | `signInWithPassword` | Sem validação de força no login (contas antigas entram) |
-| Cadastro | `signUp(email, password, data: {full_name}, emailRedirectTo: bldr://email-confirmation)` | Perfil criado pelo trigger do banco (inalterado) |
+| Cadastro | `signUp(email, password, data: {full_name}, emailRedirectTo: bldr://email-confirmation)` | Perfil criado no fim do onboarding (`upsert`); produção não tem trigger em `auth.users` (corrigido em 25/12/2026) |
 | Confirmação (legado) | link do e-mail → deep link `bldr://email-confirmation` → `detectSessionInUri` do SDK | Mantido para builds antigos |
 | Reenvio | `resend(type: signup, emailRedirectTo)` | Mantido |
 | Recuperação | `signInWithOtp(email, shouldCreateUser: false)` + `verifyOTP(type: email)` + `updateUser(password)` | OTP de login sem criar conta; mantido |

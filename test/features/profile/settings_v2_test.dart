@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import '../auth/auth_usecases_test.dart' show FakeAuthRepository;
@@ -86,10 +87,12 @@ class FakeSignOut implements SignOut {
 
 class FakeDeleteAccount implements DeleteAccount {
   int calls = 0;
+  Result<AppleRevocationStatus> result =
+      const Result.failure(ServerFailure('x'));
   @override
-  Future<Result<void>> call() async {
+  Future<Result<AppleRevocationStatus>> call() async {
     calls++;
-    return const Result.failure(ServerFailure('x'));
+    return result;
   }
 
   @override
@@ -123,6 +126,7 @@ void registerSettings({FakeNotifRepo? repo}) {
       ..user = const AuthUser(id: 'u1', email: 'a@b.com', provider: 'email');
     getIt.registerSingleton<AuthRepository>(authRepo);
     getIt.registerSingleton(ReauthenticateUser(authRepo));
+    getIt.registerSingleton(PrepareAppleRevocation(authRepo));
     getIt.registerSingleton<sub_uc.GetCurrentSubscription>(
         FakeGetSubscription());
   });
@@ -236,6 +240,66 @@ void main() {
       expect(deleteAccount.calls, 1);
       expect(profileToasts!.current?.message,
           'Não foi possível excluir a conta. Tente de novo.');
+      disposeProfileToasts();
+    });
+
+    Future<void> deleteWithPassword(WidgetTester tester) async {
+      await pumpProfile(tester, withLocale(settingsScreen()));
+      await settleProfile(tester);
+      await tester.ensureVisible(find.text('Excluir conta'));
+      await tester.pump();
+      await tester.tap(find.text('Excluir conta'));
+      await settleProfile(tester, frames: 6);
+      await tester.tap(find.text('Continuar'));
+      await settleProfile(tester, frames: 6);
+      await tester.enterText(find.byType(TextField).last, 'segredo');
+      await tester.tap(find.text('Confirmar exclusão'));
+      await settleProfile(tester, frames: 6);
+    }
+
+    testWidgets('C3.3: e-mail com Apple vinculado pede autorização Apple; '
+        'revogação impossível → orientação manual', (tester) async {
+      registerSettings();
+      authRepo.user = const AuthUser(
+          id: 'u1', email: 'a@b.com', provider: 'email', hasAppleIdentity: true);
+      deleteAccount.result =
+          const Result.success(AppleRevocationStatus.manualRequired);
+      await deleteWithPassword(tester);
+      // Reautenticação por senha continua obrigatória (não enfraquecida).
+      expect(authRepo.lastArgs['email'], 'a@b.com');
+      expect(find.text('Desconectar o Apple ID'), findsOneWidget);
+      expect(deleteAccount.calls, 0);
+      await tester.tap(find.text('CONTINUAR COM A APPLE'));
+      await settleProfile(tester, frames: 6);
+      expect(authRepo.lastCall, 'prepareAppleRevocation');
+      expect(deleteAccount.calls, 1);
+      expect(find.byKey(const ValueKey('apple-manual-revocation')),
+          findsOneWidget);
+      disposeProfileToasts();
+    });
+
+    testWidgets('C3.3: pular a autorização Apple não impede a exclusão',
+        (tester) async {
+      registerSettings();
+      authRepo.user = const AuthUser(
+          id: 'u1', email: 'a@b.com', provider: 'email', hasAppleIdentity: true);
+      deleteAccount.result =
+          const Result.success(AppleRevocationStatus.manualRequired);
+      await deleteWithPassword(tester);
+      await tester.tap(find.text('Pular'));
+      await settleProfile(tester, frames: 6);
+      expect(authRepo.lastCall, 'signIn');
+      expect(deleteAccount.calls, 1);
+      disposeProfileToasts();
+    });
+
+    testWidgets('conta sem Apple: nenhum passo Apple extra', (tester) async {
+      registerSettings();
+      await deleteWithPassword(tester);
+      expect(find.text('Desconectar o Apple ID'), findsNothing);
+      expect(find.byKey(const ValueKey('apple-manual-revocation')),
+          findsNothing);
+      expect(deleteAccount.calls, 1);
       disposeProfileToasts();
     });
 

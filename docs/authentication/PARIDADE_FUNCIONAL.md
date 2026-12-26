@@ -8,7 +8,8 @@ são QA físico). Testes: `test/features/auth/auth_v2_test.dart` (57),
 |---|---|---|---|---|---|---|
 | Login e-mail/senha | 18:13 | `SignIn` | igual, visual v2 | `LoginScreen` `/login-screen` | `signInWithPassword` | Substituída por equivalente funcional · Pendente de QA físico |
 | Destino pós-login (onboarding/versão/dashboard) | — | login_screen | `AuthNavigator` (mesma regra) | — | `UserService` | Preservada |
-| E-mail lembrado | — | checkbox "Lembrar-me" | só preenche o e-mail salvo (o frame não tem checkbox; autofill cobre) | `LoginScreen` | SharedPreferences `rememberMeEmail` | Substituída por equivalente funcional |
+| E-mail lembrado | — | checkbox "Lembrar-me" | salvo após login por e-mail bem-sucedido; atualizado na troca de conta; limpo no logout explícito e na exclusão; só o e-mail (senha = autofill nativo) — C2, sem checkbox | `LoginScreen` + `AuthRepositoryImpl` | `RememberedEmailStore` (chave `rememberMeEmail`) | Mudança de comportamento aprovada (C2) |
+| Username opcional | — | não existia no cadastro anterior | `requested_username` no metadado; aplicado na 1ª sessão confirmada (código, link, reinício, outro aparelho) por `PendingUsernameListener`; nunca sobrescreve | `SignUpScreen` + listener | RPC `claim_requested_username` (migration 044, não aplicada) ou fallback RLS + UNIQUE | Implementado (C1) |
 | Login Apple | 18:13 | `SignInWithApple` | igual; botão oficial do pacote | `BldrAppleSignInButton` | `signInWithIdToken` | Preservada · Pendente de QA físico |
 | Login Google | 18:13 | `SignInWithGoogle` | igual; botão no formato oficial | `BldrGoogleSignInButton` | OAuth `bldr://login-callback` | Preservada · Pendente de QA físico |
 | E-mail não confirmado no login | — | tela "aguardando" | verificação por OTP + reenvio | `VerifyEmailScreen` | `resend(signup)` | Nova operacional · Pendente de configuração externa (template) |

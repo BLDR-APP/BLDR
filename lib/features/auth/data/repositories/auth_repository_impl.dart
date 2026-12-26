@@ -8,13 +8,18 @@ import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/auth/domain/auth_failures.dart';
 import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
+import 'package:bldr_fitness/features/auth/data/datasources/remembered_email_store.dart';
 import 'package:bldr_fitness/features/auth/data/datasources/supabase_auth_datasource.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final SupabaseAuthDatasource _datasource;
+  final RememberedEmailStore _emailStore;
 
-  AuthRepositoryImpl(this._datasource);
+  AuthRepositoryImpl(this._datasource,
+      {RememberedEmailStore emailStore = const RememberedEmailStore()})
+      : _emailStore = emailStore;
 
   @override
   AuthUser? get currentUser => _toEntity(_datasource.currentUser);
@@ -34,6 +39,9 @@ class AuthRepositoryImpl implements AuthRepository {
       _guardUser(() async {
         final response =
             await _datasource.signIn(email: email, password: password);
+        // C2: lembra o e-mail do último login bem-sucedido (troca de conta
+        // atualiza). Só o e-mail; a senha fica com o autofill do sistema.
+        if (response.user != null) await _emailStore.save(email);
         return response.user;
       });
 
@@ -57,7 +65,12 @@ class AuthRepositoryImpl implements AuthRepository {
       });
 
   @override
-  Future<Result<void>> signOut() => _guard(_datasource.signOut);
+  /// Logout explícito: encerra a sessão, descarta o código Apple em
+  /// memória e esquece o e-mail lembrado (C2).
+  Future<Result<void>> signOut() => _guard(() async {
+        await _emailStore.clear();
+        await _datasource.signOut();
+      });
 
   @override
   Future<Result<void>> signInWithApple() => _guard(_datasource.signInWithApple);
@@ -110,18 +123,44 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> deleteAccount() => _guard(() async {
-        // BL-19: revoga o Sign in with Apple com o código da reautenticação
-        // recente. Best-effort — nunca impede a exclusão (exigência da App
-        // Store); sem código fresco (outro provedor, app sem reauth) segue.
-        final appleCode = _datasource.takeFreshAppleAuthorizationCode();
-        if (appleCode != null) {
-          try {
-            await _datasource.revokeAppleCredentials(appleCode);
-          } catch (_) {/* registrado no servidor; exclusão continua */}
-        }
         await _datasource.deleteAccountViaEdgeFunction();
+        await _emailStore.clear();
         await _datasource.signOut();
       });
+
+  @override
+  Future<AppleRevocationStatus> revokeAppleAuthorization() async {
+    // BL-19/BL-35: código da reautenticação/autorização recente, da MESMA
+    // conta logada. Best-effort — nunca impede a exclusão (App Store).
+    final code = _datasource.takeFreshAppleAuthorizationCode();
+    if (code == null) return AppleRevocationStatus.manualRequired;
+    try {
+      final revoked = await _datasource.revokeAppleCredentials(code);
+      return revoked
+          ? AppleRevocationStatus.revoked
+          : AppleRevocationStatus.manualRequired;
+    } catch (_) {
+      return AppleRevocationStatus.manualRequired;
+    }
+  }
+
+  @override
+  Future<Result<void>> prepareAppleRevocation() =>
+      _guard(_datasource.requestAppleAuthorizationForRevocation);
+
+  @override
+  Future<String?> rememberedEmail() => _emailStore.read();
+
+  @override
+  Future<Result<UsernameClaimOutcome>> claimRequestedUsername() =>
+      _run(() async => switch (await _datasource.claimRequestedUsername()) {
+            'applied' => UsernameClaimOutcome.applied,
+            'already_set' => UsernameClaimOutcome.alreadySet,
+            'taken' => UsernameClaimOutcome.taken,
+            'invalid' => UsernameClaimOutcome.invalid,
+            'pending' => UsernameClaimOutcome.pending,
+            _ => UsernameClaimOutcome.none,
+          });
 
   // --- Conversões ---
 
@@ -133,7 +172,23 @@ class AuthRepositoryImpl implements AuthRepository {
       fullName: user.userMetadata?['full_name'] as String?,
       emailConfirmed: user.emailConfirmedAt != null,
       provider: user.appMetadata['provider'] as String?,
+      hasAppleIdentity: _hasApple(user),
+      requestedUsername: _requestedUsername(user),
     );
+  }
+
+  static bool _hasApple(supabase.User user) {
+    if (user.identities?.any((i) => i.provider == 'apple') ?? false) {
+      return true;
+    }
+    final providers = user.appMetadata['providers'];
+    return user.appMetadata['provider'] == 'apple' ||
+        (providers is List && providers.contains('apple'));
+  }
+
+  static String? _requestedUsername(supabase.User user) {
+    final v = user.userMetadata?['requested_username'];
+    return v is String && v.trim().isNotEmpty ? v.trim() : null;
   }
 
   /// Executa [action] convertendo exceções em [Failure].

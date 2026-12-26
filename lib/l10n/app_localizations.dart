@@ -16630,6 +16630,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Reenviar em {time}'**
   String auth2_resend_in(String time);
+
+  /// No description provided for @auth2_username_not_applied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível usar o username escolhido. Você pode definir um no seu perfil.'**
+  String get auth2_username_not_applied;
+
+  /// No description provided for @auth2_apple_manual_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconecte o BLDR da Apple'**
+  String get auth2_apple_manual_title;
+
+  /// No description provided for @auth2_apple_manual_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua conta foi excluída. Para remover também o acesso do BLDR ao seu Apple ID, abra Ajustes > [seu nome] > Iniciar Sessão com a Apple > BLDR e toque em Parar de usar o ID Apple.'**
+  String get auth2_apple_manual_body;
+
+  /// No description provided for @auth2_apple_manual_ok.
+  ///
+  /// In pt, this message translates to:
+  /// **'ENTENDI'**
+  String get auth2_apple_manual_ok;
+
+  /// No description provided for @auth2_apple_authorize_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconectar o Apple ID'**
+  String get auth2_apple_authorize_title;
+
+  /// No description provided for @auth2_apple_authorize_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua conta tem o Apple ID vinculado. Confirme com a Apple para o BLDR revogar esse acesso junto com a exclusão.'**
+  String get auth2_apple_authorize_body;
+
+  /// No description provided for @auth2_apple_authorize_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONTINUAR COM A APPLE'**
+  String get auth2_apple_authorize_confirm;
+
+  /// No description provided for @auth2_apple_authorize_skip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get auth2_apple_authorize_skip;
 }
 
 class _AppLocalizationsDelegate

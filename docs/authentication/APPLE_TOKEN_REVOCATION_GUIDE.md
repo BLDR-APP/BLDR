@@ -52,3 +52,24 @@ Depois apague o `.p8` de Downloads (guarde em cofre).
 
 `supabase secrets unset ...APPLE_SIWA_*` (volta a 503) ou remover a função.
 A exclusão continua funcionando em qualquer caso.
+
+
+## Atualização — Final Remediation (25/12/2026)
+
+- **Identidade (BL-35 / C3.1):** antes de revogar, o servidor valida o
+  `id_token` devolvido por `/auth/token` (assinatura RS256 com o JWKS de
+  `https://appleid.apple.com/auth/keys`, `iss`, `aud` = Client ID, `exp`) e
+  exige `sub` = Apple ID vinculado à conta (identidades do Supabase, lidas
+  no servidor). Divergência → `409 identity_mismatch`, nada revogado.
+- **Código no app (C3.2):** ligado ao UID que o obteve; descartado no
+  logout, na troca de conta (UID diferente), em falha de login, após uso e
+  após 4 min. Nunca logado.
+- **Apple vinculado a conta e-mail/Google (C3.3):** depois da reautenticação
+  normal (senha/Google, inalterada), o app pede uma autorização Apple só
+  para revogar (sem trocar a sessão). Pular/cancelar não impede a exclusão.
+- **Sem revogação automática** (sem código, sem secrets, divergência, falha
+  da Apple): a exclusão segue e o app mostra a orientação oficial da TN3194
+  (Ajustes > nome > Iniciar Sessão com a Apple > BLDR > Parar de usar).
+- **Deploy:** a nova versão de `apple-revoke-token` **não foi publicada**
+  (precisa de autorização). A versão em produção é a anterior (sem checagem
+  de `sub`): **não configurar `APPLE_SIWA_*` antes do deploy.**

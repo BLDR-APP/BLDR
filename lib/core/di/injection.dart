@@ -177,6 +177,9 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => VerifyPasswordResetOtp(getIt<AuthRepository>()));
   getIt.registerFactory(() => UpdatePassword(getIt<AuthRepository>()));
   getIt.registerFactory(() => DeleteAccount(getIt<AuthRepository>()));
+  getIt.registerFactory(() => PrepareAppleRevocation(getIt<AuthRepository>()));
+  getIt.registerFactory(() => ClaimRequestedUsername(getIt<AuthRepository>()));
+  getIt.registerFactory(() => GetRememberedEmail(getIt<AuthRepository>()));
 
   // --- Feature: Nutrition (Fase 3 — migrada) ---
   getIt.registerLazySingleton<FirestoreNutritionDatasource>(

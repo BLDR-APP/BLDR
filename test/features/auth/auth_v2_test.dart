@@ -40,6 +40,10 @@ class FakeAuth implements AuthRepository {
   final _events = StreamController<AuthUser?>.broadcast();
   AuthUser? user;
   Completer<void>? gate;
+  String? remembered;
+
+  @override
+  Future<String?> rememberedEmail() async => remembered;
 
   static const _u = AuthUser(id: 'u1', email: 'pedro@email.com');
 
@@ -161,6 +165,7 @@ void register() {
     ..registerSingleton(SendPasswordResetOtp(auth))
     ..registerSingleton(VerifyPasswordResetOtp(auth))
     ..registerSingleton(UpdatePassword(auth))
+    ..registerSingleton(GetRememberedEmail(auth))
     ..registerSingleton(CheckUsernameAvailability(profile))
     ..registerSingleton(UpdateProfileIdentity(profile));
   resolved = null;
@@ -398,9 +403,8 @@ void main() {
       expect(resolved, 'noversion');
     });
 
-    tw('e-mail lembrado pelo login anterior é preenchido', (t) async {
-      SharedPreferences.setMockInitialValues(
-          {kRememberMeEmailKey: 'lembrado@email.com'});
+    tw('e-mail lembrado (último login bem-sucedido) é preenchido', (t) async {
+      auth.remembered = 'lembrado@email.com';
       await pump(t, const LoginScreen());
       await settle(t);
       expect(find.text('lembrado@email.com'), findsOneWidget);
@@ -469,10 +473,11 @@ void main() {
         'email': 'pedro@email.com',
         'fullName': 'Pedro Lima',
         'redirect': 'bldr://email-confirmation',
-        'extra': null,
+        // C1: username viaja no metadado do cadastro (não fica na tela).
+        'extra': {'requested_username': 'pedro.lima'},
       });
       final verify = t.widget<VerifyEmailScreen>(find.byType(VerifyEmailScreen));
-      expect(verify.username, 'pedro.lima');
+      expect(verify.email, 'pedro@email.com');
       expect(verify.sendOnOpen, isFalse);
     });
 
@@ -522,27 +527,12 @@ void main() {
       expect(resolved, isNull);
     });
 
-    tw('colar o código completo confirma, salva username e segue',
+    tw('colar o código completo confirma e segue (username fica com o listener)',
         (t) async {
-      await pump(
-          t,
-          const VerifyEmailScreen(
-              email: 'pedro@email.com', fullName: 'Pedro', username: 'pedro'));
+      await pump(t, const VerifyEmailScreen(email: 'pedro@email.com'));
       await enterCode(t, 'verify-email-otp', '654321');
       await settle(t);
       expect(auth.calls, ['verifySignupOtp']);
-      expect(profile.updates.single,
-          {'fullName': 'Pedro', 'username': 'pedro', 'bio': null});
-      expect(resolved, 'version');
-    });
-
-    tw('username em uso não bloqueia a conta', (t) async {
-      await pump(
-          t,
-          const VerifyEmailScreen(
-              email: 'pedro@email.com', fullName: 'Pedro', username: 'ocupado'));
-      await enterCode(t, 'verify-email-otp', '654321');
-      await settle(t);
       expect(profile.updates, isEmpty);
       expect(resolved, 'version');
     });

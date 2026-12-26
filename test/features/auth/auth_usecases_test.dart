@@ -4,6 +4,7 @@ import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/auth/domain/auth_failures.dart';
 import 'package:bldr_fitness/features/auth/domain/entities/auth_user.dart';
+import 'package:bldr_fitness/features/auth/domain/entities/auth_v2_outcomes.dart';
 import 'package:bldr_fitness/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 
@@ -114,6 +115,23 @@ class FakeAuthRepository implements AuthRepository {
     lastCall = 'deleteAccount';
     return _voidResult();
   }
+
+  @override
+  Future<String?> rememberedEmail() async => null;
+
+  @override
+  Future<Result<UsernameClaimOutcome>> claimRequestedUsername() async =>
+      const Result.success(UsernameClaimOutcome.none);
+
+  @override
+  Future<Result<void>> prepareAppleRevocation() async {
+    lastCall = 'prepareAppleRevocation';
+    return _voidResult();
+  }
+
+  @override
+  Future<AppleRevocationStatus> revokeAppleAuthorization() async =>
+      AppleRevocationStatus.notApplicable;
 }
 
 void main() {
