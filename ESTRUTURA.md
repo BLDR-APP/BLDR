@@ -168,6 +168,9 @@ Garmin: `garmin-auth` (JWT: start/status/disconnect), `garmin-oauth-callback`
 `bldr://garmin/callback`), `garmin-activities` (PUSH). Conclusão do OAuth
 única em `_shared/garmin_connect.ts`.
 
+Deep links `bldr://` (hosts e Activity Android): Deep Link Registry em
+`ARCHITECTURE.md`. Manifest: `android/app/src/main/AndroidManifest.xml`.
+
 ## Para criar uma feature nova
 
 1. Crie `lib/features/<nome>/{domain,data,presentation}`.

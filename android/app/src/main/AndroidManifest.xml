@@ -42,17 +42,32 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bldr" />
+                <!-- Deep links do app (app_links / Supabase Auth). OAuth de
+                     wearables fica na CallbackActivity (flutter_web_auth_2). -->
+                <data android:scheme="bldr" android:host="login-callback" />
+                <data android:scheme="bldr" android:host="email-confirmation" />
+                <data android:scheme="bldr" android:host="invite" />
+                <data android:scheme="bldr" android:host="workout" />
             </intent-filter>
 
-            <intent-filter>
+        </activity>
+
+        <!-- flutter_web_auth_2 4.x: retorno do OAuth (path exato). Cada
+             <data> num filtro próprio para não combinar host × path. -->
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true">
+            <intent-filter android:label="flutter_web_auth_2">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="bldr"
-                    android:host="whoop"
-                    android:pathPrefix="/callback" />
+                <data android:scheme="bldr" android:host="whoop" android:path="/callback" />
+            </intent-filter>
+            <intent-filter android:label="flutter_web_auth_2">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bldr" android:host="garmin" android:path="/callback" />
             </intent-filter>
         </activity> <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

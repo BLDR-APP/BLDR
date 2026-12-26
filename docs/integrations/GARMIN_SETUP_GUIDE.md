@@ -97,11 +97,10 @@ A integração **não está operacional** até concluir os §3–§7.
 5. O app confere o `state` (CSRF) e mostra o resultado; cancelar a janela
    não gera erro.
 
-**Android:** o `flutter_web_auth_2` 4.x exige a
-`com.linusu.flutter_web_auth_2.CallbackActivity` (scheme `bldr`) no
-`AndroidManifest.xml`, que hoje não existe — sem ela a janela não volta ao
-app (WHOOP e Garmin). Arquivo nativo protegido: pendente de decisão do
-responsável (BL-09).
+**Android:** `com.linusu.flutter_web_auth_2.CallbackActivity` no
+`AndroidManifest.xml` com `bldr://garmin/callback` e `bldr://whoop/callback`
+(path exato), separada dos deep links da MainActivity. Ver Deep Link
+Registry em `ARCHITECTURE.md`.
 
 ## 3. Supabase — secrets
 

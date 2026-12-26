@@ -286,6 +286,28 @@ PlanSubscriptionScreen → GetPlanOverview · RestoreClubPurchases
 - B13 (service_role exposta): rotação planejada para o build de lançamento
   (BL-01, `docs/profile/B13_DEPENDENCY_REGISTER.md`).
 
+## Deep Link Registry — scheme `bldr` (2026-12-25)
+
+Android separa deep links do app (MainActivity, filtros por host) dos
+retornos OAuth (CallbackActivity do flutter_web_auth_2 4.1.0, path exato).
+Sem filtro genérico `bldr`: um host novo precisa entrar aqui e no manifest.
+iOS: `CFBundleURLSchemes = bldr` (sem filtro por host).
+
+| Host / path | Finalidade | Origem | Android |
+|---|---|---|---|
+| `login-callback` | Retorno do OAuth do Supabase Auth (login social) | `supabase_auth_datasource.dart`, `auth_service.dart` | MainActivity |
+| `email-confirmation` | Confirmação de e-mail do Supabase Auth | telas de cadastro/login | MainActivity |
+| `invite/<code>` | Convite de squad/arena (compartilhado em texto) | `arena_details_screen.dart`, `squad_settings_screen.dart` | MainActivity (sem rota no app: só abre o app) |
+| `workout/start/<id>`, `workout/confirm` | Widget iOS e Live Activity | `BLDRWidgets.swift`, `live_activity_service.dart`, `main.dart` | MainActivity |
+| `whoop/callback` | OAuth WHOOP | `whoop-auth`, `whoop_connect_screen.dart` | CallbackActivity |
+| `garmin/callback` | Retorno do `garmin-oauth-callback` | `_shared/garmin_connect.ts` | CallbackActivity |
+
+Notificações push não usam deep link (roteiam por `data.type`).
+`strava-auth` (local, não publicado) usa `bldr://auth`/`bldr://` — fora do
+registro. Não auditados (sem acesso): URLs de redirecionamento do Supabase
+Auth no Dashboard, templates de e-mail, BLDR Admin, campanhas e
+configurações remotas.
+
 ## Dívidas novas (2026-12-25)
 
 - `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
