@@ -103,4 +103,7 @@ tabela); o app não depende dela.
 - Responsável confirmou FB-000001 na Central de Feedbacks.
 - Nome do remetente: Auth (`full_name` → `name`) e, se vazio, perfil do app
   (`public.user_profiles.full_name` → `display_name`), lidos no servidor.
-- Pendente: envio com anexo e exibição do anexo na Central.
+- 26/12/2026: `FB-000002` (tipo `bug`) com nome do remetente e anexo — JPEG
+  de 143 KB em `feedback/app/<user>/<uuid>.jpg` (bucket privado),
+  `screenshot_url` = URL assinada.
+- Pendente: confirmar que a imagem abre na Central.
