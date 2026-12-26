@@ -532,7 +532,7 @@ requisição ou navegação) dentro de `BldrRedacted`, mesmo layout do conteúdo
 
 ### Achados que dependem de decisão (não alterados)
 
-- **`BldrRedacted.minVisible = 350 ms`** (F0, aprovado e validado em aparelho):
+- *(resolvido na Rev 2.1: `minVisible` = 0)* **`BldrRedacted.minVisible = 350 ms`** (F0, aprovado e validado em aparelho):
   depois que o osso aparece, segura o conteúdo até 350 ms mesmo com dado
   pronto. Conflita com a regra B3.1 nº 1/3 ("sem duração mínima artificial").
   O `revealDelay` de 150 ms é bom (carga rápida nunca mostra osso). Proposta:
@@ -587,3 +587,158 @@ harness de widget; o comportamento de `BldrRedacted` já é coberto em
 4. Reduzir movimento ligado: osso estático.
 5. Fonte 1,3× e 320 px: osso e conteúdo com o mesmo tamanho, sem corte.
 6. Ações (salvar, enviar, entrar em desafio) continuam com o indicador no botão.
+
+---
+
+## Rev 2.1 — Conclusão (2026-12-26) — BL-40
+
+**Status: GO (implementação)** — zero spinners de conteúdo sem justificativa.
+Homologação visual em aparelho pendente (BL-32/QA físico).
+
+### C4 — Comportamento do componente
+
+| Parâmetro | Antes | Depois | Finalidade |
+|---|---|---|---|
+| `minVisible` | 350 ms | **0** (opt-in por tela; nenhuma usa) | sem duração mínima artificial: o conteúdo entra no frame em que o dado chega |
+| `revealDelay` | 150 ms | 150 ms (mantido) | anti-flicker: carga < 150 ms nunca mostra osso; se o dado chega nesse intervalo, o conteúdo entra **na hora** (o timer é cancelado). Layout reservado, sem salto |
+| cross-fade osso → conteúdo | 300 ms (padrão do skeletonizer) | **150 ms** (`BldrRedacted.switchDuration`) | transição visual; o conteúdo já é visível no primeiro frame do fade; não é espera |
+| movimento reduzido | osso estático | igual | |
+
+Overrides locais: nenhum `minVisible`/`revealDelay` em telas antes desta revisão.
+Agora: `revealDelay: Duration.zero` só em placeholders de **mídia** (GIF/imagem do
+exercício, `custom_image_widget`), em que o osso deve aparecer já.
+
+Testes (`test/core/async/bldr_redacted_test.dart`, +7): dado imediato; dado
+durante o `revealDelay`; dado após o reveal e antes de 350 ms; sem duração
+mínima; `minVisible` explícito ainda funciona; cancelar/religar (respostas
+fora de ordem); rebuild não reinicia; dispose com timer pendente.
+
+### C5 — Delays artificiais
+
+| Delay | Diagnóstico | Ação |
+|---|---|---|
+| `havok_hub.dart` 800 ms após gerar | cosmético: o treino já está em memória (resposta da edge function) e a navegação usa esse dado | **removido** |
+| `havok_hub.dart` 3 s (troca de mensagem) | não atrasa nada: só muda o texto enquanto a requisição real roda | mantido |
+| `onboarding_completion_screen.dart` 2 × 500 ms | narrativa dos passos **em paralelo** à geração real (até 55 s); o resultado aparece quando `_generate` termina | mantido; **corrigido**: o passo nunca recua depois do resultado |
+| Share (300–800 ms), `muscle_visualizer_service`, `exercise_db_rapid_service`, `dashboard.dart:133`, `level_up_modal`, `push_notification_service`, `feedback_screen` | renderização do `RepaintBoundary`, limite de taxa/backoff, pedido de avaliação, animação, retry de token, foco do teclado | mantidos (não são loading) |
+
+### C2/C3 — Conversões
+
+Sem entidades de domínio fictícias: telas com entidade complexa usam
+`BldrRedactedRows` / `BldrRedactedCards`
+(`lib/design_system/redacted/bldr_redacted_placeholders.dart`) — placeholders
+**estruturais** (linhas com avatar/quadrado, cards na altura da tela) sempre
+dentro do `BldrRedacted` oficial; não é outro sistema.
+
+| Módulo | Convertidas (Rev 2.0 + 2.1) | Exceções | Pendentes |
+|---|---|---|---|
+| Home e compartilhados (conquistas, parceria, mapa muscular, imagem) | 4 | 5 (4 CTAs do DS + progresso de "continuar treino") | 0 |
+| Treinos (Minha Semana, card da semana, detalhes, criar, fotos, Active Workout) | 3 + 7 | 2 | 0 |
+| Nutrição (sheets de busca e refeições salvas) | 3 | 0 | 0 |
+| Evolução (medidas, metas, fotos, nutrição) | 1 + 3 | 1 (upload) | 0 |
+| Comunidade (ranking, busca, comentários, perfil social, squads, sheets) | 1 + 8 | 0 | 0 |
+| Perfil e Configurações (legado e v2) | 5 | 8 (salvar/toggle/foto/paginação) | 0 |
+| Integrações (wearable) | 1 | 2 (sync, OAuth WHOOP) | 0 |
+| Club, Esportes, desafios, chat, arena, tribunal, notificações | 1 + 24 | 15 | 0 |
+| HAVOK (sheet, bibliotecas, memória) | 4 | 6 (gerar/enviar/salvar) | 0 |
+| Portal Profissional | 6 | 4 (login/cadastro/salvar/paywall) | 0 |
+| Assinatura / checkout | 0 | 4 (gate de pagamento) | 0 |
+| Auth e onboarding | 0 | 4 (CTA, geração, progresso) | 0 |
+
+### C7 — Reconciliação final
+
+| Item | Qtde |
+|---|---|
+| Total inicial (Rev 2.0) | 121 |
+| Novas ocorrências | 0 |
+| Conversões Rev 2.0 | 6 |
+| Conversões Rev 2.1 | 64 (63 dos 73 pendentes + `tribunal_screen`, que a heurística da Rev 2.0 marcara como exceção por engano) |
+| Removidos por redundância | 0 (nenhum spinner + osso na mesma operação) |
+| Exceções justificadas | 51 (41 da Rev 2.0 + 10 pendentes reclassificados após revisão individual: 8 ações, 2 paginações) |
+| Pendentes | **0** |
+| HOLD | 0 |
+
+Os 10 reclassificados: `wait_for_confirmation` (reenviar), `goals` (salvar),
+`privacy` e `privacy_v2` (salvar), `edit_profile` (foto), `havok_sheet`
+(enviando), `esportes_screen` (HAVOK gerando), `bldr_integrations_v2`
+(sincronizando) = ação; `follow_list` e `comunidade_screen` = paginação.
+
+### Exceções remanescentes (51)
+
+| Ocorrência | Justificativa |
+|---|---|
+| `design_system/bldr_auth_v2_components.dart:344` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `design_system/bldr_components.dart:1209` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `design_system/bldr_workout_v2_components.dart:743` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `design_system/bldr_integrations_v2_components.dart:328` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/collective_challenge_detail_screen.dart:1127` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/collective_challenge_detail_screen.dart:1731` | E — progresso real (value) |
+| `features/club/presentation/bldr_club/collective_challenge_detail_screen.dart:2007` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/create_checkin_sheet.dart:381` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/plano_performance_detail_screen.dart:212` | E — progresso real (value) |
+| `features/club/presentation/bldr_club/comunidade_screen.dart:575` | C — paginação (carregar mais), mantida conforme §0 |
+| `features/club/presentation/bldr_club/club_cardio_session_screen.dart:403` | E — progresso real (value) |
+| `features/club/presentation/bldr_club/club_cardio_session_screen.dart:451` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/havok_sheet.dart:611` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/trackers/pool_tracker_screen.dart:333` | E — progresso real (value) |
+| `features/club/presentation/bldr_club/trackers/tracker_share_screen.dart:595` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/workout_detail_screen.dart:315` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/workout_detail_screen.dart:337` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/corrida/activity_detail_screen.dart:130` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/havok_hub.dart:175` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/recipe_results_screen.dart:74` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/esportes_screen.dart:655` | D — HAVOK gerando estratégia (modal de processamento) |
+| `features/club/presentation/bldr_club/club_workout_screen.dart:1540` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/widgets/squad_member_card.dart:147` | E — progresso real (value) |
+| `features/club/presentation/bldr_club/corrida/summary_share_screen.dart:149` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/progress/presentation/progress_screen/widgets/photo_progress_widget.dart:432` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/club/presentation/bldr_club/havok/free_workout_screen.dart:120` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/auth/presentation/wait_for_confirmation_screen.dart:107` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/professional_portal/presentation/screens/professional_register_screen.dart:181` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/professional_portal/presentation/screens/professional_login_screen.dart:108` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/subscription/presentation/checkout_screen/widgets/payment_form_widget.dart:132` | F — pagamento/assinatura (gate, nunca por cache) |
+| `features/subscription/presentation/checkout_screen/checkout_screen.dart:378` | F — pagamento/assinatura (gate, nunca por cache) |
+| `features/subscription/presentation/checkout_screen/checkout_screen.dart:400` | F — pagamento/assinatura (gate, nunca por cache) |
+| `features/subscription/presentation/checkout_screen/checkout_screen.dart:732` | F — pagamento/assinatura (gate, nunca por cache) |
+| `features/workouts/presentation/workouts_screen/workouts_screen.dart:1103` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/workout_library/presentation/plan_detail_screen.dart:398` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/professional_portal/presentation/screens/workout_plan_editor_screen.dart:175` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/professional_portal/presentation/screens/professional_paywall_screen.dart:141` | F — pagamento/assinatura (gate, nunca por cache) |
+| `features/profile/presentation/settings/settings_screen.dart:588` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/hub_v2/follow_list_screen.dart:179` | C — paginação (carregar mais), mantida conforme §0 |
+| `features/integrations/presentation/whoop_connect_screen.dart:165` | F — OAuth/conexão do fornecedor |
+| `features/profile/presentation/privacy_screen.dart:119` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/hub_v2/edit_profile_screen.dart:421` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/hub_v2/edit_profile_screen.dart:475` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/hub_v2/profile_share_sheet.dart:176` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/settings_v2/integrations_screen.dart:241` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/goals_screen.dart:293` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `features/profile/presentation/privacy_v2/privacy_v2_screen.dart:247` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `shared/presentation/onboarding_completion_screen.dart:213` | D — geração do plano (IA) / progresso do onboarding |
+| `shared/presentation/onboarding_flow/onboarding_flow.dart:445` | E — progresso real (value) |
+| `shared/presentation/onboarding_flow/widgets/navigation_buttons_widget.dart:73` | D — ação do usuário (botão/salvar/enviar/compartilhar/sincronizar) |
+| `widgets/continue_workout_card.dart:140` | E — progresso real (value) |
+
+### Performance
+
+Sem medição instrumentada (sem perfil em release nesta etapa). Medido por
+teste: o conteúdo real aparece **no mesmo frame** em que `loading` vira
+`false`, em qualquer momento (antes: até 350 ms de espera); HAVOK abre o treino
+800 ms antes. Não declaramos ganho percentual.
+
+### Testes e builds
+
+Suíte 1004 verdes (+21 nesta revisão: 7 do componente, 7 dos placeholders,
+7 do card da Home). `dart analyze lib`: 0 erros, 863 issues (baseline).
+Build iOS (simulador): **SUCCEEDED**. APK Android debug: **gerado**.
+
+### QA físico (complemento)
+
+1. Rede rápida: nenhuma tela mostra osso; nada "pisca".
+2. 3G: osso com a forma da tela em Club (treinos, desafios, chat, ranking,
+   arena, tribunal), HAVOK (bibliotecas, memória), Portal, Perfil legado,
+   Configurações, sheets de Nutrição e Comunidade, Active Workout (início e GIF).
+3. O conteúdo aparece assim que chega (sem segurar o osso).
+4. Gerar treino no HAVOK: abre o treino logo depois da resposta.
+5. Onboarding: passos avançam e nunca voltam; resultado assim que pronto.
+6. Ações continuam com indicador no botão; paginação com o indicador pequeno.

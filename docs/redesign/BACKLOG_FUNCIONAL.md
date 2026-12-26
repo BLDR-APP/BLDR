@@ -3,6 +3,7 @@
 Última auditoria: 2026-08-09 (Code verificou código real). Atualizado 2026-08-09 (Watch App UI + compilação).
 Atualizado 2026-12-25 (Profile & Settings V2, Garmin, assinaturas, Apple Health — ver §Atualização 2026-12-25).
 Atualizado 2026-12-26 (Authentication V2 — Final Remediation e Closure: BL-33/35/37 concluídos; BL-18/19/29/30/31/32/38 pendentes; ver `docs/authentication/FINAL_REMEDIATION.md`).
+Atualizado 2026-12-26 (Rev 2.1: BL-39 P2 GO / P3 GO condicional; BL-40 GO implementação).
 Atualizado 2026-12-26 (BL-39 GO condicional; BL-40 Redacted global em andamento).
 Atualizado 2026-12-26 (Today's Workout Consistency Audit: BL-39 em HOLD; ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md`).
 
@@ -67,8 +68,8 @@ código local ou deploy).
 | BL-36 | `verifyOTP` com `OtpType.email` (C5) | Auth | Média | **Implementado (25/12/2026)** · QA físico pendente | — | QA BL-32 | `FINAL_REMEDIATION.md` §2 | Cadastro confirma por código com tipo recomendado |
 | BL-37 | `user_profiles.role` gravável pelo próprio usuário | Segurança/Banco | Alta | **Concluído (26/12/2026)**: migration 045 aplicada (trigger `user_profiles_lock_role`) | — | Nunca reaplicar migrations 20250816004909/20250817033341 | `FINAL_REMEDIATION.md` §5, §8 | Cliente não altera `role` (PGlite 3/3) |
 | BL-38 | Exclusão — revogar a Apple DEPOIS da exclusão, na própria `delete-user-account` (C3.4) | Auth/P7 | Média | **Adiado** — avaliar com BL-19 em jan/2027; `delete-user-account` preservado | BL-19 | Implementar conforme `FINAL_REMEDIATION.md` §7 | idem | Nunca "revogou e não excluiu" |
-| BL-39 | Treino do dia — linhas órfãs em `weekly_plan_days` (template excluído → `template_id` NULL por FK `ON DELETE SET NULL`) | Treinos | Alta | **GO condicional (2026-12-26)** — P2 implementado ("Treino indisponível" em Home/Hub/Minha Semana; widget iOS sem o nome); P3 = aviso de vínculos antes de excluir, integridade garantida pela FK (sem backend novo). Pendente: QA físico; 7 registros existentes sem alteração (proposta no doc §A3) | — | QA físico; decidir saneamento (opcional) | `today_workout_consistency_test.dart` (18) | As 3 superfícies concordam |
-| BL-40 | Redacted Loading global — 73 spinners de conteúdo pendentes (telas secundárias, sheets, legado) + decisão sobre `minVisible` 350 ms e delays do HAVOK/onboarding | Design/UX | Média | **Em andamento** — inventário de 121 indicadores e 6 conversões (2026-12-26); ver `docs/redesign/REDACTED_LOADING_V1.md` Rev 2.0 | — | Passadas por módulo (plano no doc) | Testes de placeholder inerte por tela | Nenhum spinner de conteúdo sem justificativa |
+| BL-39 | Treino do dia — linhas órfãs em `weekly_plan_days` (template excluído → `template_id` NULL por FK `ON DELETE SET NULL`) | Treinos | Alta | **P2 GO (técnico) · P3 GO condicional (2026-12-26 Rev 2.1)** — aviso de vínculos (pessoal e Club), exclusão atômica (1 DELETE + CASCADE); prevenção NÃO integral (opção A mantida, recomendada). HOLD localizado: `club_template_id` sem FK (proposta `docs/workouts/proposals/BL39_club_template_fk.sql`, testada em PGlite, não aplicada). 7 registros intocados | — | QA físico; decidir proposta FK Club e saneamento (opcionais) | `today_workout_consistency_test.dart`, `home_today_card_test.dart`, `bl39_workout_integrity_test.ts` | As 3 superfícies concordam |
+| BL-40 | Redacted Loading global | Design/UX | Média | **GO implementação (2026-12-26 Rev 2.1)** — 121 indicadores: 70 convertidos, 51 exceções justificadas, 0 pendentes; `minVisible` 0, cross-fade 150 ms; delay de 800 ms do HAVOK removido. Pendente: QA físico | — | QA físico (`REDACTED_LOADING_V1.md` Rev 2.1) | `bldr_redacted_test.dart`, `bldr_redacted_placeholders_test.dart` | Nenhum spinner de conteúdo sem justificativa |
 
 ### Concluído e validado (25/12/2026)
 

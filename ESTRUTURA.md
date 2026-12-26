@@ -40,6 +40,7 @@ lib/
 | Nutrição (diário, modal de comida, busca, água) | `lib/features/nutrition/presentation/nutrition_screen/` |
 | Treinos (lista, criar, treino ativo, plano semanal, banner) | `lib/features/workouts/presentation/workouts_screen/` |
 | Treinos — widgets compartilhados (confirmação de exclusão com vínculos do plano, BL-39) | `lib/features/workouts/presentation/widgets/` |
+| Redacted — placeholders estruturais (linhas/cards) para usar dentro do `BldrRedacted` | `lib/design_system/redacted/bldr_redacted_placeholders.dart` |
 | Progresso (medidas, gráficos, relatório) | `lib/features/progress/presentation/progress_screen/` |
 | Conquistas (toast, provider, galeria) | `lib/features/achievements/presentation/achievements/` |
 | BLDR Club (tudo: treinos, comunidade, ranking, arenas, corrida, HAVOK…) | `lib/features/club/presentation/bldr_club/` |

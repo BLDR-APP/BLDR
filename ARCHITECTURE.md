@@ -311,6 +311,7 @@ configurações remotas.
 ## Dívidas novas (2026-12-25)
 
 - **BL-39 (2026-12-26) — treino do dia com linha órfã:** excluir um template anula `template_id` (FK `ON DELETE SET NULL`) e mantém o nome. Agora é um estado reconhecido: `TodayWorkoutResolver.isUnavailable` (regra única) → `TodayWorkoutState.unavailable` na Home, card equivalente no Hub, tag na Minha Semana; o widget iOS só usa treino com ID. Exclusão avisa os dias vinculados (`GetTemplatePlanUsage`). Falha do `GetWeekPlan` é erro, não plano vazio. Ver `docs/workouts/TODAYS_WORKOUT_CONSISTENCY_AUDIT.md` Rev 2.0.
+- **Rev 2.1 (2026-12-26):** exclusão de template = 1 DELETE (exercícios por `ON DELETE CASCADE`, atômico). `club_template_id` é text sem FK (proposta não aplicada em `docs/workouts/proposals/`). `BldrRedacted`: `minVisible` 0 (sem duração mínima), `revealDelay` 150 ms (anti-flicker, não atrasa dado), cross-fade 150 ms; placeholders estruturais em `design_system/redacted/bldr_redacted_placeholders.dart` (sempre dentro do `BldrRedacted`). Inventário de loading em `docs/redesign/REDACTED_LOADING_V1.md` Rev 2.1.
 
 - `club_paywall_sheet.dart` ainda lê `SupabaseService` direto para
   pré-preencher o formulário Stripe legado.
