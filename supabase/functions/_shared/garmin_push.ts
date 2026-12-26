@@ -334,9 +334,10 @@ export function ipInGarminRanges(ip: string | null, cidrs = GARMIN_PUSH_CIDRS): 
   })
 }
 
-/// Primeiro IP de X-Forwarded-For (cliente original atrás do proxy).
+/// IP de origem confiável. No Supabase a requisição passa pela Cloudflare,
+/// que grava `cf-connecting-ip` (o cliente não consegue forjá-lo); depois
+/// `x-real-ip`. `x-forwarded-for` NÃO é usado: o cliente pode prefixá-lo.
 export function clientIp(headers: Headers): string | null {
-  const xff = headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0].trim() || null
-  return headers.get('x-real-ip')
+  const ip = headers.get('cf-connecting-ip') ?? headers.get('x-real-ip')
+  return ip?.trim() || null
 }

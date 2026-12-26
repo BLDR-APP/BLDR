@@ -1,11 +1,10 @@
 // garmin-activities — receptor de PUSH do Garmin Connect Developer Program
 // (Health API 2.1 e Activity API 2.1, §4; Starter = só PUSH).
 //
-// Autenticação compatível com a Garmin (que não envia header próprio nem
-// assinatura): a URL cadastrada no API Configuration Tool leva
-// ?token=<GARMIN_WEBHOOK_TOKEN>, comparado em tempo constante. Opcional:
-// GARMIN_ENFORCE_IP_ALLOWLIST=true recusa IPs fora das faixas publicadas
-// pela Garmin (D02/D03 §4). verify_jwt = false.
+// Autenticação (Rev 2.3, garmin_webhook_auth.ts): sem credencial na URL.
+// Garmin = IP de origem nas faixas publicadas + `garmin-client-id`
+// (obrigatório com GARMIN_REQUIRE_CLIENT_ID=true; antes disso só observado).
+// Teste manual = header x-bldr-webhook-token. verify_jwt = false.
 //
 // Rev 2.1 — recepção durável (garmin_ingest.ts):
 //   1. grava as entradas (minimizadas) em bldr_club.garmin_push_events;
@@ -21,12 +20,12 @@
 // usuário (fluxo existente), igual WHOOP.
 // Logs: só contagens e códigos — nunca payload, userId ou token.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { authorizeCron, timingSafeEqual } from '../_shared/cron_auth.ts'
+import { authorizeCron } from '../_shared/cron_auth.ts'
 import { readGarminConfig, refreshTokens } from '../_shared/garmin.ts'
 import {
   processPending, receivePush, supabaseIngestDeps, supabaseProcessDeps,
 } from '../_shared/garmin_ingest.ts'
-import { clientIp, ipInGarminRanges } from '../_shared/garmin_push.ts'
+import { authorizeGarminPush } from '../_shared/garmin_webhook_auth.ts'
 import { ensureFreshToken, refreshTokenAging, supabaseTokenDeps } from '../_shared/garmin_tokens.ts'
 
 /// Corpo máximo aceito (activityDetails não está no escopo).
@@ -82,17 +81,15 @@ Deno.serve(async (req) => {
     }
   }
 
-  const expected = Deno.env.get('GARMIN_WEBHOOK_TOKEN') ?? ''
-  if (expected.length < 32) return json({ error: 'Webhook Garmin não configurado' }, 503)
-  const given = new URL(req.url).searchParams.get('token') ?? ''
-  if (!timingSafeEqual(given, expected)) {
-    console.warn('garmin-activities: token inválido') // sem valores
-    return json({ error: 'Não autorizado' }, 401)
+  const auth = authorizeGarminPush(req.headers, Deno.env)
+  if (!auth.ok) {
+    console.warn('garmin-activities: recusado', auth.reason) // sem valores
+    return json({ error: auth.error }, auth.status)
   }
-  if (Deno.env.get('GARMIN_ENFORCE_IP_ALLOWLIST') === 'true' && !ipInGarminRanges(clientIp(req.headers))) {
-    console.warn('garmin-activities: origem fora das faixas da Garmin')
-    return json({ error: 'Origem não permitida' }, 403)
-  }
+  // Diagnóstico: só booleanos, nunca o valor do header.
+  console.log('garmin-activities: origem', JSON.stringify({
+    via: auth.via, client_id_present: auth.clientIdPresent, client_id_matches: auth.clientIdMatches,
+  }))
   const length = Number(req.headers.get('content-length') ?? '0')
   if (length > MAX_BODY_BYTES) return json({ error: 'Corpo muito grande' }, 413)
 

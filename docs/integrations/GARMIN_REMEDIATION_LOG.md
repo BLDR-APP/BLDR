@@ -347,7 +347,7 @@ Evidência do proprietário (sem alteração):
 
 Nenhum PING/PULL nem histórico é pressuposto (Starter = push-only).
 
-**URL (todas as linhas):** `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities?token=<GARMIN_WEBHOOK_TOKEN>`. O valor é digitado só no portal. Os nomes abaixo são os tipos de resumo da documentação; o rótulo exato pode variar no portal, e é preciso conferir a correspondência ao cadastrar.
+**URL (todas as linhas):** `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities` — sem query string (Rev 2.3; substitui a versão com `?token=`). Os nomes abaixo são os tipos de resumo da documentação; o rótulo exato pode variar no portal, e é preciso conferir a correspondência ao cadastrar.
 
 **Prioritários (ativar nesta ordem):**
 
@@ -476,3 +476,35 @@ Etapas 3–8 da S9. Nada além disso foi feito: portal, secrets, normalização,
 - **Pendências:**
   - A cópia do token no Vault (`GARMIN_WEBHOOK_TOKEN`) ficou **desatualizada**. Hoje nada a usa; atualizar exige autorização.
   - Os logs de requisição da plataforma Supabase podem registrar a query string. Isso é inerente à autenticação por `?token=` exigida pela Garmin.
+
+## Rev 2.3 — autenticação do PUSH sem credencial na URL (26/12/2026)
+
+**Diagnóstico (logs de borda, só metadados):** as entregas de 15:59:55 e
+16:01:59 UTC vieram da Garmin (User-Agent `Garmin Health API`, IP nas faixas
+publicadas, rede GARMIN INTERNATIONAL INC.) e chegaram **sem query string**:
+401. A documentação não prevê segredo compartilhado nem query params; os
+sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
+(exemplo do §8.3). O token da v5 apareceu completo nos logs da plataforma
+(testes manuais com `?token=`) e é tratado como exposto.
+
+**Implementação (local, testada; não publicada):**
+- `_shared/garmin_webhook_auth.ts` (`authorizeGarminPush`):
+  - Garmin: IP de `cf-connecting-ip` (ou `x-real-ip`) nas faixas → senão 403;
+    `x-forwarded-for` deixou de ser usado (forjável).
+  - `garmin-client-id` == `GARMIN_CLIENT_ID` em tempo constante: observado
+    (log só com booleanos `client_id_present`/`client_id_matches`) e
+    obrigatório com `GARMIN_REQUIRE_CLIENT_ID=true` (401/503).
+  - Teste manual: header `x-bldr-webhook-token` == `GARMIN_WEBHOOK_TOKEN`.
+  - `?token=` ignorado; `GARMIN_ENFORCE_IP_ALLOWLIST` removida (IP sempre exigido).
+- `garmin-activities/index.ts` usa o módulo; o resto do fluxo não mudou.
+- Testes: `garmin_webhook_auth_test.ts` (8) + `clientIp` ajustado; Deno 137/137.
+
+**Publicação (pendente de autorização), em ordem:**
+1. Deploy de `garmin-activities` (v6). Validar: POST sem header de fora → 403;
+   header manual correto → 200 `{received:0}`; errado → 401.
+2. Trocar `GARMIN_WEBHOOK_TOKEN` (encerra o token exposto). Valor só no
+   Keychain/clipboard; nunca em URL.
+3. Portal: substituir as URLs pela URL sem query string.
+4. Aguardar reenvio/Data Generator → linha `processed`/`stored_raw` e log
+   `client_id_matches: true`.
+5. Só então `GARMIN_REQUIRE_CLIENT_ID=true` (ajuste de secret, com autorização).

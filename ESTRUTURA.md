@@ -168,7 +168,7 @@ conta, preferências de notificação). Deploy uma por vez — ver `CLAUDE.md`.
 
 Garmin: `garmin-auth` (JWT: start/status/disconnect), `garmin-oauth-callback`
 (redirect HTTPS da Garmin, sem JWT, state de uso único → 302 para
-`bldr://garmin/callback`), `garmin-activities` (PUSH). Conclusão do OAuth
+`bldr://garmin/callback`), `garmin-activities` (PUSH; auth em `_shared/garmin_webhook_auth.ts`: IP + `garmin-client-id`). Conclusão do OAuth
 única em `_shared/garmin_connect.ts`.
 
 Deep links `bldr://` (hosts e Activity Android): Deep Link Registry em

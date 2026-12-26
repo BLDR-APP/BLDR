@@ -368,5 +368,6 @@ Deno.test('faixas de IP da Garmin (D02/D03 §4)', () => {
   assert(!ipInGarminRanges('8.8.8.8'))
   assert(!ipInGarminRanges(null))
   assert(!ipInGarminRanges('2001:db8::1'))
-  assertEquals(clientIp(new Headers({ 'x-forwarded-for': '204.77.162.1, 10.0.0.1' })), '204.77.162.1')
+  assertEquals(clientIp(new Headers({ 'cf-connecting-ip': '204.77.162.1', 'x-forwarded-for': '1.2.3.4' })), '204.77.162.1')
+  assertEquals(clientIp(new Headers({ 'x-forwarded-for': '204.77.162.1' })), null)
 })

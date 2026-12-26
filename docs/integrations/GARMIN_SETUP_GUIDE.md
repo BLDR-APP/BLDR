@@ -79,10 +79,9 @@ A integração **não está operacional** até concluir os §3–§7.
    redirect URL must start with http:// or https://"). Ver §2.1.
 5. **Endpoint de PUSH** (para cada tipo habilitado, inclusive Deregistration
    e User Permission):
-   `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities?token=<GARMIN_WEBHOOK_TOKEN>`
-   Ler o valor pelo **SQL Editor** do Dashboard (a CLI não decifra o Vault):
-   `select decrypted_secret from vault.decrypted_secrets where name = 'GARMIN_WEBHOOK_TOKEN';`
-   Não copiar o valor para arquivos, chat ou tickets.
+   `https://vhxwujoymxkxyiognual.supabase.co/functions/v1/garmin-activities` (**sem query string**: a Garmin
+   não repassa `?token=`; ver Rev 2.3 no GARMIN_REMEDIATION_LOG). A URL não
+   contém segredo. A autenticação é por IP de origem + `garmin-client-id`.
 6. Anotar Client ID e Client Secret (consumer key/secret) — só para o §3.
 7. Ambiente: usar o ambiente de avaliação/teste que o portal oferecer para a
    primeira conexão; pedir produção conforme o processo do programa.
@@ -220,7 +219,7 @@ A URL leva o parâmetro `token` com o valor do secret `GARMIN_WEBHOOK_TOKEN`. Es
 Novos secrets opcionais (todos desligados por padrão):
 
 - `GARMIN_NORMALIZE_HEALTH`;
-- `GARMIN_ENFORCE_IP_ALLOWLIST`: só depois de confirmar que o IP de origem chega correto pelo `x-forwarded-for`.
+- `GARMIN_REQUIRE_CLIENT_ID`: só depois de um PUSH real registrar `client_id_matches: true` no log (Rev 2.3). A checagem de IP (`cf-connecting-ip`) é sempre ativa.
 
 
 ## Rev 2.2 — Pre-Deployment Gate (2026-12-26)
