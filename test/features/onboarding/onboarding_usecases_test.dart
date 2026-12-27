@@ -36,6 +36,17 @@ class FakeOnboardingRepository implements OnboardingRepository {
     };
     return const Result.success(null);
   }
+
+  Map<String, dynamic>? completedData;
+  double? completedTargetKg;
+
+  @override
+  Future<Result<void>> completeOnboarding(Map<String, dynamic> onboardingData,
+      {double? targetWeightKg}) async {
+    completedData = onboardingData;
+    completedTargetKg = targetWeightKg;
+    return const Result.success(null);
+  }
 }
 
 class FakeWorkoutTemplateRepository implements WorkoutTemplateRepository {
@@ -58,7 +69,9 @@ class FakeWorkoutTemplateRepository implements WorkoutTemplateRepository {
 
   @override
   Future<Result<List<WorkoutTemplate>>> templates(
-          {String? workoutType, int? difficultyLevel, bool publicOnly = false}) =>
+          {String? workoutType,
+          int? difficultyLevel,
+          bool publicOnly = false}) =>
       throw UnimplementedError();
   @override
   Future<Result<WorkoutTemplate?>> templateWithExercises(String templateId) =>
@@ -80,7 +93,8 @@ void main() {
       templateRepo = FakeWorkoutTemplateRepository();
     });
 
-    test('cria um WorkoutTemplate por dia com treino, com exercícios de nome livre',
+    test(
+        'cria um WorkoutTemplate por dia com treino, com exercícios de nome livre',
         () async {
       repo.generatePlanResult = const Result.success({
         'plano': [
@@ -91,7 +105,12 @@ void main() {
               'nome': 'Push A',
               'duracaoEstimada': 45,
               'exercicios': [
-                {'nome': 'Supino reto', 'series': 4, 'repeticoes': 10, 'descanso': 60},
+                {
+                  'nome': 'Supino reto',
+                  'series': 4,
+                  'repeticoes': 10,
+                  'descanso': 60
+                },
               ],
             },
           },
@@ -104,8 +123,8 @@ void main() {
         'metaGordura': 70,
       });
 
-      final result = await GenerateOnboardingPlan(
-          repo, CreateWorkoutTemplate(templateRepo))({'main_goal': 'Ganhar massa'});
+      final result = await GenerateOnboardingPlan(repo,
+          CreateWorkoutTemplate(templateRepo))({'main_goal': 'Ganhar massa'});
 
       final plan = result.valueOrNull;
       expect(plan, isNotNull);
@@ -120,7 +139,8 @@ void main() {
       expect(plan.resumo, 'Push·Pull 2x/semana');
     });
 
-    test('salva as metas nutricionais na mesma fonte que a Nutrição lê', () async {
+    test('salva as metas nutricionais na mesma fonte que a Nutrição lê',
+        () async {
       repo.generatePlanResult = const Result.success({
         'plano': <Map<String, dynamic>>[],
         'resumo': 'Full body',
@@ -130,7 +150,8 @@ void main() {
         'metaGordura': 60,
       });
 
-      await GenerateOnboardingPlan(repo, CreateWorkoutTemplate(templateRepo))({});
+      await GenerateOnboardingPlan(repo, CreateWorkoutTemplate(templateRepo))(
+          {});
 
       expect(repo.savedGoals, {
         'calories': 1900,
@@ -140,7 +161,8 @@ void main() {
       });
     });
 
-    test('propaga a falha da edge function sem alterá-la (fallback do L4 decide na UI)',
+    test(
+        'propaga a falha da edge function sem alterá-la (fallback do L4 decide na UI)',
         () async {
       const failure = ServerFailure('Falha na função gerar-plano-havok.');
       repo.generatePlanResult = const Result.failure(failure);

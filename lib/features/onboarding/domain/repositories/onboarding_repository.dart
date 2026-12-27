@@ -18,4 +18,14 @@ abstract class OnboardingRepository {
     required int carbs,
     required int fat,
   });
+
+  /// Onboarding V2: grava `onboarding_data` (valores canônicos),
+  /// `onboarding_completed = true` e, quando houver meta de peso,
+  /// `target_weight_kg` (o card "Peso alvo" da Home lê essa coluna).
+  /// Chamado ANTES do plano/Paywall: fechar o app depois não reinicia o
+  /// onboarding.
+  Future<Result<void>> completeOnboarding(
+    Map<String, dynamic> onboardingData, {
+    double? targetWeightKg,
+  });
 }

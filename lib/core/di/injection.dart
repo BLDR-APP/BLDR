@@ -444,6 +444,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       resolveExercises: getIt<ResolveHavokExercises>()));
   getIt.registerFactory(
       () => GetOnboardingContext(getIt<OnboardingRepository>()));
+  getIt.registerFactory(
+      () => CompleteOnboarding(getIt<OnboardingRepository>()));
 
   // --- Features: Progress + Achievements (Fase 5 — strangler) ---
   getIt.registerLazySingleton<ProgressRepository>(

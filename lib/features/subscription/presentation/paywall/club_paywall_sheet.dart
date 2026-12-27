@@ -39,16 +39,23 @@ class ClubPaywallSheet extends StatefulWidget {
   /// e trocar de aba.
   final VoidCallback? onSubscribed;
 
-  const ClubPaywallSheet({super.key, this.onSubscribed});
+  /// Onboarding V2: rótulo do link "Continuar no plano grátis" abaixo do
+  /// CTA. Nulo (padrão) = link oculto; tocar fecha o sheet.
+  final String? continueFreeLabel;
+
+  const ClubPaywallSheet(
+      {super.key, this.onSubscribed, this.continueFreeLabel});
 
   /// Abre o paywall como bottom sheet, com o X fora do card (na área
   /// esmaecida, canto superior direito da tela) — padrão 7.12.
-  static Future<void> show(BuildContext context, {VoidCallback? onSubscribed}) {
+  static Future<void> show(BuildContext context,
+      {VoidCallback? onSubscribed, String? continueFreeLabel}) {
     return showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => ClubPaywallSheet(onSubscribed: onSubscribed),
+      builder: (_) => ClubPaywallSheet(
+          onSubscribed: onSubscribed, continueFreeLabel: continueFreeLabel),
     );
   }
 
@@ -670,6 +677,18 @@ class _ClubPaywallSheetState extends State<ClubPaywallSheet> {
           icon: _isProcessing ? null : Icons.workspace_premium_outlined,
           onPressed: _isProcessing ? null : _onCtaPressed,
         ),
+        if (widget.continueFreeLabel != null) ...[
+          const SizedBox(height: 4),
+          TextButton(
+            key: const ValueKey('paywall-continue-free'),
+            onPressed:
+                _isProcessing ? null : () => Navigator.of(context).pop(),
+            child: Text(
+              widget.continueFreeLabel!,
+              style: BldrText.metaSm.copyWith(color: BldrColorsV2.gold),
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         Text(
           subText,

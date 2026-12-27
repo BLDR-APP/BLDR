@@ -1,1375 +1,1118 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:bldr_fitness/features/auth/presentation/v2/pending_username_listener.dart';
-import 'package:bldr_fitness/core/app_export.dart';
-import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/core/constants/onboarding_constants.dart';
+import 'package:bldr_fitness/core/di/injection.dart';
+import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
+import 'package:bldr_fitness/design_system/bldr_onboarding_v2_components.dart';
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
 import 'package:bldr_fitness/features/achievements/presentation/achievements/achievement_provider.dart';
+import 'package:bldr_fitness/features/auth/presentation/v2/pending_username_listener.dart';
+import 'package:bldr_fitness/features/onboarding/domain/onboarding_v2_rules.dart';
+import 'package:bldr_fitness/features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/shared/presentation/onboarding_completion_screen.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
-// ---------------------------------------------------------------------------
-// OnboardingFlow — 9-step redesign
-// ---------------------------------------------------------------------------
+/// Etapas do Onboarding V2 (Figma mkRHTqXTGtkkmrhiTD2ZQz).
+enum OnboardingV2Step {
+  welcome, // 2:80
+  goal, // 2:141
+  profile, // 2:235
+  target, // 2:341 — só com perda/ganho
+  routine, // 2:431
+  week, // 2:529
+  place, // 3:11
+  sports, // 3:107
+  injuries, // 3:207
+}
+
+/// Respostas do onboarding. Peso/altura sempre canônicos (kg/cm); a
+/// unidade escolhida só muda a exibição.
+class OnboardingV2Answers {
+  String goal = OnboardingGoal.loseFat;
+  String pace = OnboardingPace.moderate;
+  OnboardingUnits units = OnboardingUnits.metric;
+  String gender = OnboardingGender.male;
+  int age = 28;
+  double heightCm = 175;
+  double weightKg = 75;
+  double? targetWeightKg;
+  String experience = OnboardingExperience.intermediate;
+  String activity = OnboardingActivity.active;
+  int days = 4;
+  String duration = OnboardingDuration.all[1];
+  String environment = OnboardingEnvironment.gym;
+  final Set<String> equipment = {};
+  final Set<String> sports = {};
+  Set<String> muscleGroups = {}; // vazio = todos (equilibrado)
+  List<String> injuries = const [OnboardingInjury.none];
+  String injuryOther = '';
+  String split = kDefaultSplitPreference;
+
+  /// Mapa canônico gravado em `onboarding_data` e enviado ao
+  /// `gerar-plano-havok` — mesmas chaves e valores do onboarding legado.
+  Map<String, dynamic> toPayload(NutritionTargets? n) {
+    final target = showsTargetWeightStep(goal) ? targetWeightKg : null;
+    return {
+      'onboarding_version': kCurrentOnboardingVersion,
+      'gender': gender,
+      'age': age.toDouble(),
+      'height': double.parse(heightCm.toStringAsFixed(1)),
+      'weight': double.parse(weightKg.toStringAsFixed(1)),
+      'preferred_units':
+          units == OnboardingUnits.metric ? 'metric' : 'imperial',
+      'main_goal': goal,
+      'goal_pace': goalHasPace(goal) ? pace : '',
+      if (target != null)
+        'target_weight': double.parse(target.toStringAsFixed(1)),
+      'activity_level': activity,
+      'experience_level': experience,
+      'workout_frequency_days': days,
+      'workout_duration_range': duration,
+      'workout_environment': environment,
+      'home_equipment': environment == OnboardingEnvironment.home
+          ? [
+              for (final e in OnboardingEquipment.all)
+                if (equipment.contains(e)) e
+            ]
+          : <String>[],
+      'regular_activities': [
+        for (final s in OnboardingSports.all)
+          if (sports.contains(s)) s
+      ],
+      'activity_details': <String, dynamic>{},
+      'body_fat_image': '',
+      'muscle_focus': muscleFocusIds(muscleGroups),
+      'muscle_focus_all': muscleGroups.isEmpty,
+      'injuries': injuriesWithOther(injuries, injuryOther),
+      'injury_other_text': injuryOther.trim(),
+      'split_preference': split,
+      if (n != null) ...{
+        'target_calories': n.calories,
+        'target_protein': n.protein,
+        'target_carbs': n.carbs,
+        'target_fat': n.fat,
+        'target_hydration_liters': n.hydrationLiters,
+        'calculated_tdee': n.tdee,
+      },
+    };
+  }
+
+  NutritionTargets? nutrition() => calculateNutrition(
+        weightKg: weightKg,
+        heightCm: heightCm,
+        age: age,
+        gender: gender,
+        activityLevel: activity,
+        goal: goal,
+        pace: goalHasPace(goal) ? pace : '',
+      );
+}
+
 class OnboardingFlow extends StatefulWidget {
-  const OnboardingFlow({Key? key}) : super(key: key);
+  const OnboardingFlow({super.key});
 
   @override
   State<OnboardingFlow> createState() => _OnboardingFlowState();
 }
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
-  int _currentStep = 0;
-  static const int _totalSteps = 9;
-  bool _isCompleting = false;
-
-  final TextEditingController _injuryOtherController = TextEditingController();
-
-  final Map<String, dynamic> _responses = {
-    'gender': '',
-    'age': 25.0,
-    'height': 175.0,
-    'weight': 70.0,
-    'activity_level': '',
-    'regular_activities': <String>[],
-    'activity_details': <String, Map<String, dynamic>>{},
-    'body_fat_image': '',
-    'main_goal': '',
-    'goal_pace': '',
-    'experience_level': '',
-    'injuries': <String>['Nenhuma lesão atual'],
-    'injury_other_text': '',
-    'workout_frequency_days': 3,
-    'workout_duration_range': '',
-    'workout_environment': '',
-    'home_equipment': <String>[],
-    'muscle_focus': <String>[],
-    'split_preference': 'Deixa a HAVOK decidir',
-  };
-
-  // ── data ──────────────────────────────────────────────────────────────────
-
-  final List<Map<String, String>> _activityLevelOptions = [
-    {'title': 'Sedentário', 'subtitle': 'Trabalho em escritório, pouco movimento'},
-    {'title': 'Levemente Ativo', 'subtitle': 'Caminhadas leves, atividades casuais'},
-    {'title': 'Ativo', 'subtitle': 'Movimento frequente ao longo do dia'},
-    {'title': 'Muito Ativo', 'subtitle': 'Trabalho físico ou sempre em movimento'},
-  ];
-
-  final List<String> _mainGoalOptions = ['Perder Gordura', 'Manter o Peso', 'Ganhar Massa Muscular'];
-  final Map<String, String> _mainGoalSubtitles = {
-    'Perder Gordura': 'Reduzir % de gordura corporal',
-    'Manter o Peso': 'Preservar o peso e a composição atual',
-    'Ganhar Massa Muscular': 'Aumentar volume e força muscular',
-  };
-
-  final List<String> _paceOptions = ['Leve', 'Moderado', 'Agressivo'];
-  final Map<String, String> _paceSubtitles = {
-    'Leve': 'Progressão gradual, mais fácil de manter',
-    'Moderado': 'Equilíbrio entre resultado e esforço',
-    'Agressivo': 'Resultados mais rápidos, exige mais disciplina',
-  };
-
-  final List<String> _experienceLevels = [
-    'Iniciante (0-6 meses)',
-    'Intermediário (6 meses - 2 anos)',
-    'Avançado (Mais de 2 anos)',
-  ];
-  final Map<String, String> _experienceSubtitles = {
-    'Iniciante (0-6 meses)': 'Ainda aprendendo os movimentos básicos',
-    'Intermediário (6 meses - 2 anos)': 'Execução consistente, buscando evolução',
-    'Avançado (Mais de 2 anos)': 'Treino periodizado, alto nível de performance',
-  };
-
-  final List<String> _workoutDurationOptions = ['30-45 min', '45-60 min', '60-90 min', '90+ min'];
-
-  final List<String> _workoutEnvironmentOptions = [
-    'Academia Completa',
-    'Casa com Equipamentos',
-    'Apenas Peso Corporal',
-  ];
-
-  final List<String> _homeEquipmentOptions = [
-    'Halteres', 'Kettlebell', 'Elásticos', 'Barra de Pull-up', 'Banco', 'Outro',
-  ];
-
-  final List<String> _regularActivitiesOptions = [
-    'Musculação', 'Crossfit', 'Corrida', 'Ciclismo', 'Futebol', 'Natação', 'Outro',
-  ];
-
-  // Simplified muscle groups → IDs stored in muscle_focus
-  static const List<Map<String, dynamic>> _muscleChipGroups = [
-    {'label': 'Peito',       'ids': ['chest']},
-    {'label': 'Costas',      'ids': ['lats', 'upper_back']},
-    {'label': 'Ombros',      'ids': ['shoulder']},
-    {'label': 'Bíceps',      'ids': ['biceps']},
-    {'label': 'Tríceps',     'ids': ['triceps']},
-    {'label': 'Abdômen',     'ids': ['abs', 'obliques']},
-    {'label': 'Quadríceps',  'ids': ['quads']},
-    {'label': 'Posteriores', 'ids': ['harmstrings']},
-    {'label': 'Glúteos',     'ids': ['glutes']},
-    {'label': 'Lombar',      'ids': ['lower_back']},
-    {'label': 'Panturrilhas','ids': ['calves']},
-    {'label': 'Antebraço',   'ids': ['forearm']},
-  ];
-
-  final List<String> _injuryOptions = [
-    'Ombro / Rotador',
-    'Joelho',
-    'Lombar / Coluna',
-    'Quadril',
-    'Cotovelo / Pulso',
-    'Tornozelo / Pé',
-    'Outro',
-    'Nenhuma lesão atual',
-  ];
-
-  final List<String> _splitPreferenceOptions = [
-    'Deixa a HAVOK decidir',
-    'Full Body',
-    'Upper/Lower',
-    'Push/Pull/Legs',
-    'ABCDE',
-  ];
-  final Map<String, String> _splitSubtitles = {
-    'Deixa a HAVOK decidir': 'Recomendado para melhores resultados',
-    'Full Body': 'Todos os grupos em cada sessão',
-    'Upper/Lower': 'Alterna entre superior e inferior',
-    'Push/Pull/Legs': 'Divide por padrão de movimento',
-    'ABCDE': 'Um grupo muscular por sessão',
-  };
-
-  final Map<String, String> _muscleTranslation = {
-    'chest': 'Peito',
-    'lats': 'Dorsais',
-    'upper_back': 'Costas Sup.',
-    'shoulder': 'Ombros',
-    'biceps': 'Bíceps',
-    'triceps': 'Tríceps',
-    'forearm': 'Antebraço',
-    'abs': 'Abdômen',
-    'obliques': 'Oblíquos',
-    'glutes': 'Glúteos',
-    'quads': 'Quadríceps',
-    'harmstrings': 'Posteriores',
-    'calves': 'Panturrilhas',
-    'lower_back': 'Lombar',
-    'adductors': 'Adutores',
-    'abductor': 'Abdutores',
-    'trapezius': 'Trapézio',
-  };
-
-  // ── lifecycle ──────────────────────────────────────────────────────────────
+  final _a = OnboardingV2Answers();
+  final _otherCtrl = TextEditingController();
+  OnboardingV2Step _step = OnboardingV2Step.welcome;
+  bool _saving = false;
 
   @override
   void dispose() {
-    _injuryOtherController.dispose();
+    _otherCtrl.dispose();
     super.dispose();
   }
 
-  // ── navigation ─────────────────────────────────────────────────────────────
+  List<OnboardingV2Step> get _visible => [
+        for (final s in OnboardingV2Step.values)
+          if (s != OnboardingV2Step.target || showsTargetWeightStep(_a.goal)) s
+      ];
 
-  void _nextStep() {
-    FocusScope.of(context).unfocus();
-    if (_currentStep < _totalSteps - 1) {
-      setState(() => _currentStep = _currentStep + 1);
-    }
+  void _go(int delta) {
+    final v = _visible;
+    final i = v.indexOf(_step) + delta;
+    if (i < 0 || i >= v.length) return;
+    final next = v[i];
+    if (next == OnboardingV2Step.target) _ensureTarget();
+    setState(() => _step = next);
   }
 
-  void _previousStep() {
-    FocusScope.of(context).unfocus();
-    if (_currentStep > 0) {
-      setState(() => _currentStep = _currentStep - 1);
-    }
-  }
-
-  bool _canProceedToNextStep() {
-    switch (_currentStep) {
-      case 0: return true;
-      case 1:
-        final goal = _responses['main_goal'] as String;
-        if (goal.isEmpty) return false;
-        if (goal == 'Manter o Peso') return true;
-        return (_responses['goal_pace'] as String).isNotEmpty;
-      case 2: return (_responses['gender'] as String).isNotEmpty;
-      case 3: return (_responses['activity_level'] as String).isNotEmpty;
-      case 4:
-        return (_responses['experience_level'] as String).isNotEmpty &&
-            (_responses['workout_duration_range'] as String).isNotEmpty;
-      case 5:
-        final env = _responses['workout_environment'] as String;
-        if (env.isEmpty) return false;
-        if (env == 'Casa com Equipamentos') {
-          return (_responses['home_equipment'] as List<String>).isNotEmpty;
-        }
-        return true;
-      case 6:
-        return (_responses['regular_activities'] as List<String>).isNotEmpty &&
-            (_responses['muscle_focus'] as List<String>).isNotEmpty;
-      case 7: return true;
-      case 8: return true;
-      default: return true;
-    }
-  }
-
-  // ── nutrition calc ─────────────────────────────────────────────────────────
-
-  Map<String, String> _calculateNutritionPlan() {
-    try {
-      final double w = (_responses['weight'] as num).toDouble();
-      final double h = (_responses['height'] as num).toDouble();
-      final double a = (_responses['age'] as num).toDouble();
-      final String g = _responses['gender'] as String;
-      final String al = _responses['activity_level'] as String;
-      final String mg = _responses['main_goal'] as String;
-      final String gp = _responses['goal_pace'] as String;
-
-      if (w <= 0 || h <= 0 || a <= 0 || g.isEmpty || al.isEmpty || mg.isEmpty) {
-        return {'error': 'Dados insuficientes.'};
-      }
-
-      final double bmr = g == 'Masculino'
-          ? 88.362 + (13.397 * w) + (4.799 * h) - (5.677 * a)
-          : 447.593 + (9.247 * w) + (3.098 * h) - (4.330 * a);
-
-      double neat = 1.2;
-      if (al == 'Levemente Ativo') neat = 1.375;
-      else if (al == 'Ativo') neat = 1.55;
-      else if (al == 'Muito Ativo') neat = 1.725;
-
-      double tdee = bmr * neat;
-      double targetC = tdee;
-
-      if (mg == 'Perder Gordura') {
-        if (gp == 'Leve') targetC -= 250;
-        else if (gp == 'Moderado') targetC -= 500;
-        else if (gp == 'Agressivo') targetC -= 750;
-      } else if (mg == 'Ganhar Massa Muscular') {
-        if (gp == 'Leve') targetC += 200;
-        else if (gp == 'Moderado') targetC += 350;
-        else if (gp == 'Agressivo') targetC += 500;
-      }
-
-      final double pG = w * 2.0;
-      final double pK = pG * 4;
-      final double fG = w * 0.8;
-      final double fK = fG * 9;
-      final double cK = targetC - pK - fK;
-      final double cG = (cK / 4).clamp(0, double.infinity);
-      final double hL = (w * 40) / 1000;
-
-      return {
-        'tdee': tdee.round().toString(),
-        'targetCalories': targetC.round().toString(),
-        'hydration': hL.toStringAsFixed(1),
-        'protein': pG.round().toString(),
-        'carbs': cG.round().toString(),
-        'fat': fG.round().toString(),
-      };
-    } catch (_) {
-      return {'error': 'Erro ao calcular.'};
-    }
-  }
-
-  // ── complete ───────────────────────────────────────────────────────────────
-
-  void _completeOnboarding() async {
-    if (_isCompleting) return;
-    setState(() => _isCompleting = true);
-
-    try {
-      final sb = Supabase.instance.client;
-      final user = sb.auth.currentUser;
-      if (user == null) throw Exception('Usuário não autenticado.');
-      if (user.email == null) throw Exception('Email do usuário não disponível.');
-
-      final plan = _calculateNutritionPlan();
-      if (plan.containsKey('error')) throw Exception('Erro ao calcular plano: ${plan['error']}');
-
-      final Map<String, dynamic> finalResponses = Map<String, dynamic>.from(_responses);
-      finalResponses['onboarding_version'] = kCurrentOnboardingVersion;
-      finalResponses['target_calories'] = int.tryParse(plan['targetCalories'] ?? '0') ?? 0;
-      finalResponses['target_protein'] = int.tryParse(plan['protein'] ?? '0') ?? 0;
-      finalResponses['target_carbs'] = int.tryParse(plan['carbs'] ?? '0') ?? 0;
-      finalResponses['target_fat'] = int.tryParse(plan['fat'] ?? '0') ?? 0;
-      finalResponses['target_hydration_liters'] = double.tryParse(plan['hydration'] ?? '0.0') ?? 0.0;
-      finalResponses['calculated_tdee'] = int.tryParse(plan['tdee'] ?? '0') ?? 0;
-
-      await sb.from('user_profiles').upsert({
-        'id': user.id,
-        'email': user.email,
-        'full_name': user.userMetadata?['full_name'] ?? user.email?.split('@')[0] ?? 'Usuário',
-        'onboarding_data': finalResponses,
-        'onboarding_completed': true,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, onConflict: 'id');
-
-      // C1: o perfil acabou de nascer — aplica o username do cadastro.
-      PendingUsernameListener.recheck();
-
-      if (mounted) {
-        context.read<AchievementProvider>().checkAchievements('onboarding');
-      }
-
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (_, __, ___) =>
-                OnboardingCompletionScreen(onboardingData: finalResponses),
-            transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
-            transitionDuration: const Duration(milliseconds: 600),
-          ),
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        setState(() => _isCompleting = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.onboarding_completion_error(error.toString())),
-          backgroundColor: AppTheme.errorRed,
-          action: SnackBarAction(
-            label: l10n.common_retry,
-            textColor: BldrColors.goldBright,
-            onPressed: _completeOnboarding,
-          ),
-        ));
-      }
+  void _ensureTarget() {
+    final t = _a.targetWeightKg;
+    if (t == null || !isValidTargetWeight(_a.goal, _a.weightKg, t)) {
+      _a.targetWeightKg = defaultTargetWeightKg(_a.goal, _a.weightKg, _a.units);
     }
   }
 
   Future<bool> _onWillPop() async {
-    if (_currentStep > 0) {
-      _previousStep();
-      return false;
-    }
-    final l10n = AppLocalizations.of(context);
-    return await showDialog<bool>(
-          context: context,
-          builder: (context) {
-            final dialogL10n = AppLocalizations.of(context);
-            return AlertDialog(
-              backgroundColor: AppTheme.dialogDark,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: Text(dialogL10n.onboarding_exit_dialog_title,
-                  style: TextStyle(color: BldrColors.textPrimary, fontFamily: BldrText.family, fontWeight: FontWeight.w500)),
-              content: Text(dialogL10n.onboarding_exit_dialog_body,
-                  style: TextStyle(color: BldrColors.textSecondary, fontFamily: BldrText.family)),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: Text(dialogL10n.common_continue_btn, style: TextStyle(color: BldrColors.goldBright)),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(true),
-                  child: Text(dialogL10n.onboarding_exit_dialog_exit_btn, style: TextStyle(color: BldrColors.danger)),
-                ),
-              ],
-            );
-          },
-        ) ??
-        false;
+    if (_step == OnboardingV2Step.welcome) return true;
+    _go(-1);
+    return false;
   }
 
-  // ── build ──────────────────────────────────────────────────────────────────
+  Future<void> _finish() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final n = _a.nutrition();
+    final payload = _a.toPayload(n);
+    final target = payload['target_weight'] as double?;
+    final r =
+        await getIt<CompleteOnboarding>()(payload, targetWeightKg: target);
+    if (!mounted) return;
+    if (r.failureOrNull != null) {
+      setState(() => _saving = false);
+      context.toast.error(AppLocalizations.of(context).onb2_save_error);
+      return;
+    }
+    PendingUsernameListener.recheck();
+    try {
+      context.read<AchievementProvider>().checkAchievements('onboarding');
+    } catch (_) {}
+    Navigator.of(context).pushReplacement(PageRouteBuilder(
+      pageBuilder: (_, __, ___) =>
+          OnboardingCompletionScreen(onboardingData: payload),
+      transitionsBuilder: (_, anim, __, child) =>
+          FadeTransition(opacity: anim, child: child),
+      transitionDuration: const Duration(milliseconds: 400),
+    ));
+  }
+
+  // ── formatação ───────────────────────────────────────────────────────────
+
+  String get _loc => Localizations.localeOf(context).toLanguageTag();
+  String _w(double kgValue, {bool unit = true}) {
+    final v = UnitConversion.weightIn(_a.units, kgValue);
+    final s = _a.units == OnboardingUnits.metric
+        ? NumberFormat('0.0', _loc).format(v)
+        : NumberFormat('0', _loc).format(v);
+    return unit ? '$s $_unitW' : s;
+  }
+
+  String get _unitW => _a.units == OnboardingUnits.metric ? 'kg' : 'lb';
+
+  String _h(double cm) {
+    if (_a.units == OnboardingUnits.metric) return cm.round().toString();
+    final (ft, inch) = UnitConversion.cmToFeetInches(cm);
+    return "$ft'$inch\"";
+  }
+
+  // ── build ────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final v = _visible;
+    final idx = v.indexOf(_step); // 0 = boas-vindas
+    final total = v.length - 1;
+
+    final Widget body = switch (_step) {
+      OnboardingV2Step.welcome => _welcome(l),
+      OnboardingV2Step.goal => _goal(l),
+      OnboardingV2Step.profile => _profile(l),
+      OnboardingV2Step.target => _target(l),
+      OnboardingV2Step.routine => _routine(l),
+      OnboardingV2Step.week => _week(l),
+      OnboardingV2Step.place => _place(l),
+      OnboardingV2Step.sports => _sports(l),
+      OnboardingV2Step.injuries => _injuries(l),
+    };
+
+    final optional =
+        _step == OnboardingV2Step.sports || _step == OnboardingV2Step.injuries;
+    final last = _step == OnboardingV2Step.injuries;
+
+    // ignore: deprecated_member_use
     return WillPopScope(
       onWillPop: _onWillPop,
-      child: Scaffold(
-        backgroundColor: BldrColors.bgBase,
-        body: BldrBackground(
-          child: SafeArea(
-            child: Column(
-              children: [
-                _buildProgressBar(),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.04),
-                          end: Offset.zero,
-                        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
-                        child: child,
-                      ),
-                    ),
-                    child: SingleChildScrollView(
-                      key: ValueKey(_currentStep),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: BldrSpacing.pageX, vertical: BldrSpacing.gapSection),
-                      child: _buildCurrentStep(),
-                    ),
-                  ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: BldrOnboardingScaffold(
+          header: _step == OnboardingV2Step.welcome
+              ? null
+              : BldrOnboardingProgress(
+                  label: l.onb2_step_of(idx, total),
+                  fraction: idx / total,
+                  percentLabel:
+                      optional ? null : '${(idx / total * 100).round()}%',
+                  skipLabel: optional ? l.onb2_skip : null,
+                  onSkip: optional ? (last ? _finish : () => _go(1)) : null,
                 ),
-                _buildNavRow(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProgressBar() {
-    final progress = (_currentStep + 1) / _totalSteps;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          BldrSpacing.pageX, 16, BldrSpacing.pageX, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                AppLocalizations.of(context).onboarding_step_indicator(_currentStep + 1, _totalSteps),
-                style: BldrText.meta,
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: BldrText.meta.copyWith(color: BldrColors.goldBright),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(BldrRadius.bar),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: BldrColors.border,
-              valueColor: const AlwaysStoppedAnimation(BldrColors.goldBright),
-              minHeight: 3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavRow() {
-    final isLast = _currentStep == _totalSteps - 1;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          BldrSpacing.pageX, 8, BldrSpacing.pageX, 20),
-      child: Row(
-        children: [
-          if (_currentStep > 0) ...[
-            _BackButton(onTap: _previousStep),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: BldrPrimaryButton(
-              label: isLast ? AppLocalizations.of(context).common_finish_btn : AppLocalizations.of(context).common_continue_btn,
-              onPressed: _canProceedToNextStep()
-                  ? (isLast ? _completeOnboarding : _nextStep)
-                  : null,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCurrentStep() {
-    switch (_currentStep) {
-      case 0: return _buildWelcomeStep();
-      case 1: return _buildGoalStep();
-      case 2: return _buildProfileStep();
-      case 3: return _buildActivityLevelStep();
-      case 4: return _buildWorkoutConfigStep();
-      case 5: return _buildEnvironmentStep();
-      case 6: return _buildActivitiesAndMusclesStep();
-      case 7: return _buildSplitAndInjuriesStep();
-      case 8: return _buildSummaryStep();
-      default: return const SizedBox.shrink();
-    }
-  }
-
-  // ── Step 0 – Welcome ───────────────────────────────────────────────────────
-
-  Widget _buildWelcomeStep() {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 24),
-        Center(
-          child: Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: BldrColors.goldTint,
-              borderRadius: BorderRadius.circular(BldrRadius.iconBox),
-              border: Border.all(color: BldrColors.goldBorder),
-            ),
-            child: const Icon(Icons.bolt, size: 40, color: BldrColors.goldBright),
-          ),
-        ),
-        const SizedBox(height: 28),
-        Text(l10n.onboarding_welcome_title, style: BldrText.screenTitle),
-        const SizedBox(height: 8),
-        Text(l10n.onboarding_welcome_body, style: BldrText.description),
-        const SizedBox(height: 32),
-        BldrGlassCard(
-          padding: const EdgeInsets.all(BldrSpacing.padCard),
-          child: Column(
-            children: [
-              _BulletItem(icon: Icons.local_fire_department_outlined,
-                  text: l10n.onboarding_welcome_bullet_nutrition),
-              const SizedBox(height: 14),
-              _BulletItem(icon: Icons.fitness_center,
-                  text: l10n.onboarding_welcome_bullet_workout),
-              const SizedBox(height: 14),
-              _BulletItem(icon: Icons.trending_up,
-                  text: l10n.onboarding_welcome_bullet_adjustments),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          l10n.onboarding_welcome_duration_hint,
-          style: BldrText.meta,
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  // ── Step 1 – Goal + Pace ───────────────────────────────────────────────────
-
-  Widget _buildGoalStep() {
-    final l10n = AppLocalizations.of(context);
-    final goal = _responses['main_goal'] as String;
-    final showPace = goal.isNotEmpty && goal != 'Manter o Peso';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_goal_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_goal_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        ..._mainGoalOptions.map((opt) => Padding(
-              padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-              child: _OptionCard(
-                label: opt,
-                subtitle: _mainGoalSubtitles[opt],
-                isSelected: goal == opt,
-                onTap: () => setState(() {
-                  _responses['main_goal'] = opt;
-                  _responses['goal_pace'] = '';
-                }),
-              ),
-            )),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          child: showPace
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 20),
-                    Text(l10n.onboarding_pace_title, style: BldrText.sectionTitle),
-                    const SizedBox(height: 6),
-                    Text(l10n.onboarding_pace_body, style: BldrText.description),
-                    const SizedBox(height: 16),
-                    ..._paceOptions.map((opt) => Padding(
-                          padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-                          child: _OptionCard(
-                            label: opt,
-                            subtitle: _paceSubtitles[opt],
-                            isSelected: _responses['goal_pace'] == opt,
-                            onTap: () => setState(() => _responses['goal_pace'] = opt),
-                          ),
-                        )),
-                  ],
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 2 – Profile ───────────────────────────────────────────────────────
-
-  Widget _buildProfileStep() {
-    final l10n = AppLocalizations.of(context);
-    final age = (_responses['age'] as num).toDouble();
-    final height = (_responses['height'] as num).toDouble();
-    final weight = (_responses['weight'] as num).toDouble();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_profile_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_profile_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: _GenderCard(
-                label: 'Masculino',
-                icon: Icons.male_rounded,
-                isSelected: _responses['gender'] == 'Masculino',
-                onTap: () => setState(() => _responses['gender'] = 'Masculino'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _GenderCard(
-                label: 'Feminino',
-                icon: Icons.female_rounded,
-                isSelected: _responses['gender'] == 'Feminino',
-                onTap: () => setState(() => _responses['gender'] = 'Feminino'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        BldrGlassCard(
-          padding: const EdgeInsets.all(BldrSpacing.padCard),
-          child: Column(
-            children: [
-              _SliderRow(
-                label: l10n.onboarding_profile_age,
-                value: age,
-                min: 10,
-                max: 80,
-                divisions: 70,
-                display: '${age.round()} anos',
-                onChanged: (v) => setState(() => _responses['age'] = v),
-              ),
-              const _Divider(),
-              _SliderRow(
-                label: l10n.onboarding_profile_height,
-                value: height,
-                min: 140,
-                max: 220,
-                divisions: 80,
-                display: '${height.round()} cm',
-                onChanged: (v) => setState(() => _responses['height'] = v),
-              ),
-              const _Divider(),
-              _SliderRow(
-                label: l10n.onboarding_profile_weight,
-                value: weight,
-                min: 30,
-                max: 200,
-                divisions: 340,
-                display: '${weight.toStringAsFixed(1)} kg',
-                onChanged: (v) => setState(
-                    () => _responses['weight'] = (v * 2).round() / 2),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 3 – Activity Level ────────────────────────────────────────────────
-
-  Widget _buildActivityLevelStep() {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_activity_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_activity_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        ..._activityLevelOptions.map((o) => Padding(
-              padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-              child: _OptionCard(
-                label: o['title']!,
-                subtitle: o['subtitle']!,
-                isSelected: _responses['activity_level'] == o['title'],
-                onTap: () => setState(() => _responses['activity_level'] = o['title']!),
-              ),
-            )),
-      ],
-    );
-  }
-
-  // ── Step 4 – Workout Config ────────────────────────────────────────────────
-
-  Widget _buildWorkoutConfigStep() {
-    final l10n = AppLocalizations.of(context);
-    final freqDays = (_responses['workout_frequency_days'] as int);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_workout_config_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_workout_config_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        Text(l10n.onboarding_experience_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 12),
-        ..._experienceLevels.map((opt) => Padding(
-              padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-              child: _OptionCard(
-                label: opt,
-                subtitle: _experienceSubtitles[opt],
-                isSelected: _responses['experience_level'] == opt,
-                onTap: () => setState(() => _responses['experience_level'] = opt),
-              ),
-            )),
-        const SizedBox(height: 20),
-        BldrGlassCard(
-          padding: const EdgeInsets.all(BldrSpacing.padCard),
-          child: _SliderRow(
-            label: l10n.onboarding_freq_days_label,
-            value: freqDays.toDouble(),
-            min: 2,
-            max: 6,
-            divisions: 4,
-            display: '$freqDays dias',
-            onChanged: (v) => setState(() => _responses['workout_frequency_days'] = v.round()),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(l10n.onboarding_duration_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _workoutDurationOptions.map((opt) => BldrChip(
-                label: opt,
-                active: _responses['workout_duration_range'] == opt,
-                onTap: () => setState(() => _responses['workout_duration_range'] = opt),
-              )).toList(),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 5 – Environment + Equipment ──────────────────────────────────────
-
-  Widget _buildEnvironmentStep() {
-    final l10n = AppLocalizations.of(context);
-    final env = _responses['workout_environment'] as String;
-    final showEquipment = env == 'Casa com Equipamentos';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_environment_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_environment_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        ..._workoutEnvironmentOptions.map((opt) {
-          final icons = <String, IconData>{
-            'Academia Completa': Icons.fitness_center,
-            'Casa com Equipamentos': Icons.home_outlined,
-            'Apenas Peso Corporal': Icons.accessibility_new_outlined,
-          };
-          return Padding(
-            padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-            child: _OptionCard(
-              label: opt,
-              icon: icons[opt],
-              isSelected: env == opt,
-              onTap: () => setState(() {
-                _responses['workout_environment'] = opt;
-                _responses['home_equipment'] = <String>[];
-              }),
-            ),
-          );
-        }),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          child: showEquipment
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 20),
-                    Text(l10n.onboarding_equipment_title, style: BldrText.sectionTitle),
-                    const SizedBox(height: 6),
-                    Text(l10n.onboarding_equipment_body, style: BldrText.description),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _homeEquipmentOptions.map((opt) {
-                        final equipment = _responses['home_equipment'] as List<String>;
-                        return BldrChip(
-                          label: opt,
-                          active: equipment.contains(opt),
-                          onTap: () => setState(() {
-                            if (equipment.contains(opt)) {
-                              equipment.remove(opt);
-                            } else {
-                              equipment.add(opt);
-                            }
-                          }),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 6 – Activities + Muscles ─────────────────────────────────────────
-
-  Widget _buildActivitiesAndMusclesStep() {
-    final l10n = AppLocalizations.of(context);
-    final acts = _responses['regular_activities'] as List<String>;
-    final muscleFocus = _responses['muscle_focus'] as List<String>;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_activities_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_activities_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        Text(l10n.onboarding_activities_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _regularActivitiesOptions.map((opt) => BldrChip(
-                label: opt,
-                active: acts.contains(opt),
-                onTap: () => setState(() {
-                  if (acts.contains(opt)) acts.remove(opt);
-                  else acts.add(opt);
-                }),
-              )).toList(),
-        ),
-        const SizedBox(height: 24),
-        Text(l10n.onboarding_muscles_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_muscles_body, style: BldrText.description),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _muscleChipGroups.map((group) {
-            final ids = (group['ids'] as List).cast<String>();
-            final isActive = ids.any((id) => muscleFocus.contains(id));
-            return BldrChip(
-              label: group['label'] as String,
-              active: isActive,
-              onTap: () => setState(() {
-                if (isActive) {
-                  for (final id in ids) muscleFocus.remove(id);
-                } else {
-                  for (final id in ids) {
-                    if (!muscleFocus.contains(id)) muscleFocus.add(id);
-                  }
-                }
-              }),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 7 – Split + Injuries ──────────────────────────────────────────────
-
-  Widget _buildSplitAndInjuriesStep() {
-    final l10n = AppLocalizations.of(context);
-    final injuries = _responses['injuries'] as List<String>;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_split_injuries_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_split_injuries_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        Text(l10n.onboarding_split_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_split_body, style: BldrText.description),
-        const SizedBox(height: 12),
-        ..._splitPreferenceOptions.map((opt) => Padding(
-              padding: const EdgeInsets.only(bottom: BldrSpacing.gapCard),
-              child: _OptionCard(
-                label: opt,
-                subtitle: _splitSubtitles[opt],
-                isSelected: _responses['split_preference'] == opt,
-                onTap: () => setState(() => _responses['split_preference'] = opt),
-              ),
-            )),
-        const SizedBox(height: 24),
-        Text(l10n.onboarding_injuries_section_title, style: BldrText.sectionTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_injuries_body, style: BldrText.description),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _injuryOptions.map((opt) {
-            final isNenhuma = opt == 'Nenhuma lesão atual';
-            final isSelected = injuries.contains(opt);
-            return BldrChip(
-              label: opt,
-              active: isSelected,
-              onTap: () {
-                HapticFeedback.lightImpact();
-                setState(() {
-                  if (isNenhuma) {
-                    injuries.clear();
-                    injuries.add('Nenhuma lesão atual');
-                  } else {
-                    injuries.remove('Nenhuma lesão atual');
-                    if (isSelected) {
-                      injuries.remove(opt);
-                      if (injuries.isEmpty) injuries.add('Nenhuma lesão atual');
-                    } else {
-                      injuries.add(opt);
-                    }
-                  }
-                });
+          body: KeyedSubtree(key: ValueKey(_step), child: body),
+          footer: BldrOnboardingFooter(
+            back: _step == OnboardingV2Step.welcome
+                ? null
+                : BldrOnboardingBackButton(
+                    onPressed: () => _go(-1), semanticLabel: l.onb2_back),
+            cta: BldrOnboardingCta(
+              label: switch (_step) {
+                OnboardingV2Step.welcome => l.onb2_start_now,
+                OnboardingV2Step.injuries => l.onb2_generate,
+                _ => l.onb2_continue,
               },
-            );
-          }).toList(),
-        ),
-        if (injuries.contains('Outro')) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _injuryOtherController,
-            style: BldrText.body,
-            decoration: InputDecoration(
-              hintText: l10n.onboarding_injury_other_hint,
-              hintStyle: BldrText.description,
-              filled: true,
-              fillColor: BldrColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(BldrRadius.input),
-                borderSide: const BorderSide(color: BldrColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(BldrRadius.input),
-                borderSide: const BorderSide(color: BldrColors.goldBright, width: 1.5),
-              ),
+              loading: _saving,
+              onPressed: !_canContinue ? null : (last ? _finish : () => _go(1)),
             ),
-            onChanged: (v) => _responses['injury_other_text'] = v,
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 
-  // ── Step 8 – Summary ───────────────────────────────────────────────────────
+  bool get _canContinue => switch (_step) {
+        OnboardingV2Step.target => _a.targetWeightKg != null &&
+            isValidTargetWeight(_a.goal, _a.weightKg, _a.targetWeightKg!),
+        _ => true,
+      };
 
-  Widget _buildSummaryStep() {
-    final l10n = AppLocalizations.of(context);
-    final plan = _calculateNutritionPlan();
-    final hasError = plan.containsKey('error');
+  Widget _gap(double h) => SizedBox(height: h);
 
-    final muscleIds = (_responses['muscle_focus'] as List).cast<String>();
-    final seenBases = <String>{};
-    final uniqueMuscles = <String>[];
-    for (final id in muscleIds) {
-      if (seenBases.contains(id)) continue;
-      seenBases.add(id);
-      uniqueMuscles.add(_muscleTranslation[id] ?? id);
+  Widget _wrap(List<Widget> children) =>
+      Wrap(spacing: 8, runSpacing: 8, children: children);
+
+  // 01 · Boas-vindas
+  Widget _welcome(AppLocalizations l) {
+    const c = BldrOnboardingColorsV2.textPrimary;
+    return Column(children: [
+      _gap(8),
+      const BldrHavokMascotHero(),
+      _gap(26),
+      BldrOnboardingPill(
+          label: l.onb2_welcome_pill, icon: TablerIcons.clock, gold: true),
+      _gap(26),
+      Text(l.onb2_welcome_title,
+          textAlign: TextAlign.center,
+          style: BldrTextV2.scale(28, FontWeight.w700, c)),
+      _gap(10),
+      Text(l.onb2_welcome_subtitle,
+          textAlign: TextAlign.center,
+          style: BldrTextV2.scale(
+              15, FontWeight.w400, BldrOnboardingColorsV2.textSecondary)),
+      _gap(26),
+      BldrOnboardingCard(
+        child: Column(children: [
+          BldrOnboardingBenefit(
+              icon: TablerIcons.barbell,
+              title: l.onb2_benefit_workouts,
+              subtitle: l.onb2_benefit_workouts_sub),
+          _gap(16),
+          BldrOnboardingBenefit(
+              icon: TablerIcons.tools_kitchen_2,
+              title: l.onb2_benefit_macros,
+              subtitle: l.onb2_benefit_macros_sub),
+          _gap(16),
+          BldrOnboardingBenefit(
+              icon: TablerIcons.sparkles,
+              title: l.onb2_benefit_havok,
+              subtitle: l.onb2_benefit_havok_sub),
+        ]),
+      ),
+    ]);
+  }
+
+  // 02 · Objetivo & Ritmo
+  Widget _goal(AppLocalizations l) {
+    final opts = [
+      (
+        OnboardingGoal.loseFat,
+        TablerIcons.flame,
+        l.onb2_goal_lose,
+        l.onb2_goal_lose_sub
+      ),
+      (
+        OnboardingGoal.maintain,
+        TablerIcons.scale,
+        l.onb2_goal_maintain,
+        l.onb2_goal_maintain_sub
+      ),
+      (
+        OnboardingGoal.gainMuscle,
+        TablerIcons.barbell,
+        l.onb2_goal_gain,
+        l.onb2_goal_gain_sub
+      ),
+    ];
+    final paces = [
+      (OnboardingPace.light, l.onb2_pace_light, l.onb2_pace_light_sub),
+      (OnboardingPace.moderate, l.onb2_pace_moderate, l.onb2_pace_moderate_sub),
+      (
+        OnboardingPace.aggressive,
+        l.onb2_pace_aggressive,
+        l.onb2_pace_aggressive_sub
+      ),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_goal_title, subtitle: l.onb2_goal_subtitle),
+      _gap(22),
+      for (final o in opts) ...[
+        BldrOnboardingOption(
+          icon: o.$2,
+          title: o.$3,
+          subtitle: o.$4,
+          selected: _a.goal == o.$1,
+          onTap: () => setState(() {
+            if (_a.goal != o.$1) _a.targetWeightKg = null;
+            _a.goal = o.$1;
+          }),
+        ),
+        _gap(12),
+      ],
+      if (goalHasPace(_a.goal)) ...[
+        _gap(10),
+        const BldrOnboardingDivider(),
+        _gap(22),
+        BldrOnboardingSectionLabel(l.onb2_pace_label,
+            trailing: l.onb2_pace_adjustable),
+        _gap(12),
+        Row(children: [
+          for (var i = 0; i < paces.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: BldrOnboardingTile(
+                title: paces[i].$2,
+                value: l.onb2_rate_per_week(_rate(paces[i].$1)),
+                caption: paces[i].$3,
+                selected: _a.pace == paces[i].$1,
+                highlightCaption: true,
+                onTap: () => setState(() => _a.pace = paces[i].$1),
+              ),
+            ),
+          ],
+        ]),
+      ],
+    ]);
+  }
+
+  String _rate(String pace) {
+    final kg = paceKgPerWeek(_a.goal, pace);
+    final v = UnitConversion.weightIn(_a.units, kg);
+    final sign = _a.goal == OnboardingGoal.loseFat ? '-' : '+';
+    return '$sign${NumberFormat('0.0', _loc).format(v)} $_unitW';
+  }
+
+  // 03 · Seu Perfil
+  Widget _profile(AppLocalizations l) {
+    final metric = _a.units == OnboardingUnits.metric;
+    // altura: 1 cm ou 1 polegada
+    final hStep = metric ? 1.0 : UnitConversion.cmPerInch;
+    final wStep = UnitConversion.weightToKg(
+        _a.units, UnitConversion.weightStep(_a.units));
+    void setH(double cm) => setState(() => _a.heightCm =
+        cm.clamp(OnboardingLimits.minHeightCm, OnboardingLimits.maxHeightCm));
+    void setW(double kg) => setState(() {
+          _a.weightKg = kg.clamp(
+              OnboardingLimits.minWeightKg, OnboardingLimits.maxWeightKg);
+          _a.targetWeightKg = null;
+        });
+    double snapW(double kg) => UnitConversion.weightToKg(
+        _a.units,
+        (UnitConversion.weightIn(_a.units, kg) /
+                    UnitConversion.weightStep(_a.units))
+                .round() *
+            UnitConversion.weightStep(_a.units));
+    double snapH(double cm) => metric
+        ? cm.roundToDouble()
+        : UnitConversion.inchesToCm(
+            UnitConversion.cmToInches(cm).roundToDouble());
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+        title: l.onb2_profile_title,
+        trailing: BldrOnboardingSegmented(
+          labels: [l.onb2_units_metric, l.onb2_units_imperial],
+          selected: metric ? 0 : 1,
+          onChanged: (i) => setState(() {
+            _a.units =
+                i == 0 ? OnboardingUnits.metric : OnboardingUnits.imperial;
+            _a.targetWeightKg = null;
+          }),
+        ),
+      ),
+      _gap(18),
+      Text(l.onb2_profile_subtitle,
+          style: BldrTextV2.scale(
+              13, FontWeight.w400, BldrOnboardingColorsV2.textSecondary)),
+      _gap(18),
+      Row(children: [
+        for (final g in [
+          (OnboardingGender.male, TablerIcons.gender_male, l.onb2_gender_male),
+          (
+            OnboardingGender.female,
+            TablerIcons.gender_female,
+            l.onb2_gender_female
+          ),
+        ]) ...[
+          if (g.$1 == OnboardingGender.female) const SizedBox(width: 12),
+          Expanded(
+            child: _GenderTile(
+              icon: g.$2,
+              label: g.$3,
+              selected: _a.gender == g.$1,
+              onTap: () => setState(() => _a.gender = g.$1),
+            ),
+          ),
+        ],
+      ]),
+      _gap(18),
+      BldrOnboardingStepper(
+        label: l.onb2_age,
+        unit: l.onb2_age_unit,
+        previous: _a.age > OnboardingLimits.minAge ? '${_a.age - 1}' : '',
+        current: '${_a.age}',
+        next: _a.age < OnboardingLimits.maxAge ? '${_a.age + 1}' : '',
+        onDecrement: _a.age > OnboardingLimits.minAge
+            ? () => setState(() => _a.age--)
+            : null,
+        onIncrement: _a.age < OnboardingLimits.maxAge
+            ? () => setState(() => _a.age++)
+            : null,
+        decrementLabel: l.onb2_decrease,
+        incrementLabel: l.onb2_increase,
+      ),
+      _gap(18),
+      BldrOnboardingStepper(
+        label: l.onb2_height,
+        unit: metric ? 'cm' : 'ft',
+        previous: _h(snapH(_a.heightCm) - hStep),
+        current: _h(snapH(_a.heightCm)),
+        next: _h(snapH(_a.heightCm) + hStep),
+        onDecrement: _a.heightCm - hStep >= OnboardingLimits.minHeightCm
+            ? () => setH(snapH(_a.heightCm) - hStep)
+            : null,
+        onIncrement: _a.heightCm + hStep <= OnboardingLimits.maxHeightCm
+            ? () => setH(snapH(_a.heightCm) + hStep)
+            : null,
+        decrementLabel: l.onb2_decrease,
+        incrementLabel: l.onb2_increase,
+      ),
+      _gap(18),
+      BldrOnboardingStepper(
+        label: l.onb2_weight,
+        unit: _unitW,
+        previous: _w(snapW(_a.weightKg) - wStep, unit: false),
+        current: _w(snapW(_a.weightKg), unit: false),
+        next: _w(snapW(_a.weightKg) + wStep, unit: false),
+        onDecrement: _a.weightKg - wStep >= OnboardingLimits.minWeightKg
+            ? () => setW(snapW(_a.weightKg) - wStep)
+            : null,
+        onIncrement: _a.weightKg + wStep <= OnboardingLimits.maxWeightKg
+            ? () => setW(snapW(_a.weightKg) + wStep)
+            : null,
+        decrementLabel: l.onb2_decrease,
+        incrementLabel: l.onb2_increase,
+      ),
+    ]);
+  }
+
+  // 04 · Peso Alvo
+  Widget _target(AppLocalizations l) {
+    _ensureTarget();
+    final target = _a.targetWeightKg!;
+    final shown = UnitConversion.weightIn(_a.units, target);
+    final step = UnitConversion.weightStep(_a.units);
+    final delta = UnitConversion.weightIn(_a.units, target) -
+        UnitConversion.weightIn(_a.units, _a.weightKg);
+    final deltaStr =
+        '${delta > 0 ? '+' : ''}${_a.units == OnboardingUnits.metric ? NumberFormat('0.0', _loc).format(delta) : NumberFormat('0', _loc).format(delta)} $_unitW';
+    final weeks = weeksToGoal(_a.goal, _a.pace, _a.weightKg, target);
+    void setShown(double v) =>
+        setState(() => _a.targetWeightKg = clampTargetWeightKg(_a.goal,
+            _a.weightKg, UnitConversion.weightToKg(_a.units, v), _a.units));
+    final paceName = switch (_a.pace) {
+      OnboardingPace.light => l.onb2_pace_light,
+      OnboardingPace.aggressive => l.onb2_pace_aggressive,
+      _ => l.onb2_pace_moderate,
     }
+        .toLowerCase();
+    final date = weeks == null
+        ? ''
+        : DateFormat.yMMM(_loc)
+            .format(DateTime.now().add(Duration(days: weeks * 7)));
+    final stepLabel = _a.units == OnboardingUnits.metric
+        ? NumberFormat('0.0', _loc).format(step)
+        : NumberFormat('0', _loc).format(step);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.onboarding_summary_title, style: BldrText.screenTitle),
-        const SizedBox(height: 6),
-        Text(l10n.onboarding_summary_body, style: BldrText.description),
-        const SizedBox(height: 24),
-        if (!hasError) ...[
-          BldrGlassCard(
-            padding: const EdgeInsets.all(BldrSpacing.padCard),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_target_title, subtitle: l.onb2_target_subtitle),
+      _gap(26),
+      BldrOnboardingCard(
+        radius: 22,
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+        child: Column(children: [
+          BldrOnboardingPill(
+              label: l.onb2_target_current(_w(_a.weightKg), deltaStr),
+              gold: true),
+          _gap(18),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.local_fire_department_outlined,
-                        color: BldrColors.goldBright, size: 18),
-                    const SizedBox(width: 8),
-                    Text(l10n.onboarding_summary_nutrition_section, style: BldrText.sectionTitle),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: _showTDEEInfo,
-                      child: const Icon(Icons.info_outline,
-                          color: BldrColors.goldBright, size: 16),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(l10n.onboarding_summary_tdee(plan['tdee']!), style: BldrText.meta),
-                const SizedBox(height: 16),
-                _SummaryStatRow(label: l10n.onboarding_calorie_goal_label,
-                    value: '${plan['targetCalories']} kcal'),
-                _SummaryStatRow(label: l10n.onboarding_protein_label, value: '${plan['protein']}g'),
-                _SummaryStatRow(label: l10n.onboarding_summary_carbs_label, value: '${plan['carbs']}g'),
-                _SummaryStatRow(label: l10n.onboarding_summary_fat_label, value: '${plan['fat']}g'),
-                _SummaryStatRow(label: l10n.onboarding_summary_hydration_label, value: '${plan['hydration']}L'),
+                Text(_w(target, unit: false),
+                    style: BldrTextV2.scale(32, FontWeight.w800,
+                        BldrOnboardingColorsV2.textPrimary)),
+                const SizedBox(width: 6),
+                Text(_unitW,
+                    style: BldrTextV2.scale(
+                        24, FontWeight.w600, BldrColorsV2.gold)),
               ],
             ),
           ),
-        ] else ...[
-          BldrGlassCard(
-            padding: const EdgeInsets.all(BldrSpacing.padCard),
-            child: Text(plan['error']!, style: BldrText.description),
+          _gap(18),
+          BldrOnboardingRuler(
+            value: shown,
+            step: step,
+            onChanged: setShown,
+            labelFor: (v) => v.round().toString(),
           ),
-        ],
-        const SizedBox(height: BldrSpacing.gapCard),
-        BldrGlassCard(
-          padding: const EdgeInsets.all(BldrSpacing.padCard),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.fitness_center, color: BldrColors.goldBright, size: 18),
-                  const SizedBox(width: 8),
-                  Text(l10n.onboarding_summary_workout_section, style: BldrText.sectionTitle),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _SummaryStatRow(label: l10n.onboarding_summary_goal_label, value: _responses['main_goal'] as String),
-              _SummaryStatRow(label: l10n.onboarding_summary_level_label,
-                  value: (_responses['experience_level'] as String).split(' ').first),
-              _SummaryStatRow(label: l10n.onboarding_summary_frequency_label,
-                  value: '${_responses['workout_frequency_days']}x/semana'),
-              _SummaryStatRow(label: l10n.onboarding_summary_duration_label, value: _responses['workout_duration_range'] as String),
-              _SummaryStatRow(label: l10n.onboarding_summary_environment_label, value: _responses['workout_environment'] as String),
-              _SummaryStatRow(label: l10n.onboarding_summary_split_label, value: _responses['split_preference'] as String),
-              if (uniqueMuscles.isNotEmpty)
-                _SummaryStatRow(label: l10n.onboarding_summary_focus_label, value: uniqueMuscles.take(4).join(', ')),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.onboarding_summary_confirm_hint,
-          style: BldrText.meta,
-          textAlign: TextAlign.center,
+          _gap(18),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(
+              child: BldrOnboardingPill(
+                  label: '-$stepLabel $_unitW',
+                  onTap: () => setShown(shown - step)),
+            ),
+            const SizedBox(width: 14),
+            Flexible(
+              child: BldrOnboardingPill(
+                  label: '+$stepLabel $_unitW',
+                  onTap: () => setShown(shown + step)),
+            ),
+          ]),
+        ]),
+      ),
+      if (weeks != null) ...[
+        _gap(26),
+        BldrOnboardingInfoCard(
+          icon: TablerIcons.calendar,
+          title: l.onb2_target_weeks(weeks),
+          subtitle: l.onb2_target_forecast(paceName,
+              l.onb2_rate_per_week(_rate(_a.pace).substring(1)), date),
         ),
       ],
-    );
+    ]);
   }
 
-  void _showTDEEInfo() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: BldrColors.sheetBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  // 05 · Rotina & Experiência
+  Widget _routine(AppLocalizations l) {
+    final levels = [
+      (
+        OnboardingExperience.beginner,
+        l.onb2_level_beginner,
+        l.onb2_level_beginner_sub
       ),
-      builder: (context) {
-        final sheetL10n = AppLocalizations.of(context);
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                const Icon(Icons.info_outline, color: BldrColors.goldBright),
-                const SizedBox(width: 8),
-                Text(sheetL10n.onboarding_tdee_info_title, style: BldrText.sectionTitle),
-              ]),
-              const SizedBox(height: 12),
-              Text(
-                sheetL10n.onboarding_tdee_info_body,
-                style: BldrText.description,
-              ),
-              const SizedBox(height: 24),
-              BldrPrimaryButton(
-                label: sheetL10n.common_got_it_btn,
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ── Shared local widgets ───────────────────────────────────────────────────
-
-class _BackButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _BackButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: BldrColors.surface,
-          borderRadius: BorderRadius.circular(BldrRadius.button),
-          border: Border.all(color: BldrColors.border),
-        ),
-        child: const Icon(Icons.arrow_back_ios_new_rounded,
-            size: 18, color: BldrColors.textSecondary),
+      (
+        OnboardingExperience.intermediate,
+        l.onb2_level_intermediate,
+        l.onb2_level_intermediate_sub
       ),
-    );
-  }
-}
-
-class _OptionCard extends StatelessWidget {
-  final String label;
-  final String? subtitle;
-  final IconData? icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _OptionCard({
-    required this.label,
-    this.subtitle,
-    this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(
-            horizontal: BldrSpacing.padCard, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? BldrColors.goldTintChip : BldrColors.surface,
-          borderRadius: BorderRadius.circular(BldrRadius.card),
-          border: Border.all(
-            color: isSelected ? BldrColors.goldBorderChip : BldrColors.border,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, color: isSelected ? BldrColors.goldBright : BldrColors.textSecondary, size: 20),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: BldrText.cardTitle.copyWith(
-                      color: isSelected ? BldrColors.goldBright : BldrColors.textPrimary,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(subtitle!, style: BldrText.description),
-                  ],
-                ],
-              ),
+      (
+        OnboardingExperience.advanced,
+        l.onb2_level_advanced,
+        l.onb2_level_advanced_sub
+      ),
+    ];
+    final acts = [
+      (
+        OnboardingActivity.sedentary,
+        TablerIcons.armchair,
+        l.onb2_activity_sedentary,
+        l.onb2_activity_sedentary_sub
+      ),
+      (
+        OnboardingActivity.light,
+        TablerIcons.walk,
+        l.onb2_activity_light,
+        l.onb2_activity_light_sub
+      ),
+      (
+        OnboardingActivity.active,
+        TablerIcons.run,
+        l.onb2_activity_active,
+        l.onb2_activity_active_sub
+      ),
+      (
+        OnboardingActivity.veryActive,
+        TablerIcons.bolt,
+        l.onb2_activity_very,
+        l.onb2_activity_very_sub
+      ),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_routine_title, subtitle: l.onb2_routine_subtitle),
+      _gap(18),
+      BldrOnboardingSectionLabel(l.onb2_level_label),
+      _gap(10),
+      Row(children: [
+        for (var i = 0; i < levels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: BldrOnboardingTile(
+              title: levels[i].$2,
+              caption: levels[i].$3,
+              titleSize: 13,
+              height: 72,
+              selected: _a.experience == levels[i].$1,
+              onTap: () => setState(() => _a.experience = levels[i].$1),
             ),
-            const SizedBox(width: 8),
-            AnimatedContainer(
+          ),
+        ],
+      ]),
+      _gap(18),
+      const BldrOnboardingDivider(),
+      _gap(18),
+      BldrOnboardingSectionLabel(l.onb2_activity_label),
+      _gap(10),
+      for (final a in acts) ...[
+        BldrOnboardingOption(
+          icon: a.$2,
+          title: a.$3,
+          subtitle: a.$4,
+          selected: _a.activity == a.$1,
+          onTap: () => setState(() => _a.activity = a.$1),
+        ),
+        _gap(10),
+      ],
+    ]);
+  }
+
+  // 06 · Sua Semana
+  Widget _week(AppLocalizations l) {
+    final hints = {
+      2: l.onb2_days_hint_2,
+      3: l.onb2_days_hint_3,
+      4: l.onb2_days_hint_4,
+      5: l.onb2_days_hint_5,
+      6: l.onb2_days_hint_6,
+    };
+    final durations = [
+      (l.onb2_duration_30, l.onb2_duration_30_sub),
+      (l.onb2_duration_45, l.onb2_duration_45_sub),
+      (l.onb2_duration_60, l.onb2_duration_60_sub),
+      (l.onb2_duration_90, l.onb2_duration_90_sub),
+    ];
+    Widget duration(int i) {
+      final selected = _a.duration == OnboardingDuration.all[i];
+      final fg =
+          selected ? BldrColorsV2.gold : BldrOnboardingColorsV2.textPrimary;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: GestureDetector(
+            onTap: () =>
+                setState(() => _a.duration = OnboardingDuration.all[i]),
+            behavior: HitTestBehavior.opaque,
+            child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              width: 20,
-              height: 20,
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected ? BldrColors.goldBright : Colors.transparent,
+                color: selected
+                    ? BldrOnboardingColorsV2.selectedBg
+                    : BldrOnboardingColorsV2.card,
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isSelected ? BldrColors.goldBright : BldrColors.border,
-                  width: 1.5,
-                ),
+                    color: selected
+                        ? BldrColorsV2.gold
+                        : BldrOnboardingColorsV2.cardBorder),
               ),
-              child: isSelected
-                  ? const Icon(Icons.check_rounded, size: 13, color: Color(0xFF0A0A0A))
-                  : null,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Icon(TablerIcons.clock, size: 16, color: fg),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(durations[i].$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: BldrTextV2.scale(15, FontWeight.w700, fg)),
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text(durations[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BldrTextV2.scale(12, FontWeight.w400,
+                            BldrOnboardingColorsV2.textSecondary)),
+                  ]),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GenderCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _GenderCard({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        decoration: BoxDecoration(
-          color: isSelected ? BldrColors.goldTintChip : BldrColors.surface,
-          borderRadius: BorderRadius.circular(BldrRadius.card),
-          border: Border.all(
-            color: isSelected ? BldrColors.goldBorderChip : BldrColors.border,
-            width: isSelected ? 1.5 : 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 36,
-                color: isSelected ? BldrColors.goldBright : BldrColors.textSecondary),
-            const SizedBox(height: 8),
-            Text(label,
-                style: BldrText.cardTitle.copyWith(
-                    color: isSelected ? BldrColors.goldBright : BldrColors.textPrimary)),
-          ],
-        ),
-      ),
-    );
-  }
-}
+      );
+    }
 
-class _SliderRow extends StatelessWidget {
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final int divisions;
-  final String display;
-  final ValueChanged<double> onChanged;
-
-  const _SliderRow({
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.divisions,
-    required this.display,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: BldrText.body),
-            Text(display,
-                style: BldrText.kpiSm.copyWith(color: BldrColors.goldBright)),
-          ],
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: BldrColors.goldBright,
-            inactiveTrackColor: BldrColors.border,
-            thumbColor: BldrColors.goldBright,
-            overlayColor: BldrColors.goldTint,
-            trackHeight: 3,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-          ),
-          child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 12),
-      child: Divider(color: BldrColors.border, height: 1),
-    );
-  }
-}
-
-class _BulletItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _BulletItem({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: const BoxDecoration(
-            color: BldrColors.goldTint,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 16, color: BldrColors.goldBright),
-        ),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text, style: BldrText.body)),
-      ],
-    );
-  }
-}
-
-class _SummaryStatRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _SummaryStatRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: BldrText.description),
-          Flexible(
-            child: Text(value,
-                style: BldrText.body.copyWith(fontWeight: FontWeight.w500),
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_week_title, subtitle: l.onb2_week_subtitle),
+      _gap(26),
+      BldrOnboardingSectionLabel(l.onb2_days_label),
+      _gap(12),
+      Row(children: [
+        for (var d = 2; d <= 6; d++) ...[
+          if (d > 2) const SizedBox(width: 10),
+          Expanded(
+            child: BldrOnboardingTile(
+              title: '$d',
+              caption: l.onb2_days_unit,
+              titleSize: 24,
+              height: 68,
+              selected: _a.days == d,
+              onTap: () => setState(() => _a.days = d),
+            ),
           ),
         ],
+      ]),
+      _gap(12),
+      BldrOnboardingCard(
+        radius: 12,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(children: [
+          const Icon(TablerIcons.sparkles, size: 15, color: BldrColorsV2.gold),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(hints[_a.days]!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: BldrTextV2.scale(
+                    12, FontWeight.w400, BldrOnboardingColorsV2.textSecondary)),
+          ),
+        ]),
+      ),
+      _gap(26),
+      const BldrOnboardingDivider(),
+      _gap(26),
+      BldrOnboardingSectionLabel(l.onb2_duration_label),
+      _gap(12),
+      Row(children: [duration(0), const SizedBox(width: 12), duration(1)]),
+      _gap(12),
+      Row(children: [duration(2), const SizedBox(width: 12), duration(3)]),
+    ]);
+  }
+
+  // 07 · Local & Equipamentos
+  Widget _place(AppLocalizations l) {
+    final places = [
+      (
+        OnboardingEnvironment.gym,
+        TablerIcons.building,
+        l.onb2_place_gym,
+        l.onb2_place_gym_sub
+      ),
+      (
+        OnboardingEnvironment.home,
+        TablerIcons.home,
+        l.onb2_place_home,
+        l.onb2_place_home_sub
+      ),
+      (
+        OnboardingEnvironment.bodyweight,
+        TablerIcons.user,
+        l.onb2_place_bodyweight,
+        l.onb2_place_bodyweight_sub
+      ),
+    ];
+    final eqLabels = [
+      l.onb2_eq_dumbbells,
+      l.onb2_eq_kettlebell,
+      l.onb2_eq_bands,
+      l.onb2_eq_pullup,
+      l.onb2_eq_bench,
+      l.onb2_other,
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_place_title, subtitle: l.onb2_place_subtitle),
+      _gap(20),
+      for (final p in places) ...[
+        BldrOnboardingOption(
+          icon: p.$2,
+          title: p.$3,
+          subtitle: p.$4,
+          selected: _a.environment == p.$1,
+          onTap: () => setState(() => _a.environment = p.$1),
+        ),
+        _gap(12),
+      ],
+      if (_a.environment == OnboardingEnvironment.home) ...[
+        _gap(8),
+        const BldrOnboardingDivider(),
+        _gap(20),
+        BldrOnboardingSectionLabel(l.onb2_equipment_label),
+        _gap(12),
+        _wrap([
+          for (var i = 0; i < OnboardingEquipment.all.length; i++)
+            BldrOnboardingChip(
+              label: eqLabels[i],
+              selected: _a.equipment.contains(OnboardingEquipment.all[i]),
+              onTap: () => setState(() {
+                final e = OnboardingEquipment.all[i];
+                if (!_a.equipment.remove(e)) _a.equipment.add(e);
+              }),
+            ),
+        ]),
+      ],
+    ]);
+  }
+
+  // 08 · Esportes & Foco Muscular
+  Widget _sports(AppLocalizations l) {
+    final sportLabels = [
+      l.onb2_sport_weights,
+      l.onb2_sport_crossfit,
+      l.onb2_sport_running,
+      l.onb2_sport_cycling,
+      l.onb2_sport_soccer,
+      l.onb2_sport_swimming,
+      l.onb2_other,
+    ];
+    final muscleLabels = {
+      'chest': l.onb2_muscle_chest,
+      'back': l.onb2_muscle_back,
+      'shoulders': l.onb2_muscle_shoulders,
+      'biceps': l.onb2_muscle_biceps,
+      'triceps': l.onb2_muscle_triceps,
+      'abs': l.onb2_muscle_abs,
+      'quads': l.onb2_muscle_quads,
+      'hamstrings': l.onb2_muscle_hamstrings,
+      'glutes': l.onb2_muscle_glutes,
+      'lower_back': l.onb2_muscle_lower_back,
+      'calves': l.onb2_muscle_calves,
+      'forearm': l.onb2_muscle_forearm,
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_sports_title, subtitle: l.onb2_sports_subtitle),
+      _gap(16),
+      BldrOnboardingSectionLabel(l.onb2_sports_label),
+      _gap(10),
+      _wrap([
+        for (var i = 0; i < OnboardingSports.all.length; i++)
+          BldrOnboardingChip(
+            label: sportLabels[i],
+            selected: _a.sports.contains(OnboardingSports.all[i]),
+            onTap: () => setState(() {
+              final s = OnboardingSports.all[i];
+              if (!_a.sports.remove(s)) _a.sports.add(s);
+            }),
+          ),
+      ]),
+      _gap(16),
+      const BldrOnboardingDivider(),
+      _gap(16),
+      BldrOnboardingSectionLabel(l.onb2_muscle_label),
+      _gap(10),
+      BldrOnboardingToggleRow(
+        key: const ValueKey('onb2-muscle-all'),
+        icon: TablerIcons.sparkles,
+        label: l.onb2_muscle_all,
+        selected: _a.muscleGroups.isEmpty,
+        onTap: () => setState(() => _a.muscleGroups = {}),
+      ),
+      _gap(10),
+      Text(l.onb2_muscle_or,
+          style: BldrTextV2.scale(
+              12, FontWeight.w400, BldrOnboardingColorsV2.textMuted)),
+      _gap(10),
+      _wrap([
+        for (final g in kMuscleGroups.keys)
+          BldrOnboardingChip(
+            key: ValueKey('onb2-muscle-$g'),
+            label: muscleLabels[g]!,
+            selected: _a.muscleGroups.contains(g),
+            onTap: () => setState(
+                () => _a.muscleGroups = toggleMuscleGroup(_a.muscleGroups, g)),
+          ),
+      ]),
+    ]);
+  }
+
+  // 09 · Lesões & Adaptação
+  Widget _injuries(AppLocalizations l) {
+    final regionLabels = [
+      l.onb2_injury_shoulder,
+      l.onb2_injury_knee,
+      l.onb2_injury_lower_back,
+      l.onb2_injury_hip,
+      l.onb2_injury_elbow,
+      l.onb2_injury_ankle,
+    ];
+    final none = _a.injuries.contains(OnboardingInjury.none) &&
+        _a.injuryOther.trim().isEmpty;
+    final splits = {
+      kDefaultSplitPreference: l.onb2_split_havok,
+      'Full Body': l.onb2_split_full,
+      'Upper/Lower': l.onb2_split_upper,
+      'Push/Pull/Legs': l.onb2_split_ppl,
+      'ABCDE': l.onb2_split_abcde,
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BldrOnboardingTitle(
+          title: l.onb2_injury_title, subtitle: l.onb2_injury_subtitle),
+      _gap(18),
+      BldrOnboardingOption(
+        key: const ValueKey('onb2-injury-none'),
+        icon: TablerIcons.shield_check,
+        title: l.onb2_injury_none,
+        subtitle: l.onb2_injury_none_sub,
+        selected: none,
+        onTap: () => setState(() {
+          _a.injuries = toggleInjury(_a.injuries, OnboardingInjury.none);
+          _a.injuryOther = '';
+          _otherCtrl.clear();
+        }),
+      ),
+      _gap(18),
+      const BldrOnboardingDivider(),
+      _gap(18),
+      BldrOnboardingSectionLabel(l.onb2_injury_regions),
+      _gap(12),
+      _wrap([
+        for (var i = 0; i < OnboardingInjury.regions.length; i++)
+          BldrOnboardingChip(
+            key: ValueKey('onb2-injury-$i'),
+            label: regionLabels[i],
+            selected: _a.injuries.contains(OnboardingInjury.regions[i]),
+            onTap: () => setState(() => _a.injuries =
+                toggleInjury(_a.injuries, OnboardingInjury.regions[i])),
+          ),
+      ]),
+      _gap(12),
+      Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: BldrOnboardingColorsV2.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: BldrOnboardingColorsV2.cardBorder),
+        ),
+        alignment: Alignment.centerLeft,
+        child: TextField(
+          controller: _otherCtrl,
+          maxLength: 120,
+          onChanged: (v) => setState(() => _a.injuryOther = v),
+          style: BldrTextV2.scale(
+              13, FontWeight.w400, BldrOnboardingColorsV2.textPrimary),
+          cursorColor: BldrColorsV2.gold,
+          decoration: BldrInputDecoration.bare(InputDecoration(
+            hintText: l.onb2_injury_other_hint,
+            hintStyle: BldrTextV2.scale(
+                13, FontWeight.w400, BldrOnboardingColorsV2.textMuted),
+            counterText: '',
+            isDense: true,
+          )),
+        ),
+      ),
+      _gap(18),
+      Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => BldrV2Sheet.show<void>(
+            context,
+            title: l.onb2_split_label.replaceAll(':', ''),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final e in splits.entries)
+                BldrV2SheetOption(
+                  icon: _a.split == e.key
+                      ? TablerIcons.circle_check
+                      : TablerIcons.circle,
+                  label: e.value,
+                  onTap: () {
+                    setState(() => _a.split = e.key);
+                    Navigator.of(context).pop();
+                  },
+                ),
+            ]),
+          ),
+          child: BldrOnboardingCard(
+            radius: 14,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              Flexible(
+                child: Text(l.onb2_split_label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: BldrTextV2.scale(12, FontWeight.w400,
+                        BldrOnboardingColorsV2.textSecondary)),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(splits[_a.split] ?? _a.split,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: BldrTextV2.scale(
+                        12, FontWeight.w600, BldrColorsV2.gold)),
+              ),
+              const Icon(TablerIcons.chevron_down,
+                  size: 16, color: BldrOnboardingColorsV2.textSecondary),
+            ]),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _GenderTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _GenderTile(
+      {required this.icon,
+      required this.label,
+      required this.selected,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg =
+        selected ? BldrColorsV2.gold : BldrOnboardingColorsV2.textPrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 58,
+          decoration: BoxDecoration(
+            color: selected
+                ? BldrOnboardingColorsV2.selectedBg
+                : BldrOnboardingColorsV2.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+                color: selected
+                    ? BldrColorsV2.gold
+                    : BldrOnboardingColorsV2.cardBorder),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 20, color: fg),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BldrTextV2.scale(15, FontWeight.w600, fg)),
+            ),
+          ]),
+        ),
       ),
     );
   }

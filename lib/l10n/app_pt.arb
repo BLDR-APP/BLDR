@@ -4392,5 +4392,308 @@
     }
   },
   "havok2_unlock": "Desbloquear BLDR CLUB",
-  "havok2_error": "O HAVOK não respondeu. Tente de novo."
+  "havok2_error": "O HAVOK não respondeu. Tente de novo.",
+  "onb2_step_of": "ETAPA {step} DE {total}",
+  "@onb2_step_of": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_skip": "Pular",
+  "onb2_back": "Voltar",
+  "onb2_continue": "CONTINUAR",
+  "onb2_start_now": "COMEÇAR AGORA",
+  "onb2_generate": "GERAR MEU PLANO",
+  "onb2_welcome_pill": "LEVA MENOS DE 1 MINUTO",
+  "onb2_welcome_title": "Seu plano de treino e dieta pronto em 1 minuto",
+  "onb2_welcome_subtitle": "A IA HAVOK analisa seu corpo, rotina e objetivo para montar sua semana sob medida.",
+  "onb2_benefit_workouts": "Treinos personalizados",
+  "onb2_benefit_workouts_sub": "Divisão, volume e exercícios adaptados ao seu nível.",
+  "onb2_benefit_macros": "Macros e calorias exatas",
+  "onb2_benefit_macros_sub": "Meta diária de proteína, carboidratos, gordura e água.",
+  "onb2_benefit_havok": "Evolução contínua com HAVOK",
+  "onb2_benefit_havok_sub": "Ajustes inteligentes conforme seu progresso real.",
+  "onb2_goal_title": "Qual é o seu objetivo?",
+  "onb2_goal_subtitle": "Definimos suas calorias e o volume de treino a partir daqui.",
+  "onb2_goal_lose": "Perder Gordura",
+  "onb2_goal_lose_sub": "Déficit calórico preservando massa magra.",
+  "onb2_goal_maintain": "Manter o Peso",
+  "onb2_goal_maintain_sub": "Recomposição corporal e consistência.",
+  "onb2_goal_gain": "Ganhar Massa Muscular",
+  "onb2_goal_gain_sub": "Superávit controlado para hipertrofia.",
+  "onb2_pace_label": "RITMO DESEJADO",
+  "onb2_pace_adjustable": "Ajustável depois",
+  "onb2_pace_light": "Leve",
+  "onb2_pace_moderate": "Moderado",
+  "onb2_pace_aggressive": "Agressivo",
+  "onb2_pace_light_sub": "Mais flexível",
+  "onb2_pace_moderate_sub": "Recomendado",
+  "onb2_pace_aggressive_sub": "Mais intenso",
+  "onb2_rate_per_week": "{value}/sem",
+  "@onb2_rate_per_week": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_profile_title": "Seu perfil",
+  "onb2_profile_subtitle": "Usamos esses dados para calcular seu gasto calórico diário com precisão.",
+  "onb2_units_metric": "kg · cm",
+  "onb2_units_imperial": "lb · ft",
+  "onb2_gender_male": "Masculino",
+  "onb2_gender_female": "Feminino",
+  "onb2_age": "IDADE",
+  "onb2_age_unit": "anos",
+  "onb2_height": "ALTURA",
+  "onb2_weight": "PESO ATUAL",
+  "onb2_decrease": "Diminuir",
+  "onb2_increase": "Aumentar",
+  "onb2_target_title": "Qual é o seu peso alvo?",
+  "onb2_target_subtitle": "Usamos sua meta para acompanhar sua evolução no card da Home.",
+  "onb2_target_current": "Atual {current}  →  {delta}",
+  "@onb2_target_current": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_target_weeks": "Meta estimada em ~{weeks} semanas",
+  "@onb2_target_weeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_target_forecast": "Ritmo {pace} (~{rate}) · Previsão: {date}",
+  "@onb2_target_forecast": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_routine_title": "Experiência e rotina",
+  "onb2_routine_subtitle": "Calibra intensidade dos treinos e gasto fora da academia.",
+  "onb2_level_label": "NÍVEL DE TREINO",
+  "onb2_level_beginner": "Iniciante",
+  "onb2_level_beginner_sub": "0 – 6 meses",
+  "onb2_level_intermediate": "Intermediário",
+  "onb2_level_intermediate_sub": "6m – 2 anos",
+  "onb2_level_advanced": "Avançado",
+  "onb2_level_advanced_sub": "+2 anos",
+  "onb2_activity_label": "ATIVIDADE DIÁRIA (FORA DO TREINO)",
+  "onb2_activity_sedentary": "Sedentário",
+  "onb2_activity_sedentary_sub": "Trabalho sentado, pouca caminhada no dia.",
+  "onb2_activity_light": "Levemente Ativo",
+  "onb2_activity_light_sub": "Caminhadas curtas e rotina moderada.",
+  "onb2_activity_active": "Ativo",
+  "onb2_activity_active_sub": "Em movimento boa parte do dia.",
+  "onb2_activity_very": "Muito Ativo",
+  "onb2_activity_very_sub": "Trabalho físico intenso ou esportes diários.",
+  "onb2_week_title": "Como será sua semana?",
+  "onb2_week_subtitle": "A HAVOK distribui seus treinos para caber na sua agenda real.",
+  "onb2_days_label": "DIAS DE TREINO POR SEMANA",
+  "onb2_days_unit": "dias",
+  "onb2_days_hint_2": "2 dias · ideal para começar ou rotina corrida",
+  "onb2_days_hint_3": "3 dias · base sólida com boa recuperação",
+  "onb2_days_hint_4": "4 dias · equilíbrio ideal entre estímulo e recuperação",
+  "onb2_days_hint_5": "5 dias · mais volume para evoluir rápido",
+  "onb2_days_hint_6": "6 dias · alta frequência para quem já tem base",
+  "onb2_duration_label": "DURAÇÃO MÉDIA POR TREINO",
+  "onb2_duration_30": "30 – 45 min",
+  "onb2_duration_45": "45 – 60 min",
+  "onb2_duration_60": "60 – 90 min",
+  "onb2_duration_90": "90+ min",
+  "onb2_duration_30_sub": "Rápido e direto",
+  "onb2_duration_45_sub": "Mais escolhido",
+  "onb2_duration_60_sub": "Volume completo",
+  "onb2_duration_90_sub": "Sessão longa",
+  "onb2_place_title": "Onde você treina?",
+  "onb2_place_subtitle": "Só escolhemos exercícios com o que você realmente tem disponível.",
+  "onb2_place_gym": "Academia Completa",
+  "onb2_place_gym_sub": "Máquinas, cabos, barras e halteres livres.",
+  "onb2_place_home": "Casa com Equipamentos",
+  "onb2_place_home_sub": "Treinos adaptados ao que você tem em casa.",
+  "onb2_place_bodyweight": "Apenas Peso Corporal",
+  "onb2_place_bodyweight_sub": "Sem equipamentos, em qualquer lugar.",
+  "onb2_equipment_label": "EQUIPAMENTOS DISPONÍVEIS",
+  "onb2_eq_dumbbells": "Halteres",
+  "onb2_eq_kettlebell": "Kettlebell",
+  "onb2_eq_bands": "Elásticos",
+  "onb2_eq_pullup": "Barra de Pull-up",
+  "onb2_eq_bench": "Banco",
+  "onb2_other": "Outro",
+  "onb2_sports_title": "Esportes e foco muscular",
+  "onb2_sports_subtitle": "Opcional — ajuda a HAVOK a equilibrar volume e prioridades.",
+  "onb2_sports_label": "ATIVIDADES REGULARES",
+  "onb2_sport_weights": "Musculação",
+  "onb2_sport_crossfit": "Crossfit",
+  "onb2_sport_running": "Corrida",
+  "onb2_sport_cycling": "Ciclismo",
+  "onb2_sport_soccer": "Futebol",
+  "onb2_sport_swimming": "Natação",
+  "onb2_muscle_label": "FOCO MUSCULAR",
+  "onb2_muscle_all": "Todos os músculos (equilibrado)",
+  "onb2_muscle_or": "Ou marque grupos específicos para dar ênfase:",
+  "onb2_muscle_chest": "Peito",
+  "onb2_muscle_back": "Costas",
+  "onb2_muscle_shoulders": "Ombros",
+  "onb2_muscle_biceps": "Bíceps",
+  "onb2_muscle_triceps": "Tríceps",
+  "onb2_muscle_abs": "Abdômen",
+  "onb2_muscle_quads": "Quadríceps",
+  "onb2_muscle_hamstrings": "Posteriores",
+  "onb2_muscle_glutes": "Glúteos",
+  "onb2_muscle_lower_back": "Lombar",
+  "onb2_muscle_calves": "Panturrilhas",
+  "onb2_muscle_forearm": "Antebraço",
+  "onb2_injury_title": "Alguma lesão ou restrição?",
+  "onb2_injury_subtitle": "A HAVOK adapta os exercícios automaticamente para você treinar com segurança.",
+  "onb2_injury_none": "Nenhuma lesão atual",
+  "onb2_injury_none_sub": "Posso executar movimentos normalmente.",
+  "onb2_injury_regions": "OU SELECIONE REGIÕES SENSÍVEIS",
+  "onb2_injury_shoulder": "Ombro / Rotador",
+  "onb2_injury_knee": "Joelho",
+  "onb2_injury_lower_back": "Lombar / Coluna",
+  "onb2_injury_hip": "Quadril",
+  "onb2_injury_elbow": "Cotovelo / Pulso",
+  "onb2_injury_ankle": "Tornozelo / Pé",
+  "onb2_injury_other_hint": "Outro: descreva sua restrição (opcional)...",
+  "onb2_split_label": "Divisão de treino:",
+  "onb2_split_havok": "HAVOK decide (padrão)",
+  "onb2_split_full": "Full Body",
+  "onb2_split_upper": "Upper/Lower",
+  "onb2_split_ppl": "Push/Pull/Legs",
+  "onb2_split_abcde": "ABCDE",
+  "onb2_save_error": "Não foi possível salvar suas respostas. Tente de novo.",
+  "onb2_gen_title": "HAVOK montando seu plano",
+  "onb2_gen_subtitle_target": "Cruzando seu perfil, meta de {target} e {days} treinos por semana.",
+  "@onb2_gen_subtitle_target": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_gen_subtitle": "Cruzando seu perfil, objetivo e {days} treinos por semana.",
+  "@onb2_gen_subtitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_gen_step1": "Calculando TDEE, calorias e macros diários",
+  "onb2_gen_step2": "Definindo divisão ideal para {days} dias/semana",
+  "@onb2_gen_step2": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_gen_step3": "Selecionando exercícios seguros e eficazes",
+  "onb2_gen_step4": "Organizando sua semana de treinos",
+  "onb2_gen_error_title": "Não conseguimos gerar seu plano",
+  "onb2_gen_error_subtitle": "Verifique sua conexão e tente de novo. Suas respostas já estão salvas.",
+  "onb2_retry": "TENTAR NOVAMENTE",
+  "onb2_continue_without_plan": "Continuar sem plano",
+  "onb2_ready_badge": "PLANO PERSONALIZADO PRONTO",
+  "onb2_ready_title": "Tudo pronto para começar",
+  "onb2_ready_subtitle": "Sua semana de treinos e suas metas diárias foram calibradas pela HAVOK.",
+  "onb2_ready_weeks": "~{weeks} semanas",
+  "@onb2_ready_weeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_ready_daily": "METAS DIÁRIAS",
+  "onb2_ready_kcal": "kcal / dia",
+  "onb2_ready_protein": "proteína",
+  "onb2_ready_water": "água",
+  "onb2_ready_macros": "Carboidratos: {carbs} g  ·  Gorduras: {fat} g  ·  TDEE: {tdee} kcal",
+  "@onb2_ready_macros": {
+    "placeholders": {
+      "carbs": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      },
+      "tdee": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_ready_today": "COMEÇA HOJE · {name}",
+  "@onb2_ready_today": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_ready_next": "PRÓXIMO TREINO · {day}",
+  "@onb2_ready_next": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "onb2_ready_today_meta": "{exercises} exercícios · {sets} séries · ~{minutes} min",
+  "@onb2_ready_today_meta": {
+    "placeholders": {
+      "exercises": {
+        "type": "int"
+      },
+      "sets": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_ready_week": "SUA SEMANA (TOQUE PARA VER EXERCÍCIOS)",
+  "onb2_ready_off": "Off",
+  "onb2_ready_regenerate": "Regenerar plano ({left} restantes)",
+  "@onb2_ready_regenerate": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2_ready_fallback": "Montamos um treino inicial da biblioteca BLDR. A HAVOK ajusta seu plano depois.",
+  "onb2_continue_free": "Continuar no plano grátis",
+  "onb2_wd_mon": "Seg",
+  "onb2_wd_tue": "Ter",
+  "onb2_wd_wed": "Qua",
+  "onb2_wd_thu": "Qui",
+  "onb2_wd_fri": "Sex",
+  "onb2_wd_sat": "Sáb",
+  "onb2_wd_sun": "Dom"
 }
