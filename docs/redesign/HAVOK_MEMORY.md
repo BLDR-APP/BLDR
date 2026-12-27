@@ -195,3 +195,36 @@ negrito seletivo, sem encerramento motivacional genérico; Markdown simples.
    chaves técnicas); editar e esquecer funcionam.
 6. Respostas com negrito/listas aparecem formatadas, sem asteriscos.
 7. Tom: sem "Ótima pergunta!", sem reapresentação, tamanho adequado.
+
+### Publicação v61 e ativação INTERNA (2026-12-26)
+
+- `gerar-resposta-havok` **v61** (código = commit `aab2747`, conferido na
+  produção; `verify_jwt=false`; sem JWT 401, JWT inválido 401, OPTIONS 200).
+- Secrets: `HAVOK_ANALYTICS_V3=true` e `HAVOK_ANALYTICS_V3_ALLOWLIST` = 1 UUID
+  (a conta interna do responsável — dona da conversa do QA; UUID não
+  registrado aqui). `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` ausente → **INTERNAL**.
+  Nenhum `GARMIN_AI_*`. **Modo GLOBAL NÃO ativado**: o smoke test analítico
+  exige conversa autenticada, indisponível nesta sessão.
+- Logs: CLI sem acesso; verificar no painel (Edge Functions →
+  gerar-resposta-havok → Logs): `havok analytics_v3` (ferramentas, tempos,
+  tamanho), `havok invalid_model_response`, `havok response_repaired`,
+  `havok memory`.
+
+### Smoke test analítico (conta interna, após o reteste §8)
+
+8. "Quantos treinos fiz nas últimas 4 semanas e quanto tempo em média?" →
+   números batem com o app (FREE + Club).
+9. "Como evoluiu meu supino?" → progressão coerente com o histórico.
+10. "Como está minha recuperação?" → WHOOP dentro do escopo; Garmin e Apple
+    Health tratados como indisponíveis (sem inventar).
+11. "Como está minha alimentação esta semana?" → cita que é informado pelo
+    app (client_reported), sem histórico inventado.
+12. Painel: log `havok analytics_v3` com ferramentas executadas e latência
+    aceitável; nenhum `invalid_model_response` recorrente.
+13. Outra conta (fora da allowlist) → resposta normal pelo fluxo legado (sem
+    log `havok analytics_v3`).
+14. Aprovado → `supabase secrets set HAVOK_ANALYTICS_V3_ROLLOUT_MODE=GLOBAL`
+    (autorizado; eu executo quando você confirmar o resultado).
+
+Rollback imediato: `HAVOK_ANALYTICS_V3=false` (legado no próximo request,
+sem deploy; memórias intactas).

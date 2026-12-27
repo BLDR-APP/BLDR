@@ -2,6 +2,7 @@
 > Rollout (2026-12-26): `HAVOK_ANALYTICS_V3` = kill switch; modo
 > `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` OFF / INTERNAL (padrão, allowlist) /
 > GLOBAL (valor exato). Ver `HAVOK_MEMORY.md` §4 e §7.
+> Estado (2026-12-26, v61): INTERNAL ativo para 1 conta interna; GLOBAL não ativado.
 >
 > QA 01 (2026-12-26): `context_policy.ts` roda ANTES de `prepareHavokContext`
 > e vale para o legado e a V3 (política anexada a `extraSystem`). Não é um
