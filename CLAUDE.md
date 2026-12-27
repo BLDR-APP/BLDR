@@ -132,6 +132,14 @@ Exceções ao Figma:
   `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` (OFF/INTERNAL/GLOBAL). Ver
   `docs/redesign/HAVOK_MEMORY.md`.
 
+### Esportes V2 (decisão oficial)
+
+- Entrada única: NavBar → Treino → Workout HUB → aba Esportes. Rotas e
+  deep links legados só redirecionam (`SportsEntry`); o gating CLUB fica no
+  WorkoutsScreen. Não recriar telas de esportes fora de `lib/features/sports/`.
+- Mapas: `flutter_map` + CARTO escuro (sem Mapbox até haver token aprovado).
+  Android sem `ACCESS_BACKGROUND_LOCATION`. Ver `docs/redesign/ESPORTES_V2.md`.
+
 ### Feedback (decisão oficial)
 
 - `send-feedback` grava no Admin novo (`weaqnuktoyhvfcwzgnav`) com os

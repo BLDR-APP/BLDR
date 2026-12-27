@@ -211,3 +211,13 @@ Deep links `bldr://` (hosts e Activity Android): Deep Link Registry em
 Backlog oficial: [docs/redesign/BACKLOG_FUNCIONAL.md](docs/redesign/BACKLOG_FUNCIONAL.md).
 
 Detalhes e status por fase: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Esportes V2 (27/12/2026)
+
+- Feature `lib/features/sports/` (domain/data/presentation). Hub:
+  `presentation/sports_hub_screen.dart`, aberto só pela aba Esportes do
+  Workout HUB (`SportsEntry` para pedidos vindos de rota/push).
+- Trackers V2 continuam em `features/club/presentation/bldr_club/trackers/`
+  (Round Timer, Match), com componentes em
+  `design_system/bldr_sports_tracker_components.dart`.
+- Detalhes, permissões e desvios: `docs/redesign/ESPORTES_V2.md`.

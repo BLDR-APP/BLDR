@@ -408,3 +408,10 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   política de precedência/capacidades a todo turno (legado e V3), sem novo
   motor analítico. `verify_jwt`: produção `false` (validação própria via
   `auth.getUser`), `config.toml` ainda `true` — alinhar em mudança separada.
+- **Esportes V2 (2026-12-27):** nova feature `sports` com tabelas
+  `bldr_club.{match_sessions, round_sessions, sport_schedule,
+  route_favorites}` (RLS própria, migrations 051/052). Entrada única pela aba
+  Esportes do Workout HUB; a rota `esportesScreen` virou redirecionamento (o
+  gating CLUB fica no WorkoutsScreen). Mapas em `flutter_map` + CARTO (sem
+  Mapbox). Dívida: mostradores grandes limitados ao degrau 32. Ver
+  `docs/redesign/ESPORTES_V2.md`.
