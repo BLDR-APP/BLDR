@@ -113,6 +113,8 @@ Exceções ao Figma:
 - Garmin → BAE → HAVOK é determinístico e interno (`garmin_internal.ts`,
   `garmin_answer.ts`): perguntas Garmin são respondidas pelo BAE sem o
   modelo (`garmin_derived`). Escopo INTERNAL até o aviso §6.6.
+- `garmin_tokens` não é legível por `authenticated`: o status da conexão é
+  lido pelo cliente de serviço, filtrado pelo usuário, e nunca os tokens.
   O resumo vai em `response_data.garminInsight` e nunca entra em prompt,
   histórico, resumo, memória ou log.
 - Consentimento próprio (`havok_internal_analytics`), separado do de IA

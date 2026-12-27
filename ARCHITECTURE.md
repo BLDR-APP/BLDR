@@ -390,6 +390,8 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   valida no servidor as propostas de memória (evidência da mensagem atual,
   dedupe, sensível, prazo) sobre a mesma `havok_memories`; V3 com modos
   OFF/INTERNAL/GLOBAL. Ver `docs/redesign/HAVOK_MEMORY.md`.
+- **QA v66 (2026-12-27):** progressão só com identidade confiável
+  (`exerciseIdentity`); status Garmin pelo cliente de serviço.
 - **BAE smoke test (2026-12-26):** `ToolResult.history` carrega datas,
   origem FREE/CLUB, última sessão e progressão sem tocar `metrics`
   (equivalente ao Dart). Período vem da mensagem.

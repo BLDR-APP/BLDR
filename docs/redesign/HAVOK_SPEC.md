@@ -348,6 +348,13 @@ Período pedido pelo usuário (até 366 dias), `history` por ferramenta
 (FREE/CLUB, última sessão, progressão, WHOOP com datas e cobertura) e
 precedência do analytics sobre o contexto antigo. Ver `HAVOK_MEMORY.md` §9.
 
+### 8.7.4 QA v66 (2026-12-27)
+
+Status da conexão Garmin lido pelo cliente de serviço (só status e
+permissões); estados Garmin específicos; progressão só com exercícios
+identificados (nome via `exercise_db_id` e `free_name`). Ver
+`HAVOK_MEMORY.md` §10.
+
 ### 8.7.2 Garmin interno (2026-12-26)
 
 Resumo determinístico do BAE em card próprio e respostas contextuais a

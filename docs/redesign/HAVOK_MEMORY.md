@@ -347,3 +347,70 @@ Rollback: `HAVOK_ANALYTICS_V3=false`.
 12. Isolamento: com outra conta (fora da allowlist), a pergunta 1 →
     resposta pelo fluxo legado (no painel, sem `havok analytics_v3`).
 13. Painel: `havok analytics_v3` com `capabilities` > 0 nas perguntas 1–8.
+
+## 10. QA físico v66 (2026-12-27) e correção pontual
+
+Resultado: 12 aprovados, 2 reprovados, 2 inconclusivos, 2 pendentes.
+Aprovados: FREE, CLUB, consolidado, última sessão, WHOOP, consistência
+temporal, cards analíticos, consentimento e revogação Garmin, limitação
+nutricional.
+
+### Garmin: "indisponível nesta fase" com o consentimento concedido
+
+- O consentimento estava correto no banco: `havok_internal_analytics`,
+  versão 2026-12-26, não revogado, concedido 30 s antes da pergunta. A
+  allowlist e o modo INTERNAL também estavam corretos.
+- **Causa comprovada:** `bldr_club.garmin_tokens` não tem SELECT para
+  `authenticated` (correto: guarda tokens). O HAVOK lia o status da conexão
+  com o cliente do usuário → erro → gate `read_failure` → fail-closed → o
+  modelo respondia guiado pela frase antiga "Garmin não disponível nesta
+  fase" do prompt V3. Os testes anteriores usavam leitores falsos e não
+  exercitavam a RLS.
+- **Correções:**
+  - `garminReads(..., statusClient)`: só o status e as permissões são lidos
+    com o cliente de serviço, filtrados pelo usuário autenticado, nunca os
+    tokens. O resto continua sob a RLS do usuário.
+  - `composeGarminStatus`: pergunta que cita a Garmin com o gate negado
+    recebe a explicação do estado (desconectada, conexão inativa, sem
+    permissão, sem consentimento, revogado, versão desatualizada, falha,
+    rollout), sem chamar o modelo.
+  - Sem dados: a resposta reconhece a conexão e a autorização e explica
+    que a Garmin não envia o histórico anterior à conexão.
+  - Prompt V3: a frase "Garmin indisponível" foi removida.
+
+### Progressão: "exercício sem nome" com 20 sessões
+
+- **Causa comprovada:**
+  - Nos registros FREE, 300 de 563 séries (180 dias) têm só
+    `exercise_db_id`, e o leitor resolvia nomes só por `exercise_id`.
+  - O grupo do QA é **um único** `exercise_db_id` (o mesmo movimento,
+    8–15 kg), e o nome dele existe na biblioteca (`exercises.exercise_db_id`).
+  - 17 de 21 ids desse tipo têm nome; 4 não têm.
+  - `free_name` (exercício personalizado) era ignorado.
+- **Correções:**
+  - O leitor resolve o nome também por `exercise_db_id`.
+  - `exerciseIdentity`: o exercício precisa de id e nome resolvido, ou ser
+    personalizado (`free_name`). Sem nome, ou com nome genérico, fica fora
+    da progressão e é contado em `progressionExcludedUnidentified`.
+  - Critério de carga: a maior carga em kg entre as séries concluídas de
+    cada sessão.
+  - Métricas canônicas e equivalência com o Dart intactas.
+
+### Nutrição
+
+Sem refeições: "0 kcal registradas" (nunca "consumidas"), em
+`HAVOK_CONTEXT_POLICY`.
+
+### Checklist reduzido (não precisa de build novo; só o servidor mudou)
+
+1. "Garmin não há dados para você me informar né?" → reconhece a conexão
+   e a autorização e explica a ausência de dados sincronizados (rodapé
+   "BLDR Analytics").
+2. Revogar em Wearables → repetir a pergunta 1 → "você desativou as
+   análises…"; reativar → volta ao item 1.
+3. A pergunta de progressão do QA → um exercício com nome real, datas e
+   cargas em kg; nenhum "sem nome"; nenhuma recomendação para renomear
+   exercícios.
+4. "Quanto comi hoje?" sem refeições → "0 kcal registradas".
+5. Pendentes do QA anterior: isolamento com uma conta fora da allowlist
+   (fluxo legado) e a linha `havok analytics_v3` no painel.

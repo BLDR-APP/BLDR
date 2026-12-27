@@ -165,3 +165,12 @@ Nenhuma conformidade declarada sem evidência. Responsável: BLDR.
    conta Garmin própria do BLDR, consentimento interno concedido no app; sem
    exibição a terceiros. É uma interpretação do BLDR, não uma autorização
    da Garmin.
+
+## 9. Correção QA v66 (2026-12-27)
+
+A conexão era lida com o cliente do usuário, mas `garmin_tokens` não é
+legível por `authenticated` → o gate negava sempre (`read_failure`). Agora o
+status e as permissões são lidos pelo cliente de serviço, filtrados pelo
+usuário autenticado (nunca os tokens). Perguntas que citam a Garmin com o
+gate negado recebem a explicação do estado (`composeGarminStatus`), sem
+chamar o modelo. Ver `docs/redesign/HAVOK_MEMORY.md` §10.
