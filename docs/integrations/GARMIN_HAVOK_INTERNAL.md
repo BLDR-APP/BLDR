@@ -1,7 +1,7 @@
 # Garmin → BAE → HAVOK — processamento interno (2026-12-26)
 
 Status: **implementado e testado com dados sintéticos; inativo em produção.**
-Falta aplicar a migration 050 e ligar as flags (ver §6). Nenhuma validação com
+`gerar-resposta-havok` publicada na versão **63** da plataforma (código = `3846a5b`, conferido na produção; sem JWT 401, OPTIONS 200). Inerte: `HAVOK_GARMIN_INTERNAL` ausente → `flag_off`. Falta aplicar a migration 050 e ligar as flags (ver §6). Nenhuma validação com
 dados Garmin reais. A conta Garmin conectada hoje não tem atividades nem resumos
 reais (ver `GARMIN_REMEDIATION_LOG.md`).
 
