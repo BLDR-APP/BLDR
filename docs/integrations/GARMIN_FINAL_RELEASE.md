@@ -55,12 +55,25 @@ confirmar no portal que Rev.H é a versão aceita (ação do responsável).
 3. **Confirmação escrita sobre IA** (§4.1, §15.11): e-mail pronto em
    `GARMIN_PARTNER_COMMUNICATIONS.md` §B. Só com resposta positiva:
    `GARMIN_AI_CONTRACT_AUTHORIZED=true`.
-4. **Provedor de IA (Anthropic, API comercial):** pelos termos comerciais
-   públicos, entradas e saídas da API não são usadas para treinar modelos;
-   há retenção limitada para segurança e abuso, e o processamento ocorre nos
-   EUA (transferência internacional, LGPD art. 33). **Não verificado nesta
-   entrega:** contrato/DPA efetivamente assinado pelo BLDR e opção de
-   retenção zero. Confirmar antes de `GARMIN_AI_ALLOWED_PROVIDERS=anthropic`.
+4. **Provedor de IA — Anthropic, API comercial** (`api.anthropic.com/v1/messages`
+   com chave de API; verificado nas páginas oficiais em 26/12/2026):
+   - Treinamento: Commercial Terms §B (vigência 17/06/2025): a Anthropic não
+     pode treinar modelos com o conteúdo do cliente. Exceção: feedback
+     enviado ou opt-in (o BLDR não envia feedback à Anthropic).
+   - Retenção padrão: entradas e saídas apagadas em até 30 dias. Se um
+     classificador de segurança marcar a conversa: até 2 anos (conteúdo) e
+     7 anos (pontuações). Sem exclusão sob demanda para clientes da API.
+   - DPA incorporado por referência aos Commercial Terms (SCCs UE módulos 2/3,
+     adendos UK/Suíça; subprocessadores em trust.anthropic.com/subprocessors,
+     infraestrutura "worldwide"). Transferência internacional (LGPD art. 33).
+   - Retenção zero (ZDR): só por acordo aprovado via Vendas, por organização;
+     conferir no Console (Settings → Privacy Controls).
+   - Leitura para §15.11(e): retenção de 30 dias / segurança não é para
+     treinamento, mas a de até 2 anos é conteúdo Garmin guardado por
+     terceiro. **Recomendação:** pedir ZDR antes de
+     `GARMIN_AI_ALLOWED_PROVIDERS=anthropic` e citar a retenção no e-mail B.
+   - Outras funções do app também usam a Anthropic (treino, receita, plano,
+     insight, foto); nenhuma lê dados Garmin.
    `GOOGLE_AI_KEY` existe nos secrets, mas o HAVOK (`gerar-resposta-havok`)
    usa só a Anthropic; o gate rejeita qualquer outro provedor.
 
@@ -101,12 +114,16 @@ Revogar consentimento nunca fica bloqueado pela flag de UI.
   equiparar com WHOOP; WHOOP segue com as próprias chaves.
 - **Memória:** turno com dados Garmin não grava `havok_memories`
   (§15.11 c/e). Telemetria: só o motivo do gate, sem métricas.
-- **Residual documentado:** `havok_messages` e o resumo da conversa podem
-  conter respostas derivadas de Garmin; são histórico do próprio usuário
-  (não treinamento) e somem na exclusão de conta. Após a revogação, o
-  contexto novo não inclui Garmin, mas o histórico antigo da thread continua
-  visível ao modelo. Mitigação recomendada antes da ativação: marcar threads
-  com uso Garmin e não reenviar esse histórico após a revogação (BL-09).
+- **Histórico após revogação (Rev 2.5.1, resolvido):** resposta gerada com
+  dados Garmin é gravada com `havok_messages.garmin_derived = true`
+  (migration 049). Ela só volta ao modelo em turno com o gate liberado; após
+  revogar, fica fora do contexto. O resumo persistente da thread
+  (`havok_thread_summaries`, reenviado em todo turno) nunca inclui essas
+  respostas. Memória: nunca gravada em turno Garmin. Caches: não há cache
+  servidor de contexto; o SWR do app guarda só o que é exibido ao próprio
+  usuário. A mensagem continua visível ao usuário (histórico dele) e sai com
+  a exclusão da conta (cascata). Do lado da Anthropic: apagada em 30 dias
+  (ver §3.4).
 - **BAE determinístico (Dart):** `GarminAnalyticsEngine` em
   `lib/features/analytics/domain/services/`, independente de IA.
 
@@ -188,6 +205,8 @@ Não usar a conta Garmin principal nas etapas destrutivas (13–18).
 - Secrets: `GARMIN_SIMULATION_MODE=false`, `GARMIN_NORMALIZE_*=true`.
   O `secrets set` incrementa o número de versão de todas as funções sem
   alterar código (`updated_at` inalterado).
+- Rev 2.5.1: migration 049 aplicada (83 mensagens, 0 marcadas);
+  `gerar-resposta-havok` versão 58 (correção do histórico), mesmas checagens.
 - `gerar-resposta-havok` publicada (versão da plataforma 57, `verify_jwt=false`
   preservado): sem JWT 401, JWT inválido 401, OPTIONS 200. Flags Garmin e V3
   ausentes → comportamento idêntico ao anterior.
@@ -198,3 +217,20 @@ Não usar a conta Garmin principal nas etapas destrutivas (13–18).
 
 - `201c116` — código, migration 048, testes e documentação da Rev 2.5.
 - Registro da publicação: commit seguinte (este documento).
+
+## 13. Build de QA interno (iPhone) — card + consentimento
+
+As duas opções são constantes de compilação (`bool.fromEnvironment`): só
+existem no build feito com elas; builds da loja não mudam.
+
+```bash
+flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true
+```
+
+- `<id-do-iPhone>`: `flutter devices`. `--release` exige assinatura válida
+  (abrir `ios/Runner.xcworkspace` uma vez se o Xcode pedir o time).
+- Para TestFlight interno: `flutter build ipa --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true`
+  e enviar só ao grupo interno (não submeter à revisão pública).
+- Instalar por cima do app da loja substitui o app (mesmo bundle id).
+- A tela de consentimento grava em produção. A inferência continua desligada
+  no servidor; autorizar só registra a escolha.

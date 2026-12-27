@@ -95,7 +95,11 @@ Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok
   ].join("\n");
   const raw = index.slice(index.indexOf('    stage = "v2_response_validation";'));
   assert(raw.includes(garminGuard));
-  const tail = raw.replace(garminGuard, "    await saveMemoryCandidates(client, user.id, safe.memoryCandidates);");
+  // Rev 2.5.1: marca garmin_derived na resposta (false fora de turnos Garmin).
+  const derivedMark = "      garmin_derived: garminUsed,\n";
+  assert(raw.includes(derivedMark));
+  const tail = raw.replace(garminGuard, "    await saveMemoryCandidates(client, user.id, safe.memoryCandidates);")
+    .replace(derivedMark, "");
   // Hashes do commit 775f7f0 (antes da Fase 12).
   assertEquals(await sha(tail), "5d3024ad740f9c5310ae4542da09bdc7bb9f1ad947ee34e91cf7d6577abba9a4");
   assertEquals(await sha(await Deno.readTextFile(new URL("./havok_v2.ts", import.meta.url))),

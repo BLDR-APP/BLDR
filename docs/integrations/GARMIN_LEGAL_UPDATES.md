@@ -105,7 +105,9 @@ Integrações. Conectar a Garmin não ativa essa opção.
   correlações e envia ao modelo apenas o resumo necessário para a pergunta.
 - **Terceiro:** o modelo é operado pela Anthropic, PBC (EUA), como
   processadora do BLDR, sob termos que proíbem o uso dos dados para
-  treinamento. Há transferência internacional (LGPD art. 33).
+  treinamento. A Anthropic apaga os dados em até 30 dias (até 2 anos se
+  seus sistemas de segurança sinalizarem abuso). Há transferência
+  internacional (LGPD art. 33).
 - **Sem treinamento nem memória:** dados Garmin, e prompts, respostas ou
   resumos derivados deles, nunca são usados para treinar, testar, avaliar ou
   melhorar modelos, e não são gravados na memória de longo prazo do HAVOK.

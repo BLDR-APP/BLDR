@@ -77,7 +77,9 @@ same user. No medical diagnoses.
 **Processing architecture.**
 - The model is Anthropic's commercial API (Claude), acting as BLDR's
   processor. Under Anthropic's commercial terms, API inputs and outputs are
-  not used to train its models. Processing occurs in the USA.
+  not used to train its models. Anthropic deletes API inputs and outputs
+  within 30 days, except content flagged by its safety systems (up to 2
+  years). [If obtained: BLDR has a zero data retention agreement.]
 - Only aggregated, minimized context is sent: no raw payloads, GPS, device
   identifiers or Garmin user IDs.
 - A centralized, fail-closed compliance gate checks, on every request: user

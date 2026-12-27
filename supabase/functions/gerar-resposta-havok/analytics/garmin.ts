@@ -216,3 +216,26 @@ export function garminDaysFromRows(rows: Record<string, any>[]): GarminDay[] {
   }
   return [...byDate.values()];
 }
+
+// ---------------------------------------------------------------------------
+// Histórico após revogação (Rev 2.5.1). Respostas geradas com dados Garmin são
+// gravadas com `garmin_derived = true` (migration 049). Elas continuam
+// visíveis ao usuário (é a conversa dele), mas:
+// - só voltam ao modelo quando o gate liberou Garmin NESTE turno;
+// - nunca entram no resumo persistente da thread (que é reenviado sempre);
+// - nunca geram memória (index.ts).
+// ---------------------------------------------------------------------------
+export interface HistoryRow { role?: unknown; content?: unknown; garmin_derived?: unknown }
+
+/// Histórico que pode ir ao modelo neste turno, só com role/content.
+export function historyForTurn(rows: HistoryRow[] | null, garminAllowed: boolean) {
+  if (!rows) return rows;
+  return rows
+    .filter((r) => garminAllowed || r.garmin_derived !== true)
+    .map((r) => ({ role: r.role, content: r.content }));
+}
+
+/// Linhas que podem compor o resumo persistente: nunca as derivadas de Garmin.
+export function rowsForSummary(rows: HistoryRow[]) {
+  return rows.filter((r) => r.garmin_derived !== true).map((r) => ({ role: r.role, content: r.content }));
+}

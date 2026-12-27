@@ -23,6 +23,11 @@ import {
   deviceContextWithinLimit,
   prepareHavokContext,
 } from "./analytics/havok_v3.ts";
+import {
+  historyForTurn,
+  type HistoryRow,
+  rowsForSummary,
+} from "./analytics/garmin.ts";
 import { buildSystemPrompt, buildUserPrompt } from "./system_prompt.ts";
 
 const corsHeaders = {
@@ -466,17 +471,21 @@ async function refreshThreadSummary(
   const { data: rows, error } = await client.schema("bldr_club").from(
     "havok_messages",
   )
-    .select("role, content").eq("thread_id", threadId).order("created_at", {
+    .select("role, content, garmin_derived").eq("thread_id", threadId).order("created_at", {
       ascending: true,
     }).limit(32);
   if (error || !rows?.length) return;
+  // Garmin Rev 2.5.1: o resumo é reenviado em todo turno, então nunca contém
+  // respostas derivadas de dados Garmin (sobrevive à revogação).
+  const summaryRows = rowsForSummary(rows);
+  if (!summaryRows.length) return;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!serviceKey) return;
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey);
   await admin.schema("bldr_club").from("havok_thread_summaries").upsert({
     thread_id: threadId,
     user_id: userId,
-    summary: compactThreadSummary(rows),
+    summary: compactThreadSummary(summaryRows),
     source_message_count: count,
     updated_at: new Date().toISOString(),
   }, { onConflict: "thread_id" });
@@ -545,7 +554,7 @@ serve(async (req) => {
     const [history, summary, legacyContext] = await Promise.all([
       optional(() =>
         client.schema("bldr_club").from("havok_messages").select(
-          "role, content",
+          "role, content, garmin_derived",
         ).eq("thread_id", threadId).order("created_at", { ascending: false })
           .limit(20)
       ),
@@ -573,8 +582,11 @@ serve(async (req) => {
     });
     // Só contagens/tempos: nada de métricas, ids ou texto do usuário.
     if (telemetry) console.log("havok analytics_v3", JSON.stringify(telemetry));
+    // Garmin Rev 2.5.1: respostas derivadas de Garmin só voltam ao modelo
+    // quando o gate liberou Garmin neste turno (revogado → excluídas).
+    const turnHistory = historyForTurn(history as HistoryRow[] | null, garminUsed);
     // deno-lint-ignore no-explicit-any
-    const prompt = buildUserPrompt(responseIntentConstraint(intent), context, summary, history as any[] | null, message);
+    const prompt = buildUserPrompt(responseIntentConstraint(intent), context, summary, turnHistory as any[] | null, message);
     stage = "user_message_persistence";
     const { error: userError } = await client.schema("bldr_club").from(
       "havok_messages",
@@ -640,6 +652,7 @@ serve(async (req) => {
       artifact_data: safe.artifact?.data ?? null,
       response_version: 2,
       response_data: safe,
+      garmin_derived: garminUsed,
     }).select().single();
     if (error) throw new Error("Não foi possível salvar a resposta.");
     stage = "thread_update";

@@ -161,3 +161,35 @@ Deno.test("V3 desligado: nenhuma leitura Garmin, garminUsed=false", async () => 
   const r = await prepareHavokContext({ enabled: false, legacy: { a: 1 }, client: null, userId: UID, intent: "RECOVERY_ANALYSIS", message: "sono", get: env(ON) });
   assertEquals([r.garminUsed, r.extraSystem, r.telemetry], [false, "", null]);
 });
+
+// Rev 2.5.1: histórico após revogação.
+import { historyForTurn, rowsForSummary } from "./garmin.ts";
+Deno.test("histórico: derivadas de Garmin só voltam com gate liberado", () => {
+  const rows = [
+    { role: "assistant", content: "Seu Body Battery caiu", garmin_derived: true },
+    { role: "user", content: "como dormi?", garmin_derived: false },
+    { role: "assistant", content: "treino ok" },
+  ];
+  assertEquals(historyForTurn(rows, false), [
+    { role: "user", content: "como dormi?" }, { role: "assistant", content: "treino ok" },
+  ]);
+  assertEquals(historyForTurn(rows, true)!.length, 3);
+  assert(!JSON.stringify(historyForTurn(rows, true)).includes("garmin_derived"));
+  assertEquals(historyForTurn(null, false), null);
+});
+
+Deno.test("resumo persistente nunca contém respostas derivadas de Garmin", () => {
+  const out = rowsForSummary([
+    { role: "assistant", content: "Body Battery 72", garmin_derived: true },
+    { role: "user", content: "oi" },
+  ]);
+  assertEquals(out, [{ role: "user", content: "oi" }]);
+});
+
+Deno.test("index.ts: grava a marca, filtra histórico e resumo", async () => {
+  const src = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
+  assert(src.includes("garmin_derived: garminUsed,"));
+  assert(src.includes("historyForTurn(history as HistoryRow[] | null, garminUsed)"));
+  assert(src.includes("compactThreadSummary(summaryRows)"));
+  assert(src.includes("garminUsed ? [] : safe.memoryCandidates"));
+});
