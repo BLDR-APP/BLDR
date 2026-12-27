@@ -1,7 +1,15 @@
 # HAVOK — Memória persistente (BL-43) e rollout global do BAE (V3)
 
-Status (2026-12-26): **implementado e testado com testes simulados; aguarda
-homologação funcional em conversa real.** Não homologado.
+Status (2026-12-26): **implementado e publicado; aguarda homologação
+funcional em conversa real.** Não homologado.
+
+Publicação: `gerar-resposta-havok` **v60** (código = commit `488a0b0`,
+verificado baixando da produção; `verify_jwt=false` preservado; sem JWT 401,
+JWT inválido 401, OPTIONS 200). Sem migration. Secrets: nenhum `HAVOK_*`
+(V3 OFF, formação de memória ligada por padrão) e nenhum `GARMIN_AI_*`.
+Logs: a CLI não expõe logs de função — conferir no painel após o checklist.
+Conversa autenticada não executada nesta sessão (sem sessão de usuário):
+V3 não foi ativada; ativação interna e global ficam para o checklist §6.
 
 ## 1. Causa raiz da ausência de memórias
 
