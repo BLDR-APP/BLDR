@@ -18653,6 +18653,1074 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O HAVOK não respondeu. Tente de novo.'**
   String get havok2_error;
+
+  /// No description provided for @onb2_step_of.
+  ///
+  /// In pt, this message translates to:
+  /// **'ETAPA {step} DE {total}'**
+  String onb2_step_of(int step, int total);
+
+  /// No description provided for @onb2_skip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get onb2_skip;
+
+  /// No description provided for @onb2_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get onb2_back;
+
+  /// No description provided for @onb2_continue.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONTINUAR'**
+  String get onb2_continue;
+
+  /// No description provided for @onb2_start_now.
+  ///
+  /// In pt, this message translates to:
+  /// **'COMEÇAR AGORA'**
+  String get onb2_start_now;
+
+  /// No description provided for @onb2_generate.
+  ///
+  /// In pt, this message translates to:
+  /// **'GERAR MEU PLANO'**
+  String get onb2_generate;
+
+  /// No description provided for @onb2_welcome_pill.
+  ///
+  /// In pt, this message translates to:
+  /// **'LEVA MENOS DE 1 MINUTO'**
+  String get onb2_welcome_pill;
+
+  /// No description provided for @onb2_welcome_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano de treino e dieta pronto em 1 minuto'**
+  String get onb2_welcome_title;
+
+  /// No description provided for @onb2_welcome_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A IA HAVOK analisa seu corpo, rotina e objetivo para montar sua semana sob medida.'**
+  String get onb2_welcome_subtitle;
+
+  /// No description provided for @onb2_benefit_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos personalizados'**
+  String get onb2_benefit_workouts;
+
+  /// No description provided for @onb2_benefit_workouts_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisão, volume e exercícios adaptados ao seu nível.'**
+  String get onb2_benefit_workouts_sub;
+
+  /// No description provided for @onb2_benefit_macros.
+  ///
+  /// In pt, this message translates to:
+  /// **'Macros e calorias exatas'**
+  String get onb2_benefit_macros;
+
+  /// No description provided for @onb2_benefit_macros_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta diária de proteína, carboidratos, gordura e água.'**
+  String get onb2_benefit_macros_sub;
+
+  /// No description provided for @onb2_benefit_havok.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evolução contínua com HAVOK'**
+  String get onb2_benefit_havok;
+
+  /// No description provided for @onb2_benefit_havok_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustes inteligentes conforme seu progresso real.'**
+  String get onb2_benefit_havok_sub;
+
+  /// No description provided for @onb2_goal_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o seu objetivo?'**
+  String get onb2_goal_title;
+
+  /// No description provided for @onb2_goal_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definimos suas calorias e o volume de treino a partir daqui.'**
+  String get onb2_goal_subtitle;
+
+  /// No description provided for @onb2_goal_lose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perder Gordura'**
+  String get onb2_goal_lose;
+
+  /// No description provided for @onb2_goal_lose_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Déficit calórico preservando massa magra.'**
+  String get onb2_goal_lose_sub;
+
+  /// No description provided for @onb2_goal_maintain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter o Peso'**
+  String get onb2_goal_maintain;
+
+  /// No description provided for @onb2_goal_maintain_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomposição corporal e consistência.'**
+  String get onb2_goal_maintain_sub;
+
+  /// No description provided for @onb2_goal_gain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ganhar Massa Muscular'**
+  String get onb2_goal_gain;
+
+  /// No description provided for @onb2_goal_gain_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Superávit controlado para hipertrofia.'**
+  String get onb2_goal_gain_sub;
+
+  /// No description provided for @onb2_pace_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'RITMO DESEJADO'**
+  String get onb2_pace_label;
+
+  /// No description provided for @onb2_pace_adjustable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustável depois'**
+  String get onb2_pace_adjustable;
+
+  /// No description provided for @onb2_pace_light.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leve'**
+  String get onb2_pace_light;
+
+  /// No description provided for @onb2_pace_moderate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moderado'**
+  String get onb2_pace_moderate;
+
+  /// No description provided for @onb2_pace_aggressive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agressivo'**
+  String get onb2_pace_aggressive;
+
+  /// No description provided for @onb2_pace_light_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais flexível'**
+  String get onb2_pace_light_sub;
+
+  /// No description provided for @onb2_pace_moderate_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado'**
+  String get onb2_pace_moderate_sub;
+
+  /// No description provided for @onb2_pace_aggressive_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais intenso'**
+  String get onb2_pace_aggressive_sub;
+
+  /// No description provided for @onb2_rate_per_week.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}/sem'**
+  String onb2_rate_per_week(String value);
+
+  /// No description provided for @onb2_profile_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu perfil'**
+  String get onb2_profile_title;
+
+  /// No description provided for @onb2_profile_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usamos esses dados para calcular seu gasto calórico diário com precisão.'**
+  String get onb2_profile_subtitle;
+
+  /// No description provided for @onb2_units_metric.
+  ///
+  /// In pt, this message translates to:
+  /// **'kg · cm'**
+  String get onb2_units_metric;
+
+  /// No description provided for @onb2_units_imperial.
+  ///
+  /// In pt, this message translates to:
+  /// **'lb · ft'**
+  String get onb2_units_imperial;
+
+  /// No description provided for @onb2_gender_male.
+  ///
+  /// In pt, this message translates to:
+  /// **'Masculino'**
+  String get onb2_gender_male;
+
+  /// No description provided for @onb2_gender_female.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feminino'**
+  String get onb2_gender_female;
+
+  /// No description provided for @onb2_age.
+  ///
+  /// In pt, this message translates to:
+  /// **'IDADE'**
+  String get onb2_age;
+
+  /// No description provided for @onb2_age_unit.
+  ///
+  /// In pt, this message translates to:
+  /// **'anos'**
+  String get onb2_age_unit;
+
+  /// No description provided for @onb2_height.
+  ///
+  /// In pt, this message translates to:
+  /// **'ALTURA'**
+  String get onb2_height;
+
+  /// No description provided for @onb2_weight.
+  ///
+  /// In pt, this message translates to:
+  /// **'PESO ATUAL'**
+  String get onb2_weight;
+
+  /// No description provided for @onb2_decrease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir'**
+  String get onb2_decrease;
+
+  /// No description provided for @onb2_increase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar'**
+  String get onb2_increase;
+
+  /// No description provided for @onb2_target_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o seu peso alvo?'**
+  String get onb2_target_title;
+
+  /// No description provided for @onb2_target_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usamos sua meta para acompanhar sua evolução no card da Home.'**
+  String get onb2_target_subtitle;
+
+  /// No description provided for @onb2_target_current.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atual {current}  →  {delta}'**
+  String onb2_target_current(String current, String delta);
+
+  /// No description provided for @onb2_target_weeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta estimada em ~{weeks} semanas'**
+  String onb2_target_weeks(int weeks);
+
+  /// No description provided for @onb2_target_forecast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ritmo {pace} (~{rate}) · Previsão: {date}'**
+  String onb2_target_forecast(String pace, String rate, String date);
+
+  /// No description provided for @onb2_routine_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Experiência e rotina'**
+  String get onb2_routine_title;
+
+  /// No description provided for @onb2_routine_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calibra intensidade dos treinos e gasto fora da academia.'**
+  String get onb2_routine_subtitle;
+
+  /// No description provided for @onb2_level_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'NÍVEL DE TREINO'**
+  String get onb2_level_label;
+
+  /// No description provided for @onb2_level_beginner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciante'**
+  String get onb2_level_beginner;
+
+  /// No description provided for @onb2_level_beginner_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'0 – 6 meses'**
+  String get onb2_level_beginner_sub;
+
+  /// No description provided for @onb2_level_intermediate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intermediário'**
+  String get onb2_level_intermediate;
+
+  /// No description provided for @onb2_level_intermediate_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'6m – 2 anos'**
+  String get onb2_level_intermediate_sub;
+
+  /// No description provided for @onb2_level_advanced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançado'**
+  String get onb2_level_advanced;
+
+  /// No description provided for @onb2_level_advanced_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'+2 anos'**
+  String get onb2_level_advanced_sub;
+
+  /// No description provided for @onb2_activity_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'ATIVIDADE DIÁRIA (FORA DO TREINO)'**
+  String get onb2_activity_label;
+
+  /// No description provided for @onb2_activity_sedentary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sedentário'**
+  String get onb2_activity_sedentary;
+
+  /// No description provided for @onb2_activity_sedentary_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalho sentado, pouca caminhada no dia.'**
+  String get onb2_activity_sedentary_sub;
+
+  /// No description provided for @onb2_activity_light.
+  ///
+  /// In pt, this message translates to:
+  /// **'Levemente Ativo'**
+  String get onb2_activity_light;
+
+  /// No description provided for @onb2_activity_light_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caminhadas curtas e rotina moderada.'**
+  String get onb2_activity_light_sub;
+
+  /// No description provided for @onb2_activity_active.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo'**
+  String get onb2_activity_active;
+
+  /// No description provided for @onb2_activity_active_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em movimento boa parte do dia.'**
+  String get onb2_activity_active_sub;
+
+  /// No description provided for @onb2_activity_very.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muito Ativo'**
+  String get onb2_activity_very;
+
+  /// No description provided for @onb2_activity_very_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalho físico intenso ou esportes diários.'**
+  String get onb2_activity_very_sub;
+
+  /// No description provided for @onb2_week_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como será sua semana?'**
+  String get onb2_week_title;
+
+  /// No description provided for @onb2_week_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A HAVOK distribui seus treinos para caber na sua agenda real.'**
+  String get onb2_week_subtitle;
+
+  /// No description provided for @onb2_days_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'DIAS DE TREINO POR SEMANA'**
+  String get onb2_days_label;
+
+  /// No description provided for @onb2_days_unit.
+  ///
+  /// In pt, this message translates to:
+  /// **'dias'**
+  String get onb2_days_unit;
+
+  /// No description provided for @onb2_days_hint_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'2 dias · ideal para começar ou rotina corrida'**
+  String get onb2_days_hint_2;
+
+  /// No description provided for @onb2_days_hint_3.
+  ///
+  /// In pt, this message translates to:
+  /// **'3 dias · base sólida com boa recuperação'**
+  String get onb2_days_hint_3;
+
+  /// No description provided for @onb2_days_hint_4.
+  ///
+  /// In pt, this message translates to:
+  /// **'4 dias · equilíbrio ideal entre estímulo e recuperação'**
+  String get onb2_days_hint_4;
+
+  /// No description provided for @onb2_days_hint_5.
+  ///
+  /// In pt, this message translates to:
+  /// **'5 dias · mais volume para evoluir rápido'**
+  String get onb2_days_hint_5;
+
+  /// No description provided for @onb2_days_hint_6.
+  ///
+  /// In pt, this message translates to:
+  /// **'6 dias · alta frequência para quem já tem base'**
+  String get onb2_days_hint_6;
+
+  /// No description provided for @onb2_duration_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'DURAÇÃO MÉDIA POR TREINO'**
+  String get onb2_duration_label;
+
+  /// No description provided for @onb2_duration_30.
+  ///
+  /// In pt, this message translates to:
+  /// **'30 – 45 min'**
+  String get onb2_duration_30;
+
+  /// No description provided for @onb2_duration_45.
+  ///
+  /// In pt, this message translates to:
+  /// **'45 – 60 min'**
+  String get onb2_duration_45;
+
+  /// No description provided for @onb2_duration_60.
+  ///
+  /// In pt, this message translates to:
+  /// **'60 – 90 min'**
+  String get onb2_duration_60;
+
+  /// No description provided for @onb2_duration_90.
+  ///
+  /// In pt, this message translates to:
+  /// **'90+ min'**
+  String get onb2_duration_90;
+
+  /// No description provided for @onb2_duration_30_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rápido e direto'**
+  String get onb2_duration_30_sub;
+
+  /// No description provided for @onb2_duration_45_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais escolhido'**
+  String get onb2_duration_45_sub;
+
+  /// No description provided for @onb2_duration_60_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volume completo'**
+  String get onb2_duration_60_sub;
+
+  /// No description provided for @onb2_duration_90_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão longa'**
+  String get onb2_duration_90_sub;
+
+  /// No description provided for @onb2_place_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde você treina?'**
+  String get onb2_place_title;
+
+  /// No description provided for @onb2_place_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só escolhemos exercícios com o que você realmente tem disponível.'**
+  String get onb2_place_subtitle;
+
+  /// No description provided for @onb2_place_gym.
+  ///
+  /// In pt, this message translates to:
+  /// **'Academia Completa'**
+  String get onb2_place_gym;
+
+  /// No description provided for @onb2_place_gym_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máquinas, cabos, barras e halteres livres.'**
+  String get onb2_place_gym_sub;
+
+  /// No description provided for @onb2_place_home.
+  ///
+  /// In pt, this message translates to:
+  /// **'Casa com Equipamentos'**
+  String get onb2_place_home;
+
+  /// No description provided for @onb2_place_home_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos adaptados ao que você tem em casa.'**
+  String get onb2_place_home_sub;
+
+  /// No description provided for @onb2_place_bodyweight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apenas Peso Corporal'**
+  String get onb2_place_bodyweight;
+
+  /// No description provided for @onb2_place_bodyweight_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem equipamentos, em qualquer lugar.'**
+  String get onb2_place_bodyweight_sub;
+
+  /// No description provided for @onb2_equipment_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'EQUIPAMENTOS DISPONÍVEIS'**
+  String get onb2_equipment_label;
+
+  /// No description provided for @onb2_eq_dumbbells.
+  ///
+  /// In pt, this message translates to:
+  /// **'Halteres'**
+  String get onb2_eq_dumbbells;
+
+  /// No description provided for @onb2_eq_kettlebell.
+  ///
+  /// In pt, this message translates to:
+  /// **'Kettlebell'**
+  String get onb2_eq_kettlebell;
+
+  /// No description provided for @onb2_eq_bands.
+  ///
+  /// In pt, this message translates to:
+  /// **'Elásticos'**
+  String get onb2_eq_bands;
+
+  /// No description provided for @onb2_eq_pullup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Barra de Pull-up'**
+  String get onb2_eq_pullup;
+
+  /// No description provided for @onb2_eq_bench.
+  ///
+  /// In pt, this message translates to:
+  /// **'Banco'**
+  String get onb2_eq_bench;
+
+  /// No description provided for @onb2_other.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro'**
+  String get onb2_other;
+
+  /// No description provided for @onb2_sports_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esportes e foco muscular'**
+  String get onb2_sports_title;
+
+  /// No description provided for @onb2_sports_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional — ajuda a HAVOK a equilibrar volume e prioridades.'**
+  String get onb2_sports_subtitle;
+
+  /// No description provided for @onb2_sports_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'ATIVIDADES REGULARES'**
+  String get onb2_sports_label;
+
+  /// No description provided for @onb2_sport_weights.
+  ///
+  /// In pt, this message translates to:
+  /// **'Musculação'**
+  String get onb2_sport_weights;
+
+  /// No description provided for @onb2_sport_crossfit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crossfit'**
+  String get onb2_sport_crossfit;
+
+  /// No description provided for @onb2_sport_running.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrida'**
+  String get onb2_sport_running;
+
+  /// No description provided for @onb2_sport_cycling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciclismo'**
+  String get onb2_sport_cycling;
+
+  /// No description provided for @onb2_sport_soccer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Futebol'**
+  String get onb2_sport_soccer;
+
+  /// No description provided for @onb2_sport_swimming.
+  ///
+  /// In pt, this message translates to:
+  /// **'Natação'**
+  String get onb2_sport_swimming;
+
+  /// No description provided for @onb2_muscle_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'FOCO MUSCULAR'**
+  String get onb2_muscle_label;
+
+  /// No description provided for @onb2_muscle_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os músculos (equilibrado)'**
+  String get onb2_muscle_all;
+
+  /// No description provided for @onb2_muscle_or.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ou marque grupos específicos para dar ênfase:'**
+  String get onb2_muscle_or;
+
+  /// No description provided for @onb2_muscle_chest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peito'**
+  String get onb2_muscle_chest;
+
+  /// No description provided for @onb2_muscle_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Costas'**
+  String get onb2_muscle_back;
+
+  /// No description provided for @onb2_muscle_shoulders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ombros'**
+  String get onb2_muscle_shoulders;
+
+  /// No description provided for @onb2_muscle_biceps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bíceps'**
+  String get onb2_muscle_biceps;
+
+  /// No description provided for @onb2_muscle_triceps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tríceps'**
+  String get onb2_muscle_triceps;
+
+  /// No description provided for @onb2_muscle_abs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abdômen'**
+  String get onb2_muscle_abs;
+
+  /// No description provided for @onb2_muscle_quads.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadríceps'**
+  String get onb2_muscle_quads;
+
+  /// No description provided for @onb2_muscle_hamstrings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posteriores'**
+  String get onb2_muscle_hamstrings;
+
+  /// No description provided for @onb2_muscle_glutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Glúteos'**
+  String get onb2_muscle_glutes;
+
+  /// No description provided for @onb2_muscle_lower_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lombar'**
+  String get onb2_muscle_lower_back;
+
+  /// No description provided for @onb2_muscle_calves.
+  ///
+  /// In pt, this message translates to:
+  /// **'Panturrilhas'**
+  String get onb2_muscle_calves;
+
+  /// No description provided for @onb2_muscle_forearm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antebraço'**
+  String get onb2_muscle_forearm;
+
+  /// No description provided for @onb2_injury_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguma lesão ou restrição?'**
+  String get onb2_injury_title;
+
+  /// No description provided for @onb2_injury_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A HAVOK adapta os exercícios automaticamente para você treinar com segurança.'**
+  String get onb2_injury_subtitle;
+
+  /// No description provided for @onb2_injury_none.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma lesão atual'**
+  String get onb2_injury_none;
+
+  /// No description provided for @onb2_injury_none_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posso executar movimentos normalmente.'**
+  String get onb2_injury_none_sub;
+
+  /// No description provided for @onb2_injury_regions.
+  ///
+  /// In pt, this message translates to:
+  /// **'OU SELECIONE REGIÕES SENSÍVEIS'**
+  String get onb2_injury_regions;
+
+  /// No description provided for @onb2_injury_shoulder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ombro / Rotador'**
+  String get onb2_injury_shoulder;
+
+  /// No description provided for @onb2_injury_knee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Joelho'**
+  String get onb2_injury_knee;
+
+  /// No description provided for @onb2_injury_lower_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lombar / Coluna'**
+  String get onb2_injury_lower_back;
+
+  /// No description provided for @onb2_injury_hip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadril'**
+  String get onb2_injury_hip;
+
+  /// No description provided for @onb2_injury_elbow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cotovelo / Pulso'**
+  String get onb2_injury_elbow;
+
+  /// No description provided for @onb2_injury_ankle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tornozelo / Pé'**
+  String get onb2_injury_ankle;
+
+  /// No description provided for @onb2_injury_other_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro: descreva sua restrição (opcional)...'**
+  String get onb2_injury_other_hint;
+
+  /// No description provided for @onb2_split_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisão de treino:'**
+  String get onb2_split_label;
+
+  /// No description provided for @onb2_split_havok.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK decide (padrão)'**
+  String get onb2_split_havok;
+
+  /// No description provided for @onb2_split_full.
+  ///
+  /// In pt, this message translates to:
+  /// **'Full Body'**
+  String get onb2_split_full;
+
+  /// No description provided for @onb2_split_upper.
+  ///
+  /// In pt, this message translates to:
+  /// **'Upper/Lower'**
+  String get onb2_split_upper;
+
+  /// No description provided for @onb2_split_ppl.
+  ///
+  /// In pt, this message translates to:
+  /// **'Push/Pull/Legs'**
+  String get onb2_split_ppl;
+
+  /// No description provided for @onb2_split_abcde.
+  ///
+  /// In pt, this message translates to:
+  /// **'ABCDE'**
+  String get onb2_split_abcde;
+
+  /// No description provided for @onb2_save_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar suas respostas. Tente de novo.'**
+  String get onb2_save_error;
+
+  /// No description provided for @onb2_gen_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK montando seu plano'**
+  String get onb2_gen_title;
+
+  /// No description provided for @onb2_gen_subtitle_target.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cruzando seu perfil, meta de {target} e {days} treinos por semana.'**
+  String onb2_gen_subtitle_target(String target, int days);
+
+  /// No description provided for @onb2_gen_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cruzando seu perfil, objetivo e {days} treinos por semana.'**
+  String onb2_gen_subtitle(int days);
+
+  /// No description provided for @onb2_gen_step1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calculando TDEE, calorias e macros diários'**
+  String get onb2_gen_step1;
+
+  /// No description provided for @onb2_gen_step2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definindo divisão ideal para {days} dias/semana'**
+  String onb2_gen_step2(int days);
+
+  /// No description provided for @onb2_gen_step3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionando exercícios seguros e eficazes'**
+  String get onb2_gen_step3;
+
+  /// No description provided for @onb2_gen_step4.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizando sua semana de treinos'**
+  String get onb2_gen_step4;
+
+  /// No description provided for @onb2_gen_error_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos gerar seu plano'**
+  String get onb2_gen_error_title;
+
+  /// No description provided for @onb2_gen_error_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique sua conexão e tente de novo. Suas respostas já estão salvas.'**
+  String get onb2_gen_error_subtitle;
+
+  /// No description provided for @onb2_retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'TENTAR NOVAMENTE'**
+  String get onb2_retry;
+
+  /// No description provided for @onb2_continue_without_plan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar sem plano'**
+  String get onb2_continue_without_plan;
+
+  /// No description provided for @onb2_ready_badge.
+  ///
+  /// In pt, this message translates to:
+  /// **'PLANO PERSONALIZADO PRONTO'**
+  String get onb2_ready_badge;
+
+  /// No description provided for @onb2_ready_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo pronto para começar'**
+  String get onb2_ready_title;
+
+  /// No description provided for @onb2_ready_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua semana de treinos e suas metas diárias foram calibradas pela HAVOK.'**
+  String get onb2_ready_subtitle;
+
+  /// No description provided for @onb2_ready_weeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'~{weeks} semanas'**
+  String onb2_ready_weeks(int weeks);
+
+  /// No description provided for @onb2_ready_daily.
+  ///
+  /// In pt, this message translates to:
+  /// **'METAS DIÁRIAS'**
+  String get onb2_ready_daily;
+
+  /// No description provided for @onb2_ready_kcal.
+  ///
+  /// In pt, this message translates to:
+  /// **'kcal / dia'**
+  String get onb2_ready_kcal;
+
+  /// No description provided for @onb2_ready_protein.
+  ///
+  /// In pt, this message translates to:
+  /// **'proteína'**
+  String get onb2_ready_protein;
+
+  /// No description provided for @onb2_ready_water.
+  ///
+  /// In pt, this message translates to:
+  /// **'água'**
+  String get onb2_ready_water;
+
+  /// No description provided for @onb2_ready_macros.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carboidratos: {carbs} g  ·  Gorduras: {fat} g  ·  TDEE: {tdee} kcal'**
+  String onb2_ready_macros(String carbs, String fat, String tdee);
+
+  /// No description provided for @onb2_ready_today.
+  ///
+  /// In pt, this message translates to:
+  /// **'COMEÇA HOJE · {name}'**
+  String onb2_ready_today(String name);
+
+  /// No description provided for @onb2_ready_next.
+  ///
+  /// In pt, this message translates to:
+  /// **'PRÓXIMO TREINO · {day}'**
+  String onb2_ready_next(String day);
+
+  /// No description provided for @onb2_ready_today_meta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{exercises} exercícios · {sets} séries · ~{minutes} min'**
+  String onb2_ready_today_meta(int exercises, int sets, int minutes);
+
+  /// No description provided for @onb2_ready_week.
+  ///
+  /// In pt, this message translates to:
+  /// **'SUA SEMANA (TOQUE PARA VER EXERCÍCIOS)'**
+  String get onb2_ready_week;
+
+  /// No description provided for @onb2_ready_off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Off'**
+  String get onb2_ready_off;
+
+  /// No description provided for @onb2_ready_regenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regenerar plano ({left} restantes)'**
+  String onb2_ready_regenerate(int left);
+
+  /// No description provided for @onb2_ready_fallback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Montamos um treino inicial da biblioteca BLDR. A HAVOK ajusta seu plano depois.'**
+  String get onb2_ready_fallback;
+
+  /// No description provided for @onb2_continue_free.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar no plano grátis'**
+  String get onb2_continue_free;
+
+  /// No description provided for @onb2_wd_mon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seg'**
+  String get onb2_wd_mon;
+
+  /// No description provided for @onb2_wd_tue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ter'**
+  String get onb2_wd_tue;
+
+  /// No description provided for @onb2_wd_wed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qua'**
+  String get onb2_wd_wed;
+
+  /// No description provided for @onb2_wd_thu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qui'**
+  String get onb2_wd_thu;
+
+  /// No description provided for @onb2_wd_fri.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sex'**
+  String get onb2_wd_fri;
+
+  /// No description provided for @onb2_wd_sat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sáb'**
+  String get onb2_wd_sat;
+
+  /// No description provided for @onb2_wd_sun.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dom'**
+  String get onb2_wd_sun;
 }
 
 class _AppLocalizationsDelegate

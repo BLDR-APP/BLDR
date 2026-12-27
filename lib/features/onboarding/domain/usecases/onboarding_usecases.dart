@@ -16,7 +16,8 @@ class GetOnboardingContext {
   Future<Result<Map<String, dynamic>>> call() => _repo.getOnboardingData();
 }
 
-int? _asInt(dynamic v) => v is num ? v.round() : int.tryParse(v?.toString() ?? '');
+int? _asInt(dynamic v) =>
+    v is num ? v.round() : int.tryParse(v?.toString() ?? '');
 
 /// Extrai o primeiro número de "8-12", "10", "12-15", etc.
 int? _parseReps(dynamic raw) {
@@ -27,9 +28,15 @@ int? _parseReps(dynamic raw) {
 
 /// Mapa de nome de dia (PT) → diaSemana int (1=segunda…7=domingo).
 const _kDiaToInt = {
-  'segunda': 1, 'terça': 2, 'terca': 2,
-  'quarta': 3, 'quinta': 4, 'sexta': 5,
-  'sábado': 6, 'sabado': 6, 'domingo': 7,
+  'segunda': 1,
+  'terça': 2,
+  'terca': 2,
+  'quarta': 3,
+  'quinta': 4,
+  'sexta': 5,
+  'sábado': 6,
+  'sabado': 6,
+  'domingo': 7,
 };
 
 int _diaToWeekday(Map<String, dynamic> map) {
@@ -131,7 +138,8 @@ class GenerateOnboardingPlan {
 
       WorkoutTemplate? savedTemplate;
       if (template != null) {
-        debugPrint('[PLANO] criando template: ${template.name} (source=${template.source})');
+        debugPrint(
+            '[PLANO] criando template: ${template.name} (source=${template.source})');
         final createResult = await _createTemplate(template);
         final failure = createResult.failureOrNull;
         if (failure != null) {
@@ -181,4 +189,14 @@ class GenerateOnboardingPlan {
       metaGordura: metaGordura,
     ));
   }
+}
+
+/// Onboarding V2 — persiste respostas, conclusão e meta de peso.
+class CompleteOnboarding {
+  final OnboardingRepository _repo;
+  const CompleteOnboarding(this._repo);
+
+  Future<Result<void>> call(Map<String, dynamic> onboardingData,
+          {double? targetWeightKg}) =>
+      _repo.completeOnboarding(onboardingData, targetWeightKg: targetWeightKg);
 }

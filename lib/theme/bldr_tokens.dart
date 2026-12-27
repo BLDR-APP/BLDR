@@ -2491,3 +2491,24 @@ abstract final class BldrHavokChatColorsV2 {
   static const mealTileHours = Color(0xFF8A8A84);
   static const recording = Color(0xFFEF4444);
 }
+
+/// Onboarding V2 (Figma mkRHTqXTGtkkmrhiTD2ZQz, frames 2:80…3:323).
+abstract final class BldrOnboardingColorsV2 {
+  static const card = Color(0xFF111113); // cartões/opções em repouso
+  static const cardBorder = Color(0xFF242429);
+  static const selectedBg = Color(0xFF1C180E); // opção selecionada
+  static const selectedBorderSoft = Color(0xB3D4AF37); // 70% — drum/toggle
+  static const pillBorder = Color(0x73D4AF37); // 45% — pílula "< 1 min"
+  static const bannerBorder = Color(0x8CD4AF37); // 55% — estimativa/meta
+  static const iconBox = Color(0xFF18181B);
+  static const iconBoxSelected = Color(0x24D4AF37); // 14%
+  static const benefitIconBox = Color(0x1FD4AF37); // 12%
+  static const progressTrack = Color(0xFF202024);
+  static const textPrimary = Color(0xFFF5F5F7);
+  static const textSecondary = Color(0xFFA0A0A8);
+  static const textMuted = Color(0xFF6B6B75);
+  static const rulerMajor = Color(0x8CA0A0A8);
+  static const rulerMinor = Color(0x40A0A0A8);
+  static const heroRing = Color(0x80D4AF37);
+  static const heroRingInner = Color(0x33D4AF37);
+}

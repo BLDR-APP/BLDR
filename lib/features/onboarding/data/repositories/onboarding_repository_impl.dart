@@ -30,7 +30,8 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     } on TimeoutException catch (e) {
       return Result.failure(NetworkFailure('Tempo de conexão esgotado.', e));
     } catch (e) {
-      return Result.failure(UnexpectedFailure('Ocorreu um erro inesperado.', e));
+      return Result.failure(
+          UnexpectedFailure('Ocorreu um erro inesperado.', e));
     }
   }
 
@@ -53,7 +54,8 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         'activity_level': d['activity_level'] ?? '',
         'regular_activities': d['regular_activities'] ?? <String>[],
         'experience_level': d['experience_level'] ?? '',
-        'workout_frequency_days': (d['workout_frequency_days'] as num?)?.toInt() ?? 3,
+        'workout_frequency_days':
+            (d['workout_frequency_days'] as num?)?.toInt() ?? 3,
         'workout_duration_range': d['workout_duration_range'] ?? '',
         'workout_environment': d['workout_environment'] ?? '',
         'home_equipment': d['home_equipment'] ?? <String>[],
@@ -79,15 +81,17 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
           body: {'onboardingData': _sanitize(onboardingData), 'locale': locale},
         );
         if (response.status != 200) {
-          throw ServerFailure('Falha na função gerar-plano-havok (${response.status}).');
+          throw ServerFailure(
+              'Falha na função gerar-plano-havok (${response.status}).');
         }
         final data = response.data;
-        return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+        return data is Map
+            ? Map<String, dynamic>.from(data)
+            : <String, dynamic>{};
       });
 
   @override
-  Future<Result<Map<String, dynamic>>> getOnboardingData() =>
-      _guard(() async {
+  Future<Result<Map<String, dynamic>>> getOnboardingData() => _guard(() async {
         final uid = _requireUser();
         final row = await _client
             .from('user_profiles')
@@ -95,7 +99,9 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
             .eq('id', uid)
             .maybeSingle();
         final data = row?['onboarding_data'];
-        return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+        return data is Map
+            ? Map<String, dynamic>.from(data)
+            : <String, dynamic>{};
       });
 
   @override
@@ -124,5 +130,32 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         await _client
             .from('user_profiles')
             .update({'onboarding_data': merged}).eq('id', uid);
+      });
+
+  @override
+  Future<Result<void>> completeOnboarding(
+    Map<String, dynamic> onboardingData, {
+    double? targetWeightKg,
+  }) =>
+      _guard(() async {
+        final uid = _requireUser();
+        final user = _client.auth.currentUser;
+        final email = user?.email;
+        if (email == null) {
+          throw const AuthFailure('E-mail do usuário não disponível.');
+        }
+        final name = user?.userMetadata?['full_name'] as String?;
+        await _client.from('user_profiles').upsert({
+          'id': uid,
+          'email': email,
+          'full_name': (name != null && name.trim().isNotEmpty)
+              ? name
+              : email.split('@').first,
+          'onboarding_data': onboardingData,
+          'onboarding_completed': true,
+          if (targetWeightKg != null)
+            'target_weight_kg': double.parse(targetWeightKg.toStringAsFixed(1)),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, onConflict: 'id');
       });
 }

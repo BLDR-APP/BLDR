@@ -10397,4 +10397,595 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get havok2_error => 'HAVOK non ha risposto. Riprova.';
+
+  @override
+  String onb2_step_of(int step, int total) {
+    return 'PASSO $step DI $total';
+  }
+
+  @override
+  String get onb2_skip => 'Salta';
+
+  @override
+  String get onb2_back => 'Indietro';
+
+  @override
+  String get onb2_continue => 'CONTINUA';
+
+  @override
+  String get onb2_start_now => 'INIZIA ORA';
+
+  @override
+  String get onb2_generate => 'GENERA IL MIO PIANO';
+
+  @override
+  String get onb2_welcome_pill => 'RICHIEDE MENO DI 1 MINUTO';
+
+  @override
+  String get onb2_welcome_title =>
+      'Il tuo piano di allenamento e dieta pronto in 1 minuto';
+
+  @override
+  String get onb2_welcome_subtitle =>
+      'L\'IA HAVOK analizza corpo, routine e obiettivo per costruire una settimana su misura.';
+
+  @override
+  String get onb2_benefit_workouts => 'Allenamenti personalizzati';
+
+  @override
+  String get onb2_benefit_workouts_sub =>
+      'Divisione, volume ed esercizi adattati al tuo livello.';
+
+  @override
+  String get onb2_benefit_macros => 'Macro e calorie precise';
+
+  @override
+  String get onb2_benefit_macros_sub =>
+      'Obiettivi giornalieri di proteine, carboidrati, grassi e acqua.';
+
+  @override
+  String get onb2_benefit_havok => 'Evoluzione continua con HAVOK';
+
+  @override
+  String get onb2_benefit_havok_sub =>
+      'Aggiustamenti intelligenti in base ai tuoi progressi reali.';
+
+  @override
+  String get onb2_goal_title => 'Qual è il tuo obiettivo?';
+
+  @override
+  String get onb2_goal_subtitle =>
+      'Da qui definiamo calorie e volume di allenamento.';
+
+  @override
+  String get onb2_goal_lose => 'Perdere Grasso';
+
+  @override
+  String get onb2_goal_lose_sub =>
+      'Deficit calorico preservando la massa magra.';
+
+  @override
+  String get onb2_goal_maintain => 'Mantenere il Peso';
+
+  @override
+  String get onb2_goal_maintain_sub => 'Ricomposizione corporea e costanza.';
+
+  @override
+  String get onb2_goal_gain => 'Aumentare la Massa Muscolare';
+
+  @override
+  String get onb2_goal_gain_sub => 'Surplus controllato per l\'ipertrofia.';
+
+  @override
+  String get onb2_pace_label => 'RITMO DESIDERATO';
+
+  @override
+  String get onb2_pace_adjustable => 'Modificabile in seguito';
+
+  @override
+  String get onb2_pace_light => 'Leggero';
+
+  @override
+  String get onb2_pace_moderate => 'Moderato';
+
+  @override
+  String get onb2_pace_aggressive => 'Aggressivo';
+
+  @override
+  String get onb2_pace_light_sub => 'Più flessibile';
+
+  @override
+  String get onb2_pace_moderate_sub => 'Consigliato';
+
+  @override
+  String get onb2_pace_aggressive_sub => 'Più intenso';
+
+  @override
+  String onb2_rate_per_week(String value) {
+    return '$value/sett';
+  }
+
+  @override
+  String get onb2_profile_title => 'Il tuo profilo';
+
+  @override
+  String get onb2_profile_subtitle =>
+      'Usiamo questi dati per calcolare con precisione il tuo dispendio calorico giornaliero.';
+
+  @override
+  String get onb2_units_metric => 'kg · cm';
+
+  @override
+  String get onb2_units_imperial => 'lb · ft';
+
+  @override
+  String get onb2_gender_male => 'Maschile';
+
+  @override
+  String get onb2_gender_female => 'Femminile';
+
+  @override
+  String get onb2_age => 'ETÀ';
+
+  @override
+  String get onb2_age_unit => 'anni';
+
+  @override
+  String get onb2_height => 'ALTEZZA';
+
+  @override
+  String get onb2_weight => 'PESO ATTUALE';
+
+  @override
+  String get onb2_decrease => 'Diminuisci';
+
+  @override
+  String get onb2_increase => 'Aumenta';
+
+  @override
+  String get onb2_target_title => 'Qual è il tuo peso obiettivo?';
+
+  @override
+  String get onb2_target_subtitle =>
+      'Usiamo il tuo obiettivo per seguire i progressi nella card della Home.';
+
+  @override
+  String onb2_target_current(String current, String delta) {
+    return 'Attuale $current  →  $delta';
+  }
+
+  @override
+  String onb2_target_weeks(int weeks) {
+    return 'Obiettivo stimato in ~$weeks settimane';
+  }
+
+  @override
+  String onb2_target_forecast(String pace, String rate, String date) {
+    return 'Ritmo $pace (~$rate) · Previsione: $date';
+  }
+
+  @override
+  String get onb2_routine_title => 'Esperienza e routine';
+
+  @override
+  String get onb2_routine_subtitle =>
+      'Calibra l\'intensità degli allenamenti e il dispendio fuori dalla palestra.';
+
+  @override
+  String get onb2_level_label => 'LIVELLO DI ALLENAMENTO';
+
+  @override
+  String get onb2_level_beginner => 'Principiante';
+
+  @override
+  String get onb2_level_beginner_sub => '0 – 6 mesi';
+
+  @override
+  String get onb2_level_intermediate => 'Intermedio';
+
+  @override
+  String get onb2_level_intermediate_sub => '6m – 2 anni';
+
+  @override
+  String get onb2_level_advanced => 'Avanzato';
+
+  @override
+  String get onb2_level_advanced_sub => '+2 anni';
+
+  @override
+  String get onb2_activity_label =>
+      'ATTIVITÀ QUOTIDIANA (FUORI DALL\'ALLENAMENTO)';
+
+  @override
+  String get onb2_activity_sedentary => 'Sedentario';
+
+  @override
+  String get onb2_activity_sedentary_sub =>
+      'Lavoro da seduto, poca camminata durante il giorno.';
+
+  @override
+  String get onb2_activity_light => 'Leggermente Attivo';
+
+  @override
+  String get onb2_activity_light_sub => 'Brevi camminate e routine moderata.';
+
+  @override
+  String get onb2_activity_active => 'Attivo';
+
+  @override
+  String get onb2_activity_active_sub =>
+      'In movimento per buona parte del giorno.';
+
+  @override
+  String get onb2_activity_very => 'Molto Attivo';
+
+  @override
+  String get onb2_activity_very_sub =>
+      'Lavoro fisico intenso o sport quotidiani.';
+
+  @override
+  String get onb2_week_title => 'Come sarà la tua settimana?';
+
+  @override
+  String get onb2_week_subtitle =>
+      'HAVOK distribuisce gli allenamenti per adattarli alla tua agenda reale.';
+
+  @override
+  String get onb2_days_label => 'GIORNI DI ALLENAMENTO A SETTIMANA';
+
+  @override
+  String get onb2_days_unit => 'giorni';
+
+  @override
+  String get onb2_days_hint_2 =>
+      '2 giorni · ideale per iniziare o per una routine intensa';
+
+  @override
+  String get onb2_days_hint_3 => '3 giorni · base solida con buon recupero';
+
+  @override
+  String get onb2_days_hint_4 =>
+      '4 giorni · equilibrio ideale tra stimolo e recupero';
+
+  @override
+  String get onb2_days_hint_5 =>
+      '5 giorni · più volume per progredire in fretta';
+
+  @override
+  String get onb2_days_hint_6 =>
+      '6 giorni · alta frequenza per chi ha già esperienza';
+
+  @override
+  String get onb2_duration_label => 'DURATA MEDIA PER ALLENAMENTO';
+
+  @override
+  String get onb2_duration_30 => '30 – 45 min';
+
+  @override
+  String get onb2_duration_45 => '45 – 60 min';
+
+  @override
+  String get onb2_duration_60 => '60 – 90 min';
+
+  @override
+  String get onb2_duration_90 => '90+ min';
+
+  @override
+  String get onb2_duration_30_sub => 'Rapido e diretto';
+
+  @override
+  String get onb2_duration_45_sub => 'Il più scelto';
+
+  @override
+  String get onb2_duration_60_sub => 'Volume completo';
+
+  @override
+  String get onb2_duration_90_sub => 'Sessione lunga';
+
+  @override
+  String get onb2_place_title => 'Dove ti alleni?';
+
+  @override
+  String get onb2_place_subtitle =>
+      'Scegliamo solo esercizi con ciò che hai davvero a disposizione.';
+
+  @override
+  String get onb2_place_gym => 'Palestra Completa';
+
+  @override
+  String get onb2_place_gym_sub => 'Macchine, cavi, bilancieri e pesi liberi.';
+
+  @override
+  String get onb2_place_home => 'Casa con Attrezzatura';
+
+  @override
+  String get onb2_place_home_sub =>
+      'Allenamenti adattati a ciò che hai a casa.';
+
+  @override
+  String get onb2_place_bodyweight => 'Solo Corpo Libero';
+
+  @override
+  String get onb2_place_bodyweight_sub => 'Senza attrezzi, ovunque.';
+
+  @override
+  String get onb2_equipment_label => 'ATTREZZATURA DISPONIBILE';
+
+  @override
+  String get onb2_eq_dumbbells => 'Manubri';
+
+  @override
+  String get onb2_eq_kettlebell => 'Kettlebell';
+
+  @override
+  String get onb2_eq_bands => 'Elastici';
+
+  @override
+  String get onb2_eq_pullup => 'Sbarra per trazioni';
+
+  @override
+  String get onb2_eq_bench => 'Panca';
+
+  @override
+  String get onb2_other => 'Altro';
+
+  @override
+  String get onb2_sports_title => 'Sport e focus muscolare';
+
+  @override
+  String get onb2_sports_subtitle =>
+      'Facoltativo — aiuta HAVOK a bilanciare volume e priorità.';
+
+  @override
+  String get onb2_sports_label => 'ATTIVITÀ REGOLARI';
+
+  @override
+  String get onb2_sport_weights => 'Pesi';
+
+  @override
+  String get onb2_sport_crossfit => 'Crossfit';
+
+  @override
+  String get onb2_sport_running => 'Corsa';
+
+  @override
+  String get onb2_sport_cycling => 'Ciclismo';
+
+  @override
+  String get onb2_sport_soccer => 'Calcio';
+
+  @override
+  String get onb2_sport_swimming => 'Nuoto';
+
+  @override
+  String get onb2_muscle_label => 'FOCUS MUSCOLARE';
+
+  @override
+  String get onb2_muscle_all => 'Tutti i muscoli (bilanciato)';
+
+  @override
+  String get onb2_muscle_or => 'Oppure scegli gruppi specifici da enfatizzare:';
+
+  @override
+  String get onb2_muscle_chest => 'Petto';
+
+  @override
+  String get onb2_muscle_back => 'Schiena';
+
+  @override
+  String get onb2_muscle_shoulders => 'Spalle';
+
+  @override
+  String get onb2_muscle_biceps => 'Bicipiti';
+
+  @override
+  String get onb2_muscle_triceps => 'Tricipiti';
+
+  @override
+  String get onb2_muscle_abs => 'Addome';
+
+  @override
+  String get onb2_muscle_quads => 'Quadricipiti';
+
+  @override
+  String get onb2_muscle_hamstrings => 'Femorali';
+
+  @override
+  String get onb2_muscle_glutes => 'Glutei';
+
+  @override
+  String get onb2_muscle_lower_back => 'Lombari';
+
+  @override
+  String get onb2_muscle_calves => 'Polpacci';
+
+  @override
+  String get onb2_muscle_forearm => 'Avambracci';
+
+  @override
+  String get onb2_injury_title => 'Qualche infortunio o limitazione?';
+
+  @override
+  String get onb2_injury_subtitle =>
+      'HAVOK adatta gli esercizi automaticamente per allenarti in sicurezza.';
+
+  @override
+  String get onb2_injury_none => 'Nessun infortunio attuale';
+
+  @override
+  String get onb2_injury_none_sub => 'Posso eseguire i movimenti normalmente.';
+
+  @override
+  String get onb2_injury_regions => 'OPPURE SELEZIONA LE ZONE SENSIBILI';
+
+  @override
+  String get onb2_injury_shoulder => 'Spalla / Cuffia dei rotatori';
+
+  @override
+  String get onb2_injury_knee => 'Ginocchio';
+
+  @override
+  String get onb2_injury_lower_back => 'Lombare / Colonna';
+
+  @override
+  String get onb2_injury_hip => 'Anca';
+
+  @override
+  String get onb2_injury_elbow => 'Gomito / Polso';
+
+  @override
+  String get onb2_injury_ankle => 'Caviglia / Piede';
+
+  @override
+  String get onb2_injury_other_hint =>
+      'Altro: descrivi la tua limitazione (facoltativo)...';
+
+  @override
+  String get onb2_split_label => 'Divisione dell\'allenamento:';
+
+  @override
+  String get onb2_split_havok => 'Decide HAVOK (predefinito)';
+
+  @override
+  String get onb2_split_full => 'Full Body';
+
+  @override
+  String get onb2_split_upper => 'Upper/Lower';
+
+  @override
+  String get onb2_split_ppl => 'Push/Pull/Legs';
+
+  @override
+  String get onb2_split_abcde => 'ABCDE';
+
+  @override
+  String get onb2_save_error => 'Impossibile salvare le tue risposte. Riprova.';
+
+  @override
+  String get onb2_gen_title => 'HAVOK sta creando il tuo piano';
+
+  @override
+  String onb2_gen_subtitle_target(String target, int days) {
+    return 'Incrociando profilo, obiettivo di $target e $days allenamenti a settimana.';
+  }
+
+  @override
+  String onb2_gen_subtitle(int days) {
+    return 'Incrociando profilo, obiettivo e $days allenamenti a settimana.';
+  }
+
+  @override
+  String get onb2_gen_step1 => 'Calcolo di TDEE, calorie e macro giornalieri';
+
+  @override
+  String onb2_gen_step2(int days) {
+    return 'Scelta della divisione ideale per $days giorni/settimana';
+  }
+
+  @override
+  String get onb2_gen_step3 => 'Selezione di esercizi sicuri ed efficaci';
+
+  @override
+  String get onb2_gen_step4 => 'Organizzazione della settimana di allenamento';
+
+  @override
+  String get onb2_gen_error_title =>
+      'Non siamo riusciti a generare il tuo piano';
+
+  @override
+  String get onb2_gen_error_subtitle =>
+      'Controlla la connessione e riprova. Le tue risposte sono già salvate.';
+
+  @override
+  String get onb2_retry => 'RIPROVA';
+
+  @override
+  String get onb2_continue_without_plan => 'Continua senza piano';
+
+  @override
+  String get onb2_ready_badge => 'PIANO PERSONALIZZATO PRONTO';
+
+  @override
+  String get onb2_ready_title => 'Tutto pronto per iniziare';
+
+  @override
+  String get onb2_ready_subtitle =>
+      'La tua settimana di allenamento e gli obiettivi giornalieri sono stati calibrati da HAVOK.';
+
+  @override
+  String onb2_ready_weeks(int weeks) {
+    return '~$weeks settimane';
+  }
+
+  @override
+  String get onb2_ready_daily => 'OBIETTIVI GIORNALIERI';
+
+  @override
+  String get onb2_ready_kcal => 'kcal / giorno';
+
+  @override
+  String get onb2_ready_protein => 'proteine';
+
+  @override
+  String get onb2_ready_water => 'acqua';
+
+  @override
+  String onb2_ready_macros(String carbs, String fat, String tdee) {
+    return 'Carboidrati: $carbs g  ·  Grassi: $fat g  ·  TDEE: $tdee kcal';
+  }
+
+  @override
+  String onb2_ready_today(String name) {
+    return 'INIZIA OGGI · $name';
+  }
+
+  @override
+  String onb2_ready_next(String day) {
+    return 'PROSSIMO ALLENAMENTO · $day';
+  }
+
+  @override
+  String onb2_ready_today_meta(int exercises, int sets, int minutes) {
+    return '$exercises esercizi · $sets serie · ~$minutes min';
+  }
+
+  @override
+  String get onb2_ready_week =>
+      'LA TUA SETTIMANA (TOCCA PER VEDERE GLI ESERCIZI)';
+
+  @override
+  String get onb2_ready_off => 'Off';
+
+  @override
+  String onb2_ready_regenerate(int left) {
+    return 'Rigenera piano ($left rimanenti)';
+  }
+
+  @override
+  String get onb2_ready_fallback =>
+      'Abbiamo impostato un allenamento iniziale dalla libreria BLDR. HAVOK regolerà il piano in seguito.';
+
+  @override
+  String get onb2_continue_free => 'Continua con il piano gratuito';
+
+  @override
+  String get onb2_wd_mon => 'Lun';
+
+  @override
+  String get onb2_wd_tue => 'Mar';
+
+  @override
+  String get onb2_wd_wed => 'Mer';
+
+  @override
+  String get onb2_wd_thu => 'Gio';
+
+  @override
+  String get onb2_wd_fri => 'Ven';
+
+  @override
+  String get onb2_wd_sat => 'Sab';
+
+  @override
+  String get onb2_wd_sun => 'Dom';
 }

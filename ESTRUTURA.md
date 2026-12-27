@@ -63,7 +63,7 @@ lib/
 | Portal profissional | `lib/features/professional_portal/presentation/screens/` |
 | **Dashboard** | `lib/shared/presentation/dashboard/` (seção de wearables: `wearables/` — `HomeWearableSection`, `HomeWearableRegistry`, `GarminHomeProvider`; ver `docs/integrations/WEARABLE_INTEGRATION_CAROUSEL.md`) |
 | **Splash** | `lib/shared/presentation/splash_screen/` |
-| **Onboarding** | `lib/shared/presentation/onboarding_flow/` |
+| **Onboarding** | `lib/shared/presentation/onboarding_flow/` (V2: etapas 01–09) + `onboarding_completion_screen.dart` (10–11); regras em `lib/features/onboarding/domain/onboarding_v2_rules.dart` — ver `docs/redesign/ONBOARDING_V2.md` |
 | **Mini-player (treino pausado)** | `lib/shared/presentation/widgets/bldr_mini_player.dart` |
 | **Estado global de treino pausado** | `lib/shared/providers/workout_session_provider.dart` |
 
