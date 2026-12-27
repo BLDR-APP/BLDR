@@ -152,3 +152,26 @@ Decisões e limites:
   como "one").
 
 Testes: `test/features/club/havok_v3_polish_test.dart`.
+
+## 8. Resposta finalizada (27/12/2026) — frames 69:44, 69:114
+
+Só app. Commit `ac3d6b7`.
+
+- Resposta sem bolha: mesmo `HavokV2AgentHeader` do Pensando/Digitando
+  (badge 30 px + "HAVOK · Agora"/"há N min"/HH:mm), selo "Contexto
+  analisado" (só respostas desta sessão; o histórico não guarda os sinais) e
+  `BldrMarkdownText` em largura total com `havokV2AnswerStyle()` — o mesmo
+  estilo do texto do Digitando, sem salto. Corte do Parar preservado.
+- Cards de resumo: `HavokV2InsightGrid` (pares 50/50, gap 10, altura igual;
+  ímpar em largura total). Ícone/destaque pelo título (plano/semana →
+  calendário e valor dourado; treino/sessão/recuperação → atividade).
+  Valor zerado → "Nenhum treino ainda · Comece quando quiser" (ou "Nada
+  registrado ainda"), em PT/EN/IT.
+- Recuo legado de 34 px removido dos cards de resumo, treino, rascunho e
+  Garmin.
+- "CONTINUAR CONVERSA" (`HavokV2ContinueButton`): toque envia na hora; a lista
+  é limpa no início de todo envio, então só aparece sob a última resposta.
+- Degradê de 34 px no topo da conversa quando rolada (> 4 px).
+
+Testes: `havok_v3_polish_test.dart`, `havok_insight_cards_test.dart`,
+`havok_suggestions_layout_test.dart`.
