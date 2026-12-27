@@ -349,6 +349,12 @@ servidor (`memory_policy.ts`), persistência confirmada, dedupe por chave
 canônica, objetivos com prazo, esquecer por pedido explícito. Implementado,
 aguardando homologação. Detalhes: `docs/redesign/HAVOK_MEMORY.md`.
 
+### 8.6.2 Refinamento final (2026-12-26)
+
+"Nova conversa" no sheet; Markdown seguro (`BldrMarkdownText`); rótulos de
+memória localizados; correções seguras antes da V2 com 422 logado e
+`requestId`; bloco de estilo do HAVOK. Ver `HAVOK_MEMORY.md` §8.
+
 ### 8.8 QA 01 — contexto, precedência e capacidades (2026-12-26)
 
 Todo turno (legado e V3) recebe `contextGuide` (`context_policy.ts`): data,

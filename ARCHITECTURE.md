@@ -390,6 +390,9 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   valida no servidor as propostas de memória (evidência da mensagem atual,
   dedupe, sensível, prazo) sobre a mesma `havok_memories`; V3 com modos
   OFF/INTERNAL/GLOBAL. Ver `docs/redesign/HAVOK_MEMORY.md`.
+- **HAVOK refinamento final (2026-12-26):** `response_repair.ts` evita que
+  campos acessórios derrubem a resposta (422 agora logado com `requestId`);
+  `BldrMarkdownText` próprio (sem dependência/WebView, sem HTML).
 - **HAVOK QA 01 (2026-12-26):** `gerar-resposta-havok/context_policy.ts`
   adiciona contexto temporal local, plano de hoje, cobertura de treinos e a
   política de precedência/capacidades a todo turno (legado e V3), sem novo

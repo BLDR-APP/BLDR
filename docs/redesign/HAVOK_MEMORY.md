@@ -135,3 +135,63 @@ BAE (depois de 1–10)
 - **Reverter o código de memória:** `git revert` do commit de memória e
   deploy de `gerar-resposta-havok`. Memórias já salvas permanecem (formato
   `{text,…}` continua legível pelo app novo; o app antigo mostra o JSON).
+
+## 8. QA físico da memória (2026-12-26) e refinamento final
+
+Resultado do primeiro QA (v60): 8/10 aprovados; 2 inconclusivos.
+
+| Critério | Status |
+|---|---|
+| Formação e persistência | **Aprovado** (logs: 2 salvas 22:34, 1 22:35, 1 esquecida 22:37) |
+| Fidelidade semântica | Aprovado — nenhuma falha (ex.: "rock" salvo como dito) |
+| Recuperação entre conversas | **Inconclusivo**: não havia "Nova conversa"; a thread é a mais recente do dia e reabre com o app |
+| Informação transitória (cansaço) | **Inconclusivo**: a mensagem não teve resposta |
+| Chaves técnicas na tela | **Defeito confirmado** → corrigido (F3) |
+| Markdown literal | **Defeito confirmado** → corrigido (F4) |
+| Personalidade | Refinamento solicitado → aplicado (F5) |
+
+**F1 — Conversas:** threads em `havok_threads`; ao abrir, o app usa a mais
+recente criada hoje (restauração preservada). Novo botão "Nova conversa" no
+cabeçalho do sheet (`StartNewHavokThread`): cria outra thread; a anterior
+continua salva. Memórias são lidas por `user_id`, nunca por thread (teste).
+
+**F2 — Mensagem sem resposta:** no banco, a mensagem do usuário de 22:36:32
+foi gravada e não há resposta — o fluxo parou depois disso (chamada à
+Anthropic ou validação V2). A validação reprovada devolvia **422 sem log**,
+compatível com o arquivo exportado (sem 500). Causa exata **não comprovada**
+(a resposta do modelo não é registrada). Hipótese mais provável: intent
+diferente do esperado (`cansad` → RECOVERY_ANALYSIS) ou sugestão > 120
+caracteres, que derrubavam a resposta inteira. Correções:
+`response_repair.ts` (intent válido vizinho é ajustado ao do servidor,
+sugestões/ações malformadas descartadas, JSON recortado, artefato inválido
+descartado), `max_tokens` 1400 → 2000, falha de memória nunca derruba a
+resposta, erros com `code`/`stage`/`requestId` e logs
+`havok invalid_model_response` (só o nome do campo), `havok response_repaired`,
+`havok memory` — sem conteúdo. Cansaço/indisposição: rejeitado como
+temporário (teste) e exemplo explícito no prompt.
+
+**F3 — Rótulos:** `havok_memory_labels.dart` (pt/en/it): chave conhecida →
+rótulo canônico (ex.: `preferred_training_time` → "Horário de treino");
+chave nova → rótulo da categoria. Chave interna inalterada.
+
+**F4 — Markdown:** `BldrMarkdownText` (`lib/design_system/bldr_markdown.dart`),
+sem dependência nem WebView: negrito, itálico, parágrafos, quebras, títulos,
+listas; HTML não interpretado; links mostram só o texto. Usado nas bolhas do
+HAVOK (mensagens novas e antigas, sem migrar dados).
+
+**F5 — Estilo:** bloco "Estilo do HAVOK" em `HAVOK_CONTEXT_POLICY` (legado e
+V3): começa pela resposta, parágrafos curtos, listas só quando necessárias,
+negrito seletivo, sem encerramento motivacional genérico; Markdown simples.
+
+### Reteste no iPhone (build novo + v61)
+
+1. Abrir o HAVOK → conversa anterior restaurada.
+2. "Nova conversa" (ícone no cabeçalho) → tela limpa; a memória de música/
+   horário é usada ao pedir "monte um treino para amanhã" (sem repetir).
+3. Fechar e reabrir o app → abre a conversa nova (a mais recente).
+4. "Ultimamente estou cansado e sem vontade de treinar" → responde; nenhuma
+   memória nova na tela Memória.
+5. Tela Memória → "Horário de treino", "Música durante o treino" (sem
+   chaves técnicas); editar e esquecer funcionam.
+6. Respostas com negrito/listas aparecem formatadas, sem asteriscos.
+7. Tom: sem "Ótima pergunta!", sem reapresentação, tamanho adequado.
