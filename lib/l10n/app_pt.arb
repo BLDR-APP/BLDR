@@ -3882,5 +3882,19 @@
   "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}},
   "havok_memory_load_error": "Não foi possível carregar as memórias.",
   "havok_memory_retry": "Tentar de novo",
-  "havok_memory_write_error": "Não foi possível salvar a alteração. Tente de novo."
+  "havok_memory_write_error": "Não foi possível salvar a alteração. Tente de novo.",
+  "havok_mem_training_time": "Horário de treino",
+  "havok_mem_music": "Música durante o treino",
+  "havok_mem_equipment": "Equipamentos",
+  "havok_mem_location": "Local de treino",
+  "havok_mem_diet": "Alimentação",
+  "havok_mem_communication": "Comunicação",
+  "havok_mem_goal": "Objetivo",
+  "havok_mem_routine": "Rotina",
+  "havok_mem_training_preference": "Treino",
+  "havok_mem_preference": "Preferência",
+  "havok_mem_constraint": "Restrição",
+  "havok_mem_other": "Outros",
+  "havok_new_conversation": "Nova conversa",
+  "havok_new_conversation_error": "Não foi possível iniciar uma nova conversa."
 }

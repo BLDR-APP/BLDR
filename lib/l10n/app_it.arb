@@ -3716,5 +3716,19 @@
   "garmin_ai_revoked": "Autorizzazione revocata.",
   "havok_memory_load_error": "Impossibile caricare i ricordi.",
   "havok_memory_retry": "Riprova",
-  "havok_memory_write_error": "Impossibile salvare la modifica. Riprova."
+  "havok_memory_write_error": "Impossibile salvare la modifica. Riprova.",
+  "havok_mem_training_time": "Orario di allenamento",
+  "havok_mem_music": "Musica durante l'allenamento",
+  "havok_mem_equipment": "Attrezzatura",
+  "havok_mem_location": "Luogo di allenamento",
+  "havok_mem_diet": "Alimentazione",
+  "havok_mem_communication": "Comunicazione",
+  "havok_mem_goal": "Obiettivo",
+  "havok_mem_routine": "Routine",
+  "havok_mem_training_preference": "Allenamento",
+  "havok_mem_preference": "Preferenza",
+  "havok_mem_constraint": "Restrizione",
+  "havok_mem_other": "Altro",
+  "havok_new_conversation": "Nuova conversazione",
+  "havok_new_conversation_error": "Impossibile avviare una nuova conversazione."
 }

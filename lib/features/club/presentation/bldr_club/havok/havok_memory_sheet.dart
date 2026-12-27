@@ -6,6 +6,7 @@ import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
+import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_memory_labels.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
@@ -22,17 +23,6 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
   bool _loading = true;
   bool _failed = false;
   List<HavokMemory> _memories = const [];
-
-  static const _labels = <String, String>{
-    'goal': 'Objetivos',
-    'training_preference': 'Treino',
-    'nutrition_preference': 'Nutrição',
-    'routine': 'Rotina',
-    'preference': 'Preferências',
-    'constraint': 'Restrições',
-    'equipment': 'Equipamentos',
-    'context': 'Outros',
-  };
 
   @override
   void initState() {
@@ -170,7 +160,9 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
                     for (final entry in groups.entries) ...[
                       Padding(
                           padding: const EdgeInsets.only(top: 16, bottom: 8),
-                          child: Text(_labels[entry.key] ?? 'Outros',
+                          child: Text(
+                              havokMemoryCategoryLabel(
+                                  entry.key, AppLocalizations.of(context)),
                               style: BldrText.sectionTitle
                                   .copyWith(fontSize: 15))),
                       ...entry.value.map((memory) => Padding(
@@ -178,8 +170,12 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
                           child: BldrGlassCard(
                             child: ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title:
-                                  Text(memory.key, style: BldrText.cardTitle),
+                              // F3: rótulo localizado; a chave técnica
+                              // fica só na persistência.
+                              title: Text(
+                                  havokMemoryLabel(
+                                      memory, AppLocalizations.of(context)),
+                                  style: BldrText.cardTitle),
                               subtitle: Padding(
                                   padding: const EdgeInsets.only(top: 3),
                                   child: Text(memory.displayValue,

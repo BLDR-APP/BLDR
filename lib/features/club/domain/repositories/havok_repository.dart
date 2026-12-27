@@ -34,6 +34,10 @@ abstract class HavokRepository {
   /// onde a conversa nasceu, para o divisor de contexto no histórico).
   Future<Result<HavokThread>> getOrCreateTodayThread(String originScreen);
 
+  /// F1: nova conversa intencional. A anterior continua salva; como passa a
+  /// ser a mais recente, é ela que reabre com o app.
+  Future<Result<HavokThread>> startNewThread(String originScreen);
+
   /// Mensagens da thread, ordenadas por `created_at` ascendente.
   Future<Result<List<HavokMessage>>> getThreadMessages(String threadId);
 

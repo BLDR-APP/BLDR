@@ -3716,5 +3716,19 @@
   "garmin_ai_revoked": "Permission revoked.",
   "havok_memory_load_error": "Couldn't load memories.",
   "havok_memory_retry": "Try again",
-  "havok_memory_write_error": "Couldn't save the change. Try again."
+  "havok_memory_write_error": "Couldn't save the change. Try again.",
+  "havok_mem_training_time": "Training time",
+  "havok_mem_music": "Music while training",
+  "havok_mem_equipment": "Equipment",
+  "havok_mem_location": "Training location",
+  "havok_mem_diet": "Nutrition",
+  "havok_mem_communication": "Communication",
+  "havok_mem_goal": "Goal",
+  "havok_mem_routine": "Routine",
+  "havok_mem_training_preference": "Training",
+  "havok_mem_preference": "Preference",
+  "havok_mem_constraint": "Restriction",
+  "havok_mem_other": "Other",
+  "havok_new_conversation": "New conversation",
+  "havok_new_conversation_error": "Couldn't start a new conversation."
 }

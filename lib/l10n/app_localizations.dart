@@ -16894,6 +16894,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar a alteração. Tente de novo.'**
   String get havok_memory_write_error;
+
+  /// No description provided for @havok_mem_training_time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário de treino'**
+  String get havok_mem_training_time;
+
+  /// No description provided for @havok_mem_music.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música durante o treino'**
+  String get havok_mem_music;
+
+  /// No description provided for @havok_mem_equipment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipamentos'**
+  String get havok_mem_equipment;
+
+  /// No description provided for @havok_mem_location.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local de treino'**
+  String get havok_mem_location;
+
+  /// No description provided for @havok_mem_diet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentação'**
+  String get havok_mem_diet;
+
+  /// No description provided for @havok_mem_communication.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunicação'**
+  String get havok_mem_communication;
+
+  /// No description provided for @havok_mem_goal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Objetivo'**
+  String get havok_mem_goal;
+
+  /// No description provided for @havok_mem_routine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotina'**
+  String get havok_mem_routine;
+
+  /// No description provided for @havok_mem_training_preference.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino'**
+  String get havok_mem_training_preference;
+
+  /// No description provided for @havok_mem_preference.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preferência'**
+  String get havok_mem_preference;
+
+  /// No description provided for @havok_mem_constraint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restrição'**
+  String get havok_mem_constraint;
+
+  /// No description provided for @havok_mem_other.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get havok_mem_other;
+
+  /// No description provided for @havok_new_conversation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova conversa'**
+  String get havok_new_conversation;
+
+  /// No description provided for @havok_new_conversation_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível iniciar uma nova conversa.'**
+  String get havok_new_conversation_error;
 }
 
 class _AppLocalizationsDelegate

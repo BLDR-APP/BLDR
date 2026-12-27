@@ -137,6 +137,18 @@ class HavokRepositoryImpl implements HavokRepository {
       });
 
   @override
+  Future<Result<HavokThread>> startNewThread(String originScreen) =>
+      _guard(() async {
+        final inserted = await _client
+            .schema('bldr_club')
+            .from('havok_threads')
+            .insert({'user_id': _requireUser(), 'origin_screen': originScreen})
+            .select()
+            .single();
+        return HavokThread.fromMap(Map<String, dynamic>.from(inserted));
+      });
+
+  @override
   Future<Result<List<HavokMessage>>> getThreadMessages(String threadId) =>
       _guard(() async {
         final rows = await _client

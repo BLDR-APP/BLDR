@@ -6,6 +6,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_markdown.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_suggestions.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
@@ -138,6 +139,26 @@ class _HavokSheetState extends State<HavokSheet> {
           'O que eu ajusto no meu plano hoje?'
         ];
     }
+  }
+
+  Future<void> _startNewConversation() async {
+    final result = await getIt<StartNewHavokThread>()(widget.originScreen);
+    final thread = result.valueOrNull;
+    if (!mounted) return;
+    if (thread == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content:
+              Text(AppLocalizations.of(context).havok_new_conversation_error)));
+      return;
+    }
+    final greeting = await _buildGreeting();
+    if (!mounted) return;
+    setState(() {
+      _thread = thread;
+      _messages = [];
+      _greeting = greeting;
+      _suggestions = _suggestionsFor(widget.originScreen);
+    });
   }
 
   Future<void> _init() async {
@@ -536,6 +557,15 @@ class _HavokSheetState extends State<HavokSheet> {
               }
             },
           ),
+          // F1: nova conversa intencional (histórico e memórias preservados).
+          IconButton(
+            tooltip: AppLocalizations.of(context).havok_new_conversation,
+            icon: const Icon(Icons.add_comment_outlined,
+                color: BldrColors.textSecondary, size: 20),
+            onPressed: (_sending || _loading || _messages.isEmpty)
+                ? null
+                : _startNewConversation,
+          ),
           IconButton(
             tooltip: 'Memória HAVOK',
             icon: const Icon(Icons.psychology_outlined,
@@ -751,7 +781,8 @@ class _AssistantBubble extends StatelessWidget {
                     bottomRight: Radius.circular(18),
                   ),
                 ),
-                child: Text(text, style: BldrText.body),
+                // F4: Markdown seguro (negrito, itálico, listas, títulos).
+                child: BldrMarkdownText(text, style: BldrText.body),
               ),
             ),
           ],

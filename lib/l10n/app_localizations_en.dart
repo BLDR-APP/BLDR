@@ -9364,4 +9364,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get havok_memory_write_error =>
       'Couldn\'t save the change. Try again.';
+
+  @override
+  String get havok_mem_training_time => 'Training time';
+
+  @override
+  String get havok_mem_music => 'Music while training';
+
+  @override
+  String get havok_mem_equipment => 'Equipment';
+
+  @override
+  String get havok_mem_location => 'Training location';
+
+  @override
+  String get havok_mem_diet => 'Nutrition';
+
+  @override
+  String get havok_mem_communication => 'Communication';
+
+  @override
+  String get havok_mem_goal => 'Goal';
+
+  @override
+  String get havok_mem_routine => 'Routine';
+
+  @override
+  String get havok_mem_training_preference => 'Training';
+
+  @override
+  String get havok_mem_preference => 'Preference';
+
+  @override
+  String get havok_mem_constraint => 'Restriction';
+
+  @override
+  String get havok_mem_other => 'Other';
+
+  @override
+  String get havok_new_conversation => 'New conversation';
+
+  @override
+  String get havok_new_conversation_error =>
+      'Couldn\'t start a new conversation.';
 }

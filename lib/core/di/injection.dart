@@ -585,6 +585,7 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetHavokRecipes(getIt<HavokRepository>()));
   getIt.registerFactory(() => GetHavokWorkouts(getIt<HavokRepository>()));
   getIt.registerFactory(() => GetOrCreateTodayThread(getIt<HavokRepository>()));
+  getIt.registerFactory(() => StartNewHavokThread(getIt<HavokRepository>()));
   getIt.registerFactory(() => GetThreadMessages(getIt<HavokRepository>()));
   getIt.registerFactory(() => SendHavokMessage(getIt<HavokRepository>()));
   getIt.registerFactory(() => DismissHavokInsight(getIt<HavokRepository>()));

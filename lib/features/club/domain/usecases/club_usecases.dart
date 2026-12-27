@@ -613,6 +613,14 @@ class GetOrCreateTodayThread {
       _repo.getOrCreateTodayThread(originScreen);
 }
 
+class StartNewHavokThread {
+  final HavokRepository _repo;
+  const StartNewHavokThread(this._repo);
+
+  Future<Result<HavokThread>> call(String originScreen) =>
+      _repo.startNewThread(originScreen);
+}
+
 class GetThreadMessages {
   final HavokRepository _repo;
   const GetThreadMessages(this._repo);

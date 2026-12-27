@@ -234,6 +234,20 @@ class FakeHavokRepository implements HavokRepository {
       const Result.success([]);
 
   @override
+  int newThreads = 0;
+  @override
+  Future<Result<HavokThread>> startNewThread(String originScreen) async {
+    newThreads++;
+    lastOriginScreen = originScreen;
+    return Result.success(HavokThread(
+        id: 't-new-$newThreads',
+        userId: 'u1',
+        originScreen: originScreen,
+        createdAt: DateTime(2026, 12, 26),
+        lastMessageAt: DateTime(2026, 12, 26)));
+  }
+
+  @override
   Future<Result<HavokThread>> getOrCreateTodayThread(
       String originScreen) async {
     lastOriginScreen = originScreen;
@@ -429,6 +443,12 @@ void main() {
     late FakeHavokRepository havokRepo;
 
     setUp(() => havokRepo = FakeHavokRepository());
+
+    test('F1: StartNewHavokThread cria thread nova (anterior preservada)', () async {
+      final r = await StartNewHavokThread(havokRepo)('havok_sheet');
+      expect(r.valueOrNull?.id, startsWith('t-new-'));
+      expect(havokRepo.lastOriginScreen, 'havok_sheet');
+    });
 
     test('GetOrCreateTodayThread repassa originScreen', () async {
       final result = await GetOrCreateTodayThread(havokRepo)('dashboard');
