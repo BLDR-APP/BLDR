@@ -321,12 +321,18 @@ class BldrChip extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onTap;
 
+  /// Opcional: quebra o rótulo em até [maxLines] linhas (com reticências)
+  /// dentro da largura disponível. Nulo = comportamento original (1 linha,
+  /// largura do texto) — nenhuma tela existente muda.
+  final int? maxLines;
+
   const BldrChip({
     super.key,
     required this.label,
     this.active = false,
     this.icon,
     this.onTap,
+    this.maxLines,
   });
 
   @override
@@ -355,21 +361,28 @@ class BldrChip extends StatelessWidget {
                       : BldrColors.textSecondary),
               const SizedBox(width: 5),
             ],
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: BldrText.family,
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w500 : FontWeight.w400,
-                color:
-                    active ? BldrColors.goldBright : BldrColors.textSecondary,
-              ),
-            ),
+            if (maxLines == null)
+              _label()
+            else
+              Flexible(child: _label()),
           ],
         ),
       ),
     );
   }
+
+  Widget _label() => Text(
+        label,
+        maxLines: maxLines,
+        softWrap: maxLines != null,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: BldrText.family,
+          fontSize: 11,
+          fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+          color: active ? BldrColors.goldBright : BldrColors.textSecondary,
+        ),
+      );
 }
 
 /// Segmented control — abas internas (Geral/Corpo/Treinos/Nutrição,

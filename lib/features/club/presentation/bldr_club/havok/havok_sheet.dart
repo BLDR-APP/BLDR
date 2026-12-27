@@ -6,6 +6,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_suggestions.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_action.dart';
@@ -403,13 +404,15 @@ class _HavokSheetState extends State<HavokSheet> {
         final followUps = reply.responseData?['followUpSuggestions'];
         setState(() {
           _messages = [..._messages, reply];
-          if (followUps is List) {
-            _suggestions = followUps
-                .whereType<String>()
-                .where((item) => item.trim().isNotEmpty)
-                .take(4)
-                .toList();
-          }
+          // QA 01 / HAVOK-06: sempre substitui — resposta sem sugestões
+          // limpa as antigas, que não valem para o novo contexto.
+          _suggestions = followUps is List
+              ? followUps
+                  .whereType<String>()
+                  .where((item) => item.trim().isNotEmpty)
+                  .take(4)
+                  .toList()
+              : const <String>[];
         });
         _scrollToEnd();
       }
@@ -621,18 +624,12 @@ class _HavokSheetState extends State<HavokSheet> {
   }
 
   Widget _buildSuggestions() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: _suggestions.map((s) {
-        return BldrChip(
-          label: s,
-          onTap: () {
-            _inputController.text = s;
-            _send();
-          },
-        );
-      }).toList(),
+    return HavokSuggestions(
+      suggestions: _suggestions,
+      onSelected: (s) {
+        _inputController.text = s;
+        _send();
+      },
     );
   }
 
@@ -845,14 +842,22 @@ class _InsightCards extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // QA 01: textos longos quebram em até 2 linhas com
+                  // reticências, sem estourar a largura fixa do card.
                   Text(item['title']?.toString() ?? 'Insight',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: BldrText.description),
                   const SizedBox(height: 4),
                   Text(item['value']?.toString() ?? '--',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: BldrText.cardTitle
                           .copyWith(color: BldrColors.goldBright)),
                   if (item['period'] != null)
                     Text(item['period'].toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 10, color: BldrColors.textMuted)),
                 ],

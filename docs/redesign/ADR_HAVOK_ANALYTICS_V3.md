@@ -1,4 +1,7 @@
 # ADR — HAVOK Analytics V3 (Fase 12, Opção C)
+> QA 01 (2026-12-26): `context_policy.ts` roda ANTES de `prepareHavokContext`
+> e vale para o legado e a V3 (política anexada a `extraSystem`). Não é um
+> terceiro motor: só rotula fatos já lidos. Ver `HAVOK_QA01.md`.
 
 Status: **implementado atrás de flag + allowlist, desligado** (2026-12-26).
 Etapas 12.1–12.6 e hardening 12.6.1. Deploy e ativação (12.7) dependem de autorização separada.

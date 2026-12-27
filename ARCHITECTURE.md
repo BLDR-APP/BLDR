@@ -386,3 +386,8 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   sincronia (procedimento no ADR); `workoutAnalytics()` legado continua no
   `index.ts` até a V3 virar padrão. ADR:
   `docs/redesign/ADR_HAVOK_ANALYTICS_V3.md`.
+- **HAVOK QA 01 (2026-12-26):** `gerar-resposta-havok/context_policy.ts`
+  adiciona contexto temporal local, plano de hoje, cobertura de treinos e a
+  política de precedência/capacidades a todo turno (legado e V3), sem novo
+  motor analítico. `verify_jwt`: produção `false` (validação própria via
+  `auth.getUser`), `config.toml` ainda `true` — alinhar em mudança separada.

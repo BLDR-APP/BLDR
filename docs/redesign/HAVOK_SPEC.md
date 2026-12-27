@@ -342,6 +342,17 @@ Garmin no turno: prompt de atribuição (sem equiparar WHOOP, sem diagnóstico) 
 nenhuma memória gravada. Desligado em produção. Ver
 `docs/integrations/GARMIN_FINAL_RELEASE.md` §5.
 
+### 8.8 QA 01 — contexto, precedência e capacidades (2026-12-26)
+
+Todo turno (legado e V3) recebe `contextGuide` (`context_policy.ts`): data,
+hora e dia da semana locais + fuso, estado de hoje no plano, resumo do plano
+ativo, preferências do onboarding rotuladas e status da memória; treinos
+ganham `workout.coverage` (janela de 28 dias FREE, último FREE/Club). O
+system prompt recebe `HAVOK_CONTEXT_POLICY`: capacidades reais, precedência
+(conversa > plano ativo > memória > onboarding; execução é histórico) e
+proibição de concluir "nunca treinou". Detalhes e checklist:
+`docs/redesign/HAVOK_QA01.md`. Não publicado (aguarda deploy e build).
+
 ## 9. Bloqueadores antes de lançar
 
 | # | Item | Por quê |

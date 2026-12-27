@@ -29,6 +29,13 @@ import {
   rowsForSummary,
 } from "./analytics/garmin.ts";
 import { buildSystemPrompt, buildUserPrompt } from "./system_prompt.ts";
+import {
+  contextGuide,
+  DEFAULT_TIMEZONE,
+  systemExtras,
+  temporalContext,
+  workoutCoverage,
+} from "./context_policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -98,7 +105,10 @@ function deviceContext(raw: unknown): Record<string, unknown> {
 }
 
 /** Plano desta semana: recorrente + ajustes da semana (fuso do usuário). */
-async function weekPlan(client: any, userId: string): Promise<any[]> {
+async function weekPlan(
+  client: any,
+  userId: string,
+): Promise<{ plan: any[] | null; timezone: string | null }> {
   const [recurring, profile] = await Promise.all([
     optional(() =>
       client.from("weekly_plan_days").select(
@@ -110,19 +120,28 @@ async function weekPlan(client: any, userId: string): Promise<any[]> {
         .maybeSingle()
     ),
   ]);
-  const weekStart = localWeekStart(
-    new Date(),
-    (profile as any)?.timezone ?? "America/Sao_Paulo",
-  );
+  const timezone = (profile as any)?.timezone ?? null;
+  const weekStart = localWeekStart(new Date(), timezone ?? DEFAULT_TIMEZONE);
   const overrides = await optional(() =>
     client.from("weekly_plan_overrides").select(
       "dia_semana, template_id, template_name, tipo, source",
     ).eq("user_id", userId).eq("week_start", weekStart).order("dia_semana")
   );
-  return mergeWeekPlan(
-    (recurring as any[] | null) ?? [],
+  // QA 01: null = leitura falhou (≠ sem plano).
+  const plan = recurring == null ? null : mergeWeekPlan(
+    recurring as any[],
     (overrides as any[] | null) ?? [],
   );
+  return { plan, timezone };
+}
+
+async function lastCompleted(client: any, table: string, userId: string) {
+  const row: any = await optional(() =>
+    client.from(table).select("completed_at").eq("user_id", userId)
+      .not("completed_at", "is", null).order("completed_at", { ascending: false })
+      .limit(1).maybeSingle()
+  );
+  return row?.completed_at ?? null;
 }
 
 function workoutAnalytics(sessions: any[], sets: any[], plan: any[]) {
@@ -188,6 +207,9 @@ async function contextFor(
 ) {
   const domains = new Set(contextDomains(intent));
   const context: Record<string, unknown> = { domains: [...domains] };
+  // QA 01: data local, plano de hoje e fuso em TODO turno.
+  const week = await weekPlan(client, userId);
+  let goalsForGuide: Record<string, unknown> | null = null;
   if (domains.has("user") || domains.has("nutrition")) {
     const profile: any = await optional(() =>
       client.from("user_profiles").select("onboarding_data, target_weight_kg")
@@ -197,6 +219,7 @@ async function contextFor(
       profile?.onboarding_data && typeof profile.onboarding_data === "object"
         ? profile.onboarding_data
         : {};
+    goalsForGuide = goals;
     if (profile) {
       context.user = {
         goals,
@@ -228,7 +251,7 @@ async function contextFor(
     const workoutIds = (sessions ?? []).map((session) => session.id).filter(
       Boolean,
     );
-    const [sets, plan] = await Promise.all([
+    const [sets, lastFree, lastClub] = await Promise.all([
       workoutIds.length
         ? optional(() =>
           client.from("workout_exercise_sets").select(
@@ -236,11 +259,14 @@ async function contextFor(
           ).in("user_workout_id", workoutIds).limit(500)
         )
         : Promise.resolve([]),
-      weekPlan(client, userId),
+      lastCompleted(client, "user_workouts", userId),
+      lastCompleted(client, "club_user_workouts", userId),
     ]);
+    const plan = week.plan;
     context.workout = {
       recentSessions: sessions ?? [],
       source: "user_workouts",
+      coverage: workoutCoverage(sessions, lastFree, lastClub, false),
     };
     context.workoutAnalytics = workoutAnalytics(
       sessions ?? [],
@@ -289,6 +315,12 @@ async function contextFor(
     context.memories = memories ?? [];
   }
   if (Object.keys(local).length > 0) context.device = local;
+  context.contextGuide = contextGuide({
+    temporal: temporalContext(new Date(), week.timezone),
+    plan: week.plan,
+    goals: goalsForGuide,
+    memories: context.memories,
+  });
   return context;
 }
 
@@ -596,7 +628,8 @@ serve(async (req) => {
     const rawResponse = await askClaude(
       prompt,
       typeof body.locale === "string" ? body.locale : "pt",
-      extraSystem,
+      // QA 01: política de contexto/capacidades em todo turno (+ V3).
+      systemExtras(extraSystem),
     );
     stage = "v2_response_validation";
     const normalized = normalizeOptionalResponseFields(json(rawResponse));
