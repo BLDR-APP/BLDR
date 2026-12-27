@@ -554,3 +554,25 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - `garmin_answer.ts` + `index.ts`: perguntas Garmin respondidas pelo BAE sem o modelo.
 - Migration 050 aplicada; secrets `HAVOK_GARMIN_INTERNAL`, `GARMIN_INTERNAL_POLICY_VERSION` e `HAVOK_GARMIN_INTERNAL_SCOPE=INTERNAL`; v65 publicada.
 - Conta de teste conferida com a allowlist do BAE (digest). Nenhum dado real alterado; conexão Garmin preservada. `GARMIN_AI_*` não criadas.
+
+## 2026-12-27 — Verificação de GARMIN_SIMULATION_MODE (antes do QA v66)
+
+- Valor efetivo em produção (comparação por digest): `GARMIN_SIMULATION_MODE=false`;
+  `GARMIN_NORMALIZE_ACTIVITIES=true`; `GARMIN_NORMALIZE_HEALTH=true`;
+  `GARMIN_REQUIRE_CLIENT_ID=true`. Nenhuma alteração foi necessária: a flag
+  não bloqueia a operação real. A nota "desligar antes de usuários reais",
+  acima, já estava cumprida.
+- Credenciais e endpoints: `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`,
+  `GARMIN_WEBHOOK_TOKEN` e `GARMIN_REDIRECT_URI` presentes. Funções
+  `garmin-auth` v14, `garmin-oauth-callback` v12 e `garmin-activities` v16
+  ativas. O webhook sem autenticação devolve 403.
+- Conexão da conta de testes: `connected`, com ACTIVITY_EXPORT e
+  HEALTH_EXPORT, desde 26/12 01:47 UTC. **Não é preciso reconectar.**
+- Eventos: só os 12 eventos de simulação de 26/12 (`simulated`,
+  `stored_raw`). **Nenhum PUSH real chegou desde a conexão.**
+- Plano Starter: só PUSH, sem histórico nem backfill. Os dados reais chegam
+  apenas quando o relógio sincroniza dados NOVOS com o Garmin Connect depois
+  da conexão; nada anterior é enviado.
+- Se nada chegar depois de uma sincronização do relógio: conferir no Garmin
+  Developer Portal (acesso do responsável) se os endpoints de PUSH apontam
+  para `.../functions/v1/garmin-activities` no ambiente da chave em uso.

@@ -4,7 +4,7 @@ Status (2026-12-26): **ATIVO em modo INTERNAL** (só contas da allowlist do
 BAE, hoje 1 conta interna, conferida por digest). Migration 050 aplicada;
 `gerar-resposta-havok` v65 (código = commit `2c17cac`, conferido na produção).
 Validação **só com dados sintéticos**: a conta Garmin real conectada não tem
-resumos nem atividades sincronizados. Homologação com dados reais pendente.
+resumos nem atividades sincronizados. Homologação com dados reais pendente. `GARMIN_SIMULATION_MODE` já está `false` (verificado em 27/12). Faltam dados novos: o Starter não tem backfill, então só chega o que o relógio sincronizar depois da conexão.
 
 ## 1. Arquitetura
 
