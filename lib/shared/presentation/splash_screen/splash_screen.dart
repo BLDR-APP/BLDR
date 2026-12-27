@@ -52,8 +52,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _openNextScreen() async {
     try {
-      final needsUpdate =
-          (await getIt<ShouldForceUpdate>()()).valueOrNull ?? false;
+      // Tetos: rede lenta no aparelho nunca prende o skeleton.
+      final needsUpdate = await getIt<ShouldForceUpdate>()()
+          .then((r) => r.valueOrNull ?? false)
+          .timeout(const Duration(seconds: 4), onTimeout: () => false)
+          .catchError((_) => false);
       if (!mounted) return;
 
       if (needsUpdate) {
@@ -71,14 +74,23 @@ class _SplashScreenState extends State<SplashScreen> {
         return;
       }
 
-      final profile = await Supabase.instance.client
-          .from('user_profiles')
-          .select('onboarding_completed')
-          .eq('id', session.user.id)
-          .maybeSingle();
+      Map<String, dynamic>? profile;
+      var profileRead = true;
+      try {
+        profile = await Supabase.instance.client
+            .from('user_profiles')
+            .select('onboarding_completed')
+            .eq('id', session.user.id)
+            .maybeSingle()
+            .timeout(const Duration(seconds: 6));
+      } catch (_) {
+        profileRead = false;
+      }
       if (!mounted) return;
+      // Sessão válida + perfil ilegível (timeout/rede): Home com fallback,
+      // nunca Login nem tela parada. A Home revalida as próprias seções.
       _replaceWith(
-        profile?['onboarding_completed'] == true
+        !profileRead || profile?['onboarding_completed'] == true
             ? const Dashboard()
             : const OnboardingFlow(),
       );

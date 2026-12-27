@@ -69,6 +69,15 @@ class _BldrRedactedState extends State<BldrRedacted> {
   void _startPending() {
     _timer?.cancel();
     if (_phase == _Phase.redacted) return;
+    // Sem atraso (skeleton da Home): osso já no primeiro frame. A fase
+    // `pending` desenha o conteúdo com Opacity 0 — com revealDelay zero isso
+    // gerava um frame (ou vários, com a thread ocupada) só com o fundo preto
+    // e a NavBar.
+    if (widget.revealDelay <= Duration.zero) {
+      _phase = _Phase.redacted;
+      _shownAt = DateTime.now();
+      return;
+    }
     _phase = _Phase.pending;
     _timer = Timer(widget.revealDelay, () {
       if (!mounted || !widget.loading) return;

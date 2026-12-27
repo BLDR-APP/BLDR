@@ -130,10 +130,26 @@ class _AppLoaderState extends State<AppLoader> {
   @override
   void initState() {
     super.initState();
+    // Frame 0 pinta a splash animada; só depois remove a nativa e inicia o
+    // bootstrap (Firebase/Supabase/DI), que antes disputava o frame 0 e
+    // congelava o encaixe BL/DR.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       FlutterNativeSplash.remove();
+      WidgetsBinding.instance.endOfFrame.then((_) {
+        if (mounted) _initialize();
+      });
     });
-    _initialize();
+  }
+
+  /// Tarefa de inicialização que nunca trava nem derruba o bootstrap.
+  void _background(String name, Future<void> Function() task) {
+    unawaited(Future(() async {
+      try {
+        await task().timeout(const Duration(seconds: 20));
+      } catch (e) {
+        if (kDebugMode) print('[BOOT] $name falhou em segundo plano: $e');
+      }
+    }));
   }
 
   Future<void> _initialize() async {
@@ -149,8 +165,16 @@ class _AppLoaderState extends State<AppLoader> {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       await SupabaseService.initialize();
-      await FlutterMuscleAnatomy.initialize();
       setupInjection(config: appConfig);
+
+      // Só o mínimo bloqueia a abertura (sessão + rotas). Locale com teto:
+      // falhar aqui só mantém o idioma padrão.
+      final localeProvider = getIt<LocaleProvider>();
+      try {
+        await localeProvider.load().timeout(const Duration(seconds: 2));
+      } catch (e) {
+        if (kDebugMode) print('[BOOT] locale fallback: $e');
+      }
 
       // Não bloqueia o bootstrap: usuários legados ficam em UTC até a primeira
       // sincronização bem-sucedida do timezone IANA do dispositivo.
@@ -160,22 +184,20 @@ class _AppLoaderState extends State<AppLoader> {
       // portanto, não substitui nem interfere no billing Apple/Stripe atual.
       unawaited(getIt<RevenueCatLifecycle>().start());
 
-      await _initializeLegacyStripeIfNeeded();
-
-      await getIt<NotificationService>().initialize();
-      await getIt<PushNotificationService>()
-          .initialize(navigatorKey: appNavigatorKey);
-
-      // Não-críticos: não bloquear o runApp com await.
+      // Segundo plano, cada um isolado: push sem APNs/entitlement no iPhone
+      // físico podia segurar o skeleton por muitos segundos.
+      final achievementProvider = AchievementProvider();
+      _background('muscle_anatomy', FlutterMuscleAnatomy.initialize);
+      _background('stripe_legacy', _initializeLegacyStripeIfNeeded);
+      _background('notifications', () async {
+        await getIt<NotificationService>().initialize();
+        await getIt<PushNotificationService>()
+            .initialize(navigatorKey: appNavigatorKey);
+      });
+      _background('achievements', achievementProvider.init);
       unawaited(WidgetDataService.init());
       unawaited(LiveActivityService.init());
       unawaited(getIt<WatchService>().initialize());
-
-      final achievementProvider = AchievementProvider();
-      await achievementProvider.init();
-
-      final localeProvider = getIt<LocaleProvider>();
-      await localeProvider.load();
 
       if (mounted) {
         setState(() {

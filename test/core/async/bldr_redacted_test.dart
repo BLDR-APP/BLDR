@@ -122,4 +122,14 @@ void main() {
     expect(s.effect, isA<SolidColorEffect>());
     expect(s.enableSwitchAnimation, isFalse);
   });
+
+  testWidgets('revealDelay zero: osso já no primeiro frame, nunca Opacity 0',
+      (t) async {
+    await t.pumpWidget(host(const BldrRedacted(
+        loading: true, revealDelay: Duration.zero, child: Text('x'))));
+    expect(redacted(t), isTrue);
+    expect(
+        find.byWidgetPredicate((w) => w is Opacity && w.opacity == 0),
+        findsNothing);
+  });
 }

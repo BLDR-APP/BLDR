@@ -174,6 +174,12 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetCurrentUser(getIt<AuthRepository>()));
   // Biblioteca de Treinos (fixtures só em debug; vazio em release).
   registerWorkoutLibrary(getIt);
+  // Push antes do Profile V2: registerProfileV2 resolve
+  // NotificationPreferencesSync → NotificationPreferencesRepository →
+  // PushNotificationService na hora (antes falhava em todo startup).
+  getIt.registerLazySingleton<NotificationService>(() => NotificationService());
+  getIt.registerLazySingleton<PushNotificationService>(
+      () => PushNotificationService());
   registerProfileV2(getIt, () => SupabaseService.instance.client);
   getIt.registerFactory(() => SignIn(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignUp(getIt<AuthRepository>()));
@@ -714,9 +720,6 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerLazySingleton<OuraApiService>(() => OuraApiService.instance);
   getIt.registerLazySingleton<ExportService>(() => ExportService.instance);
   getIt.registerLazySingleton<FirebaseAuthService>(() => FirebaseAuthService());
-  getIt.registerLazySingleton<NotificationService>(() => NotificationService());
-  getIt.registerLazySingleton<PushNotificationService>(
-      () => PushNotificationService());
 
   // --- Features: Feedback ---
   getIt.registerLazySingleton<FeedbackRepository>(
