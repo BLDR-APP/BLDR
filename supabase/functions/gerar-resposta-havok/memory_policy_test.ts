@@ -130,4 +130,3 @@ Deno.test("V2 aceita os campos novos; prompt pede evidência e proíbe afirmar q
 Deno.test("chave canônica", () => {
   assertEquals(normalizeMemoryKey("  Horário Preferido! "), "horario_preferido");
 });
-
