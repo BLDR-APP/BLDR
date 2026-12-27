@@ -342,6 +342,13 @@ Garmin no turno: prompt de atribuição (sem equiparar WHOOP, sem diagnóstico) 
 nenhuma memória gravada. Desligado em produção. Ver
 `docs/integrations/GARMIN_FINAL_RELEASE.md` §5.
 
+### 8.6.1 Formação de memórias (BL-43, 2026-12-26)
+
+Proposta do modelo com evidência literal da mensagem atual, validada no
+servidor (`memory_policy.ts`), persistência confirmada, dedupe por chave
+canônica, objetivos com prazo, esquecer por pedido explícito. Implementado,
+aguardando homologação. Detalhes: `docs/redesign/HAVOK_MEMORY.md`.
+
 ### 8.8 QA 01 — contexto, precedência e capacidades (2026-12-26)
 
 Todo turno (legado e V3) recebe `contextGuide` (`context_policy.ts`): data,

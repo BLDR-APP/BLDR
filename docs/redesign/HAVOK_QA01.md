@@ -1,6 +1,9 @@
 # HAVOK — QA 01 (Functional Stabilization & Context Intelligence)
 
-Status: **servidor publicado em 26/12/2026** (`gerar-resposta-havok` v59,
+Status: **HOMOLOGADO no iPhone físico (10/10, v59 + build novo, 2026-12-26).**
+HAVOK-01: a parte de memória segue em BL-43 (`HAVOK_MEMORY.md`).
+
+Publicação: **servidor publicado em 26/12/2026** (`gerar-resposta-havok` v59,
 `verify_jwt=false` preservado; sem JWT 401, JWT inválido 401, OPTIONS 200).
 Build Flutter (HAVOK-05/06) ainda não gerado.
 

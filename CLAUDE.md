@@ -108,6 +108,15 @@ Exceções ao Figma:
   persistência, sincronização ou compartilhamento desses dados sem
   aprovação. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
 
+### HAVOK — memória e rollout (decisão oficial)
+
+- Memória persistente só a partir de declaração explícita na mensagem atual
+  do usuário, validada no servidor (`memory_policy.ts`); nunca de wearables,
+  saúde/lesões ou inferência do modelo. Mesma tabela `havok_memories`.
+- BAE V3: `HAVOK_ANALYTICS_V3` é o kill switch; modo
+  `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` (OFF/INTERNAL/GLOBAL). Ver
+  `docs/redesign/HAVOK_MEMORY.md`.
+
 ### Feedback (decisão oficial)
 
 - `send-feedback` grava no Admin novo (`weaqnuktoyhvfcwzgnav`) com os

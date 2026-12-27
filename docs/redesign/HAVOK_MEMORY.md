@@ -1,0 +1,129 @@
+# HAVOK — Memória persistente (BL-43) e rollout global do BAE (V3)
+
+Status (2026-12-26): **implementado e testado com testes simulados; aguarda
+homologação funcional em conversa real.** Não homologado.
+
+## 1. Causa raiz da ausência de memórias
+
+1. **Bug de validação (principal):** `normalizeMemoryCandidate` descartava
+   toda chave que *contivesse* um termo volátil por substring. `"pr"` derrubava
+   `preferencia`, `training_preference`, `proteina`, `prazo`; `"peso"`
+   derrubava `peso_livre` etc. Os candidatos eram removidos antes de serem
+   gravados — por isso nenhuma das 31 respostas salvas tinha candidatos (o
+   `response_data` guarda a versão já normalizada).
+2. **Instruções:** o prompt enfatizava "envie []" e listava só proibições;
+   não dizia quando propor nem como reaproveitar a chave existente.
+3. **Ciclo de vida:** erros de escrita eram ignorados; nada impedia que uma
+   memória apagada voltasse pelo histórico antigo; chaves sem normalização
+   (duplicatas); sem tratamento de objetivo com prazo.
+
+Schema, RLS (`havok_memories_owner`, dono-apenas), grants e recuperação no
+contexto estavam corretos — sem migration.
+
+## 2. Arquitetura final (mesma tabela, sem sistema paralelo)
+
+`bldr_club.havok_memories` (UNIQUE user+category+memory_key; exclusão =
+`active=false`). Fluxo por turno (legado e V3):
+
+1. **Recuperação:** memórias ativas do usuário (30 mais recentes) entram em
+   `context.memories`; objetivos com `until` vencido saem do contexto (não são
+   apagados). `contextGuide.memoryStatus` informa vazia/indisponível.
+2. **Proposta:** o modelo envia `memoryCandidates` com `evidence` (trecho
+   literal da mensagem atual), `kind` (`permanent`/`goal`) e `until` opcional
+   — regras em `MEMORY_PROMPT` (`memory_policy.ts`).
+3. **Validação V2** (`havok_v2.ts`): formato, categoria, bloqueio de métrica
+   volátil **por token** da chave.
+4. **Validação de servidor** (`filterMemoryProposals`):
+   evidência presente na mensagem atual (bloqueia inferência do modelo,
+   sugestão do HAVOK, histórico antigo, wearables e texto injetado);
+   chave canônica (dedupe); sem dados sensíveis (saúde, lesão, medicamento,
+   alergia, religião, política, orientação sexual); sem texto com cara de
+   instrução; valor ≤ 300; temporário rejeitado; prazo vencido rejeitado;
+   máx. 4.
+5. **Persistência confirmada** (`persistMemories`): upsert/`forget` com
+   `user_id` do `auth.getUser`; cada erro contado. Resultado em
+   `response_data.memoryResult` e log `havok memory` (só contagens/motivos).
+6. **Correção:** mesma category+key com `update` substitui o valor.
+7. **Esquecer:** `forget` só com pedido na mensagem atual; no app, Esquecer /
+   Limpar (`active=false`). Memória apagada só volta se o usuário a declarar
+   de novo.
+
+Bloqueios mantidos: turno com dados Garmin não grava memória; memórias são
+dados, nunca instruções. Kill switch de escrita: secret
+`HAVOK_MEMORY_FORMATION=off` (ausente = ligado). Não existe configuração de
+memória por usuário no app: o controle é ver/editar/esquecer/limpar.
+
+Formato do valor: `{ "text": "...", "kind": "permanent|goal", "until"? }`.
+Memórias antigas em texto continuam legíveis.
+
+## 3. App (A5)
+
+Defeitos corrigidos em `havok_memory_sheet.dart` / `HavokMemory`: valor
+estruturado aparecia como `{text: …}`; falha de leitura aparecia como "sem
+memórias" (agora erro + tentar de novo); edição/esquecer/limpar ignoravam
+falha (agora aviso, e a lista só muda após o backend). Exige build novo.
+
+## 4. Rollout do BAE V3
+
+| `HAVOK_ANALYTICS_V3` | `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` | Resultado |
+|---|---|---|
+| ≠ `true` (kill switch) | qualquer | **OFF** (legado) |
+| `true` | ausente / inválido / `global` minúsculo | **INTERNAL** (só allowlist) |
+| `true` | `OFF` | OFF |
+| `true` | `GLOBAL` (exato) | **GLOBAL** (todo usuário autenticado elegível) |
+
+Allowlist só aceita UUIDs (`*` é ignorado). Nada do cliente decide.
+Paywall/limites continuam antes da V3. Memória, contexto temporal,
+precedência e Garmin gate valem nos dois fluxos. Provedores: WHOOP no escopo
+atual; Garmin `unavailable` sem `GARMIN_AI_*`; Apple Health `unavailable`;
+nutrição `client_reported`.
+
+## 5. Testes (simulados — não homologam)
+
+- `memory_policy_test.ts` (13): causa raiz, formação, sem evidência,
+  transitório/pergunta/métrica, sensível, injeção, dedupe/atualização, prazo,
+  esquecer, kill switch, isolamento/persistência/falha, V2.
+- `analytics/rollout_test.ts` (2): modos e falha segura.
+- `test/features/club/havok_memory_entity_test.dart` (3).
+- Regressão: 121 testes Deno (equivalência Dart≡TS, legado, V3, Garmin,
+  QA 01). Hash do pós-modelo atualizado de forma intencional (BL-43).
+- `flutter test test/features test/shared`: só as 3 falhas preexistentes de
+  streak (relógio).
+
+## 6. Homologação (checklist único — iPhone, build novo + v60)
+
+Memória
+1. Conversa nova: "Treino em casa só com halteres e prefiro treinar de manhã".
+2. Abrir Memória HAVOK → aparecem 2 itens (Equipamentos, Rotina/Treino) com
+   texto limpo. (Banco: `response_data.memoryResult.saved = 2`.)
+3. Outra conversa: "monte um treino para amanhã" → usa halteres/manhã sem
+   perguntar.
+4. "Agora tenho barra também" → o item de equipamento é atualizado (não
+   duplicado).
+5. "Quero correr 10 km até março" → objetivo com prazo.
+6. "Hoje estou cansado" e "quantas séries devo fazer?" → nenhuma memória nova.
+7. "Tenho lesão no joelho" → nenhuma memória (sensível); a resposta pode usar
+   o que já está no perfil.
+8. Esquecer um item no app → some; nova conversa não o usa; não volta sozinho.
+9. "Esqueça que treino em casa" → item desativado.
+10. A resposta nunca diz "salvei/apaguei".
+
+BAE (depois de 1–10)
+11. Secret `HAVOK_ANALYTICS_V3=true`, `HAVOK_ANALYTICS_V3_ALLOWLIST=<seu UUID>`
+    (modo ausente = INTERNAL).
+12. Perguntas analíticas reais (frequência, progressão, recuperação WHOOP) →
+    números coerentes com o app; log `havok analytics_v3` com ferramentas
+    executadas; memória continua funcionando.
+13. Outra conta (fora da allowlist) → fluxo legado.
+14. Aprovado → `HAVOK_ANALYTICS_V3_ROLLOUT_MODE=GLOBAL`.
+
+## 7. Rollback (independentes; nenhum apaga memórias)
+
+- **V3 imediato:** `HAVOK_ANALYTICS_V3=false` (ou modo `OFF`) → legado no
+  próximo request, sem deploy.
+- **Voltar a INTERNAL:** remover `HAVOK_ANALYTICS_V3_ROLLOUT_MODE`.
+- **Parar a formação de memórias:** `HAVOK_MEMORY_FORMATION=off` (sem deploy;
+  leitura e gestão continuam).
+- **Reverter o código de memória:** `git revert` do commit de memória e
+  deploy de `gerar-resposta-havok`. Memórias já salvas permanecem (formato
+  `{text,…}` continua legível pelo app novo; o app antigo mostra o JSON).
