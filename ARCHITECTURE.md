@@ -428,3 +428,16 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   100 g). Exercícios do HAVOK sem match no catálogo não geram mais 422: o
   app busca na ExerciseDB por `search_en` e cai para `free_name`. Ver
   `docs/redesign/HAVOK_V2.md`.
+
+## Onboarding V2 (27/12/2026)
+
+- Telas não acessam mais o Supabase no onboarding: a conclusão passa por
+  `CompleteOnboarding` → `OnboardingRepository.completeOnboarding`, que
+  grava também `target_weight_kg`.
+- Regras (unidades, peso alvo, prazo, exclusividade de foco muscular e
+  lesões, fórmula nutricional) são puras em
+  `features/onboarding/domain/onboarding_v2_rules.dart`.
+- Contrato do `onboarding_data` só ganhou chaves aditivas
+  (`preferred_units`, `target_weight`, `muscle_focus_all`).
+- `ClubPaywallSheet` ganhou `continueFreeLabel` (opcional; demais chamadas
+  inalteradas). Dívida: trocar pelo Paywall V2 quando chegar à `main`.
