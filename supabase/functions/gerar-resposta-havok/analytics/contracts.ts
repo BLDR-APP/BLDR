@@ -47,6 +47,9 @@ export interface ToolResult {
   sources: string[];
   limitations: string[];
   failure?: ToolFailure;
+  /// Fatos adicionais (datas, origem, última sessão). Fora de `metrics`, que
+  /// segue equivalente ao BAE Dart.
+  history?: Record<string, unknown>;
 }
 
 export const periodJson = (p: Period) => ({

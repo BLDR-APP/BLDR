@@ -108,14 +108,21 @@ export function workoutPageReader(client: Client, userId: string, from: Date, to
       const exercises: Record<string, unknown> = {};
       for (let c = 0; c < exIds.length; c += ID_CHUNK) {
         const { data: ex, error: exErr } = await client.from("exercises")
-          .select("id, exercise_db_id, primary_muscle_group").in("id", exIds.slice(c, c + ID_CHUNK));
+          .select("id, exercise_db_id, primary_muscle_group, name").in("id", exIds.slice(c, c + ID_CHUNK));
         if (exErr) throw server("Não foi possível ler os exercícios.");
         // deno-lint-ignore no-explicit-any
         for (const e of ex ?? []) exercises[(e as any).id] = e;
       }
       for (const r of rows) {
         // deno-lint-ignore no-explicit-any
-        sessions.push(mapSession(source, r, sets.filter((s: any) => String(s.user_workout_id) === String(r.id)), exercises as any));
+        const mapped = mapSession(source, r, sets.filter((s: any) => String(s.user_workout_id) === String(r.id)), exercises as any);
+        mapped.name = typeof r.name === "string" ? r.name : null;
+        for (const e of mapped.exercises) {
+          // deno-lint-ignore no-explicit-any
+          const ex = e.internalExerciseId ? (exercises as any)[e.internalExerciseId] : null;
+          e.name = typeof ex?.name === "string" ? ex.name : null;
+        }
+        sessions.push(mapped);
       }
     }
     const order = new Map(page.map((x, i) => [`${x.key.source}:${x.key.id}`, i]));
@@ -227,5 +234,8 @@ export function supabaseSources(client: Client, userId: string, range: Period, c
     workoutPages: workoutPageReader(client, userId, from, range.end),
     measurements: measurementsReader(client, userId),
     healthProviders: healthProviders(client, userId, range, garmin),
+    // Mais recente primeiro: 1 item basta (mesmo leitor, mesmo isolamento).
+    latestSession: async () =>
+      (await workoutPageReader(client, userId, new Date(range.end.getTime() - 366 * 86400000), range.end)(null, 1)).sessions[0] ?? null,
   };
 }

@@ -10,12 +10,16 @@ export interface CanonicalSet {
 export interface CanonicalExercise {
   internalExerciseId: string | null; exerciseDbId: string | null; templateExerciseId: string | null;
   primaryMuscleGroup: string | null; sets: CanonicalSet[];
+  /// Nome do exercício (preenchido pelo leitor; opcional, fora da equivalência).
+  name?: string | null;
 }
 export interface CanonicalSession {
   id: string; // "<source>:<sourceId>" (canonicalWorkoutSessionId)
   source: WorkoutSource;
   startedAt: Date | null; completedAt: Date | null; isCompleted: boolean;
   durationSeconds: number | null; exercises: CanonicalExercise[];
+  /// Nome da sessão (leitor; opcional, fora da equivalência).
+  name?: string | null;
 }
 
 // ── Mapper (CanonicalWorkoutMapper) ─────────────────────────────────────────
@@ -176,5 +180,58 @@ export function summarizeWorkouts(range: Period, all: CanonicalSession[], compar
     completedSetsByExercise: byExercise,
     previousPeriodVolumeKg: previous.length === 0 ? null : prevVolume,
     volumeDeltaPercent: prevVolume == null || prevVolume === 0 ? null : (volume - prevVolume) / prevVolume * 100,
+  };
+}
+
+// ── Histórico consolidado (smoke test BAE, 2026-12-26) ─────────────────────
+// Fatos ADICIONAIS ao WorkoutSummary (que segue idêntico ao Dart): origem de
+// cada sessão (FREE = personal, CLUB = bldrClub, mesmo app), última sessão,
+// datas e progressão de carga por exercício. Dedupe pelo id canônico.
+export const SOURCE_LABEL: Record<WorkoutSource, "FREE" | "CLUB"> = { personal: "FREE", bldrClub: "CLUB" };
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+export function lastSessionFact(s: CanonicalSession) {
+  const sets = s.exercises.flatMap((e) => e.sets).filter((x) => x.isCompleted && !x.isSkipped);
+  return {
+    date: isoDay(s.completedAt!), source: SOURCE_LABEL[s.source], name: s.name ?? null,
+    durationMinutes: s.durationSeconds == null ? null : Math.round(s.durationSeconds / 60),
+    exercises: s.exercises.length, completedSets: sets.length,
+  };
+}
+
+export function workoutHistory(range: Period, all: CanonicalSession[]) {
+  const seen = new Set<string>();
+  const done = all.filter((s) => inRange(s, range) && !seen.has(s.id) && seen.add(s.id))
+    .sort((a, b) => a.completedAt!.getTime() - b.completedAt!.getTime());
+  const bySource: Record<string, { sessions: number; volumeKg: number; lastDate: string | null }> = {
+    FREE: { sessions: 0, volumeKg: 0, lastDate: null }, CLUB: { sessions: 0, volumeKg: 0, lastDate: null },
+  };
+  const prog = new Map<string, { exercise: string; muscleGroup: string | null; points: { date: string; maxKg: number }[] }>();
+  for (const s of done) {
+    const b = bySource[SOURCE_LABEL[s.source]];
+    b.sessions++; b.volumeKg += volumeOf([s]) ?? 0; b.lastDate = isoDay(s.completedAt!);
+    for (const e of s.exercises) {
+      const key = e.internalExerciseId ?? e.exerciseDbId ?? e.templateExerciseId;
+      const w = e.sets.filter((x) => x.isCompleted && !x.isSkipped && x.weightKg != null && x.weightKg > 0).map((x) => x.weightKg!);
+      if (!key || !w.length) continue;
+      const p = prog.get(key) ?? { exercise: e.name ?? "exercício sem nome", muscleGroup: e.primaryMuscleGroup, points: [] };
+      p.points.push({ date: isoDay(s.completedAt!), maxKg: Math.max(...w) });
+      prog.set(key, p);
+    }
+  }
+  for (const b of Object.values(bySource)) b.volumeKg = Math.round(b.volumeKg);
+  const progression = [...prog.values()].filter((p) => p.points.length >= 2)
+    .sort((a, b) => b.points.length - a.points.length).slice(0, 8)
+    .map((p) => ({
+      exercise: p.exercise, muscleGroup: p.muscleGroup, sessions: p.points.length,
+      first: p.points[0], last: p.points[p.points.length - 1],
+      bestKg: Math.max(...p.points.map((x) => x.maxKg)),
+    }));
+  return {
+    period: { start: isoDay(range.start), end: isoDay(range.end), days: Math.round((range.end.getTime() - range.start.getTime()) / 86400000) },
+    sessionsBySource: bySource,
+    lastCompletedSession: done.length ? lastSessionFact(done[done.length - 1]) : null,
+    sessionDates: done.slice(-60).map((s) => ({ date: isoDay(s.completedAt!), source: SOURCE_LABEL[s.source] })),
+    progression,
   };
 }

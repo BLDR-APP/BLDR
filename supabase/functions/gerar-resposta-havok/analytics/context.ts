@@ -38,6 +38,7 @@ export interface ContextRequest {
 export interface ContextEntry {
   capabilityId: string; status: ToolStatus; metrics: Record<string, unknown>;
   sources: string[]; limitations: string[]; failure?: { code: string; message: string };
+  history?: Record<string, unknown>;
 }
 export interface ContextResult {
   status: ToolStatus; period: { start: string; end: string }; entries: ContextEntry[]; limitations: string[];
@@ -86,6 +87,7 @@ export function buildFrom(period: Period, results: ToolResult[]): ContextResult 
     capabilityId: r.toolId, status: r.status,
     metrics: sanitize(r.metrics) as Record<string, unknown>,
     sources: r.sources, limitations: r.limitations.map(sanitizeText),
+    ...(r.history ? { history: sanitize(r.history) as Record<string, unknown> } : {}),
     ...(r.failure ? { failure: { code: r.failure.code, message: sanitizeText(r.failure.message) } } : {}),
   }));
   const out: ContextResult = { status: aggregate(entries.map((e) => e.status)), period: periodJson(period), entries, limitations: [] };

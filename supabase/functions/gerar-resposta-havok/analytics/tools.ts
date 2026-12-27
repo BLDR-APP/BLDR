@@ -4,7 +4,7 @@ import {
   failureResult, inDays, LIMITS, type Period, periodJson, TOOL_IDS, type ToolArguments, type ToolResult,
   validation,
 } from "./contracts.ts";
-import { readUntil, summarizeWorkouts, type WorkoutPageReader } from "./workout.ts";
+import { type CanonicalSession, lastSessionFact, readUntil, summarizeWorkouts, workoutHistory, type WorkoutPageReader } from "./workout.ts";
 import { type Measurement, summarizeProgress } from "./progress.ts";
 import { aggregateHealth, type HealthProvider, type ProviderResult } from "./health.ts";
 
@@ -15,6 +15,8 @@ export interface AnalyticsSources {
   /// Medidas no período, mais recentes primeiro, no máximo `limit` linhas.
   measurements(range: Period, limit: number): Promise<Measurement[]>;
   healthProviders: HealthProvider[];
+  /// Última sessão concluída nos últimos 366 dias (fora do período pedido).
+  latestSession?: () => Promise<CanonicalSession | null>;
 }
 
 const ALLOWED: Record<string, Set<string>> = {
@@ -59,10 +61,21 @@ async function workoutTool(src: AnalyticsSources, a: ToolArguments): Promise<Too
     const from = new Date(a.period.start.getTime() - (a.comparePreviousPeriod ? dur : 0));
     const sessions = await readUntil(src.workoutPages, from, a.pageSize ?? 50, a.maxPages ?? 50);
     const s = summarizeWorkouts(a.period, sessions, a.comparePreviousPeriod);
+    const history: Record<string, unknown> = workoutHistory(a.period, sessions);
+    const limitations: string[] = [];
+    // Período sem treinos ≠ sem histórico: busca a última sessão (até 366 dias).
+    if (s.completedSessions === 0 && src.latestSession) {
+      try {
+        const last = await src.latestSession();
+        history.lastCompletedSessionOverall = last ? lastSessionFact(last) : null;
+      } catch (_) {
+        limitations.push("Não foi possível consultar a última sessão fora do período.");
+      }
+    }
     return {
       toolId: id, status: s.completedSessions > 0 ? "success" : "empty", period: periodJson(a.period),
-      sources: ["canonical_workout"], limitations: [],
-      metrics: { ...s },
+      sources: ["canonical_workout"], limitations,
+      metrics: { ...s }, history,
     };
   } catch (e) { return failureResult(id, e, a.period); }
 }
@@ -101,16 +114,23 @@ async function healthTool(src: AnalyticsSources, a: ToolArguments): Promise<Tool
     sources: src.healthProviders.filter((p) => results[p.id].state !== "unavailable").map((p) => p.source),
     limitations,
     metrics: Object.fromEntries(Object.entries(results).map(([pid, r]) => [pid, { state: r.state, ...r.metrics }])),
+    ...(Object.values(results).some((r) => r.history)
+      ? { history: Object.fromEntries(Object.entries(results).filter(([, r]) => r.history).map(([pid, r]) => [pid, r.history!])) }
+      : {}),
     ...(failed ? { failure: { code: "ValidationFailure", message: failed[1].failure ?? "Falha do provedor." } } : {}),
   };
 }
+
+/// Texto ao usuário (sem termos técnicos): só o resumo de hoje existe.
+export const NUTRITION_HISTORY_UNAVAILABLE =
+  "O BLDR ainda não guarda o histórico diário de nutrição no servidor; só o resumo de hoje, informado pelo app, está disponível.";
 
 function nutritionTool(a: ToolArguments): ToolResult {
   return {
     toolId: TOOL_IDS.nutrition, status: "unavailable", period: periodJson(a.period), metrics: {},
     sources: ["nutrition_history_firestore"],
-    limitations: ["Histórico nutricional indisponível até validar a consulta Firestore."],
-    failure: { code: "ValidationFailure", message: "Histórico nutricional indisponível até validar a consulta Firestore." },
+    limitations: [NUTRITION_HISTORY_UNAVAILABLE],
+    failure: { code: "ValidationFailure", message: NUTRITION_HISTORY_UNAVAILABLE },
   };
 }
 
