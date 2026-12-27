@@ -224,7 +224,7 @@ As duas opções são constantes de compilação (`bool.fromEnvironment`): só
 existem no build feito com elas; builds da loja não mudam.
 
 ```bash
-flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true
+flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true --dart-define=GARMIN_CARD_PREVIEW=true
 ```
 
 - `<id-do-iPhone>`: `flutter devices`. `--release` exige assinatura válida
@@ -234,3 +234,31 @@ flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev
 - Instalar por cima do app da loja substitui o app (mesmo bundle id).
 - A tela de consentimento grava em produção. A inferência continua desligada
   no servidor; autorizar só registra a escolha.
+
+## 14. Ajuste Pontual 01 — card Garmin na Home (QA físico, 2026-12-26)
+
+- **Causa:** o build instalado no iPhone não tinha `GARMIN_HOME_CARD=true`
+  (foi gerado com o comando do QA 01 do HAVOK, só com
+  `dart_defines.dev.json`). Prova no próprio aparelho: o consentimento de IA
+  aparecia "indisponível", o que só acontece com `GARMIN_AI_CONSENT` falso —
+  as duas opções vão no mesmo comando. As opções são constantes de
+  compilação: sem elas o fornecedor Garmin nem é registrado.
+- **Lógica confirmada por teste:** com a flag ligada, a conta conectada mostra
+  o card Garmin sem nenhuma métrica ("--", rodapé "aguardando primeira
+  sincronização"); permissões revogadas e reautenticação também mostram o
+  card; desconectada some. Não há cache que esconda a conexão (falha de
+  leitura mantém o último estado conhecido). Nenhum relógio é exigido.
+- **Carrossel:** WHOOP → Garmin → "Conecte outro dispositivo" (CTA permanente,
+  sempre o último); pontos = número de cards. Texto do CTA agora
+  multi-provedor ("…com os dados dos seus wearables"); golden `none_440`
+  atualizado só por esse texto.
+- **"Sincronização em andamento":** a Garmin entrega por PUSH; o app não
+  dispara sincronização, então esse estado não existe no card real (o mais
+  próximo é "aguardando primeira sincronização"). Aparece só no preview.
+- **Preview visual (QA):** `--dart-define=GARMIN_CARD_PREVIEW=true` adiciona
+  em Perfil → Integrações → Garmin a entrada "Preview do card Garmin (QA)",
+  com 6 estados (completo, parcial, sem dados, sincronizando, erro,
+  permissões revogadas). Fixtures locais (`garmin_card_preview_screen.dart`):
+  nada vai ao Supabase, ao HAVOK ou ao BAE; `GARMIN_SIMULATION_MODE`
+  intocado; ausente da versão pública.
+- Testes: `test/shared/dashboard/garmin_home_carousel_test.dart` (12).

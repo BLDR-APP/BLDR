@@ -2097,7 +2097,7 @@
   "wearable_connect_label": "LE TUE INTEGRAZIONI",
   "wearable_connect_title_first": "Collega il tuo wearable",
   "wearable_connect_title_other": "Collega un altro dispositivo",
-  "wearable_connect_body": "Monitora sonno, recupero e attività con i dati WHOOP.",
+  "wearable_connect_body": "Monitora sonno, recupero e attività con i dati dei tuoi wearable.",
   "wearable_connect_cta": "COLLEGA DISPOSITIVO",
   "whoop_unavailable_title": "Dati non disponibili",
   "whoop_unavailable_body": "Non abbiamo ancora ricevuto i dati di oggi.",
@@ -3713,5 +3713,14 @@
   "garmin_ai_revoke_body": "HAVOK smetterà subito di usare i tuoi dati Garmin. La connessione Garmin e la card nella Home restano.",
   "garmin_ai_revoke": "Revoca",
   "garmin_ai_saved": "Autorizzazione salvata.",
-  "garmin_ai_revoked": "Autorizzazione revocata."
+  "garmin_ai_revoked": "Autorizzazione revocata.",
+  "garmin_preview_title": "Anteprima card Garmin (QA)",
+  "garmin_preview_note": "Dati sintetici locali — solo in questa build di QA",
+  "garmin_status_syncing": "Sincronizzazione dati Garmin…",
+  "garmin_preview_full": "Completo",
+  "garmin_preview_partial": "Parziale",
+  "garmin_preview_empty": "Nessun dato",
+  "garmin_preview_syncing": "Sincronizzazione",
+  "garmin_preview_error": "Errore temporaneo",
+  "garmin_preview_permissions": "Permessi revocati"
 }

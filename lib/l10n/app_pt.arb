@@ -2101,7 +2101,7 @@
   "wearable_connect_label": "SUAS INTEGRAÇÕES",
   "wearable_connect_title_first": "Conecte seu wearable",
   "wearable_connect_title_other": "Conecte outro dispositivo",
-  "wearable_connect_body": "Acompanhe sono, recuperação e atividade com dados da WHOOP.",
+  "wearable_connect_body": "Acompanhe sono, recuperação e atividade com os dados dos seus wearables.",
   "wearable_connect_cta": "CONECTAR DISPOSITIVO",
   "whoop_unavailable_title": "Dados indisponíveis",
   "whoop_unavailable_body": "Ainda não recebemos os dados de hoje.",
@@ -3879,5 +3879,14 @@
   "garmin_ai_revoked": "Autorização revogada.",
   "@garmin_status_updated_at": {"placeholders": {"time": {"type": "String"}}},
   "@garmin_status_updated_on": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
-  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}}
+  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}},
+  "garmin_preview_title": "Preview do card Garmin (QA)",
+  "garmin_preview_note": "Dados sintéticos locais — só neste build de QA",
+  "garmin_status_syncing": "Sincronizando dados Garmin…",
+  "garmin_preview_full": "Completo",
+  "garmin_preview_partial": "Parcial",
+  "garmin_preview_empty": "Sem dados",
+  "garmin_preview_syncing": "Sincronizando",
+  "garmin_preview_error": "Erro temporário",
+  "garmin_preview_permissions": "Permissões revogadas"
 }

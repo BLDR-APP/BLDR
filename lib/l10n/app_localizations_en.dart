@@ -3967,7 +3967,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wearable_connect_body =>
-      'Track sleep, recovery and activity with WHOOP data.';
+      'Track sleep, recovery and activity with data from your wearables.';
 
   @override
   String get wearable_connect_cta => 'CONNECT DEVICE';
@@ -9354,4 +9354,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get garmin_ai_revoked => 'Permission revoked.';
+
+  @override
+  String get garmin_preview_title => 'Garmin card preview (QA)';
+
+  @override
+  String get garmin_preview_note => 'Local synthetic data — this QA build only';
+
+  @override
+  String get garmin_status_syncing => 'Syncing Garmin data…';
+
+  @override
+  String get garmin_preview_full => 'Complete';
+
+  @override
+  String get garmin_preview_partial => 'Partial';
+
+  @override
+  String get garmin_preview_empty => 'No data';
+
+  @override
+  String get garmin_preview_syncing => 'Syncing';
+
+  @override
+  String get garmin_preview_error => 'Temporary error';
+
+  @override
+  String get garmin_preview_permissions => 'Permissions revoked';
 }
