@@ -1,3 +1,7 @@
+import 'package:bldr_fitness/features/sports/data/datasources/supabase_sports_datasource.dart';
+import 'package:bldr_fitness/features/sports/data/repositories/sports_repository_impl.dart';
+import 'package:bldr_fitness/features/sports/domain/repositories/sports_repository.dart';
+import 'package:bldr_fitness/features/sports/domain/usecases/sports_usecases.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/reauthenticate_user.dart';
 import 'package:bldr_fitness/features/integrations/data/datasources/garmin_datasource.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/wearables/garmin_home_provider.dart';
@@ -567,6 +571,23 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetRunActivities(getIt<ClubWorkoutRepository>()));
   getIt.registerFactory(() => SaveRunActivity(getIt<ClubWorkoutRepository>()));
   getIt.registerFactory(() => SaveMatchSession(getIt<ClubWorkoutRepository>()));
+
+  // ── Frente Esportes V2 (lib/features/sports) ──
+  getIt.registerLazySingleton<SupabaseSportsDatasource>(
+      () => SupabaseSportsDatasource(SupabaseService.instance.client));
+  getIt.registerLazySingleton<SportsRepository>(
+      () => SportsRepositoryImpl(getIt<SupabaseSportsDatasource>()));
+  getIt.registerFactory(() => GetSportActivities(getIt<SportsRepository>()));
+  getIt.registerFactory(() => GetSportEvolution(getIt<GetSportActivities>()));
+  getIt.registerFactory(() => SaveGpsActivity(getIt<SportsRepository>()));
+  getIt.registerFactory(() => SaveRoundSession(getIt<SportsRepository>()));
+  getIt.registerFactory(() => DeleteSportActivity(getIt<SportsRepository>()));
+  getIt.registerFactory(() => GetSportSchedule(getIt<SportsRepository>()));
+  getIt.registerFactory(() => SaveSportSchedule(getIt<SportsRepository>()));
+  getIt.registerFactory(() => SetSportScheduleStatus(getIt<SportsRepository>()));
+  getIt.registerFactory(() => DeleteSportSchedule(getIt<SportsRepository>()));
+  getIt.registerFactory(() => GetFavoriteRouteIds(getIt<SportsRepository>()));
+  getIt.registerFactory(() => SetRouteFavorite(getIt<SportsRepository>()));
   getIt.registerFactory(() => GetMatchHistory(getIt<ClubWorkoutRepository>()));
   getIt.registerFactory(
       () => GetCurrentOperation(getIt<ClubWorkoutRepository>()));
