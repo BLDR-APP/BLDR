@@ -24,7 +24,8 @@ import 'package:bldr_fitness/design_system/bldr_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_workout_hub_v2_components.dart';
 import 'package:bldr_fitness/design_system/bldr_workout_v2_components.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:bldr_fitness/features/club/presentation/bldr_club/esportes_screen.dart';
+import 'package:bldr_fitness/features/sports/presentation/sports_entry.dart';
+import 'package:bldr_fitness/features/sports/presentation/sports_hub_screen.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/workout_duration_estimator.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/home_v2_formatters.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
@@ -111,6 +112,9 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     _applySnapshot();
     _loadData();
     _checkLibraryTip();
+    // O Dashboard recria esta tela (revision) ao atender um pedido de
+    // Esportes; o pedido é consumido aqui, uma única vez.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onSportsEntry());
     // Prefetch ExerciseDB catalog in the background so ActiveWorkoutScreen
     // gets instant cache hits instead of N individual network calls.
     unawaited(
@@ -122,6 +126,16 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  /// Rotas legadas / push pedem a aba Esportes; o acesso é decidido aqui
+  /// (assinatura resolvida antes; sem acesso, abre o paywall).
+  Future<void> _onSportsEntry() async {
+    if (!SportsEntry.consume()) return;
+    await _loadSubscription();
+    if (!mounted) return;
+    if (_hubTab == 1 && _isPro) return;
+    _onHubTab(1);
   }
 
   // ── data ──────────────────────────────────────────────────────────────────
@@ -514,26 +528,10 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       );
     }
 
-    // Aba Esportes: a EsportesScreen atual dentro do hub (só com acesso ao
-    // Club; sem acesso, o paywall abre e a aba Treino continua ativa).
-    if (_hubTab == 1) {
-      return Stack(
-        children: [
-          const EsportesScreen(),
-          Positioned(
-            top: MediaQuery.viewPaddingOf(context).top + 8,
-            right: _hubPx,
-            child: BldrHubTabs(
-              labels: [
-                AppLocalizations.of(context).hub_tab_workout,
-                AppLocalizations.of(context).hub_tab_sports,
-              ],
-              selected: 1,
-              onChanged: _onHubTab,
-            ),
-          ),
-        ],
-      );
+    // Aba Esportes V2 (Figma 27:1970) dentro do hub — só com acesso ao Club;
+    // assinatura expirada volta para a aba Treino.
+    if (_hubTab == 1 && _isPro) {
+      return SportsHubV2(onHubTab: _onHubTab);
     }
 
     return PopScope(

@@ -17104,6 +17104,1267 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Calculado pelo BLDR Analytics · sem IA externa'**
   String get havok_garmin_computed_by;
+
+  /// No description provided for @sport2_tagline.
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU ESPORTE. SEU RITMO.'**
+  String get sport2_tagline;
+
+  /// No description provided for @sport2_hub_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo pronto para sua próxima atividade.'**
+  String get sport2_hub_subtitle;
+
+  /// No description provided for @sport2_outdoor_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'ATIVIDADE AO AR LIVRE'**
+  String get sport2_outdoor_label;
+
+  /// No description provided for @sport2_run_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrida, caminhada e ciclismo'**
+  String get sport2_run_caption;
+
+  /// No description provided for @sport2_kind_run.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrida'**
+  String get sport2_kind_run;
+
+  /// No description provided for @sport2_kind_walk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caminhada'**
+  String get sport2_kind_walk;
+
+  /// No description provided for @sport2_kind_ride.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciclismo'**
+  String get sport2_kind_ride;
+
+  /// No description provided for @sport2_kind_rounds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Round Timer'**
+  String get sport2_kind_rounds;
+
+  /// No description provided for @sport2_kind_match.
+  ///
+  /// In pt, this message translates to:
+  /// **'Match Tracker'**
+  String get sport2_kind_match;
+
+  /// No description provided for @sport2_start_run.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar corrida'**
+  String get sport2_start_run;
+
+  /// No description provided for @sport2_start_walk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar caminhada'**
+  String get sport2_start_walk;
+
+  /// No description provided for @sport2_start_ride.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar pedalada'**
+  String get sport2_start_ride;
+
+  /// No description provided for @sport2_modality_choose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher modalidade'**
+  String get sport2_modality_choose;
+
+  /// No description provided for @sport2_modality_sheet_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modalidade'**
+  String get sport2_modality_sheet_title;
+
+  /// No description provided for @sport2_more_sports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais esportes'**
+  String get sport2_more_sports;
+
+  /// No description provided for @sport2_explore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Explore'**
+  String get sport2_explore;
+
+  /// No description provided for @sport2_round_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combate e intervalos'**
+  String get sport2_round_caption;
+
+  /// No description provided for @sport2_match_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Placar e partidas'**
+  String get sport2_match_caption;
+
+  /// No description provided for @sport2_your_activities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas atividades'**
+  String get sport2_your_activities;
+
+  /// No description provided for @sport2_your_activities_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhe seus registros esportivos.'**
+  String get sport2_your_activities_caption;
+
+  /// No description provided for @sport2_explore_more.
+  ///
+  /// In pt, this message translates to:
+  /// **'Explore mais'**
+  String get sport2_explore_more;
+
+  /// No description provided for @sport2_agenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda'**
+  String get sport2_agenda;
+
+  /// No description provided for @sport2_agenda_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planeje atividades'**
+  String get sport2_agenda_caption;
+
+  /// No description provided for @sport2_routes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotas'**
+  String get sport2_routes;
+
+  /// No description provided for @sport2_routes_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus percursos'**
+  String get sport2_routes_caption;
+
+  /// No description provided for @sport2_stats.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estatísticas'**
+  String get sport2_stats;
+
+  /// No description provided for @sport2_stats_caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja sua evolução'**
+  String get sport2_stats_caption;
+
+  /// No description provided for @sport2_back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get sport2_back;
+
+  /// No description provided for @sport2_activities_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas atividades'**
+  String get sport2_activities_title;
+
+  /// No description provided for @sport2_activities_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu histórico de performance'**
+  String get sport2_activities_subtitle;
+
+  /// No description provided for @sport2_last_30_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos 30 dias'**
+  String get sport2_last_30_days;
+
+  /// No description provided for @sport2_sessions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessões'**
+  String get sport2_sessions;
+
+  /// No description provided for @sport2_distance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distância'**
+  String get sport2_distance;
+
+  /// No description provided for @sport2_time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo'**
+  String get sport2_time;
+
+  /// No description provided for @sport2_filter_by.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por modalidade'**
+  String get sport2_filter_by;
+
+  /// No description provided for @sport2_filter_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get sport2_filter_all;
+
+  /// No description provided for @sport2_filter_timer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Timer'**
+  String get sport2_filter_timer;
+
+  /// No description provided for @sport2_filter_match.
+  ///
+  /// In pt, this message translates to:
+  /// **'Match'**
+  String get sport2_filter_match;
+
+  /// No description provided for @sport2_recent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recentes'**
+  String get sport2_recent;
+
+  /// No description provided for @sport2_see_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tudo'**
+  String get sport2_see_all;
+
+  /// No description provided for @sport2_show_less.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver menos'**
+  String get sport2_show_less;
+
+  /// No description provided for @sport2_load_more.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregar mais'**
+  String get sport2_load_more;
+
+  /// No description provided for @sport2_today.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get sport2_today;
+
+  /// No description provided for @sport2_yesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem'**
+  String get sport2_yesterday;
+
+  /// No description provided for @sport2_status_done_f.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluída'**
+  String get sport2_status_done_f;
+
+  /// No description provided for @sport2_status_done_m.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluído'**
+  String get sport2_status_done_m;
+
+  /// No description provided for @sport2_rounds_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String sport2_rounds_count(int count);
+
+  /// No description provided for @sport2_work_seconds.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} de trabalho'**
+  String sport2_work_seconds(String value);
+
+  /// No description provided for @sport2_intensity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intensidade {value}/10'**
+  String sport2_intensity(int value);
+
+  /// No description provided for @sport2_result_win.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vitória'**
+  String get sport2_result_win;
+
+  /// No description provided for @sport2_result_loss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Derrota'**
+  String get sport2_result_loss;
+
+  /// No description provided for @sport2_result_draw.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empate'**
+  String get sport2_result_draw;
+
+  /// No description provided for @sport2_activities_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma atividade registrada ainda. Comece pelo BLDR RUN, Round Timer ou Match Tracker.'**
+  String get sport2_activities_empty;
+
+  /// No description provided for @sport2_activities_filter_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma atividade desta modalidade.'**
+  String get sport2_activities_filter_empty;
+
+  /// No description provided for @sport2_search_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar atividades'**
+  String get sport2_search_hint;
+
+  /// No description provided for @sport2_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas atividades.'**
+  String get sport2_load_error;
+
+  /// No description provided for @sport2_retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get sport2_retry;
+
+  /// No description provided for @sport2_delete_activity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir atividade'**
+  String get sport2_delete_activity;
+
+  /// No description provided for @sport2_delete_activity_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'A atividade será removida do seu histórico. Isso não pode ser desfeito.'**
+  String get sport2_delete_activity_body;
+
+  /// No description provided for @sport2_deleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade excluída.'**
+  String get sport2_deleted;
+
+  /// No description provided for @sport2_delete_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível excluir a atividade.'**
+  String get sport2_delete_error;
+
+  /// No description provided for @sport2_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get sport2_cancel;
+
+  /// No description provided for @sport2_delete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get sport2_delete;
+
+  /// No description provided for @sport2_evolution_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evolução'**
+  String get sport2_evolution_title;
+
+  /// No description provided for @sport2_evolution_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu desempenho nos esportes'**
+  String get sport2_evolution_subtitle;
+
+  /// No description provided for @sport2_period_7d.
+  ///
+  /// In pt, this message translates to:
+  /// **'7D'**
+  String get sport2_period_7d;
+
+  /// No description provided for @sport2_period_30d.
+  ///
+  /// In pt, this message translates to:
+  /// **'30D'**
+  String get sport2_period_30d;
+
+  /// No description provided for @sport2_period_90d.
+  ///
+  /// In pt, this message translates to:
+  /// **'90D'**
+  String get sport2_period_90d;
+
+  /// No description provided for @sport2_period_1y.
+  ///
+  /// In pt, this message translates to:
+  /// **'1A'**
+  String get sport2_period_1y;
+
+  /// No description provided for @sport2_active_time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo ativo'**
+  String get sport2_active_time;
+
+  /// No description provided for @sport2_avg_pace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pace médio'**
+  String get sport2_avg_pace;
+
+  /// No description provided for @sport2_distance_chart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distância percorrida'**
+  String get sport2_distance_chart;
+
+  /// No description provided for @sport2_chart_last_days.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos {count} dias'**
+  String sport2_chart_last_days(int count);
+
+  /// No description provided for @sport2_chart_last_weeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimas {count} semanas'**
+  String sport2_chart_last_weeks(int count);
+
+  /// No description provided for @sport2_chart_last_months.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos {count} meses'**
+  String sport2_chart_last_months(int count);
+
+  /// No description provided for @sport2_week_short.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem {n}'**
+  String sport2_week_short(int n);
+
+  /// No description provided for @sport2_by_sport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade por esporte'**
+  String get sport2_by_sport;
+
+  /// No description provided for @sport2_sessions_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 sessões} =1{1 sessão} other{{count} sessões}}'**
+  String sport2_sessions_count(int count);
+
+  /// No description provided for @sport2_vs_previous.
+  ///
+  /// In pt, this message translates to:
+  /// **'{delta} sessões vs. período anterior'**
+  String sport2_vs_previous(String delta);
+
+  /// No description provided for @sport2_evolution_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem atividades neste período. Suas métricas aparecem aqui assim que você registrar uma atividade.'**
+  String get sport2_evolution_empty;
+
+  /// No description provided for @sport2_no_data.
+  ///
+  /// In pt, this message translates to:
+  /// **'—'**
+  String get sport2_no_data;
+
+  /// No description provided for @sport2_speed_avg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Velocidade média'**
+  String get sport2_speed_avg;
+
+  /// No description provided for @sport2_share_title_run.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar corrida'**
+  String get sport2_share_title_run;
+
+  /// No description provided for @sport2_share_title_walk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar caminhada'**
+  String get sport2_share_title_walk;
+
+  /// No description provided for @sport2_share_title_ride.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar pedalada'**
+  String get sport2_share_title_ride;
+
+  /// No description provided for @sport2_share_title_rounds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar Round Timer'**
+  String get sport2_share_title_rounds;
+
+  /// No description provided for @sport2_share_title_match.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar partida'**
+  String get sport2_share_title_match;
+
+  /// No description provided for @sport2_share_overlay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Overlay'**
+  String get sport2_share_overlay;
+
+  /// No description provided for @sport2_share_card.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card'**
+  String get sport2_share_card;
+
+  /// No description provided for @sport2_share_transparent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Área transparente'**
+  String get sport2_share_transparent;
+
+  /// No description provided for @sport2_share_caption_overlay_gps.
+  ///
+  /// In pt, this message translates to:
+  /// **'PNG transparente · percurso + métricas'**
+  String get sport2_share_caption_overlay_gps;
+
+  /// No description provided for @sport2_share_caption_card_gps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card completo · mapa + percurso + métricas'**
+  String get sport2_share_caption_card_gps;
+
+  /// No description provided for @sport2_share_caption_overlay.
+  ///
+  /// In pt, this message translates to:
+  /// **'PNG transparente · métricas da sessão'**
+  String get sport2_share_caption_overlay;
+
+  /// No description provided for @sport2_share_caption_card.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card BLDR · métricas da sessão'**
+  String get sport2_share_caption_card;
+
+  /// No description provided for @sport2_share_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar imagem'**
+  String get sport2_share_save;
+
+  /// No description provided for @sport2_share_share.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get sport2_share_share;
+
+  /// No description provided for @sport2_share_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem salva na galeria.'**
+  String get sport2_share_saved;
+
+  /// No description provided for @sport2_share_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível gerar a imagem. Tente novamente.'**
+  String get sport2_share_error;
+
+  /// No description provided for @sport2_share_permission.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permita o acesso às Fotos nos Ajustes para salvar a imagem.'**
+  String get sport2_share_permission;
+
+  /// No description provided for @sport2_share_rounds_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rounds concluídos'**
+  String get sport2_share_rounds_done;
+
+  /// No description provided for @sport2_share_total.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão total'**
+  String get sport2_share_total;
+
+  /// No description provided for @sport2_work.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalho'**
+  String get sport2_work;
+
+  /// No description provided for @sport2_rest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descanso'**
+  String get sport2_rest;
+
+  /// No description provided for @sport2_pace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pace'**
+  String get sport2_pace;
+
+  /// No description provided for @sport2_speed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Velocidade'**
+  String get sport2_speed;
+
+  /// No description provided for @sport2_intensity_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intensidade'**
+  String get sport2_intensity_label;
+
+  /// No description provided for @sport2_route_map.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa do percurso'**
+  String get sport2_route_map;
+
+  /// No description provided for @sport2_favorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritar rota'**
+  String get sport2_favorite;
+
+  /// No description provided for @sport2_unfavorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover favorita'**
+  String get sport2_unfavorite;
+
+  /// No description provided for @sport2_favorite_added.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rota adicionada às favoritas.'**
+  String get sport2_favorite_added;
+
+  /// No description provided for @sport2_favorite_removed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rota removida das favoritas.'**
+  String get sport2_favorite_removed;
+
+  /// No description provided for @sport2_favorite_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar a favorita.'**
+  String get sport2_favorite_error;
+
+  /// No description provided for @sport2_routes_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotas'**
+  String get sport2_routes_title;
+
+  /// No description provided for @sport2_routes_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus percursos do BLDR RUN'**
+  String get sport2_routes_subtitle;
+
+  /// No description provided for @sport2_routes_recent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recentes'**
+  String get sport2_routes_recent;
+
+  /// No description provided for @sport2_routes_favorites.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritas'**
+  String get sport2_routes_favorites;
+
+  /// No description provided for @sport2_routes_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus percursos com GPS aparecem aqui depois da primeira atividade no BLDR RUN.'**
+  String get sport2_routes_empty;
+
+  /// No description provided for @sport2_routes_fav_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma rota favorita ainda. Abra um percurso e toque em Favoritar rota.'**
+  String get sport2_routes_fav_empty;
+
+  /// No description provided for @sport2_routes_start.
+  ///
+  /// In pt, this message translates to:
+  /// **'Correr esta rota'**
+  String get sport2_routes_start;
+
+  /// No description provided for @sport2_agenda_prev.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get sport2_agenda_prev;
+
+  /// No description provided for @sport2_agenda_next.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get sport2_agenda_next;
+
+  /// No description provided for @sport2_agenda_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada neste dia. Toque em Agendar atividade para planejar.'**
+  String get sport2_agenda_empty;
+
+  /// No description provided for @sport2_agenda_schedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar atividade'**
+  String get sport2_agenda_schedule;
+
+  /// No description provided for @sport2_agenda_sheet_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma modalidade e defina o horário.'**
+  String get sport2_agenda_sheet_subtitle;
+
+  /// No description provided for @sport2_agenda_modality.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modalidade'**
+  String get sport2_agenda_modality;
+
+  /// No description provided for @sport2_agenda_date.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get sport2_agenda_date;
+
+  /// No description provided for @sport2_agenda_time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário'**
+  String get sport2_agenda_time;
+
+  /// No description provided for @sport2_agenda_goal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta'**
+  String get sport2_agenda_goal;
+
+  /// No description provided for @sport2_agenda_goal_optional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta de distância (opcional)'**
+  String get sport2_agenda_goal_optional;
+
+  /// No description provided for @sport2_agenda_goal_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: 5'**
+  String get sport2_agenda_goal_hint;
+
+  /// No description provided for @sport2_agenda_goal_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta: {value}'**
+  String sport2_agenda_goal_value(String value);
+
+  /// No description provided for @sport2_agenda_notes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observação (opcional)'**
+  String get sport2_agenda_notes;
+
+  /// No description provided for @sport2_agenda_notes_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: Tênis com o João'**
+  String get sport2_agenda_notes_hint;
+
+  /// No description provided for @sport2_agenda_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar agendamento'**
+  String get sport2_agenda_save;
+
+  /// No description provided for @sport2_agenda_saving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando…'**
+  String get sport2_agenda_saving;
+
+  /// No description provided for @sport2_agenda_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade agendada.'**
+  String get sport2_agenda_saved;
+
+  /// No description provided for @sport2_agenda_save_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar. Tente novamente.'**
+  String get sport2_agenda_save_error;
+
+  /// No description provided for @sport2_agenda_err_past.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um horário a partir de agora.'**
+  String get sport2_agenda_err_past;
+
+  /// No description provided for @sport2_agenda_err_goal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe a meta em km (0,1 a 500).'**
+  String get sport2_agenda_err_goal;
+
+  /// No description provided for @sport2_agenda_err_notes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observação muito longa (máx. 280).'**
+  String get sport2_agenda_err_notes;
+
+  /// No description provided for @sport2_agenda_planned_eyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade planejada'**
+  String get sport2_agenda_planned_eyebrow;
+
+  /// No description provided for @sport2_agenda_start.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar atividade'**
+  String get sport2_agenda_start;
+
+  /// No description provided for @sport2_agenda_edit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar agendamento'**
+  String get sport2_agenda_edit;
+
+  /// No description provided for @sport2_agenda_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar atividade'**
+  String get sport2_agenda_cancel;
+
+  /// No description provided for @sport2_agenda_cancel_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar atividade?'**
+  String get sport2_agenda_cancel_title;
+
+  /// No description provided for @sport2_agenda_cancel_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O agendamento será removido da sua agenda.'**
+  String get sport2_agenda_cancel_body;
+
+  /// No description provided for @sport2_agenda_cancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade cancelada.'**
+  String get sport2_agenda_cancelled;
+
+  /// No description provided for @sport2_agenda_status_planned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planejada'**
+  String get sport2_agenda_status_planned;
+
+  /// No description provided for @sport2_agenda_status_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluída'**
+  String get sport2_agenda_status_done;
+
+  /// No description provided for @sport2_agenda_status_overdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pendente'**
+  String get sport2_agenda_status_overdue;
+
+  /// No description provided for @sport2_run_gps_off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ative a localização do aparelho para rastrear a atividade.'**
+  String get sport2_run_gps_off;
+
+  /// No description provided for @sport2_run_perm_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localização necessária'**
+  String get sport2_run_perm_title;
+
+  /// No description provided for @sport2_run_perm_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR RUN usa sua localização só durante a atividade para medir percurso, distância e ritmo. Permita o acesso nos Ajustes.'**
+  String get sport2_run_perm_body;
+
+  /// No description provided for @sport2_run_perm_open.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir Ajustes'**
+  String get sport2_run_perm_open;
+
+  /// No description provided for @sport2_run_notif_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'BLDR RUN em andamento'**
+  String get sport2_run_notif_title;
+
+  /// No description provided for @sport2_run_notif_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrando seu percurso.'**
+  String get sport2_run_notif_body;
+
+  /// No description provided for @sport2_run_live.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em andamento'**
+  String get sport2_run_live;
+
+  /// No description provided for @sport2_run_paused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade pausada'**
+  String get sport2_run_paused;
+
+  /// No description provided for @sport2_run_weak_signal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sinal de GPS fraco'**
+  String get sport2_run_weak_signal;
+
+  /// No description provided for @sport2_run_pause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar'**
+  String get sport2_run_pause;
+
+  /// No description provided for @sport2_run_resume.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retomar'**
+  String get sport2_run_resume;
+
+  /// No description provided for @sport2_run_finish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Finalizar'**
+  String get sport2_run_finish;
+
+  /// No description provided for @sport2_run_recenter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Centralizar no mapa'**
+  String get sport2_run_recenter;
+
+  /// No description provided for @sport2_run_done_run.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrida concluída'**
+  String get sport2_run_done_run;
+
+  /// No description provided for @sport2_run_done_walk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caminhada concluída'**
+  String get sport2_run_done_walk;
+
+  /// No description provided for @sport2_run_done_ride.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedalada concluída'**
+  String get sport2_run_done_ride;
+
+  /// No description provided for @sport2_run_done_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu percurso está pronto para compartilhar'**
+  String get sport2_run_done_subtitle;
+
+  /// No description provided for @sport2_run_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar atividade'**
+  String get sport2_run_save;
+
+  /// No description provided for @sport2_run_saved_label.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salva'**
+  String get sport2_run_saved_label;
+
+  /// No description provided for @sport2_run_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividade salva no seu histórico.'**
+  String get sport2_run_saved;
+
+  /// No description provided for @sport2_run_discard_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar atividade?'**
+  String get sport2_run_discard_title;
+
+  /// No description provided for @sport2_run_discard_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O percurso ainda não foi salvo e será perdido.'**
+  String get sport2_run_discard_body;
+
+  /// No description provided for @sport2_run_discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get sport2_run_discard;
+
+  /// No description provided for @sport2_close.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get sport2_close;
+
+  /// No description provided for @sport2_tracker_saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão salva no seu histórico.'**
+  String get sport2_tracker_saved;
+
+  /// No description provided for @sport2_rt_ready.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto para começar'**
+  String get sport2_rt_ready;
+
+  /// No description provided for @sport2_rt_prep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparar'**
+  String get sport2_rt_prep;
+
+  /// No description provided for @sport2_rt_round_live.
+  ///
+  /// In pt, this message translates to:
+  /// **'Round em andamento'**
+  String get sport2_rt_round_live;
+
+  /// No description provided for @sport2_rt_rest_live.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descanso'**
+  String get sport2_rt_rest_live;
+
+  /// No description provided for @sport2_rt_paused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado'**
+  String get sport2_rt_paused;
+
+  /// No description provided for @sport2_rt_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão finalizada'**
+  String get sport2_rt_done;
+
+  /// No description provided for @sport2_rt_round_of.
+  ///
+  /// In pt, this message translates to:
+  /// **'Round {current} de {total}'**
+  String sport2_rt_round_of(int current, int total);
+
+  /// No description provided for @sport2_rt_round.
+  ///
+  /// In pt, this message translates to:
+  /// **'Round'**
+  String get sport2_rt_round;
+
+  /// No description provided for @sport2_rt_rounds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rounds'**
+  String get sport2_rt_rounds;
+
+  /// No description provided for @sport2_rt_less.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir'**
+  String get sport2_rt_less;
+
+  /// No description provided for @sport2_rt_more.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar'**
+  String get sport2_rt_more;
+
+  /// No description provided for @sport2_rt_history.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimas sessões'**
+  String get sport2_rt_history;
+
+  /// No description provided for @sport2_rt_history_row.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rounds} rounds · {time}'**
+  String sport2_rt_history_row(String rounds, String time);
+
+  /// No description provided for @sport2_rt_restart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reiniciar'**
+  String get sport2_rt_restart;
+
+  /// No description provided for @sport2_rt_start.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar'**
+  String get sport2_rt_start;
+
+  /// No description provided for @sport2_rt_summary_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão concluída'**
+  String get sport2_rt_summary_title;
+
+  /// No description provided for @sport2_rt_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar sessão'**
+  String get sport2_rt_save;
+
+  /// No description provided for @sport2_tracker_leave_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da sessão?'**
+  String get sport2_tracker_leave_title;
+
+  /// No description provided for @sport2_tracker_leave_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sessão em andamento será perdida.'**
+  String get sport2_tracker_leave_body;
+
+  /// No description provided for @sport2_mt_waiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando início'**
+  String get sport2_mt_waiting;
+
+  /// No description provided for @sport2_mt_live.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida em andamento'**
+  String get sport2_mt_live;
+
+  /// No description provided for @sport2_mt_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida finalizada'**
+  String get sport2_mt_done;
+
+  /// No description provided for @sport2_mt_score.
+  ///
+  /// In pt, this message translates to:
+  /// **'Placar da partida'**
+  String get sport2_mt_score;
+
+  /// No description provided for @sport2_mt_set_live.
+  ///
+  /// In pt, this message translates to:
+  /// **'Set {n}  ·  em andamento'**
+  String sport2_mt_set_live(int n);
+
+  /// No description provided for @sport2_mt_you.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get sport2_mt_you;
+
+  /// No description provided for @sport2_mt_opponent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adversário'**
+  String get sport2_mt_opponent;
+
+  /// No description provided for @sport2_mt_add_set.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar set'**
+  String get sport2_mt_add_set;
+
+  /// No description provided for @sport2_mt_intensity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intensidade percebida'**
+  String get sport2_mt_intensity;
+
+  /// No description provided for @sport2_mt_summary_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida concluída'**
+  String get sport2_mt_summary_title;
+
+  /// No description provided for @sport2_mt_summary_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{modality}  ·  {result}  ·  {won} a {lost}'**
+  String sport2_mt_summary_subtitle(
+      String modality, String result, int won, int lost);
+
+  /// No description provided for @sport2_mt_sets_played.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sets jogados'**
+  String get sport2_mt_sets_played;
+
+  /// No description provided for @sport2_mt_result.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resultado'**
+  String get sport2_mt_result;
+
+  /// No description provided for @sport2_mt_duration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração'**
+  String get sport2_mt_duration;
+
+  /// No description provided for @sport2_mt_set_n.
+  ///
+  /// In pt, this message translates to:
+  /// **'Set {n}'**
+  String sport2_mt_set_n(int n);
+
+  /// No description provided for @sport2_mt_new.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova partida'**
+  String get sport2_mt_new;
 }
 
 class _AppLocalizationsDelegate

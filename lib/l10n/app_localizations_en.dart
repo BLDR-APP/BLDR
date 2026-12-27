@@ -9483,4 +9483,694 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get havok_garmin_computed_by =>
       'Computed by BLDR Analytics · no external AI';
+
+  @override
+  String get sport2_tagline => 'YOUR SPORT. YOUR PACE.';
+
+  @override
+  String get sport2_hub_subtitle => 'Everything ready for your next activity.';
+
+  @override
+  String get sport2_outdoor_label => 'OUTDOOR ACTIVITY';
+
+  @override
+  String get sport2_run_caption => 'Running, walking and cycling';
+
+  @override
+  String get sport2_kind_run => 'Run';
+
+  @override
+  String get sport2_kind_walk => 'Walk';
+
+  @override
+  String get sport2_kind_ride => 'Ride';
+
+  @override
+  String get sport2_kind_rounds => 'Round Timer';
+
+  @override
+  String get sport2_kind_match => 'Match Tracker';
+
+  @override
+  String get sport2_start_run => 'Start run';
+
+  @override
+  String get sport2_start_walk => 'Start walk';
+
+  @override
+  String get sport2_start_ride => 'Start ride';
+
+  @override
+  String get sport2_modality_choose => 'Choose activity type';
+
+  @override
+  String get sport2_modality_sheet_title => 'Activity type';
+
+  @override
+  String get sport2_more_sports => 'More sports';
+
+  @override
+  String get sport2_explore => 'Explore';
+
+  @override
+  String get sport2_round_caption => 'Combat and intervals';
+
+  @override
+  String get sport2_match_caption => 'Scores and matches';
+
+  @override
+  String get sport2_your_activities => 'Your activities';
+
+  @override
+  String get sport2_your_activities_caption => 'Track your sports records.';
+
+  @override
+  String get sport2_explore_more => 'Explore more';
+
+  @override
+  String get sport2_agenda => 'Schedule';
+
+  @override
+  String get sport2_agenda_caption => 'Plan activities';
+
+  @override
+  String get sport2_routes => 'Routes';
+
+  @override
+  String get sport2_routes_caption => 'Your routes';
+
+  @override
+  String get sport2_stats => 'Statistics';
+
+  @override
+  String get sport2_stats_caption => 'See your progress';
+
+  @override
+  String get sport2_back => 'Back';
+
+  @override
+  String get sport2_activities_title => 'Your activities';
+
+  @override
+  String get sport2_activities_subtitle => 'Your performance history';
+
+  @override
+  String get sport2_last_30_days => 'Last 30 days';
+
+  @override
+  String get sport2_sessions => 'Sessions';
+
+  @override
+  String get sport2_distance => 'Distance';
+
+  @override
+  String get sport2_time => 'Time';
+
+  @override
+  String get sport2_filter_by => 'Filter by type';
+
+  @override
+  String get sport2_filter_all => 'All';
+
+  @override
+  String get sport2_filter_timer => 'Timer';
+
+  @override
+  String get sport2_filter_match => 'Match';
+
+  @override
+  String get sport2_recent => 'Recent';
+
+  @override
+  String get sport2_see_all => 'See all';
+
+  @override
+  String get sport2_show_less => 'Show less';
+
+  @override
+  String get sport2_load_more => 'Load more';
+
+  @override
+  String get sport2_today => 'Today';
+
+  @override
+  String get sport2_yesterday => 'Yesterday';
+
+  @override
+  String get sport2_status_done_f => 'Completed';
+
+  @override
+  String get sport2_status_done_m => 'Completed';
+
+  @override
+  String sport2_rounds_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sport2_work_seconds(String value) {
+    return '$value of work';
+  }
+
+  @override
+  String sport2_intensity(int value) {
+    return 'Intensity $value/10';
+  }
+
+  @override
+  String get sport2_result_win => 'Win';
+
+  @override
+  String get sport2_result_loss => 'Loss';
+
+  @override
+  String get sport2_result_draw => 'Draw';
+
+  @override
+  String get sport2_activities_empty =>
+      'No activities yet. Start with BLDR RUN, Round Timer or Match Tracker.';
+
+  @override
+  String get sport2_activities_filter_empty => 'No activities of this type.';
+
+  @override
+  String get sport2_search_hint => 'Search activities';
+
+  @override
+  String get sport2_load_error => 'Could not load your activities.';
+
+  @override
+  String get sport2_retry => 'Try again';
+
+  @override
+  String get sport2_delete_activity => 'Delete activity';
+
+  @override
+  String get sport2_delete_activity_body =>
+      'The activity will be removed from your history. This cannot be undone.';
+
+  @override
+  String get sport2_deleted => 'Activity deleted.';
+
+  @override
+  String get sport2_delete_error => 'Could not delete the activity.';
+
+  @override
+  String get sport2_cancel => 'Cancel';
+
+  @override
+  String get sport2_delete => 'Delete';
+
+  @override
+  String get sport2_evolution_title => 'Progress';
+
+  @override
+  String get sport2_evolution_subtitle => 'Your sports performance';
+
+  @override
+  String get sport2_period_7d => '7D';
+
+  @override
+  String get sport2_period_30d => '30D';
+
+  @override
+  String get sport2_period_90d => '90D';
+
+  @override
+  String get sport2_period_1y => '1Y';
+
+  @override
+  String get sport2_active_time => 'Active time';
+
+  @override
+  String get sport2_avg_pace => 'Avg pace';
+
+  @override
+  String get sport2_distance_chart => 'Distance covered';
+
+  @override
+  String sport2_chart_last_days(int count) {
+    return 'Last $count days';
+  }
+
+  @override
+  String sport2_chart_last_weeks(int count) {
+    return 'Last $count weeks';
+  }
+
+  @override
+  String sport2_chart_last_months(int count) {
+    return 'Last $count months';
+  }
+
+  @override
+  String sport2_week_short(int n) {
+    return 'Wk $n';
+  }
+
+  @override
+  String get sport2_by_sport => 'Activity by sport';
+
+  @override
+  String sport2_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+      zero: '0 sessions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sport2_vs_previous(String delta) {
+    return '$delta sessions vs. previous period';
+  }
+
+  @override
+  String get sport2_evolution_empty =>
+      'No activities in this period. Your metrics will show here once you log an activity.';
+
+  @override
+  String get sport2_no_data => '—';
+
+  @override
+  String get sport2_speed_avg => 'Avg speed';
+
+  @override
+  String get sport2_share_title_run => 'Share run';
+
+  @override
+  String get sport2_share_title_walk => 'Share walk';
+
+  @override
+  String get sport2_share_title_ride => 'Share ride';
+
+  @override
+  String get sport2_share_title_rounds => 'Share Round Timer';
+
+  @override
+  String get sport2_share_title_match => 'Share match';
+
+  @override
+  String get sport2_share_overlay => 'Overlay';
+
+  @override
+  String get sport2_share_card => 'Card';
+
+  @override
+  String get sport2_share_transparent => 'Transparent area';
+
+  @override
+  String get sport2_share_caption_overlay_gps =>
+      'Transparent PNG · route + metrics';
+
+  @override
+  String get sport2_share_caption_card_gps =>
+      'Full card · map + route + metrics';
+
+  @override
+  String get sport2_share_caption_overlay =>
+      'Transparent PNG · session metrics';
+
+  @override
+  String get sport2_share_caption_card => 'BLDR card · session metrics';
+
+  @override
+  String get sport2_share_save => 'Save image';
+
+  @override
+  String get sport2_share_share => 'Share';
+
+  @override
+  String get sport2_share_saved => 'Image saved to your gallery.';
+
+  @override
+  String get sport2_share_error =>
+      'Could not create the image. Please try again.';
+
+  @override
+  String get sport2_share_permission =>
+      'Allow Photos access in Settings to save the image.';
+
+  @override
+  String get sport2_share_rounds_done => 'Rounds completed';
+
+  @override
+  String get sport2_share_total => 'Total session';
+
+  @override
+  String get sport2_work => 'Work';
+
+  @override
+  String get sport2_rest => 'Rest';
+
+  @override
+  String get sport2_pace => 'Pace';
+
+  @override
+  String get sport2_speed => 'Speed';
+
+  @override
+  String get sport2_intensity_label => 'Intensity';
+
+  @override
+  String get sport2_route_map => 'Route map';
+
+  @override
+  String get sport2_favorite => 'Favorite route';
+
+  @override
+  String get sport2_unfavorite => 'Remove favorite';
+
+  @override
+  String get sport2_favorite_added => 'Route added to favorites.';
+
+  @override
+  String get sport2_favorite_removed => 'Route removed from favorites.';
+
+  @override
+  String get sport2_favorite_error => 'Could not update the favorite.';
+
+  @override
+  String get sport2_routes_title => 'Routes';
+
+  @override
+  String get sport2_routes_subtitle => 'Your BLDR RUN routes';
+
+  @override
+  String get sport2_routes_recent => 'Recent';
+
+  @override
+  String get sport2_routes_favorites => 'Favorites';
+
+  @override
+  String get sport2_routes_empty =>
+      'Your GPS routes show up here after your first BLDR RUN activity.';
+
+  @override
+  String get sport2_routes_fav_empty =>
+      'No favorite routes yet. Open a route and tap Favorite route.';
+
+  @override
+  String get sport2_routes_start => 'Run this route';
+
+  @override
+  String get sport2_agenda_prev => 'Previous month';
+
+  @override
+  String get sport2_agenda_next => 'Next month';
+
+  @override
+  String get sport2_agenda_empty =>
+      'Nothing on this day. Tap Schedule activity to plan one.';
+
+  @override
+  String get sport2_agenda_schedule => 'Schedule activity';
+
+  @override
+  String get sport2_agenda_sheet_subtitle => 'Pick a sport and set the time.';
+
+  @override
+  String get sport2_agenda_modality => 'Sport';
+
+  @override
+  String get sport2_agenda_date => 'Date';
+
+  @override
+  String get sport2_agenda_time => 'Time';
+
+  @override
+  String get sport2_agenda_goal => 'Goal';
+
+  @override
+  String get sport2_agenda_goal_optional => 'Distance goal (optional)';
+
+  @override
+  String get sport2_agenda_goal_hint => 'E.g. 5';
+
+  @override
+  String sport2_agenda_goal_value(String value) {
+    return 'Goal: $value';
+  }
+
+  @override
+  String get sport2_agenda_notes => 'Note (optional)';
+
+  @override
+  String get sport2_agenda_notes_hint => 'E.g. Tennis with Alex';
+
+  @override
+  String get sport2_agenda_save => 'Save schedule';
+
+  @override
+  String get sport2_agenda_saving => 'Saving…';
+
+  @override
+  String get sport2_agenda_saved => 'Activity scheduled.';
+
+  @override
+  String get sport2_agenda_save_error => 'Could not save. Please try again.';
+
+  @override
+  String get sport2_agenda_err_past => 'Choose a time from now on.';
+
+  @override
+  String get sport2_agenda_err_goal => 'Enter the goal in km (0.1 to 500).';
+
+  @override
+  String get sport2_agenda_err_notes => 'Note too long (max 280).';
+
+  @override
+  String get sport2_agenda_planned_eyebrow => 'Planned activity';
+
+  @override
+  String get sport2_agenda_start => 'Start activity';
+
+  @override
+  String get sport2_agenda_edit => 'Edit schedule';
+
+  @override
+  String get sport2_agenda_cancel => 'Cancel activity';
+
+  @override
+  String get sport2_agenda_cancel_title => 'Cancel activity?';
+
+  @override
+  String get sport2_agenda_cancel_body =>
+      'The schedule will be removed from your agenda.';
+
+  @override
+  String get sport2_agenda_cancelled => 'Activity cancelled.';
+
+  @override
+  String get sport2_agenda_status_planned => 'Planned';
+
+  @override
+  String get sport2_agenda_status_done => 'Completed';
+
+  @override
+  String get sport2_agenda_status_overdue => 'Pending';
+
+  @override
+  String get sport2_run_gps_off =>
+      'Turn on device location to track the activity.';
+
+  @override
+  String get sport2_run_perm_title => 'Location needed';
+
+  @override
+  String get sport2_run_perm_body =>
+      'BLDR RUN uses your location only during the activity to measure route, distance and pace. Allow access in Settings.';
+
+  @override
+  String get sport2_run_perm_open => 'Open Settings';
+
+  @override
+  String get sport2_run_notif_title => 'BLDR RUN in progress';
+
+  @override
+  String get sport2_run_notif_body => 'Recording your route.';
+
+  @override
+  String get sport2_run_live => 'In progress';
+
+  @override
+  String get sport2_run_paused => 'Activity paused';
+
+  @override
+  String get sport2_run_weak_signal => 'Weak GPS signal';
+
+  @override
+  String get sport2_run_pause => 'Pause';
+
+  @override
+  String get sport2_run_resume => 'Resume';
+
+  @override
+  String get sport2_run_finish => 'Finish';
+
+  @override
+  String get sport2_run_recenter => 'Recenter map';
+
+  @override
+  String get sport2_run_done_run => 'Run complete';
+
+  @override
+  String get sport2_run_done_walk => 'Walk complete';
+
+  @override
+  String get sport2_run_done_ride => 'Ride complete';
+
+  @override
+  String get sport2_run_done_subtitle => 'Your route is ready to share';
+
+  @override
+  String get sport2_run_save => 'Save activity';
+
+  @override
+  String get sport2_run_saved_label => 'Saved';
+
+  @override
+  String get sport2_run_saved => 'Activity saved to your history.';
+
+  @override
+  String get sport2_run_discard_title => 'Discard activity?';
+
+  @override
+  String get sport2_run_discard_body =>
+      'The route hasn\'t been saved yet and will be lost.';
+
+  @override
+  String get sport2_run_discard => 'Discard';
+
+  @override
+  String get sport2_close => 'Close';
+
+  @override
+  String get sport2_tracker_saved => 'Session saved to your history.';
+
+  @override
+  String get sport2_rt_ready => 'Ready to start';
+
+  @override
+  String get sport2_rt_prep => 'Get ready';
+
+  @override
+  String get sport2_rt_round_live => 'Round in progress';
+
+  @override
+  String get sport2_rt_rest_live => 'Rest';
+
+  @override
+  String get sport2_rt_paused => 'Paused';
+
+  @override
+  String get sport2_rt_done => 'Session finished';
+
+  @override
+  String sport2_rt_round_of(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String get sport2_rt_round => 'Round';
+
+  @override
+  String get sport2_rt_rounds => 'Rounds';
+
+  @override
+  String get sport2_rt_less => 'Decrease';
+
+  @override
+  String get sport2_rt_more => 'Increase';
+
+  @override
+  String get sport2_rt_history => 'Recent sessions';
+
+  @override
+  String sport2_rt_history_row(String rounds, String time) {
+    return '$rounds rounds · $time';
+  }
+
+  @override
+  String get sport2_rt_restart => 'Restart';
+
+  @override
+  String get sport2_rt_start => 'Start';
+
+  @override
+  String get sport2_rt_summary_title => 'Session complete';
+
+  @override
+  String get sport2_rt_save => 'Save session';
+
+  @override
+  String get sport2_tracker_leave_title => 'Leave the session?';
+
+  @override
+  String get sport2_tracker_leave_body =>
+      'The session in progress will be lost.';
+
+  @override
+  String get sport2_mt_waiting => 'Waiting to start';
+
+  @override
+  String get sport2_mt_live => 'Match in progress';
+
+  @override
+  String get sport2_mt_done => 'Match finished';
+
+  @override
+  String get sport2_mt_score => 'Match score';
+
+  @override
+  String sport2_mt_set_live(int n) {
+    return 'Set $n  ·  in progress';
+  }
+
+  @override
+  String get sport2_mt_you => 'You';
+
+  @override
+  String get sport2_mt_opponent => 'Opponent';
+
+  @override
+  String get sport2_mt_add_set => 'Add set';
+
+  @override
+  String get sport2_mt_intensity => 'Perceived intensity';
+
+  @override
+  String get sport2_mt_summary_title => 'Match complete';
+
+  @override
+  String sport2_mt_summary_subtitle(
+      String modality, String result, int won, int lost) {
+    return '$modality  ·  $result  ·  $won–$lost';
+  }
+
+  @override
+  String get sport2_mt_sets_played => 'Sets played';
+
+  @override
+  String get sport2_mt_result => 'Result';
+
+  @override
+  String get sport2_mt_duration => 'Duration';
+
+  @override
+  String sport2_mt_set_n(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String get sport2_mt_new => 'New match';
 }

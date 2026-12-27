@@ -65,15 +65,15 @@
 		<key>NSHealthUpdateUsageDescription</key>
 		<string>O BLDR grava no app Saúde as calorias ativas dos treinos que você registra no app.</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-		<string>Precisamos rastrear sua corrida para calcular distância e pace mesmo com o celular bloqueado.</string>
+		<string>O BLDR usa sua localização apenas enquanto uma atividade do BLDR RUN está em andamento, inclusive com a tela bloqueada.</string>
 		<key>NSLocationAlwaysUsageDescription</key>
-		<string>O BLDR precisa rastrear sua corrida mesmo com a tela bloqueada.</string>
+		<string>O BLDR usa sua localização apenas enquanto uma atividade do BLDR RUN está em andamento, inclusive com a tela bloqueada.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>O BLDR precisa da sua localização para rastrear seu treino de corrida.</string>
+		<string>O BLDR usa sua localização durante corridas, caminhadas e pedaladas do BLDR RUN para medir percurso, distância e ritmo, inclusive com a tela bloqueada.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Usaremos o microfone para adicionar alimentos por voz.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Precisamos salvar suas fotos de progresso ou alimentos na sua biblioteca de fotos.</string>
+		<string>O BLDR salva na sua galeria as imagens que você escolher salvar (compartilhamento de atividades, progresso e refeições).</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Permitir acesso à galeria para escolher fotos do alimento e de progresso.</string>
 		<key>NSSpeechRecognitionUsageDescription</key>

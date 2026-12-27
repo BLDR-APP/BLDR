@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/sports/presentation/sports_entry.dart';
 import 'package:bldr_fitness/features/profile/presentation/hub_v2/profile_hub_screen.dart';
 import 'dart:async';
 
@@ -76,10 +77,21 @@ class _DashboardState extends State<Dashboard>
     _loadUserData();
     unawaited(WidgetDataService.updateAll());
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkWhatsNew());
+    SportsEntry.requests.addListener(_openSportsTab);
+    if (SportsEntry.pending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openSportsTab());
+    }
+  }
+
+  /// Rotas legadas de Esportes → aba Treino; o WorkoutsScreen troca para a
+  /// aba Esportes aplicando o gating (SportsEntry).
+  void _openSportsTab() {
+    if (mounted) _onTabSelected(1);
   }
 
   @override
   void dispose() {
+    SportsEntry.requests.removeListener(_openSportsTab);
     _tabController.dispose();
     _navController.dispose();
     super.dispose();

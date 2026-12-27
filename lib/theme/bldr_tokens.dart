@@ -2143,3 +2143,274 @@ abstract final class BldrAuthTextV2 {
       color: BldrAuthColorsV2.googleWhite,
       height: 1.21);
 }
+
+// ─────────────────────────────────────────────────────────────
+// ESPORTES V2 (Figma TA8zZWuvvFvKonTxhB47me — Esportes HUB 27:1970,
+// Suas atividades 27:1997, Evolução 27:1991, Rotas 27:1992, Agenda
+// 27:1990/1993–1996, trackers 27:1971–1989)
+// ─────────────────────────────────────────────────────────────
+
+abstract final class BldrSportsColorsV2 {
+  static const gold = BldrColorsV2.gold; // #D4AF37 — bordas, CTA
+  static const goldBright = BldrColorsV2.goldBright; // #E0B830 — rótulos
+  static const text = Color(0xFFF5F5F5);
+  static const muted = Color(0xFF999999);
+  static const mutedAlt = Color(0xFF929292);
+  static const mutedLight = Color(0xFFA2A2A2);
+  static const subtitle = Color(0xFF898989);
+  static const tabIdle = Color(0xFF949494);
+
+  // Hero BLDR RUN
+  static const heroBg = Color(0xFF151515);
+  static const heroBorder = Color(0xFF303030);
+
+  // Cards de ferramenta (Round Timer / Match) e "Explore mais"
+  static const toolBg = Color(0xFF191919);
+  static const toolBorder = Color(0x66D4AF37); // .40
+  static const exploreBorder = Color(0xFF303030);
+
+  // Listas (Suas atividades, Evolução, Rotas, Agenda)
+  static const listBg = Color(0xFF1C1C1C);
+  static const listBorder = Color(0xFF343434);
+  static const listBorderAlt = Color(0xFF363636);
+  static const summaryBg = Color(0xFF191919);
+  static const pillIdle = Color(0xFF222222);
+  static const screenBg = Color(0xFF080808);
+
+  // Gráfico da Evolução
+  static const barIdle = Color(0xFF665524);
+  static const barActive = goldBright;
+
+  // Share Engine (27:1975/1976, 27:1982/1983, 27:1988/1989)
+  static const shareSurround = Color(0xFF1D1D1D);
+  static const shareTransparent = Color(0xFF333333);
+  static const shareCardGps = Color(0xFF101010);
+  static const shareFooter = Color(0xFF111111);
+  static const shareCardTracker = Color(0xFF19160E);
+  static const shareDivider = Color(0xFF4C432C);
+  static const shareStatDivider = Color(0xFF555555);
+  static const shareStatLabel = Color(0xFFB9B9B9);
+  static const shareSelectorBg = Color(0xFF202020);
+  static const shareButtonBg = Color(0xF01C1C1C);
+  static const shareButtonBorder = Color(0xFF404040);
+  static const shareHint = Color(0xFF777777);
+
+  // BLDR RUN (27:1971–1974)
+  static const runPanel = Color(0xFF101010);
+  static const runStatsCard = Color(0xFF171717);
+  static const runStatsPill = Color(0xED111111);
+  static const runStatsBorder = Color(0xFF353535);
+  static const runGpsHalo = Color(0xFF55491D);
+  static const runRecenter = Color(0xFF252C29);
+  static const runScrim = Color(0x99000000);
+  static const danger = Color(0xFFE06B5A);
+
+  // Trackers (Round Timer 27:1977–1981 · Match 27:1984–1987)
+  static const trackerBadge = Color(0xFF302A1C);
+  static const trackerBorder = Color(0xFF393939);
+  static const trackerNeutralBorder = Color(0xFF444444);
+  static const trackerDisabled = Color(0xFF555555);
+  static const trackerGoldBorder = Color(0xFF443A26);
+  static const trackerTrack = Color(0xFF474747);
+
+  // Rotas (27:1992)
+  static const routeThumbBg = Color(0xFF262B26);
+  static const routeThumbGrid = Color(0xFF4B514B);
+}
+
+abstract final class BldrSportsTextV2 {
+  static TextStyle _s(double step, FontWeight w, Color c, {double? ls}) =>
+      BldrTextV2.scale(step, w, c, letterSpacing: ls);
+
+  // HUB (27:1970)
+  static final tagline =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final subtitle =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrSportsColorsV2.subtitle);
+  static final heroLabel =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final heroCaption =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.subtitle);
+  static final pill =
+      _s(BldrTextV2.s12, FontWeight.w400, BldrSportsColorsV2.gold);
+  static final cta =
+      _s(BldrTextV2.s11, FontWeight.w700, BldrSportsColorsV2.goldBright);
+  static final section =
+      _s(BldrTextV2.s20, FontWeight.w600, BldrSportsColorsV2.text);
+  static final sectionSmall =
+      _s(BldrTextV2.s17, FontWeight.w600, BldrSportsColorsV2.text);
+  static final sectionAction =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.mutedAlt);
+  static final toolTitle =
+      _s(BldrTextV2.s17, FontWeight.w600, BldrSportsColorsV2.text);
+  static final toolCaption =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.mutedAlt);
+  static final rowCaption =
+      _s(BldrTextV2.s12, FontWeight.w400, BldrSportsColorsV2.mutedAlt);
+  static final exploreTitle =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.text);
+  static final exploreCaption =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.mutedAlt);
+
+  // Telas internas (Suas atividades, Evolução, Rotas, Agenda)
+  static final screenTitle =
+      _s(BldrTextV2.s17, FontWeight.w700, BldrSportsColorsV2.text);
+  static final screenSubtitle =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrSportsColorsV2.muted);
+  static final kicker =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final metricValue =
+      _s(BldrTextV2.s20, FontWeight.w700, BldrSportsColorsV2.text);
+  static final metricLabel =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.muted);
+  static final filterLabel =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.muted);
+  static final filter =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final filterSelected =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final listHeader =
+      _s(BldrTextV2.s13, FontWeight.w700, BldrSportsColorsV2.text);
+  static final listAction =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final cardMeta =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrSportsColorsV2.muted);
+  static final cardStatus =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final cardKind =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final cardTitle =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.text);
+  static final cardDetail =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.muted);
+  static final chartTitle =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.text);
+  static final chartCaption =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+  static final chartAxis =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final breakdownName =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.text);
+  static final breakdownValue =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final empty =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrSportsColorsV2.muted);
+
+  // Share Engine
+  static final shareMode =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final shareModeSelected =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.gold);
+  static final shareCaption =
+      _s(BldrTextV2.s12, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+  static final shareHint =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrSportsColorsV2.shareHint);
+  static final shareStatLabel =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.shareStatLabel);
+  static final shareStatValue =
+      _s(BldrTextV2.s15, FontWeight.w700, BldrColorsV2.textWhite);
+  static final shareStatValueTracker =
+      _s(BldrTextV2.s17, FontWeight.w600, BldrSportsColorsV2.text);
+  static final shareKicker =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final shareHeadline =
+      _s(BldrTextV2.s32, FontWeight.w700, BldrSportsColorsV2.text);
+  static final shareFooterLine =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.text);
+  static final shareButton =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.text);
+  static final shareButtonPrimary =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.gold);
+
+  // BLDR RUN
+  static final runPanelTitle =
+      _s(BldrTextV2.s20, FontWeight.w700, BldrSportsColorsV2.text);
+  static final runPanelSubtitle =
+      _s(BldrTextV2.s12, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+
+  // Rotas
+  static final routeTitle =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.text);
+  static final routeDistance =
+      _s(BldrTextV2.s17, FontWeight.w700, BldrSportsColorsV2.goldBright);
+  static final routeMeta =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+
+  // Agenda (27:1990, 27:1993–1996)
+  static final agendaMonth =
+      _s(BldrTextV2.s17, FontWeight.w700, BldrSportsColorsV2.text);
+  static final agendaWeekday =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final agendaDate =
+      _s(BldrTextV2.s13, FontWeight.w400, BldrSportsColorsV2.text);
+  static final agendaDateSelected =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final agendaDay =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final agendaGoal =
+      _s(BldrTextV2.s24, FontWeight.w700, BldrSportsColorsV2.text);
+  static final agendaInput =
+      _s(BldrTextV2.s15, FontWeight.w400, BldrSportsColorsV2.text);
+  static final agendaLinkGold =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final agendaLink =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final agendaError =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.danger);
+
+  // BLDR RUN em andamento (27:1971–1973)
+  static final runStatLabel =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final runStatValue =
+      _s(BldrTextV2.s24, FontWeight.w700, BldrSportsColorsV2.text);
+  static final runStatUnit =
+      _s(BldrTextV2.s11, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+  static final runStatus =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final runCta =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.gold);
+  static final runCtaNeutral =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.text);
+
+  // Trackers — mostrador 69 do mockup vai para o degrau máximo (32).
+  static final trackerTitle =
+      _s(BldrTextV2.s17, FontWeight.w700, BldrSportsColorsV2.text);
+  static final trackerModality =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final trackerModalitySelected =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.goldBright);
+  static final trackerBadge =
+      _s(BldrTextV2.s11, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final trackerClock =
+      _s(BldrTextV2.s32, FontWeight.w700, BldrSportsColorsV2.text);
+  static final trackerCaption =
+      _s(BldrTextV2.s15, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final trackerDot =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final trackerDotIdle =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final trackerStepLabel =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final trackerStepValue =
+      _s(BldrTextV2.s24, FontWeight.w600, BldrSportsColorsV2.text);
+  static final trackerHistoryDate =
+      _s(BldrTextV2.s12, FontWeight.w400, BldrSportsColorsV2.mutedLight);
+  static final trackerHistoryDetail =
+      _s(BldrTextV2.s12, FontWeight.w500, BldrSportsColorsV2.text);
+  static final trackerCta =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.goldBright);
+  static final trackerCtaNeutral =
+      _s(BldrTextV2.s13, FontWeight.w600, BldrSportsColorsV2.text);
+  static final trackerStatValue =
+      _s(BldrTextV2.s20, FontWeight.w600, BldrSportsColorsV2.text);
+  static final trackerStatLabel =
+      _s(BldrTextV2.s11, FontWeight.w500, BldrSportsColorsV2.mutedLight);
+  static final trackerTotal =
+      _s(BldrTextV2.s17, FontWeight.w600, BldrSportsColorsV2.text);
+  static final trackerScoreLabel =
+      _s(BldrTextV2.s12, FontWeight.w600, BldrSportsColorsV2.mutedLight);
+  static final trackerScore =
+      _s(BldrTextV2.s32, FontWeight.w700, BldrSportsColorsV2.text);
+  static final trackerIntensity =
+      _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.goldBright);
+}

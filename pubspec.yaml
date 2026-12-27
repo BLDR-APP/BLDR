@@ -54,6 +54,7 @@ dependencies:
   postgrest: ^2.4.2
   path: ^1.8.3
   share_plus: ^12.0.0
+  gal: ^2.3.1 # Esportes V2 (E3): salvar imagem de compartilhamento na galeria
   file_picker: ^10.3.3
   url_launcher: ^6.3.0
   package_info_plus: ^8.0.0

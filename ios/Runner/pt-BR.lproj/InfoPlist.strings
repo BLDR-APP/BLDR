@@ -1,3 +1,9 @@
 /* HealthKit: textos das permissões (Rev. 1.1), fiéis aos usos atuais. */
 "NSHealthShareUsageDescription" = "O BLDR lê, com a sua permissão, dados do app Saúde como frequência cardíaca, calorias ativas e treinos, para acompanhar seus treinos e mostrar sua atividade no app. Outros tipos de dado só são lidos quando você autoriza um recurso que os utiliza. Seus dados de saúde não são usados para publicidade.";
 "NSHealthUpdateUsageDescription" = "O BLDR grava no app Saúde as calorias ativas dos treinos que você registra no app.";
+
+/* BLDR RUN (Esportes V2): localização só durante a atividade; galeria só ao salvar. */
+"NSLocationWhenInUseUsageDescription" = "O BLDR usa sua localização durante corridas, caminhadas e pedaladas do BLDR RUN para medir percurso, distância e ritmo, inclusive com a tela bloqueada.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "O BLDR usa sua localização apenas enquanto uma atividade do BLDR RUN está em andamento, inclusive com a tela bloqueada.";
+"NSLocationAlwaysUsageDescription" = "O BLDR usa sua localização apenas enquanto uma atividade do BLDR RUN está em andamento, inclusive com a tela bloqueada.";
+"NSPhotoLibraryAddUsageDescription" = "O BLDR salva na sua galeria as imagens que você escolher salvar (compartilhamento de atividades, progresso e refeições).";

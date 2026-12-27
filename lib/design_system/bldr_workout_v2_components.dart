@@ -639,41 +639,47 @@ class BldrHubTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0) const SizedBox(width: 40),
-          Semantics(
-            button: true,
-            selected: i == selected,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(i),
-              child: IntrinsicWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(labels[i],
-                        maxLines: 1,
-                        style: i == selected
-                            ? BldrWorkoutTextV2.hubTabActive
-                            : BldrWorkoutTextV2.hubTab),
-                    const SizedBox(height: 10),
-                    Container(
-                      height: 2,
-                      color: i == selected
-                          ? BldrWorkoutColorsV2.gold
-                          : Colors.transparent,
-                    ),
-                  ],
+    // Texto ampliado / telas estreitas: reduz em vez de transbordar
+    // (em 440 px com texto 1,0 o tamanho é o do mockup).
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) const SizedBox(width: 40),
+            Semantics(
+              button: true,
+              selected: i == selected,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(i),
+                child: IntrinsicWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(labels[i],
+                          maxLines: 1,
+                          style: i == selected
+                              ? BldrWorkoutTextV2.hubTabActive
+                              : BldrWorkoutTextV2.hubTab),
+                      const SizedBox(height: 10),
+                      Container(
+                        height: 2,
+                        color: i == selected
+                            ? BldrWorkoutColorsV2.gold
+                            : Colors.transparent,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

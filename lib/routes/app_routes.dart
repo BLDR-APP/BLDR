@@ -27,7 +27,7 @@ import 'package:bldr_fitness/features/integrations/presentation/wearable_workout
 import 'package:bldr_fitness/features/club/presentation/bldr_club/bldr_club_screen.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/ranking_screen.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/club_workout_screen.dart';
-import 'package:bldr_fitness/features/club/presentation/bldr_club/esportes_screen.dart';
+import 'package:bldr_fitness/features/sports/presentation/sports_entry.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/comunidade_screen.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/notifications_screen.dart';
 import 'package:bldr_fitness/features/community/presentation/hub_v2/community_social_profile_screen.dart';
@@ -115,7 +115,8 @@ class AppRoutes {
       rankingScreen: (context) => const RankingScreen(),
 
       treinosScreen: (context) => const ClubWorkoutsScreen(),
-      esportesScreen: (context) => const EsportesScreen(),
+      // Legado: só pede a aba Esportes do Workout HUB (gating lá).
+      esportesScreen: (context) => const SportsEntryRedirect(),
       comunidadeScreen: (context) => const ComunidadeScreen(),
       notificacoesScreen: (context) => const NotificationsScreen(),
       publicProfileScreen: (context) {

@@ -3919,5 +3919,335 @@
   "havok_garmin_corr_stress_sleep": "Estresse e Sleep Score variaram em sentidos opostos no período (correlação, não causa).",
   "havok_garmin_computed_by": "Calculado pelo BLDR Analytics · sem IA externa",
   "@havok_garmin_period": {"placeholders": {"days": {"type": "int"}}},
-  "@havok_garmin_activities": {"placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}}
+  "@havok_garmin_activities": {"placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}},
+  "sport2_tagline": "SEU ESPORTE. SEU RITMO.",
+  "sport2_hub_subtitle": "Tudo pronto para sua próxima atividade.",
+  "sport2_outdoor_label": "ATIVIDADE AO AR LIVRE",
+  "sport2_run_caption": "Corrida, caminhada e ciclismo",
+  "sport2_kind_run": "Corrida",
+  "sport2_kind_walk": "Caminhada",
+  "sport2_kind_ride": "Ciclismo",
+  "sport2_kind_rounds": "Round Timer",
+  "sport2_kind_match": "Match Tracker",
+  "sport2_start_run": "Iniciar corrida",
+  "sport2_start_walk": "Iniciar caminhada",
+  "sport2_start_ride": "Iniciar pedalada",
+  "sport2_modality_choose": "Escolher modalidade",
+  "sport2_modality_sheet_title": "Modalidade",
+  "sport2_more_sports": "Mais esportes",
+  "sport2_explore": "Explore",
+  "sport2_round_caption": "Combate e intervalos",
+  "sport2_match_caption": "Placar e partidas",
+  "sport2_your_activities": "Suas atividades",
+  "sport2_your_activities_caption": "Acompanhe seus registros esportivos.",
+  "sport2_explore_more": "Explore mais",
+  "sport2_agenda": "Agenda",
+  "sport2_agenda_caption": "Planeje atividades",
+  "sport2_routes": "Rotas",
+  "sport2_routes_caption": "Seus percursos",
+  "sport2_stats": "Estatísticas",
+  "sport2_stats_caption": "Veja sua evolução",
+  "sport2_back": "Voltar",
+  "sport2_activities_title": "Suas atividades",
+  "sport2_activities_subtitle": "Seu histórico de performance",
+  "sport2_last_30_days": "Últimos 30 dias",
+  "sport2_sessions": "Sessões",
+  "sport2_distance": "Distância",
+  "sport2_time": "Tempo",
+  "sport2_filter_by": "Filtrar por modalidade",
+  "sport2_filter_all": "Todas",
+  "sport2_filter_timer": "Timer",
+  "sport2_filter_match": "Match",
+  "sport2_recent": "Recentes",
+  "sport2_see_all": "Ver tudo",
+  "sport2_show_less": "Ver menos",
+  "sport2_load_more": "Carregar mais",
+  "sport2_today": "Hoje",
+  "sport2_yesterday": "Ontem",
+  "sport2_status_done_f": "Concluída",
+  "sport2_status_done_m": "Concluído",
+  "sport2_rounds_count": "{count, plural, =1{1 round} other{{count} rounds}}",
+  "@sport2_rounds_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_work_seconds": "{value} de trabalho",
+  "@sport2_work_seconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sport2_intensity": "Intensidade {value}/10",
+  "@sport2_intensity": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_result_win": "Vitória",
+  "sport2_result_loss": "Derrota",
+  "sport2_result_draw": "Empate",
+  "sport2_activities_empty": "Nenhuma atividade registrada ainda. Comece pelo BLDR RUN, Round Timer ou Match Tracker.",
+  "sport2_activities_filter_empty": "Nenhuma atividade desta modalidade.",
+  "sport2_search_hint": "Buscar atividades",
+  "sport2_load_error": "Não foi possível carregar suas atividades.",
+  "sport2_retry": "Tentar novamente",
+  "sport2_delete_activity": "Excluir atividade",
+  "sport2_delete_activity_body": "A atividade será removida do seu histórico. Isso não pode ser desfeito.",
+  "sport2_deleted": "Atividade excluída.",
+  "sport2_delete_error": "Não foi possível excluir a atividade.",
+  "sport2_cancel": "Cancelar",
+  "sport2_delete": "Excluir",
+  "sport2_evolution_title": "Evolução",
+  "sport2_evolution_subtitle": "Seu desempenho nos esportes",
+  "sport2_period_7d": "7D",
+  "sport2_period_30d": "30D",
+  "sport2_period_90d": "90D",
+  "sport2_period_1y": "1A",
+  "sport2_active_time": "Tempo ativo",
+  "sport2_avg_pace": "Pace médio",
+  "sport2_distance_chart": "Distância percorrida",
+  "sport2_chart_last_days": "Últimos {count} dias",
+  "@sport2_chart_last_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_chart_last_weeks": "Últimas {count} semanas",
+  "@sport2_chart_last_weeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_chart_last_months": "Últimos {count} meses",
+  "@sport2_chart_last_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_week_short": "Sem {n}",
+  "@sport2_week_short": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_by_sport": "Atividade por esporte",
+  "sport2_sessions_count": "{count, plural, =0{0 sessões} =1{1 sessão} other{{count} sessões}}",
+  "@sport2_sessions_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_vs_previous": "{delta} sessões vs. período anterior",
+  "@sport2_vs_previous": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "sport2_evolution_empty": "Sem atividades neste período. Suas métricas aparecem aqui assim que você registrar uma atividade.",
+  "sport2_no_data": "—",
+  "sport2_speed_avg": "Velocidade média",
+  "sport2_share_title_run": "Compartilhar corrida",
+  "sport2_share_title_walk": "Compartilhar caminhada",
+  "sport2_share_title_ride": "Compartilhar pedalada",
+  "sport2_share_title_rounds": "Compartilhar Round Timer",
+  "sport2_share_title_match": "Compartilhar partida",
+  "sport2_share_overlay": "Overlay",
+  "sport2_share_card": "Card",
+  "sport2_share_transparent": "Área transparente",
+  "sport2_share_caption_overlay_gps": "PNG transparente · percurso + métricas",
+  "sport2_share_caption_card_gps": "Card completo · mapa + percurso + métricas",
+  "sport2_share_caption_overlay": "PNG transparente · métricas da sessão",
+  "sport2_share_caption_card": "Card BLDR · métricas da sessão",
+  "sport2_share_save": "Salvar imagem",
+  "sport2_share_share": "Compartilhar",
+  "sport2_share_saved": "Imagem salva na galeria.",
+  "sport2_share_error": "Não foi possível gerar a imagem. Tente novamente.",
+  "sport2_share_permission": "Permita o acesso às Fotos nos Ajustes para salvar a imagem.",
+  "sport2_share_rounds_done": "Rounds concluídos",
+  "sport2_share_total": "Sessão total",
+  "sport2_work": "Trabalho",
+  "sport2_rest": "Descanso",
+  "sport2_pace": "Pace",
+  "sport2_speed": "Velocidade",
+  "sport2_intensity_label": "Intensidade",
+  "sport2_route_map": "Mapa do percurso",
+  "sport2_favorite": "Favoritar rota",
+  "sport2_unfavorite": "Remover favorita",
+  "sport2_favorite_added": "Rota adicionada às favoritas.",
+  "sport2_favorite_removed": "Rota removida das favoritas.",
+  "sport2_favorite_error": "Não foi possível atualizar a favorita.",
+  "sport2_routes_title": "Rotas",
+  "sport2_routes_subtitle": "Seus percursos do BLDR RUN",
+  "sport2_routes_recent": "Recentes",
+  "sport2_routes_favorites": "Favoritas",
+  "sport2_routes_empty": "Seus percursos com GPS aparecem aqui depois da primeira atividade no BLDR RUN.",
+  "sport2_routes_fav_empty": "Nenhuma rota favorita ainda. Abra um percurso e toque em Favoritar rota.",
+  "sport2_routes_start": "Correr esta rota",
+  "sport2_agenda_prev": "Mês anterior",
+  "sport2_agenda_next": "Próximo mês",
+  "sport2_agenda_empty": "Nada neste dia. Toque em Agendar atividade para planejar.",
+  "sport2_agenda_schedule": "Agendar atividade",
+  "sport2_agenda_sheet_subtitle": "Escolha uma modalidade e defina o horário.",
+  "sport2_agenda_modality": "Modalidade",
+  "sport2_agenda_date": "Data",
+  "sport2_agenda_time": "Horário",
+  "sport2_agenda_goal": "Meta",
+  "sport2_agenda_goal_optional": "Meta de distância (opcional)",
+  "sport2_agenda_goal_hint": "Ex.: 5",
+  "sport2_agenda_goal_value": "Meta: {value}",
+  "@sport2_agenda_goal_value": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sport2_agenda_notes": "Observação (opcional)",
+  "sport2_agenda_notes_hint": "Ex.: Tênis com o João",
+  "sport2_agenda_save": "Salvar agendamento",
+  "sport2_agenda_saving": "Salvando…",
+  "sport2_agenda_saved": "Atividade agendada.",
+  "sport2_agenda_save_error": "Não foi possível salvar. Tente novamente.",
+  "sport2_agenda_err_past": "Escolha um horário a partir de agora.",
+  "sport2_agenda_err_goal": "Informe a meta em km (0,1 a 500).",
+  "sport2_agenda_err_notes": "Observação muito longa (máx. 280).",
+  "sport2_agenda_planned_eyebrow": "Atividade planejada",
+  "sport2_agenda_start": "Iniciar atividade",
+  "sport2_agenda_edit": "Editar agendamento",
+  "sport2_agenda_cancel": "Cancelar atividade",
+  "sport2_agenda_cancel_title": "Cancelar atividade?",
+  "sport2_agenda_cancel_body": "O agendamento será removido da sua agenda.",
+  "sport2_agenda_cancelled": "Atividade cancelada.",
+  "sport2_agenda_status_planned": "Planejada",
+  "sport2_agenda_status_done": "Concluída",
+  "sport2_agenda_status_overdue": "Pendente",
+  "sport2_run_gps_off": "Ative a localização do aparelho para rastrear a atividade.",
+  "sport2_run_perm_title": "Localização necessária",
+  "sport2_run_perm_body": "O BLDR RUN usa sua localização só durante a atividade para medir percurso, distância e ritmo. Permita o acesso nos Ajustes.",
+  "sport2_run_perm_open": "Abrir Ajustes",
+  "sport2_run_notif_title": "BLDR RUN em andamento",
+  "sport2_run_notif_body": "Registrando seu percurso.",
+  "sport2_run_live": "Em andamento",
+  "sport2_run_paused": "Atividade pausada",
+  "sport2_run_weak_signal": "Sinal de GPS fraco",
+  "sport2_run_pause": "Pausar",
+  "sport2_run_resume": "Retomar",
+  "sport2_run_finish": "Finalizar",
+  "sport2_run_recenter": "Centralizar no mapa",
+  "sport2_run_done_run": "Corrida concluída",
+  "sport2_run_done_walk": "Caminhada concluída",
+  "sport2_run_done_ride": "Pedalada concluída",
+  "sport2_run_done_subtitle": "Seu percurso está pronto para compartilhar",
+  "sport2_run_save": "Salvar atividade",
+  "sport2_run_saved_label": "Salva",
+  "sport2_run_saved": "Atividade salva no seu histórico.",
+  "sport2_run_discard_title": "Descartar atividade?",
+  "sport2_run_discard_body": "O percurso ainda não foi salvo e será perdido.",
+  "sport2_run_discard": "Descartar",
+  "sport2_close": "Fechar",
+  "sport2_tracker_saved": "Sessão salva no seu histórico.",
+  "sport2_rt_ready": "Pronto para começar",
+  "sport2_rt_prep": "Preparar",
+  "sport2_rt_round_live": "Round em andamento",
+  "sport2_rt_rest_live": "Descanso",
+  "sport2_rt_paused": "Pausado",
+  "sport2_rt_done": "Sessão finalizada",
+  "sport2_rt_round_of": "Round {current} de {total}",
+  "@sport2_rt_round_of": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_rt_round": "Round",
+  "sport2_rt_rounds": "Rounds",
+  "sport2_rt_less": "Diminuir",
+  "sport2_rt_more": "Aumentar",
+  "sport2_rt_history": "Últimas sessões",
+  "sport2_rt_history_row": "{rounds} rounds · {time}",
+  "@sport2_rt_history_row": {
+    "placeholders": {
+      "rounds": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sport2_rt_restart": "Reiniciar",
+  "sport2_rt_start": "Iniciar",
+  "sport2_rt_summary_title": "Sessão concluída",
+  "sport2_rt_save": "Salvar sessão",
+  "sport2_tracker_leave_title": "Sair da sessão?",
+  "sport2_tracker_leave_body": "A sessão em andamento será perdida.",
+  "sport2_mt_waiting": "Aguardando início",
+  "sport2_mt_live": "Partida em andamento",
+  "sport2_mt_done": "Partida finalizada",
+  "sport2_mt_score": "Placar da partida",
+  "sport2_mt_set_live": "Set {n}  ·  em andamento",
+  "@sport2_mt_set_live": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_mt_you": "Você",
+  "sport2_mt_opponent": "Adversário",
+  "sport2_mt_add_set": "Adicionar set",
+  "sport2_mt_intensity": "Intensidade percebida",
+  "sport2_mt_summary_title": "Partida concluída",
+  "sport2_mt_summary_subtitle": "{modality}  ·  {result}  ·  {won} a {lost}",
+  "@sport2_mt_summary_subtitle": {
+    "placeholders": {
+      "modality": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_mt_sets_played": "Sets jogados",
+  "sport2_mt_result": "Resultado",
+  "sport2_mt_duration": "Duração",
+  "sport2_mt_set_n": "Set {n}",
+  "@sport2_mt_set_n": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sport2_mt_new": "Nova partida"
 }
