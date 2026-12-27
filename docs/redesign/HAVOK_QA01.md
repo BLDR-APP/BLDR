@@ -1,7 +1,8 @@
 # HAVOK — QA 01 (Functional Stabilization & Context Intelligence)
 
-Status: **correções implementadas e testadas localmente; NÃO publicadas**
-(sem deploy da Edge Function, sem build). Não homologado: depende de repetir
+Status: **servidor publicado em 26/12/2026** (`gerar-resposta-havok` v59,
+`verify_jwt=false` preservado; sem JWT 401, JWT inválido 401, OPTIONS 200).
+Build Flutter (HAVOK-05/06) ainda não gerado. Não homologado: depende de repetir
 o QA 01 no iPhone físico após o deploy autorizado.
 
 Contexto do QA reprovado: iPhone físico, Edge Function v55, flag
