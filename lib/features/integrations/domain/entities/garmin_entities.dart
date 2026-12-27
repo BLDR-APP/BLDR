@@ -191,24 +191,47 @@ class GarminLatestMetrics {
 /// mudou o texto → nova versão → consentimento anterior deixa de valer.
 const garminAiPolicyVersion = '2026-12-26';
 
+/// Versão do texto do consentimento de processamento INTERNO (HAVOK + BAE,
+/// sem IA externa). Deve bater com `GARMIN_INTERNAL_POLICY_VERSION`.
+const garminInternalPolicyVersion = '2026-12-26';
+
+/// Finalidades de consentimento Garmin — linhas separadas em
+/// `wearable_ai_consents`; uma nunca implica a outra.
+enum GarminConsentPurpose {
+  /// Inferência por fornecedor externo de IA (bloqueada por contrato).
+  externalAi('havok_personalized_inference', garminAiPolicyVersion),
+
+  /// Cálculo pelo BLDR Analytics Engine e exibição no HAVOK, sem IA externa.
+  internalAnalytics('havok_internal_analytics', garminInternalPolicyVersion);
+
+  final String value;
+  final String policyVersion;
+  const GarminConsentPurpose(this.value, this.policyVersion);
+}
+
 /// Consentimento específico para o HAVOK usar dados Garmin. Conectar a
 /// Garmin NÃO é consentimento para IA.
 class GarminAiConsent {
   final String policyVersion;
   final DateTime grantedAt;
   final DateTime? revokedAt;
+  final String expectedVersion;
   const GarminAiConsent(
-      {required this.policyVersion, required this.grantedAt, this.revokedAt});
+      {required this.policyVersion,
+      required this.grantedAt,
+      this.revokedAt,
+      this.expectedVersion = garminAiPolicyVersion});
 
-  bool get active =>
-      revokedAt == null && policyVersion == garminAiPolicyVersion;
+  bool get active => revokedAt == null && policyVersion == expectedVersion;
 
-  static GarminAiConsent? fromRow(Map<String, dynamic>? row) {
+  static GarminAiConsent? fromRow(Map<String, dynamic>? row,
+      {String expectedVersion = garminAiPolicyVersion}) {
     if (row == null) return null;
     final granted = DateTime.tryParse('${row['granted_at']}');
     final version = row['policy_version'];
     if (granted == null || version is! String) return null;
     return GarminAiConsent(
+      expectedVersion: expectedVersion,
       policyVersion: version,
       grantedAt: granted,
       revokedAt: row['revoked_at'] == null

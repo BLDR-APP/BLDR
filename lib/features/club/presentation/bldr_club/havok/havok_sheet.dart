@@ -7,6 +7,7 @@ import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/features/subscription/domain/usecases/resolve_club_access.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/design_system/bldr_markdown.dart';
+import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_garmin_insight_card.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_suggestions.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
@@ -607,6 +608,12 @@ class _HavokSheetState extends State<HavokSheet> {
           m.isUser
               ? _UserBubble(text: m.content)
               : _AssistantBubble(text: m.content, faded: false),
+          // Garmin → BAE → HAVOK interno: resumo determinístico do servidor
+          // (nunca passou pelo modelo).
+          if (!m.isUser && m.responseData?['garminInsight'] is Map)
+            HavokGarminInsightCard(
+                data: Map<String, dynamic>.from(
+                    m.responseData!['garminInsight'] as Map)),
           if (!m.isUser && m.responseData?['insights'] is List)
             _InsightCards(
                 insights:

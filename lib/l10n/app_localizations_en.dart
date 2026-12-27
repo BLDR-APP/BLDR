@@ -9407,4 +9407,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get havok_new_conversation_error =>
       'Couldn\'t start a new conversation.';
+
+  @override
+  String get garmin_internal_section => 'HAVOK analytics';
+
+  @override
+  String get garmin_internal_allow => 'Allow analytics in HAVOK';
+
+  @override
+  String get garmin_internal_allow_sub =>
+      'BLDR computes your Garmin data internally, with no external AI.';
+
+  @override
+  String get garmin_internal_on => 'HAVOK analytics on';
+
+  @override
+  String get garmin_internal_sheet_title => 'Garmin analytics in HAVOK';
+
+  @override
+  String get garmin_internal_sheet_data =>
+      'Data: sleep, Body Battery, resting HR, stress, steps and activities from the last 7 days.';
+
+  @override
+  String get garmin_internal_sheet_how =>
+      'How: the BLDR Analytics Engine computes averages and trends on BLDR servers and HAVOK shows the result in a card.';
+
+  @override
+  String get garmin_internal_sheet_no_ai =>
+      'Your Garmin data is not sent to any AI provider and is not used to train models.';
+
+  @override
+  String get garmin_internal_revoke_title =>
+      'Turn off Garmin analytics in HAVOK?';
+
+  @override
+  String get garmin_internal_revoke_body =>
+      'HAVOK stops showing summaries of your Garmin data. Your Garmin connection stays.';
+
+  @override
+  String get havok_garmin_sleep_score => 'Sleep Score';
+
+  @override
+  String get havok_garmin_sleep_duration => 'Sleep';
+
+  @override
+  String get havok_garmin_body_battery => 'Body Battery';
+
+  @override
+  String get havok_garmin_resting_hr => 'Resting HR';
+
+  @override
+  String get havok_garmin_stress => 'Average stress';
+
+  @override
+  String get havok_garmin_steps => 'Steps/day';
+
+  @override
+  String havok_garmin_period(int days) {
+    return 'Average of the last $days days';
+  }
+
+  @override
+  String havok_garmin_activities(int count, int minutes) {
+    return '$count activities · $minutes min';
+  }
+
+  @override
+  String get havok_garmin_corr_sleep_battery =>
+      'Sleep and Body Battery moved together in this period (correlation, not cause).';
+
+  @override
+  String get havok_garmin_corr_stress_sleep =>
+      'Stress and Sleep Score moved in opposite directions in this period (correlation, not cause).';
+
+  @override
+  String get havok_garmin_computed_by =>
+      'Computed by BLDR Analytics · no external AI';
 }

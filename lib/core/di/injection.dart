@@ -398,6 +398,10 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
       () => GetGarminDailyMetrics(getIt<GarminRepository>()));
   getIt.registerFactory(() => GetGarminAiConsent(getIt<GarminRepository>()));
   getIt.registerFactory(() => SetGarminAiConsent(getIt<GarminRepository>()));
+  getIt.registerFactory(
+      () => GetGarminInternalConsent(getIt<GarminRepository>()));
+  getIt.registerFactory(
+      () => SetGarminInternalConsent(getIt<GarminRepository>()));
 
   getIt.registerLazySingleton<SupabaseWearableActivityDatasource>(
       () => SupabaseWearableActivityDatasource(

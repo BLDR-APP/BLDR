@@ -42,10 +42,31 @@ class FakeGarminRepository implements GarminRepository {
           : Result.success(days);
 
   @override
-  Future<Result<GarminAiConsent?>> aiConsent() async => Result.success(consent);
+  GarminAiConsent? internalConsent;
+  final internalWrites = <bool>[];
 
   @override
-  Future<Result<void>> setAiConsent({required bool granted}) async {
+  Future<Result<GarminAiConsent?>> aiConsent(
+          {GarminConsentPurpose purpose =
+              GarminConsentPurpose.externalAi}) async =>
+      Result.success(purpose == GarminConsentPurpose.externalAi
+          ? consent
+          : internalConsent);
+
+  @override
+  Future<Result<void>> setAiConsent(
+      {required bool granted,
+      GarminConsentPurpose purpose = GarminConsentPurpose.externalAi}) async {
+    if (purpose == GarminConsentPurpose.internalAnalytics) {
+      internalWrites.add(granted);
+      internalConsent = GarminAiConsent(
+        policyVersion: garminInternalPolicyVersion,
+        expectedVersion: garminInternalPolicyVersion,
+        grantedAt: DateTime.utc(2026, 12, 26),
+        revokedAt: granted ? null : DateTime.utc(2026, 12, 26, 1),
+      );
+      return const Result.success(null);
+    }
     consentWrites.add(granted);
     if (failConsentWrite) {
       return const Result.failure(ServerFailure('falhou'));

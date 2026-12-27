@@ -51,3 +51,18 @@ class SetGarminAiConsent {
   Future<Result<void>> call({required bool granted}) =>
       _repo.setAiConsent(granted: granted);
 }
+
+/// Consentimento de processamento INTERNO (BAE + HAVOK, sem IA externa).
+class GetGarminInternalConsent {
+  final GarminRepository _repo;
+  const GetGarminInternalConsent(this._repo);
+  Future<Result<GarminAiConsent?>> call() =>
+      _repo.aiConsent(purpose: GarminConsentPurpose.internalAnalytics);
+}
+
+class SetGarminInternalConsent {
+  final GarminRepository _repo;
+  const SetGarminInternalConsent(this._repo);
+  Future<Result<void>> call({required bool granted}) => _repo.setAiConsent(
+      granted: granted, purpose: GarminConsentPurpose.internalAnalytics);
+}

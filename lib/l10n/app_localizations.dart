@@ -16978,6 +16978,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível iniciar uma nova conversa.'**
   String get havok_new_conversation_error;
+
+  /// No description provided for @garmin_internal_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises do HAVOK'**
+  String get garmin_internal_section;
+
+  /// No description provided for @garmin_internal_allow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permitir análises no HAVOK'**
+  String get garmin_internal_allow;
+
+  /// No description provided for @garmin_internal_allow_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'O BLDR calcula seus dados Garmin internamente, sem IA externa.'**
+  String get garmin_internal_allow_sub;
+
+  /// No description provided for @garmin_internal_on.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises no HAVOK ativadas'**
+  String get garmin_internal_on;
+
+  /// No description provided for @garmin_internal_sheet_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises Garmin no HAVOK'**
+  String get garmin_internal_sheet_title;
+
+  /// No description provided for @garmin_internal_sheet_data.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados: sono, Body Battery, FC de repouso, estresse, passos e atividades dos últimos 7 dias.'**
+  String get garmin_internal_sheet_data;
+
+  /// No description provided for @garmin_internal_sheet_how.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como: o BLDR Analytics Engine calcula médias e tendências nos servidores do BLDR e o HAVOK mostra o resultado em um card.'**
+  String get garmin_internal_sheet_how;
+
+  /// No description provided for @garmin_internal_sheet_no_ai.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados Garmin não são enviados a nenhum fornecedor de IA, nem usados para treinar modelos.'**
+  String get garmin_internal_sheet_no_ai;
+
+  /// No description provided for @garmin_internal_revoke_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar análises Garmin no HAVOK?'**
+  String get garmin_internal_revoke_title;
+
+  /// No description provided for @garmin_internal_revoke_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK deixa de mostrar resumos com seus dados Garmin. A conexão com a Garmin continua.'**
+  String get garmin_internal_revoke_body;
+
+  /// No description provided for @havok_garmin_sleep_score.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sleep Score'**
+  String get havok_garmin_sleep_score;
+
+  /// No description provided for @havok_garmin_sleep_duration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono'**
+  String get havok_garmin_sleep_duration;
+
+  /// No description provided for @havok_garmin_body_battery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Body Battery'**
+  String get havok_garmin_body_battery;
+
+  /// No description provided for @havok_garmin_resting_hr.
+  ///
+  /// In pt, this message translates to:
+  /// **'FC de repouso'**
+  String get havok_garmin_resting_hr;
+
+  /// No description provided for @havok_garmin_stress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estresse médio'**
+  String get havok_garmin_stress;
+
+  /// No description provided for @havok_garmin_steps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passos/dia'**
+  String get havok_garmin_steps;
+
+  /// No description provided for @havok_garmin_period.
+  ///
+  /// In pt, this message translates to:
+  /// **'Média dos últimos {days} dias'**
+  String havok_garmin_period(int days);
+
+  /// No description provided for @havok_garmin_activities.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} atividades · {minutes} min'**
+  String havok_garmin_activities(int count, int minutes);
+
+  /// No description provided for @havok_garmin_corr_sleep_battery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono e Body Battery variaram juntos no período (correlação, não causa).'**
+  String get havok_garmin_corr_sleep_battery;
+
+  /// No description provided for @havok_garmin_corr_stress_sleep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estresse e Sleep Score variaram em sentidos opostos no período (correlação, não causa).'**
+  String get havok_garmin_corr_stress_sleep;
+
+  /// No description provided for @havok_garmin_computed_by.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calculado pelo BLDR Analytics · sem IA externa'**
+  String get havok_garmin_computed_by;
 }
 
 class _AppLocalizationsDelegate

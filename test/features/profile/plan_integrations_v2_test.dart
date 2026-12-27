@@ -113,6 +113,10 @@ void register({
   final garmin = FakeGarminRepository();
   getIt.registerSingleton<GetGarminAiConsent>(GetGarminAiConsent(garmin));
   getIt.registerSingleton<SetGarminAiConsent>(SetGarminAiConsent(garmin));
+  getIt.registerSingleton<GetGarminInternalConsent>(
+      GetGarminInternalConsent(garmin));
+  getIt.registerSingleton<SetGarminInternalConsent>(
+      SetGarminInternalConsent(garmin));
 }
 
 Future<void> open(WidgetTester tester, Widget screen,

@@ -13,8 +13,11 @@ abstract class GarminRepository {
       {required DateTime from, required DateTime to});
 
   /// null = nunca decidiu.
-  Future<Result<GarminAiConsent?>> aiConsent();
+  Future<Result<GarminAiConsent?>> aiConsent(
+      {GarminConsentPurpose purpose = GarminConsentPurpose.externalAi});
 
   /// Conceder grava a versão atual do texto; revogar marca `revoked_at`.
-  Future<Result<void>> setAiConsent({required bool granted});
+  Future<Result<void>> setAiConsent(
+      {required bool granted,
+      GarminConsentPurpose purpose = GarminConsentPurpose.externalAi});
 }

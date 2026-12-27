@@ -24,20 +24,30 @@ class FakeGarminDatasource implements GarminDatasource {
   String? get userId => 'u1';
   final summaries = <Map<String, dynamic>>[];
   Map<String, dynamic>? consentRow;
+  final rows = <String, Map<String, dynamic>?>{};
   @override
   Future<List<Map<String, dynamic>>> healthSummaries(
           String userId, String fromDate, String toDate) async =>
       summaries;
   @override
-  Future<Map<String, dynamic>?> aiConsent(String userId) async => consentRow;
+  Future<Map<String, dynamic>?> aiConsent(String userId,
+          {String purpose = 'havok_personalized_inference'}) async =>
+      purpose == 'havok_personalized_inference' ? consentRow : rows[purpose];
   @override
   Future<void> upsertAiConsent(String userId,
-      {required bool granted, required String policyVersion}) async {
-    consentRow = {
+      {required bool granted,
+      required String policyVersion,
+      String purpose = 'havok_personalized_inference'}) async {
+    final row = {
       'policy_version': policyVersion,
       'granted_at': '2026-12-26T00:00:00Z',
       'revoked_at': granted ? null : '2026-12-26T01:00:00Z',
     };
+    if (purpose == 'havok_personalized_inference') {
+      consentRow = row;
+    } else {
+      rows[purpose] = row;
+    }
   }
 }
 
@@ -125,6 +135,28 @@ void main() {
       }));
       final r = await DisconnectGarmin(repo)();
       expect(r.failureOrNull?.message, contains('revogar'));
+    });
+  });
+
+  group('Garmin → HAVOK interno: consentimento separado', () {
+    test('conceder interno não concede IA externa (e vice-versa)', () async {
+      final ds = FakeGarminDatasource({});
+      final repo = GarminRepositoryImpl(ds);
+      await SetGarminInternalConsent(repo)(granted: true);
+      expect((await GetGarminInternalConsent(repo)()).valueOrNull?.active,
+          isTrue);
+      expect((await GetGarminAiConsent(repo)()).valueOrNull, isNull);
+      expect(ds.rows['havok_internal_analytics']?['policy_version'],
+          garminInternalPolicyVersion);
+    });
+
+    test('revogação do interno é efetiva', () async {
+      final ds = FakeGarminDatasource({});
+      final repo = GarminRepositoryImpl(ds);
+      await SetGarminInternalConsent(repo)(granted: true);
+      await SetGarminInternalConsent(repo)(granted: false);
+      expect((await GetGarminInternalConsent(repo)()).valueOrNull?.active,
+          isFalse);
     });
   });
 }

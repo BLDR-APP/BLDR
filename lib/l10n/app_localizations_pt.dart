@@ -9470,4 +9470,80 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get havok_new_conversation_error =>
       'Não foi possível iniciar uma nova conversa.';
+
+  @override
+  String get garmin_internal_section => 'Análises do HAVOK';
+
+  @override
+  String get garmin_internal_allow => 'Permitir análises no HAVOK';
+
+  @override
+  String get garmin_internal_allow_sub =>
+      'O BLDR calcula seus dados Garmin internamente, sem IA externa.';
+
+  @override
+  String get garmin_internal_on => 'Análises no HAVOK ativadas';
+
+  @override
+  String get garmin_internal_sheet_title => 'Análises Garmin no HAVOK';
+
+  @override
+  String get garmin_internal_sheet_data =>
+      'Dados: sono, Body Battery, FC de repouso, estresse, passos e atividades dos últimos 7 dias.';
+
+  @override
+  String get garmin_internal_sheet_how =>
+      'Como: o BLDR Analytics Engine calcula médias e tendências nos servidores do BLDR e o HAVOK mostra o resultado em um card.';
+
+  @override
+  String get garmin_internal_sheet_no_ai =>
+      'Seus dados Garmin não são enviados a nenhum fornecedor de IA, nem usados para treinar modelos.';
+
+  @override
+  String get garmin_internal_revoke_title =>
+      'Desativar análises Garmin no HAVOK?';
+
+  @override
+  String get garmin_internal_revoke_body =>
+      'O HAVOK deixa de mostrar resumos com seus dados Garmin. A conexão com a Garmin continua.';
+
+  @override
+  String get havok_garmin_sleep_score => 'Sleep Score';
+
+  @override
+  String get havok_garmin_sleep_duration => 'Sono';
+
+  @override
+  String get havok_garmin_body_battery => 'Body Battery';
+
+  @override
+  String get havok_garmin_resting_hr => 'FC de repouso';
+
+  @override
+  String get havok_garmin_stress => 'Estresse médio';
+
+  @override
+  String get havok_garmin_steps => 'Passos/dia';
+
+  @override
+  String havok_garmin_period(int days) {
+    return 'Média dos últimos $days dias';
+  }
+
+  @override
+  String havok_garmin_activities(int count, int minutes) {
+    return '$count atividades · $minutes min';
+  }
+
+  @override
+  String get havok_garmin_corr_sleep_battery =>
+      'Sono e Body Battery variaram juntos no período (correlação, não causa).';
+
+  @override
+  String get havok_garmin_corr_stress_sleep =>
+      'Estresse e Sleep Score variaram em sentidos opostos no período (correlação, não causa).';
+
+  @override
+  String get havok_garmin_computed_by =>
+      'Calculado pelo BLDR Analytics · sem IA externa';
 }

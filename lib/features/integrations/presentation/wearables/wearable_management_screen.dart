@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
@@ -39,13 +40,19 @@ class WearableManagementScreen extends StatefulWidget {
       _WearableManagementScreenState();
 }
 
-enum _Busy { none, connecting, disconnecting, syncing, aiConsent }
+enum _Busy { none, connecting, disconnecting, syncing, aiConsent, internalConsent }
 
 /// Garmin Rev 2.5: o controle de consentimento de IA só é oferecido quando
 /// a inferência Garmin no HAVOK puder ser ativada (autorização escrita da
 /// Garmin + AI Transparency Statement publicado). Build de QA:
 /// `--dart-define=GARMIN_AI_CONSENT=true`.
 const garminAiConsentAvailable = bool.fromEnvironment('GARMIN_AI_CONSENT');
+
+/// Garmin → BAE → HAVOK interno (sem IA externa): oferecido no Debug (Xcode
+/// Run), como o card da Home, até o aviso de 30 dias à Garmin (FRM-0952
+/// §6.6). Revogar nunca fica bloqueado.
+const garminInternalConsentAvailable =
+    kDebugMode || bool.fromEnvironment('GARMIN_INTERNAL_CONSENT');
 
 class _WearableManagementScreenState extends State<WearableManagementScreen>
     with SwrStateMixin {
@@ -54,6 +61,8 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
   _Busy _busy = _Busy.none;
   GarminAiConsent? _aiConsent;
   bool _aiLoaded = false;
+  GarminAiConsent? _internalConsent;
+  bool _internalLoaded = false;
 
   bool get _isGarmin => widget.provider == WearableProvider.garmin;
 
@@ -62,7 +71,10 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
-      if (_isGarmin) _loadAiConsent();
+      if (_isGarmin) {
+        _loadAiConsent();
+        _loadInternalConsent();
+      }
     });
   }
 
@@ -128,6 +140,92 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
           dedupeKey: 'garmin_ai');
     }
     await _loadAiConsent();
+  }
+
+  Future<void> _loadInternalConsent() async {
+    final r = await getIt<GetGarminInternalConsent>()();
+    if (!mounted) return;
+    setState(() {
+      _internalConsent = r.valueOrNull;
+      _internalLoaded = r.isSuccess;
+    });
+  }
+
+  Future<void> _toggleInternalConsent() async {
+    final l = AppLocalizations.of(context);
+    final grant = !(_internalConsent?.active ?? false);
+    final bool ok;
+    if (grant) {
+      ok = await BldrV2Sheet.show<bool>(
+            context,
+            title: l.garmin_internal_sheet_title,
+            child: Builder(
+              builder: (ctx) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final t in [
+                    l.garmin_internal_sheet_data,
+                    l.garmin_internal_sheet_how,
+                    l.garmin_internal_sheet_no_ai,
+                    l.garmin_ai_sheet_revoke,
+                  ]) ...[
+                    Text(t, style: BldrIntegrationsTextV2.rowSub),
+                    const SizedBox(height: 12),
+                  ],
+                  const SizedBox(height: 8),
+                  BldrV2SheetButton(
+                      label: l.garmin_ai_accept,
+                      onTap: () => Navigator.of(ctx).pop(true)),
+                ],
+              ),
+            ),
+          ) ??
+          false;
+    } else {
+      ok = await BldrV2ConfirmDialog.show(context,
+          title: l.garmin_internal_revoke_title,
+          message: l.garmin_internal_revoke_body,
+          confirmLabel: l.garmin_ai_revoke,
+          cancelLabel: l.pv2_integrations_cancel,
+          destructive: true);
+    }
+    if (!ok || !mounted) return;
+    setState(() => _busy = _Busy.internalConsent);
+    final r = await getIt<SetGarminInternalConsent>()(granted: grant);
+    if (!mounted) return;
+    setState(() => _busy = _Busy.none);
+    final f = r.failureOrNull;
+    if (f != null) {
+      context.toast.error(f.message, dedupeKey: 'garmin_internal');
+    } else {
+      context.toast.success(grant ? l.garmin_ai_saved : l.garmin_ai_revoked,
+          dedupeKey: 'garmin_internal');
+    }
+    await _loadInternalConsent();
+  }
+
+  List<Widget> _internalSection(AppLocalizations l, WearableIntegration w,
+      {required bool interactive}) {
+    if (!_isGarmin || !w.isLinked) return const [];
+    final active = _internalConsent?.active ?? false;
+    final idle = interactive && _internalLoaded && _busy == _Busy.none;
+    final enabled = garminInternalConsentAvailable && idle;
+    return [
+      BldrV2SectionLabel(l.garmin_internal_section),
+      BldrV2ActionCard(
+        icon: active ? TablerIcons.chart_line : TablerIcons.lock,
+        label: active ? l.garmin_internal_on : l.garmin_internal_allow,
+        subtitle: !garminInternalConsentAvailable && !active
+            ? l.garmin_ai_unavailable_sub
+            : active
+                ? l.garmin_ai_on_sub
+                : l.garmin_internal_allow_sub,
+        showChevron: enabled,
+        busy: _busy == _Busy.internalConsent,
+        onTap: (enabled || (active && idle)) ? _toggleInternalConsent : null,
+      ),
+      const SizedBox(height: 36),
+    ];
   }
 
   List<Widget> _aiSection(AppLocalizations l, WearableIntegration w,
@@ -271,6 +369,7 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
           _dataCard(l, w),
           const SizedBox(height: 36),
         ],
+        ..._internalSection(l, w, interactive: interactive),
         ..._aiSection(l, w, interactive: interactive),
         if (w.isLinked && w.canSync) ...[
           BldrV2SectionLabel(l.pv2_int_sync_section),

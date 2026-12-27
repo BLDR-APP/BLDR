@@ -29,25 +29,28 @@ class GarminDatasource {
     return List<Map<String, dynamic>>.from(rows);
   }
 
-  Future<Map<String, dynamic>?> aiConsent(String userId) async {
+  Future<Map<String, dynamic>?> aiConsent(String userId,
+      {String purpose = 'havok_personalized_inference'}) async {
     final row = await _client
         .from('wearable_ai_consents')
         .select('policy_version, granted_at, revoked_at')
         .eq('user_id', userId)
         .eq('provider', 'garmin')
-        .eq('purpose', 'havok_personalized_inference')
+        .eq('purpose', purpose)
         .maybeSingle();
     return row == null ? null : Map<String, dynamic>.from(row);
   }
 
   Future<void> upsertAiConsent(String userId,
-      {required bool granted, required String policyVersion}) async {
+      {required bool granted,
+      required String policyVersion,
+      String purpose = 'havok_personalized_inference'}) async {
     final now = DateTime.now().toUtc().toIso8601String();
     if (granted) {
       await _client.from('wearable_ai_consents').upsert({
         'user_id': userId,
         'provider': 'garmin',
-        'purpose': 'havok_personalized_inference',
+        'purpose': purpose,
         'policy_version': policyVersion,
         'granted_at': now,
         'revoked_at': null,
@@ -59,7 +62,7 @@ class GarminDatasource {
           .update({'revoked_at': now, 'updated_at': now})
           .eq('user_id', userId)
           .eq('provider', 'garmin')
-          .eq('purpose', 'havok_personalized_inference');
+          .eq('purpose', purpose);
     }
   }
 }

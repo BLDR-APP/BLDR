@@ -96,13 +96,16 @@ class GarminRepositoryImpl implements GarminRepository {
   }
 
   @override
-  Future<Result<GarminAiConsent?>> aiConsent() async {
+  Future<Result<GarminAiConsent?>> aiConsent(
+      {GarminConsentPurpose purpose = GarminConsentPurpose.externalAi}) async {
     final uid = _ds.userId;
     if (uid == null) {
       return const Result.failure(AuthFailure('Sessão expirada.'));
     }
     try {
-      return Result.success(GarminAiConsent.fromRow(await _ds.aiConsent(uid)));
+      return Result.success(GarminAiConsent.fromRow(
+          await _ds.aiConsent(uid, purpose: purpose.value),
+          expectedVersion: purpose.policyVersion));
     } catch (e) {
       return Result.failure(ServerFailure(
           'Não foi possível ver sua escolha sobre o HAVOK.',
@@ -111,14 +114,18 @@ class GarminRepositoryImpl implements GarminRepository {
   }
 
   @override
-  Future<Result<void>> setAiConsent({required bool granted}) async {
+  Future<Result<void>> setAiConsent(
+      {required bool granted,
+      GarminConsentPurpose purpose = GarminConsentPurpose.externalAi}) async {
     final uid = _ds.userId;
     if (uid == null) {
       return const Result.failure(AuthFailure('Sessão expirada.'));
     }
     try {
       await _ds.upsertAiConsent(uid,
-          granted: granted, policyVersion: garminAiPolicyVersion);
+          granted: granted,
+          policyVersion: purpose.policyVersion,
+          purpose: purpose.value);
       return const Result.success(null);
     } catch (e) {
       return Result.failure(ServerFailure(
