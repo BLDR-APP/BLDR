@@ -2,7 +2,31 @@
 
 Status: **servidor publicado em 26/12/2026** (`gerar-resposta-havok` v59,
 `verify_jwt=false` preservado; sem JWT 401, JWT inválido 401, OPTIONS 200).
-Build Flutter (HAVOK-05/06) ainda não gerado. Não homologado: depende de repetir
+Build Flutter (HAVOK-05/06) ainda não gerado.
+
+### Publicação v59 — verificação (2026-12-26)
+
+- Código publicado baixado da produção: idêntico, arquivo a arquivo, ao
+  commit `7cff1b8`. Diferença para a v58 (`33192fa`): só `context_policy.ts`
+  e `index.ts` (+ teste, não publicado). Nenhuma mudança Garmin nova.
+- Autenticação: `verify_jwt=false` preservado; sem JWT 401, JWT inválido 401,
+  OPTIONS 200.
+- Flags: nenhum secret `HAVOK_*` ou `GARMIN_AI_*` em produção →
+  `HAVOK_ANALYTICS_V3` desligada, allowlist vazia, inferência Garmin desligada.
+- Logs: a CLI instalada não expõe logs de função; sem acesso ao painel nesta
+  sessão. Nenhum turno real desde o deploy (última mensagem 23:33 UTC). Um turno
+  autenticado só será exercido no QA físico — conferir os logs no painel
+  (Edge Functions → gerar-resposta-havok → Logs) após as primeiras mensagens.
+- Testes de streak: as 3 falhas se repetem no commit anterior (`33192fa`, sem
+  esta frente) às 21:22 -03 (já outro dia em UTC) → preexistentes,
+  dependentes do relógio.
+
+### HAVOK-01 — NÃO concluído integralmente
+
+A correção publicada só faz o HAVOK descrever corretamente suas capacidades.
+`havok_memories` continua vazia e nenhuma das 31 respostas analisadas propôs
+`memoryCandidates`. **Pendência prioritária (BL-43):** formação de memórias
+persistentes. Não implementada nesta operação. Não homologado: depende de repetir
 o QA 01 no iPhone físico após o deploy autorizado.
 
 Contexto do QA reprovado: iPhone físico, Edge Function v55, flag
