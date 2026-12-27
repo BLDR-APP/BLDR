@@ -964,30 +964,174 @@ class _HavokV2TypingDotsState extends State<HavokV2TypingDots>
       );
 }
 
-/// "◉ HAVOK · Pensando •••" / "… · Digitando •••".
+/// Cabeçalho único das respostas (56:22, 56:131, 69:44): badge 30 px com o
+/// mascote + "HAVOK" + estado dourado com pontos (Pensando/Digitando) ou
+/// horário cinza ("· Agora") na resposta finalizada.
 class HavokV2AgentHeader extends StatelessWidget {
-  final String state;
-  const HavokV2AgentHeader({super.key, required this.state});
+  final String? state;
+  final String? time;
+  const HavokV2AgentHeader({super.key, this.state, this.time});
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        const HavokV2Mascot(size: 34, glow: false),
-        const SizedBox(width: 10),
-        Text('HAVOK',
-            style: _t(BldrTextV2.s13, FontWeight.w700, BldrColorsV2.gold,
-                ls: 0.5)),
-        const SizedBox(width: 10),
-        Text('·', style: _t(BldrTextV2.s13, FontWeight.w500, _C.agentSep)),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(state,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _t(BldrTextV2.s13, FontWeight.w500, _C.thinkingText)),
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: _C.badgeBg,
+            shape: BoxShape.circle,
+            border: Border.all(color: _C.badgeBorder),
+          ),
+          padding: const EdgeInsets.all(2),
+          child: Image.asset(kHavokV2MascotAsset,
+              fit: BoxFit.contain, excludeFromSemantics: true),
         ),
         const SizedBox(width: 10),
-        const HavokV2TypingDots(),
+        Text('HAVOK',
+            style: _t(BldrTextV2.s13, FontWeight.w600, BldrColorsV2.gold)),
+        const SizedBox(width: 8),
+        Text('·', style: _t(BldrTextV2.s13, FontWeight.w500, _C.agentSep)),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(state ?? time ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: state != null
+                  ? _t(BldrTextV2.s13, FontWeight.w500, _C.thinkingText)
+                  : _t(BldrTextV2.s12, FontWeight.w400, _C.metaText)),
+        ),
+        if (state != null) ...[
+          const SizedBox(width: 10),
+          const HavokV2TypingDots(),
+        ],
       ]);
+}
+
+/// Texto da resposta finalizada, sem bolha, largura total (69:44).
+TextStyle havokV2AnswerStyle() =>
+    _t(BldrTextV2.s15, FontWeight.w400, _C.answerText)
+        .copyWith(height: 22 / 14.5);
+
+/// Um card de resumo (69:98 / 69:106).
+class HavokV2InsightData {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? delta;
+  final String? period;
+  final bool highlight;
+  const HavokV2InsightData({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.delta,
+    this.period,
+    this.highlight = false,
+  });
+}
+
+class HavokV2InsightCard extends StatelessWidget {
+  final HavokV2InsightData data;
+  const HavokV2InsightCard({super.key, required this.data});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: _C.insightBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _C.insightBorder),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(data.icon, size: 14, color: _C.insightLabel),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(data.label.toUpperCase(),
+                  style: _t(BldrTextV2.s11, FontWeight.w600, _C.insightLabel,
+                      ls: 0.6)),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text(data.value,
+              style: _t(BldrTextV2.s15, FontWeight.w700,
+                  data.highlight ? BldrColorsV2.gold : _C.answerText)),
+          if (data.delta != null) ...[
+            const SizedBox(height: 3),
+            Text(data.delta!,
+                style: _t(BldrTextV2.s12, FontWeight.w400, _C.insightSub)),
+          ],
+          if (data.period != null) ...[
+            const SizedBox(height: 3),
+            Text(data.period!,
+                style: _t(BldrTextV2.s12, FontWeight.w400, _C.insightSub)),
+          ],
+        ]),
+      );
+}
+
+/// Pares 50/50 com gap 10 e altura igual na linha; ímpar final ocupa a
+/// largura toda.
+class HavokV2InsightGrid extends StatelessWidget {
+  final List<HavokV2InsightData> items;
+  const HavokV2InsightGrid({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += 2) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
+      rows.add(i + 1 < items.length
+          ? IntrinsicHeight(
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: HavokV2InsightCard(data: items[i])),
+                    const SizedBox(width: 10),
+                    Expanded(child: HavokV2InsightCard(data: items[i + 1])),
+                  ]),
+            )
+          : HavokV2InsightCard(data: items[i]));
+    }
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+/// Botão "CONTINUAR CONVERSA" (69:171).
+class HavokV2ContinueButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+  const HavokV2ContinueButton(
+      {super.key, required this.text, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: _C.continueBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: _C.continueBorder),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(15, 13, 14, 13),
+            child: Row(children: [
+              Expanded(
+                child: Text(text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(BldrTextV2.s13, FontWeight.w400, _C.answerText)
+                        .copyWith(height: 19 / 13.5)),
+              ),
+              const SizedBox(width: 10),
+              const Icon(TablerIcons.arrow_up_right,
+                  size: 16, color: BldrColorsV2.gold),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// Um sinal real do usuário cruzado pelo HAVOK (ex.: "Treinos desta
@@ -1177,8 +1321,7 @@ class HavokV2TypedText extends StatelessWidget {
                 text: ' |',
                 style: _t(BldrTextV2.s15, FontWeight.w700, BldrColorsV2.gold)),
         ]),
-        style: _t(BldrTextV2.s15, FontWeight.w400, _C.typedText)
-            .copyWith(height: 23 / 15),
+        style: havokV2AnswerStyle(),
       );
 }
 

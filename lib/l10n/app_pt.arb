@@ -6013,5 +6013,18 @@
   "havok3_mem_clear_title": "Limpar toda a memória?",
   "havok3_mem_clear_body": "O HAVOK deixará de usar todas as suas preferências e contextos salvos. Isso não pode ser desfeito.",
   "havok3_mem_clear_confirm": "Limpar",
-  "havok3_cancel": "Cancelar"
+  "havok3_cancel": "Cancelar",
+  "havok4_now": "Agora",
+  "havok4_min_ago": "há {minutes} min",
+  "@havok4_min_ago": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "havok4_continue": "CONTINUAR CONVERSA",
+  "havok4_zero_workouts": "Nenhum treino ainda",
+  "havok4_zero_generic": "Nada registrado ainda",
+  "havok4_zero_sub": "Comece quando quiser"
 }

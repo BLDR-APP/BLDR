@@ -20093,6 +20093,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get havok3_cancel;
+
+  /// No description provided for @havok4_now.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora'**
+  String get havok4_now;
+
+  /// No description provided for @havok4_min_ago.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {minutes} min'**
+  String havok4_min_ago(int minutes);
+
+  /// No description provided for @havok4_continue.
+  ///
+  /// In pt, this message translates to:
+  /// **'CONTINUAR CONVERSA'**
+  String get havok4_continue;
+
+  /// No description provided for @havok4_zero_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum treino ainda'**
+  String get havok4_zero_workouts;
+
+  /// No description provided for @havok4_zero_generic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada registrado ainda'**
+  String get havok4_zero_generic;
+
+  /// No description provided for @havok4_zero_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comece quando quiser'**
+  String get havok4_zero_sub;
 }
 
 class _AppLocalizationsDelegate

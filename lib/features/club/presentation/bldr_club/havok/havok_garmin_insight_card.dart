@@ -59,7 +59,7 @@ class HavokGarminInsightCard extends StatelessWidget {
         .toList();
     final days = (data['periodDays'] as num?)?.round() ?? 7;
     return Padding(
-      padding: const EdgeInsets.only(left: 34, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: BldrGlassCard(
         padding: const EdgeInsets.all(12),
         child: Column(

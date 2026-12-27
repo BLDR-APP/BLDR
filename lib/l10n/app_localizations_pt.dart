@@ -11220,4 +11220,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get havok3_cancel => 'Cancelar';
+
+  @override
+  String get havok4_now => 'Agora';
+
+  @override
+  String havok4_min_ago(int minutes) {
+    return 'há $minutes min';
+  }
+
+  @override
+  String get havok4_continue => 'CONTINUAR CONVERSA';
+
+  @override
+  String get havok4_zero_workouts => 'Nenhum treino ainda';
+
+  @override
+  String get havok4_zero_generic => 'Nada registrado ainda';
+
+  @override
+  String get havok4_zero_sub => 'Comece quando quiser';
 }

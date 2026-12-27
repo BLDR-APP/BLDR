@@ -2524,6 +2524,20 @@ abstract final class BldrHavokChatColorsV2 {
   static const memInfoBg = Color(0xFF10100F);
   static const memInfoBorder = Color(0xB32B2A24);
   static const memCloseBorder = Color(0xFF2B2A24);
+  // Resposta finalizada (69:44 / 69:114)
+  static const badgeBg = Color(0xFF13110C);
+  static const badgeBorder = Color(0x8CD4AF37);
+  static const metaText = Color(0xFF7A7A82);
+  static const answerText = Color(0xFFF2F2F4);
+  static const insightBg = Color(0xFA111112);
+  static const insightBorder = Color(0x14FFFFFF);
+  static const insightLabel = Color(0xFF7A7A82);
+  static const insightSub = Color(0xFFA8A8AE);
+  static const continueLabel = Color(0xD9D4AF37);
+  static const continueBg = Color(0xD113110C);
+  static const continueBorder = Color(0x42D4AF37);
+  static const fadeTop = Color(0xF50A0A0A);
+  static const fadeEnd = Color(0x000A0A0A);
 }
 
 /// Onboarding V2 (Figma mkRHTqXTGtkkmrhiTD2ZQz, frames 2:80…3:323).

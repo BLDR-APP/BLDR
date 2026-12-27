@@ -4288,5 +4288,11 @@
   "havok3_mem_clear_title": "Cancellare tutta la memoria?",
   "havok3_mem_clear_body": "HAVOK smetterà di usare tutte le preferenze e i contesti salvati. Non si può annullare.",
   "havok3_mem_clear_confirm": "Cancella",
-  "havok3_cancel": "Annulla"
+  "havok3_cancel": "Annulla",
+  "havok4_now": "Ora",
+  "havok4_min_ago": "{minutes} min fa",
+  "havok4_continue": "CONTINUA CONVERSAZIONE",
+  "havok4_zero_workouts": "Nessun allenamento",
+  "havok4_zero_generic": "Ancora niente",
+  "havok4_zero_sub": "Inizia quando vuoi"
 }

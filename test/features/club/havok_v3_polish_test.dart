@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/design_system/bldr_havok_v2_components.dart';
+import 'package:bldr_fitness/design_system/bldr_markdown.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:bldr_fitness/features/club/domain/repositories/havok_repository.dart';
@@ -383,5 +384,122 @@ void main() {
     expect(find.byKey(const ValueKey('havok-typing')), findsOneWidget);
     expect(t.takeException(), isNull);
     await t.pump(const Duration(seconds: 3));
+  });
+
+  group('Resposta finalizada (69:44 / 69:114)', () {
+    Future<void> sendAndFinish(
+        WidgetTester t, Map<String, dynamic>? data) async {
+      _view(t, const Size(440, 956));
+      await t.pumpWidget(_app(const HavokSheet(originScreen: 'dashboard')));
+      await t.pump();
+      await t.pump();
+      await t.tap(find.text('Como está minha semana?'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump();
+      }
+      repo.reply!.complete(Result.success(HavokMessage(
+          id: 'r1',
+          threadId: 't1',
+          role: 'assistant',
+          content: 'Sua semana está **boa**.',
+          createdAt: DateTime.now(),
+          responseData: data)));
+      await t.pump();
+      await t.pump(const Duration(seconds: 3));
+    }
+
+    testWidgets('sem bolha cinza: cabeçalho V2, selo e texto direto',
+        (t) async {
+      await sendAndFinish(t, null);
+      expect(find.byKey(const ValueKey('havok-answer-r1')), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('havok-answer-r1')),
+              matching: find.text('Agora')),
+          findsOneWidget);
+      expect(find.text('Contexto analisado'), findsOneWidget);
+      final legacy = find.byWidgetPredicate((w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName.contains('havoknew'));
+      expect(legacy, findsNothing);
+      final greyBubble = find.ancestor(
+          of: find.byType(BldrMarkdownText),
+          matching: find.byWidgetPredicate((w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).border != null));
+      expect(greyBubble, findsNothing);
+    });
+
+    testWidgets('CONTINUAR CONVERSA some assim que a próxima é enviada',
+        (t) async {
+      await sendAndFinish(t, {
+        'followUpSuggestions': ['Revisar meu plano', 'Ajustar o tornozelo'],
+      });
+      expect(find.text('CONTINUAR CONVERSA'), findsOneWidget);
+      expect(find.byKey(const ValueKey('havok-continue-1')), findsOneWidget);
+      await t.tap(find.text('Revisar meu plano'));
+      await t.pump();
+      expect(find.byKey(const ValueKey('havok-continue')), findsNothing);
+      expect(find.byKey(const ValueKey('havok-thinking')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('havok-stop')));
+      await t.pump();
+      expect(find.byKey(const ValueKey('havok-continue')), findsNothing);
+    });
+  });
+
+  test('insight zerado vira texto amigável (PT/EN/IT); 50/50 com destaque', () {
+    final item = {
+      'title': 'Treinos recentes',
+      'value': '0 sessões',
+      'period': 'Últimos 28 dias'
+    };
+    final pt = HavokInsightCards.toData(item, AppLocalizationsPt());
+    expect(pt.value, 'Nenhum treino ainda');
+    expect(pt.period, 'Comece quando quiser');
+    expect(HavokInsightCards.toData(item, AppLocalizationsEn()).value,
+        'No workouts yet');
+    expect(HavokInsightCards.toData(item, AppLocalizationsIt()).period,
+        'Inizia quando vuoi');
+    expect(
+        HavokInsightCards.toData(
+                {'title': 'Peso', 'value': 0}, AppLocalizationsPt())
+            .value,
+        'Nada registrado ainda');
+    final plan = HavokInsightCards.toData(
+        {'title': 'Plano ativo', 'value': 'Push/Pull/Legs 2x'},
+        AppLocalizationsPt());
+    expect(plan.highlight, isTrue);
+    expect(
+        HavokInsightCards.toData(
+                {'title': 'Volume', 'value': '10 séries'}, AppLocalizationsPt())
+            .value,
+        '10 séries');
+  });
+
+  testWidgets('cards de insight em pares com altura igual', (t) async {
+    _view(t, const Size(400, 600));
+    await t.pumpWidget(_app(const SingleChildScrollView(
+      child: HavokInsightCards(insights: [
+        {
+          'title': 'Plano ativo',
+          'value': 'Push/Pull/Legs 2x',
+          'period':
+              '6 dias treino · 1 descanso · semana longa demais para caber'
+        },
+        {'title': 'Treinos recentes', 'value': '0 sessões'},
+        {'title': 'Volume', 'value': '10 séries'},
+      ]),
+    )));
+    final cards = find.byType(HavokV2InsightCard);
+    expect(cards, findsNWidgets(3));
+    expect(t.getSize(cards.at(0)).height, t.getSize(cards.at(1)).height);
+    expect(t.getSize(cards.at(0)).width,
+        closeTo(t.getSize(cards.at(1)).width, 0.01));
+    expect(t.getSize(cards.at(2)).width,
+        greaterThan(t.getSize(cards.at(0)).width));
+    expect(find.text('Nenhum treino ainda'), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 }

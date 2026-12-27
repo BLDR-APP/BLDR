@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bldr_fitness/design_system/bldr_components.dart';
+import 'package:bldr_fitness/design_system/bldr_havok_v2_components.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_suggestions.dart';
 
 const _long = [
@@ -38,12 +39,14 @@ void main() {
           (t) async {
         await _pump(t, width, scale);
         expect(t.takeException(), isNull);
-        for (final chip in t.widgetList<BldrChip>(find.byType(BldrChip))) {
+        for (final chip in t.widgetList<HavokV2ContinueButton>(
+            find.byType(HavokV2ContinueButton))) {
           final size = t.getSize(find.byWidget(chip));
           expect(size.width, lessThanOrEqualTo(width - 32 + 0.01));
         }
         final texts = t.widgetList<Text>(find.descendant(
-            of: find.byType(BldrChip), matching: find.byType(Text)));
+            of: find.byType(HavokV2ContinueButton),
+            matching: find.byType(Text)));
         for (final text in texts) {
           expect(text.maxLines, 2);
           expect(text.overflow, TextOverflow.ellipsis);
@@ -56,10 +59,10 @@ void main() {
       (t) async {
     String? sent;
     await _pump(t, 320, 1.0, onSelected: (s) => sent = s);
-    await t.tap(find.byType(BldrChip).first);
+    await t.tap(find.byType(HavokV2ContinueButton).first);
     expect(sent, _long.first);
     await _pump(t, 320, 1.0, items: const []);
-    expect(find.byType(BldrChip), findsNothing);
+    expect(find.byType(HavokV2ContinueButton), findsNothing);
   });
 
   testWidgets('BldrChip sem maxLines mantém o comportamento original',

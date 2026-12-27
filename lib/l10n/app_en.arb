@@ -4288,5 +4288,11 @@
   "havok3_mem_clear_title": "Clear all memory?",
   "havok3_mem_clear_body": "HAVOK will stop using all your saved preferences and context. This can't be undone.",
   "havok3_mem_clear_confirm": "Clear",
-  "havok3_cancel": "Cancel"
+  "havok3_cancel": "Cancel",
+  "havok4_now": "Now",
+  "havok4_min_ago": "{minutes} min ago",
+  "havok4_continue": "CONTINUE CONVERSATION",
+  "havok4_zero_workouts": "No workouts yet",
+  "havok4_zero_generic": "Nothing logged yet",
+  "havok4_zero_sub": "Start when ready"
 }

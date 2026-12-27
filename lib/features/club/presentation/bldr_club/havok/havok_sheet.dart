@@ -143,6 +143,9 @@ class _HavokSheetState extends State<HavokSheet> {
   int _revealLen = 0;
   Timer? _revealTimer;
   final Map<String, int> _stoppedAt = {};
+
+  /// Sinais analisados por resposta desta sessão (selo "Contexto analisado").
+  final Map<String, List<HavokSignalKind>> _contextKinds = {};
   String? _error;
 
   /// Servidor decide o limite (429); aqui só refletimos.
@@ -429,6 +432,8 @@ class _HavokSheetState extends State<HavokSheet> {
     final localId = 'local-${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
       _sending = true;
+      // Continuar conversa some na hora: só vale abaixo da última resposta.
+      _followUps = const [];
       _phase = HavokReplyPhase.thinking;
       _signals = HavokThinkingSignals.empty;
       _pendingImage = null;
@@ -503,6 +508,7 @@ class _HavokSheetState extends State<HavokSheet> {
       typing = true;
       setState(() {
         _messages = [..._messages, reply];
+        _contextKinds[reply.id] = _signals.kinds;
         applyQuota();
         // QA 01 / HAVOK-06: sempre substitui — resposta sem sugestões
         // limpa as antigas, que não valem para o novo contexto.
@@ -760,7 +766,45 @@ class _HavokSheetState extends State<HavokSheet> {
                   padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
                   child: _buildHeader(),
                 ),
-                Expanded(child: _buildBody()),
+                Expanded(
+                  child: Stack(children: [
+                    Positioned.fill(child: _buildBody()),
+                    // 69:114: degradê sutil sob o divisor quando rolado.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: IgnorePointer(
+                        child: AnimatedBuilder(
+                          animation: _scrollController,
+                          builder: (_, __) {
+                            final scrolled = _scrollController.hasClients &&
+                                _scrollController.positions.length == 1 &&
+                                _scrollController.offset > 4;
+                            return AnimatedOpacity(
+                              key: const ValueKey('havok-top-fade'),
+                              opacity: scrolled ? 1 : 0,
+                              duration: const Duration(milliseconds: 150),
+                              child: Container(
+                                height: 34,
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      BldrHavokChatColorsV2.fadeTop,
+                                      BldrHavokChatColorsV2.fadeEnd,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
                 _buildBottom(mediaQuery),
               ],
             ),
@@ -875,11 +919,7 @@ class _HavokSheetState extends State<HavokSheet> {
           else ...[
             m.isUser
                 ? HavokV2UserBubble(text: m.content, image: _sentImages[m.id])
-                : _AssistantBubble(
-                    text: _stoppedAt.containsKey(m.id)
-                        ? m.content.substring(0, _stoppedAt[m.id]!)
-                        : m.content,
-                    faded: false),
+                : _answerBlock(l, m),
             // Garmin → BAE → HAVOK interno: resumo determinístico do servidor
             // (nunca passou pelo modelo).
             if (!m.isUser && m.responseData?['garminInsight'] is Map)
@@ -888,6 +928,7 @@ class _HavokSheetState extends State<HavokSheet> {
                       m.responseData!['garminInsight'] as Map)),
             if (!m.isUser && m.responseData?['insights'] is List)
               HavokInsightCards(
+                  key: ValueKey('havok-insights-${m.id}'),
                   insights:
                       List<dynamic>.from(m.responseData!['insights'] as List)),
             // B6 — artifact_data sobrevive a reload da thread; o card abre o
@@ -919,12 +960,48 @@ class _HavokSheetState extends State<HavokSheet> {
         const SizedBox(height: 8),
         if (!_sending && !_atLimit)
           HavokSuggestions(
+            label: l.havok4_continue,
             suggestions: _suggestions,
             onSelected: (s) => _send(preset: s),
           ),
         const SizedBox(height: 12),
       ],
     );
+  }
+
+  /// Resposta finalizada (69:44): mesmo cabeçalho e selo do Digitando, texto
+  /// sem bolha em largura total — sem salto ao terminar de digitar.
+  Widget _answerBlock(AppLocalizations l, HavokMessage m) {
+    final stop = _stoppedAt[m.id];
+    final text = stop == null ? m.content : m.content.substring(0, stop);
+    final kinds = _contextKinds[m.id];
+    return Padding(
+      key: ValueKey('havok-answer-${m.id}'),
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HavokV2AgentHeader(time: _relativeTime(l, m.createdAt)),
+          if (kinds != null) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: HavokV2ContextPill(text: havokContextPillText(kinds, l)),
+            ),
+          ],
+          const SizedBox(height: 14),
+          BldrMarkdownText(text, style: havokV2AnswerStyle()),
+        ],
+      ),
+    );
+  }
+
+  String _relativeTime(AppLocalizations l, DateTime at) {
+    final diff = DateTime.now().difference(at.toLocal());
+    if (diff.inMinutes < 1) return l.havok4_now;
+    if (diff.inMinutes < 60) return l.havok4_min_ago(diff.inMinutes);
+    final t = at.toLocal();
+    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   }
 
   /// Pensando (56:22): cabeçalho, card de sinais reais e linhas suaves.
@@ -962,7 +1039,11 @@ class _HavokSheetState extends State<HavokSheet> {
         children: [
           HavokV2AgentHeader(state: l.havok3_typing),
           const SizedBox(height: 14),
-          HavokV2ContextPill(text: havokContextPillText(_signals.kinds, l)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: HavokV2ContextPill(
+                text: havokContextPillText(_signals.kinds, l)),
+          ),
           const SizedBox(height: 14),
           HavokV2TypedText(
               text: m.content
@@ -1128,51 +1209,6 @@ class _MealPickerState extends State<_MealPicker> {
   }
 }
 
-class _AssistantBubble extends StatelessWidget {
-  final String text;
-  final bool faded;
-
-  const _AssistantBubble({required this.text, required this.faded});
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: faded ? 0.55 : 1,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipOval(
-              child: Image.asset('assets/images/havoknew.png',
-                  width: 26, height: 26, fit: BoxFit.cover),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: BldrColors.surface,
-                  border: Border.all(color: BldrColors.border),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(6),
-                    topRight: Radius.circular(18),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(18),
-                  ),
-                ),
-                // F4: Markdown seguro (negrito, itálico, listas, títulos).
-                child: BldrMarkdownText(text, style: BldrText.body),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _SessionDivider extends StatelessWidget {
   final String label;
 
@@ -1201,49 +1237,63 @@ class _SessionDivider extends StatelessWidget {
 class HavokInsightCards extends StatelessWidget {
   final List<dynamic> insights;
 
-  const HavokInsightCards({required this.insights});
+  const HavokInsightCards({super.key, required this.insights});
+
+  static final _zero = RegExp(r'^\s*0(?![\d.,])');
+
+  static IconData _icon(String title) {
+    final t = title.toLowerCase();
+    if (RegExp('plan|piano|semana|week').hasMatch(t)) {
+      return TablerIcons.calendar;
+    }
+    if (RegExp('trein|workout|allenam|sess|ativ|activ|recup|recov')
+        .hasMatch(t)) {
+      return TablerIcons.activity_heartbeat;
+    }
+    return TablerIcons.sparkles;
+  }
+
+  /// Contagem zerada ("0 sessões", 0) vira texto amigável localizado.
+  static HavokV2InsightData toData(
+      Map<String, dynamic> item, AppLocalizations l) {
+    final title = item['title']?.toString() ?? 'Insight';
+    final raw = item['value'];
+    final value = raw?.toString() ?? '--';
+    final icon = _icon(title);
+    final isZero = (raw is num && raw == 0) || _zero.hasMatch(value);
+    if (isZero) {
+      final workouts =
+          RegExp('trein|workout|allenam|sess', caseSensitive: false)
+              .hasMatch('$title $value');
+      return HavokV2InsightData(
+        icon: icon,
+        label: title,
+        value: workouts ? l.havok4_zero_workouts : l.havok4_zero_generic,
+        period: l.havok4_zero_sub,
+      );
+    }
+    return HavokV2InsightData(
+      icon: icon,
+      label: title,
+      value: value,
+      delta: item['delta']?.toString(),
+      period: item['period']?.toString(),
+      highlight: item['highlight'] == true || icon == TablerIcons.calendar,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (insights.isEmpty) return const SizedBox.shrink();
-    // Smoke test BAE: duas colunas pela largura real (antes 150 px fixos) e
-    // textos sem reticências — título, valor, período e variação separados.
+    final l = AppLocalizations.of(context);
+    final items = insights
+        .take(4)
+        .whereType<Map>()
+        .map((raw) => toData(Map<String, dynamic>.from(raw), l))
+        .toList();
+    if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(left: 34, bottom: 8),
-      child: LayoutBuilder(builder: (context, constraints) {
-        final width = ((constraints.maxWidth - 8) / 2).floorToDouble();
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: insights.take(4).whereType<Map>().map((raw) {
-            final item = Map<String, dynamic>.from(raw);
-            return SizedBox(
-              width: width,
-              child: BldrGlassCard(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item['title']?.toString() ?? 'Insight',
-                        style: BldrText.description),
-                    const SizedBox(height: 4),
-                    Text(item['value']?.toString() ?? '--',
-                        style: BldrText.cardTitle
-                            .copyWith(color: BldrColors.goldBright)),
-                    if (item['delta'] != null)
-                      Text(item['delta'].toString(),
-                          style: BldrText.description),
-                    if (item['period'] != null)
-                      Text(item['period'].toString(),
-                          style: const TextStyle(
-                              fontSize: 11, color: BldrColors.textMuted)),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
-        );
-      }),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: HavokV2InsightGrid(items: items),
     );
   }
 }
@@ -1270,7 +1320,7 @@ class _DraftArtifactCard extends StatelessWidget {
         ? '${ingredients is List ? ingredients.length : 0} ingredientes'
         : '${meals is List ? meals.length : 0} refeições planejadas';
     return Padding(
-      padding: const EdgeInsets.only(left: 34, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: BldrGlassCard(
         borderColor: BldrColors.goldBorder,
         child: Row(
@@ -1326,7 +1376,7 @@ class _WorkoutArtifactCard extends StatelessWidget {
         .supportedActions(responseData, hasCanonicalWorkout: canonical);
 
     return Padding(
-      padding: const EdgeInsets.only(left: 34, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: BldrGlassCard(
         borderColor: BldrColors.goldBorder,
         onTap: () => Navigator.push(
