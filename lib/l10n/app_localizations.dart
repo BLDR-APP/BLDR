@@ -16876,6 +16876,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Autorização revogada.'**
   String get garmin_ai_revoked;
+
+  /// No description provided for @havok_memory_load_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as memórias.'**
+  String get havok_memory_load_error;
+
+  /// No description provided for @havok_memory_retry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get havok_memory_retry;
+
+  /// No description provided for @havok_memory_write_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a alteração. Tente de novo.'**
+  String get havok_memory_write_error;
 }
 
 class _AppLocalizationsDelegate

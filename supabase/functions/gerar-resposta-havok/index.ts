@@ -36,6 +36,13 @@ import {
   temporalContext,
   workoutCoverage,
 } from "./context_policy.ts";
+import {
+  currentMemories,
+  filterMemoryProposals,
+  type MemoryProposal,
+  memoryFormationEnabled,
+  persistMemories,
+} from "./memory_policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -209,6 +216,7 @@ async function contextFor(
   const context: Record<string, unknown> = { domains: [...domains] };
   // QA 01: data local, plano de hoje e fuso em TODO turno.
   const week = await weekPlan(client, userId);
+  const temporal = temporalContext(new Date(), week.timezone);
   let goalsForGuide: Record<string, unknown> | null = null;
   if (domains.has("user") || domains.has("nutrition")) {
     const profile: any = await optional(() =>
@@ -312,11 +320,12 @@ async function contextFor(
         ascending: false,
       }).limit(30)
     );
-    context.memories = memories ?? [];
+    // BL-43: objetivo com prazo vencido sai do contexto (não é apagado).
+    context.memories = currentMemories(memories as any[] | null, temporal.localDate) ?? [];
   }
   if (Object.keys(local).length > 0) context.device = local;
   context.contextGuide = contextGuide({
-    temporal: temporalContext(new Date(), week.timezone),
+    temporal,
     plan: week.plan,
     goals: goalsForGuide,
     memories: context.memories,
@@ -457,35 +466,6 @@ async function resolveWorkoutActions(
     });
   }
   return resolved;
-}
-
-async function saveMemoryCandidates(
-  client: any,
-  userId: string,
-  candidates: HavokResponseV2["memoryCandidates"],
-) {
-  for (const memory of candidates) {
-    if (memory.operation === "forget") {
-      await client.schema("bldr_club").from("havok_memories").update({
-        active: false,
-        updated_at: new Date().toISOString(),
-      }).eq("user_id", userId).eq("category", memory.category).eq(
-        "memory_key",
-        memory.key,
-      );
-    } else {
-      await client.schema("bldr_club").from("havok_memories").upsert({
-        user_id: userId,
-        category: memory.category,
-        memory_key: memory.key,
-        value: memory.value,
-        confidence: memory.confidence ?? .8,
-        source: "havok",
-        active: true,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id,category,memory_key" });
-    }
-  }
 }
 
 async function refreshThreadSummary(
@@ -673,7 +653,29 @@ serve(async (req) => {
     stage = "memory_persistence";
     // Garmin Rev 2.5 (FRM-0952 §15.11 c/e): turno com dados Garmin não cria
     // memória persistente — nada derivado de Garmin sobrevive à revogação.
-    await saveMemoryCandidates(client, user.id, garminUsed ? [] : safe.memoryCandidates);
+    // BL-43: o servidor valida cada proposta contra a mensagem ATUAL do
+    // usuário e confirma cada escrita; kill switch HAVOK_MEMORY_FORMATION.
+    const memoryFilter = filterMemoryProposals(
+      garminUsed || !memoryFormationEnabled((k) => Deno.env.get(k))
+        ? []
+        : safe.memoryCandidates as MemoryProposal[],
+      message,
+      ((legacyContext as any)?.contextGuide?.now?.localDate as string) ??
+        new Date().toISOString().slice(0, 10),
+    );
+    const memoryOutcome = await persistMemories(
+      client,
+      user.id,
+      memoryFilter.accepted,
+      memoryFilter.rejected.length,
+    );
+    // Só contagens e motivos: nada do conteúdo da memória.
+    if (safe.memoryCandidates.length) {
+      console.log("havok memory", JSON.stringify({
+        ...memoryOutcome,
+        reasons: memoryFilter.rejected.map((r) => r.reason),
+      }));
+    }
     stage = "assistant_message_persistence";
     const { data: saved, error } = await client.schema("bldr_club").from(
       "havok_messages",
@@ -684,7 +686,7 @@ serve(async (req) => {
       artifact_type: safe.artifact?.type ?? null,
       artifact_data: safe.artifact?.data ?? null,
       response_version: 2,
-      response_data: safe,
+      response_data: { ...safe, memoryResult: memoryOutcome },
       garmin_derived: garminUsed,
     }).select().single();
     if (error) throw new Error("Não foi possível salvar a resposta.");

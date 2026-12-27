@@ -3879,5 +3879,8 @@
   "garmin_ai_revoked": "Autorização revogada.",
   "@garmin_status_updated_at": {"placeholders": {"time": {"type": "String"}}},
   "@garmin_status_updated_on": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
-  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}}
+  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}},
+  "havok_memory_load_error": "Não foi possível carregar as memórias.",
+  "havok_memory_retry": "Tentar de novo",
+  "havok_memory_write_error": "Não foi possível salvar a alteração. Tente de novo."
 }

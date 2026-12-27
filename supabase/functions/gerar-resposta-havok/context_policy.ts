@@ -1,3 +1,5 @@
+import { MEMORY_PROMPT } from "./memory_policy.ts";
+
 // HAVOK QA 01 — contexto temporal, cobertura de treinos, precedência e
 // capacidades reais. Vale para o fluxo legado e para a V3 (é aplicado ao
 // contexto legado ANTES de prepareHavokContext). Não calcula métricas novas:
@@ -162,5 +164,6 @@ Não se reapresente a cada resposta e não repita perguntas já respondidas no h
 
 /** Junta a política fixa ao prompt extra da V3 (vazio no legado). */
 export function systemExtras(extraSystem: string): string {
-  return extraSystem ? `${HAVOK_CONTEXT_POLICY} ${extraSystem}` : HAVOK_CONTEXT_POLICY;
+  const base = `${HAVOK_CONTEXT_POLICY}\n${MEMORY_PROMPT}`;
+  return extraSystem ? `${base} ${extraSystem}` : base;
 }

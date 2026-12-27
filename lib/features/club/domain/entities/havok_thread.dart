@@ -99,8 +99,27 @@ class HavokMemory {
     required this.updatedAt,
   });
 
-  String get displayValue =>
-      value is String ? value as String : value.toString();
+  /// BL-43: memórias novas guardam `{text, kind, until?}`; antigas, texto.
+  String get displayValue {
+    final v = value;
+    if (v is String) return v;
+    if (v is Map && v['text'] is String) return v['text'] as String;
+    return v?.toString() ?? '';
+  }
+
+  /// Prazo de um objetivo (`until`, YYYY-MM-DD), quando houver.
+  DateTime? get until {
+    final v = value;
+    return v is Map && v['until'] is String
+        ? DateTime.tryParse(v['until'] as String)
+        : null;
+  }
+
+  /// Valor editado preservando tipo/prazo da memória estruturada.
+  dynamic valueWithText(String text) {
+    final v = value;
+    return v is Map ? {...Map<String, dynamic>.from(v), 'text': text} : text;
+  }
 
   factory HavokMemory.fromMap(Map<String, dynamic> map) => HavokMemory(
         id: map['id'] as String,

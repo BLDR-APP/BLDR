@@ -1,6 +1,8 @@
 /** Pure HAVOK V2 contract helpers. Keep this file free of runtime secrets and
  * database access so response validation stays deterministic and testable. */
 
+import { isVolatileKey } from "./memory_policy.ts";
+
 export const HAVOK_RESPONSE_VERSION = 2 as const;
 
 export const HAVOK_INTENTS = [
@@ -57,6 +59,10 @@ export type MemoryCandidate = {
   key: string;
   value?: unknown;
   confidence?: number;
+  /// BL-43: trecho literal da mensagem atual do usuário (validado no servidor).
+  evidence?: string;
+  kind?: string;
+  until?: string;
 };
 
 export type HavokResponseV2 = {
@@ -305,20 +311,26 @@ function normalizeMemoryCandidate(item: unknown): MemoryCandidate | null {
     !["create", "update", "supersede", "forget"].includes(operation) ||
     !memoryCategories.has(category)
   ) return null;
-  if (volatileMemoryTerms.some((term) => key.toLowerCase().includes(term))) {
-    return null;
-  }
+  // BL-43: bloqueio por TOKEN da chave (a substring "pr" derrubava
+  // "preferencia", "training_preference", "proteina", "prazo"…).
+  if (isVolatileKey(key)) return null;
   if (
     confidence != null &&
     (!Number.isFinite(confidence) || confidence < 0 || confidence > 1)
   ) return null;
   if (operation !== "forget" && row?.value == null) return null;
+  const evidence = cleanText(row?.evidence, 200);
+  const kind = cleanText(row?.kind, 16);
+  const until = cleanText(row?.until, 10);
   return {
     operation: operation as MemoryCandidate["operation"],
     category,
     key,
     ...(operation === "forget" ? {} : { value: row?.value }),
     ...(confidence == null ? {} : { confidence }),
+    ...(evidence ? { evidence } : {}),
+    ...(kind ? { kind } : {}),
+    ...(until ? { until } : {}),
   };
 }
 
@@ -488,9 +500,9 @@ export function responseSchemaPrompt(): string {
     HAVOK_INTENTS.join("|")
   }","message":"texto","insights":[{"type":"string","title":"string","value":"string","delta":"opcional","period":"opcional","source":"fonte BLDR"}],"artifact":null|{"type":"workout|recipe|nutrition_plan","data":{}},"actions":[{"type":"${
     HAVOK_ACTIONS.join("|")
-  }","label":"string","payload":{}}],"followUpSuggestions":["string"],"memoryCandidates":[{"operation":"create|update|supersede|forget","category":"preference|goal|constraint|routine|training_preference|nutrition_preference|equipment|context","key":"string","value":"opcional em forget","confidence":0.0}]}.
+  }","label":"string","payload":{}}],"followUpSuggestions":["string"],"memoryCandidates":[{"operation":"create|update|supersede|forget","category":"preference|goal|constraint|routine|training_preference|nutrition_preference|equipment|context","key":"string","value":"opcional em forget","confidence":0.0,"evidence":"trecho literal da mensagem atual do usuário","kind":"permanent|goal","until":"YYYY-MM-DD opcional"}]}.
 Insights: envie de 0 a 4 itens. Cada item DEVE conter type, title, value e source como strings não vazias; type tem no máximo 48 caracteres, title/value/source no máximo 80. delta e period são opcionais, mas, quando presentes, também devem ser strings não vazias com no máximo 48 caracteres. Mesmo métricas numéricas devem ser serializadas em value como texto. Em recovery, use source "whoop_daily_data" para métricas WHOOP e consolide métricas relacionadas se necessário para respeitar o máximo de quatro insights.
-MemoryCandidates: envie [] quando não houver fato estável apropriado. Envie no máximo 4 itens; operation deve ser create, update, supersede ou forget; category deve ser preference, goal, constraint, routine, training_preference, nutrition_preference, equipment ou context; key deve ser uma string não vazia de até 120 caracteres. confidence é opcional e, quando presente, deve ser número entre 0 e 1. value é obrigatório exceto em forget. Nunca crie memoryCandidates para métricas temporais, snapshots ou tendências de curto prazo: recovery, strain, HRV, resting heart rate/RHR, sono, sleep score, duração do sono, calorias, peso, medidas, PR, 1RM, volume, macros ou streak. Para RECOVERY_ANALYSIS, normalmente envie memoryCandidates: [] — só registre um fato estável explicitamente declarado pelo usuário e compatível com as categorias permitidas.
+MemoryCandidates: siga as regras de memória persistente das instruções de sistema; envie [] quando a mensagem atual não declarar fato duradouro elegível. Envie no máximo 4 itens; operation deve ser create, update, supersede ou forget; category deve ser preference, goal, constraint, routine, training_preference, nutrition_preference, equipment ou context; key deve ser uma string não vazia de até 120 caracteres. confidence é opcional e, quando presente, deve ser número entre 0 e 1. value é obrigatório exceto em forget. Nunca crie memoryCandidates para métricas temporais, snapshots ou tendências de curto prazo: recovery, strain, HRV, resting heart rate/RHR, sono, sleep score, duração do sono, calorias, peso, medidas, PR, 1RM, volume, macros ou streak. Para RECOVERY_ANALYSIS, normalmente envie memoryCandidates: [] — só registre um fato estável explicitamente declarado pelo usuário e compatível com as categorias permitidas.
 Nunca invente métricas. Insights devem citar apenas dados recebidos no contexto. Ações são propostas e não executam nada. Para workouts, use exercicios com nome, series, repeticoes, descanso_segundos; o backend resolverá identidades canônicas antes de persistir.`;
 }
 

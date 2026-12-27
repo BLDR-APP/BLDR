@@ -6,6 +6,7 @@ import 'package:bldr_fitness/core/di/injection.dart';
 import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
+import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
 /// User-facing management for persistent HAVOK context. This intentionally
@@ -19,6 +20,7 @@ class HavokMemorySheet extends StatefulWidget {
 
 class _HavokMemorySheetState extends State<HavokMemorySheet> {
   bool _loading = true;
+  bool _failed = false;
   List<HavokMemory> _memories = const [];
 
   static const _labels = <String, String>{
@@ -41,15 +43,26 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
   Future<void> _load() async {
     final result = await getIt<GetHavokMemories>()();
     if (!mounted) return;
+    // BL-43: falha de leitura não pode parecer "sem memórias".
     setState(() {
-      _memories = result.valueOrNull ?? const [];
+      _failed = result.valueOrNull == null;
+      _memories = result.valueOrNull ?? _memories;
       _loading = false;
     });
   }
 
-  Future<void> _forget(HavokMemory memory) async {
-    await getIt<ForgetHavokMemory>()(memory.id);
+  /// Só recarrega (e confirma) depois da resposta do backend.
+  Future<void> _afterWrite(bool ok) async {
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).havok_memory_write_error)));
+    }
     await _load();
+  }
+
+  Future<void> _forget(HavokMemory memory) async {
+    final r = await getIt<ForgetHavokMemory>()(memory.id);
+    await _afterWrite(r.isSuccess);
   }
 
   Future<void> _edit(HavokMemory memory) async {
@@ -73,8 +86,9 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
     );
     controller.dispose();
     if (value == null || value.isEmpty) return;
-    await getIt<UpdateHavokMemory>()(memory, value);
-    await _load();
+    final r = await getIt<UpdateHavokMemory>()(
+        memory, memory.valueWithText(value));
+    await _afterWrite(r.isSuccess);
   }
 
   Future<void> _clearAll() async {
@@ -97,8 +111,8 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
       ),
     );
     if (confirmed != true) return;
-    await getIt<ClearHavokMemories>()();
-    await _load();
+    final r = await getIt<ClearHavokMemories>()();
+    await _afterWrite(r.isSuccess);
   }
 
   @override
@@ -126,7 +140,23 @@ class _HavokMemorySheetState extends State<HavokMemorySheet> {
       ),
       body: _loading
           ? const BldrRedacted(loading: true, child: BldrRedactedRows(count: 6, leading: BldrRedactedLeading.none, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true))
-          : _memories.isEmpty
+          : _failed && _memories.isEmpty
+              ? Center(
+                  child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(AppLocalizations.of(context).havok_memory_load_error,
+                            textAlign: TextAlign.center,
+                            style: BldrText.description),
+                        const SizedBox(height: 12),
+                        BldrChip(
+                            label: AppLocalizations.of(context).havok_memory_retry,
+                            onTap: () {
+                              setState(() => _loading = true);
+                              _load();
+                            }),
+                      ])))
+              : _memories.isEmpty
               ? const Center(
                   child: Padding(
                       padding: EdgeInsets.all(32),

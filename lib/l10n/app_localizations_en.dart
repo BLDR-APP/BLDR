@@ -9354,4 +9354,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get garmin_ai_revoked => 'Permission revoked.';
+
+  @override
+  String get havok_memory_load_error => 'Couldn\'t load memories.';
+
+  @override
+  String get havok_memory_retry => 'Try again';
+
+  @override
+  String get havok_memory_write_error =>
+      'Couldn\'t save the change. Try again.';
 }

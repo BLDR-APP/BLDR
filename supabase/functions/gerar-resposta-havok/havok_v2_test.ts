@@ -170,7 +170,8 @@ Deno.test("aceita memoryCandidate estável e o prompt proíbe métricas volátei
     1,
   );
   const prompt = responseSchemaPrompt();
-  assertEquals(prompt.includes("MemoryCandidates: envie []"), true);
+  assertEquals(prompt.includes("MemoryCandidates: siga as regras de memória persistente"), true);
+  assertEquals(prompt.includes("\"evidence\""), true);
   assertEquals(prompt.includes("recovery, strain, HRV, resting heart rate/RHR, sono"), true);
   assertEquals(prompt.includes("Para RECOVERY_ANALYSIS, normalmente envie memoryCandidates: []"), true);
 });

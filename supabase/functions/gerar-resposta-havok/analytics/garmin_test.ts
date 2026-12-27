@@ -191,5 +191,5 @@ Deno.test("index.ts: grava a marca, filtra histórico e resumo", async () => {
   assert(src.includes("garmin_derived: garminUsed,"));
   assert(src.includes("historyForTurn(history as HistoryRow[] | null, garminUsed)"));
   assert(src.includes("compactThreadSummary(summaryRows)"));
-  assert(src.includes("garminUsed ? [] : safe.memoryCandidates"));
+  assert(src.includes("garminUsed || !memoryFormationEnabled"));
 });

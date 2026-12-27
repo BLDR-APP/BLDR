@@ -72,8 +72,9 @@ Deno.test("política: capacidades reais, precedência e data; anexada à V3", ()
   for (const s of ["Nunca pergunte que dia é hoje", "Precedência", "Nunca conclua que o usuário nunca treinou", "Não diga que cada sessão começa do zero", "Não se reapresente"]) {
     assert(HAVOK_CONTEXT_POLICY.includes(s), s);
   }
-  assertEquals(systemExtras(""), HAVOK_CONTEXT_POLICY);
-  assertEquals(systemExtras("V3"), `${HAVOK_CONTEXT_POLICY} V3`);
+  assert(systemExtras("").startsWith(HAVOK_CONTEXT_POLICY));
+  assert(systemExtras("").includes("Memória persistente"));
+  assert(systemExtras("V3").endsWith(" V3"));
 });
 
 Deno.test("index.ts: guia em todo turno, cobertura de treinos e política no sistema", async () => {

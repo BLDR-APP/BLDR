@@ -81,29 +81,22 @@ Deno.test("flag OFF: contexto legado é o mesmo objeto, inalterado, sem ferramen
   assertEquals(LEGACY_CONTEXT, snapshot); // memórias, Apple Health, nutrição etc. intocados
 });
 
-Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok_v2.ts sem alteração", async () => {
+Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok_v2.ts congelados", async () => {
   const sha = async (t: string) =>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))))
       .map((b) => b.toString(16).padStart(2, "0")).join("");
   const index = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  // Garmin Rev 2.5: a ÚNICA mudança pós-modelo é o bloqueio de memória em
-  // turnos com dados Garmin; com garminUsed=false é a chamada original.
-  const garminGuard = [
-    "    // Garmin Rev 2.5 (FRM-0952 §15.11 c/e): turno com dados Garmin não cria",
-    "    // memória persistente — nada derivado de Garmin sobrevive à revogação.",
-    "    await saveMemoryCandidates(client, user.id, garminUsed ? [] : safe.memoryCandidates);",
-  ].join("\n");
-  const raw = index.slice(index.indexOf('    stage = "v2_response_validation";'));
-  assert(raw.includes(garminGuard));
-  // Rev 2.5.1: marca garmin_derived na resposta (false fora de turnos Garmin).
-  const derivedMark = "      garmin_derived: garminUsed,\n";
-  assert(raw.includes(derivedMark));
-  const tail = raw.replace(garminGuard, "    await saveMemoryCandidates(client, user.id, safe.memoryCandidates);")
-    .replace(derivedMark, "");
-  // Hashes do commit 775f7f0 (antes da Fase 12).
-  assertEquals(await sha(tail), "5d3024ad740f9c5310ae4542da09bdc7bb9f1ad947ee34e91cf7d6577abba9a4");
+  // Linha de base atual. Mudanças intencionais e documentadas no pós-modelo:
+  // Garmin Rev 2.5/2.5.1 (memória bloqueada em turno Garmin, garmin_derived)
+  // e BL-43 (formação de memórias validada no servidor, memoryResult).
+  // Qualquer outra alteração no pós-modelo ou em havok_v2.ts quebra aqui.
+  const tail = index.slice(index.indexOf('    stage = "v2_response_validation";'));
+  assert(tail.includes("filterMemoryProposals("));
+  assert(tail.includes("garminUsed || !memoryFormationEnabled"));
+  assert(tail.includes("garmin_derived: garminUsed,"));
+  assertEquals(await sha(tail), "0c143025db0c418ff1683678f50352cbc92573dd55ba5ba8a622203d75d323d1");
   assertEquals(await sha(await Deno.readTextFile(new URL("./havok_v2.ts", import.meta.url))),
-    "42c05934525a054828c7c073af186da1665fb4bfc99967fc95e49df7f5d45153");
+    "70a0d40ce70a55d2ab9f7f40525e6fa72056dc9cd9632cfd9c8a4fd463676907");
 });
 
 // ── Rollout restrito ────────────────────────────────────────────────────────

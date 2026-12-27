@@ -9398,4 +9398,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get garmin_ai_revoked => 'Autorizzazione revocata.';
+
+  @override
+  String get havok_memory_load_error => 'Impossibile caricare i ricordi.';
+
+  @override
+  String get havok_memory_retry => 'Riprova';
+
+  @override
+  String get havok_memory_write_error =>
+      'Impossibile salvare la modifica. Riprova.';
 }
