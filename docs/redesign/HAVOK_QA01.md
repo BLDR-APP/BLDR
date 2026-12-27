@@ -128,3 +128,8 @@ Não alterado nesta frente.
    mudam a cada resposta.
 9. Modo avião → erro, mensagem devolvida à cota, nada travado.
 10. Paywall/limite FREE, ações (criar treino) e WHOOP continuam iguais.
+
+
+## QA físico v61 (2026-12-26)
+
+QA 01: **8/8 aprovado, homologado** (inclui a memória e o refinamento final). O smoke test BAE segue em `HAVOK_MEMORY.md` §9.

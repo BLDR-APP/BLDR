@@ -342,6 +342,12 @@ Garmin no turno: prompt de atribuição (sem equiparar WHOOP, sem diagnóstico) 
 nenhuma memória gravada. Desligado em produção. Ver
 `docs/integrations/GARMIN_FINAL_RELEASE.md` §5.
 
+### 8.7.3 Smoke test BAE (2026-12-26)
+
+Período pedido pelo usuário (até 366 dias), `history` por ferramenta
+(FREE/CLUB, última sessão, progressão, WHOOP com datas e cobertura) e
+precedência do analytics sobre o contexto antigo. Ver `HAVOK_MEMORY.md` §9.
+
 ### 8.7.2 Garmin interno (2026-12-26)
 
 Resumo determinístico do BAE em card próprio e respostas contextuais a

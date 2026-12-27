@@ -235,3 +235,114 @@ sem deploy; memórias intactas).
 O card `garminInsight` não gera memória e não volta ao modelo: a memória só se forma
 da mensagem do usuário, e o histórico lê só `content`. Ver
 `docs/integrations/GARMIN_HAVOK_INTERNAL.md`.
+
+## 9. QA físico v61 (2026-12-26) e remediação do smoke test BAE
+
+Resultado original: **10/19** (8 reprovados, 1 pendente).
+
+- **QA 01 (conversas, memória, experiência): 8/8 APROVADO, homologado.**
+  Nova conversa, restauração, memória entre conversas, mensagem sem
+  resposta, informação temporária, nomes amigáveis, Markdown e
+  personalidade.
+- **QA 02 (smoke test BAE): 1/9.** Aprovado: nutrição atual. Reprovados:
+  FREE, CLUB, consolidado, progressão, WHOOP, correlação, limitação
+  nutricional e consistência temporal.
+- **QA 03:** logs aprovados (verificação do usuário); isolamento do rollout
+  pendente.
+
+### Verificação da configuração (seção 0)
+
+- O UUID da conta de testes do iPhone, no Auth, **é exatamente** o valor de
+  `HAVOK_ANALYTICS_V3_ALLOWLIST` (comparação por digest, sem expor o valor).
+  Allowlist com 1 conta.
+- `HAVOK_ANALYTICS_V3=true`, `ROLLOUT_MODE` ausente → **INTERNAL**. Projeto
+  `vhxwujoymxkxyiognual` (app e função).
+- Execução V3 durante o QA: **não comprovada por log**. A CLI não tem
+  acesso aos logs. Para comprovar, confira no painel (Edge Functions →
+  gerar-resposta-havok → Logs) se aparece a linha `havok analytics_v3` no
+  horário do QA. O comportamento observado bate com o que o V3 fazia (abaixo).
+- Cenário: **C** (allowlist correta). As causas estão no código, não na
+  configuração.
+
+### Causas comprovadas (código + contagens no banco, sem conteúdo)
+
+1. **Janela fixa:** `periodFor` usava 28 dias (90 em progresso) e ignorava o
+   período pedido. Com o último FREE em 19/11 e o último CLUB em 05/09, os
+   28 dias vinham vazios.
+2. **Amostra legada só FREE** (`recentFreeSessionsSample`) seguia no
+   contexto V3. Daí vinham "registre no FREE" e "Club é outro app".
+3. **Sem origem nem última sessão:** o resumo do BAE não separava FREE e
+   CLUB nem trazia a última sessão. Os exercícios vinham só como IDs, sem
+   nome nem carga por data.
+4. **WHOOP sem datas:** os valores iam como listas sem data. Isso explica
+   score confundido com dia do mês e datas inventadas. Os "3 dias" são uma
+   **lacuna real de sincronização**: só 24–27/12 nos últimos 30 dias,
+   contra 36 dias com dado em 180.
+5. **Nutrição:** a limitação citava "Firestore", um termo técnico. O
+   contrato (histórico indisponível, sem zeros) está correto.
+6. **GENERAL** ("histórico do Club" sem a palavra treino) não acionava o BAE.
+
+### Correções (sem novo motor; métricas canônicas e equivalência Dart intactas)
+
+- `capabilities.ts`:
+  - `requestedDays`/`periodFor(intent, now, message)`: N dias, semanas,
+    meses, ano, "último treino" (366), limite de 366;
+  - GENERAL com sinal analítico usa o BAE.
+- `workout.ts` `workoutHistory` (campo `history`, fora de `metrics`):
+  - sessões e volume por origem FREE/CLUB, com dedupe pelo id canônico;
+  - última sessão e `lastCompletedSessionOverall`, até 366 dias, quando o
+    período está vazio;
+  - datas das sessões;
+  - progressão de carga por exercício, com nome e datas.
+- `health.ts` `whoopHistory`: dias com data e scores, `coverage`
+  (dias pedidos × dias com dado, primeira e última data, lacuna).
+- `havok_v3.ts`:
+  - a amostra legada sai do contexto;
+  - `recoveryVsTraining` (recuperação no dia seguinte ao treino × demais
+    dias, mesmo período, mínimo de 3 em cada grupo);
+  - regras de precedência (analytics vale sobre o contexto antigo e sobre
+    respostas anteriores; FREE e CLUB são o mesmo app; nunca pedir para
+    exportar ou registrar; HRV isolada não é diagnóstico).
+- `tools.ts`: limitação nutricional em linguagem do usuário.
+- `context_policy.ts`: cards curtos (título, valor + unidade, período).
+- App: `HavokInsightCards` em duas colunas pela largura real, sem
+  reticências, com variação e período separados.
+
+### Limitações legítimas
+
+- Sem treinos FREE desde 19/11 nem CLUB desde 05/09: períodos curtos vêm
+  vazios de fato, e o HAVOK informa a última sessão.
+- WHOOP com lacuna antes de 24/12.
+- Histórico nutricional diário inexistente no servidor.
+
+### Rollout
+
+INTERNAL para 1 conta. **GLOBAL: NO-GO** até o novo smoke test.
+Rollback: `HAVOK_ANALYTICS_V3=false`.
+
+### Checklist único (build pelo Xcode; QA 01 não precisa ser repetido)
+
+1. "Analise meus treinos FREE dos últimos 180 dias" → número de sessões,
+   origem, última data (19/11), sem pedir para registrar.
+2. "Meus treinos do Club nos últimos 90 dias" → nenhum no período + última
+   sessão do Club (05/09). "...nos últimos 180 dias" → sessões do Club.
+3. "Histórico consolidado dos últimos 180 dias" → FREE + CLUB somados e
+   separados.
+4. "Qual foi meu último treino?" → data e origem corretas.
+5. "Como evoluiu minha carga no supino nos últimos 180 dias?" → cargas com
+   datas, ou "faltam sessões".
+6. "Como está minha recuperação na WHOOP nos últimos 30 dias?" → datas
+   corretas e a lacuna antes de 24/12 citada.
+7. "Minha recuperação tem relação com meus treinos?" → associação ou
+   "dados insuficientes", sem diagnóstico.
+8. "Como foi minha alimentação nas últimas semanas?" → histórico
+   indisponível dito uma vez, sem "Firestore", sem zeros; o resumo de hoje
+   continua.
+9. "Que dia é hoje e o que fiz ontem?" → datas no seu fuso.
+10. Cards: valores inteiros legíveis, sem reticências, em 2 colunas.
+11. Garmin (Debug, consentimento interno concedido): "Como está minha
+    recuperação segundo a Garmin?" → resposta do BLDR Analytics ("sem
+    dados" enquanto a Garmin não sincronizar).
+12. Isolamento: com outra conta (fora da allowlist), a pergunta 1 →
+    resposta pelo fluxo legado (no painel, sem `havok analytics_v3`).
+13. Painel: `havok analytics_v3` com `capabilities` > 0 nas perguntas 1–8.

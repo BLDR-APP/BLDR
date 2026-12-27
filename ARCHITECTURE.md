@@ -390,6 +390,9 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   valida no servidor as propostas de memória (evidência da mensagem atual,
   dedupe, sensível, prazo) sobre a mesma `havok_memories`; V3 com modos
   OFF/INTERNAL/GLOBAL. Ver `docs/redesign/HAVOK_MEMORY.md`.
+- **BAE smoke test (2026-12-26):** `ToolResult.history` carrega datas,
+  origem FREE/CLUB, última sessão e progressão sem tocar `metrics`
+  (equivalente ao Dart). Período vem da mensagem.
 - **Garmin → BAE → HAVOK interno (2026-12-26):** composição determinística
   no servidor (`garmin_internal.ts`), exibida em `HavokGarminInsightCard`.
   Perguntas Garmin são respondidas pelo BAE sem o modelo (`garmin_answer.ts`,

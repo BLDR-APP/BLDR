@@ -124,6 +124,8 @@ Exceções ao Figma:
 - Memória persistente só a partir de declaração explícita na mensagem atual
   do usuário, validada no servidor (`memory_policy.ts`); nunca de wearables,
   saúde/lesões ou inferência do modelo. Mesma tabela `havok_memories`.
+- BAE V3: o período vem da mensagem (`requestedDays`, ≤ 366 dias); fatos
+  extras vão em `history`, nunca em `metrics` (equivalência Dart).
 - BAE V3: `HAVOK_ANALYTICS_V3` é o kill switch; modo
   `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` (OFF/INTERNAL/GLOBAL). Ver
   `docs/redesign/HAVOK_MEMORY.md`.

@@ -3,6 +3,10 @@
 > `HAVOK_ANALYTICS_V3_ROLLOUT_MODE` OFF / INTERNAL (padrão, allowlist) /
 > GLOBAL (valor exato). Ver `HAVOK_MEMORY.md` §4 e §7.
 > Estado (2026-12-26, v61): INTERNAL ativo para 1 conta interna; GLOBAL não ativado.
+> Smoke test v61 reprovado (1/9): período fixo, amostra legada só FREE e
+> WHOOP sem datas. Corrigido com `requestedDays`, `history` por ferramenta
+> (fora de `metrics`, que segue equivalente ao Dart) e regras de
+> precedência. Ver `HAVOK_MEMORY.md` §9. GLOBAL: NO-GO até novo smoke test.
 > Garmin interno respeita o modo efetivo do BAE (`bae_off` bloqueia) e tem
 > kill switch e escopo próprios (`GARMIN_HAVOK_INTERNAL.md`). Ativo em
 > INTERNAL desde a v65; responde perguntas Garmin pelo BAE, sem o modelo.
