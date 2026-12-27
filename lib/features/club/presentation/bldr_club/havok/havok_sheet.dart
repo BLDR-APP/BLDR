@@ -615,7 +615,7 @@ class _HavokSheetState extends State<HavokSheet> {
                 data: Map<String, dynamic>.from(
                     m.responseData!['garminInsight'] as Map)),
           if (!m.isUser && m.responseData?['insights'] is List)
-            _InsightCards(
+            HavokInsightCards(
                 insights:
                     List<dynamic>.from(m.responseData!['insights'] as List)),
           // B6 — artifact_data sobrevive a reload da thread; o card abre o
@@ -858,52 +858,52 @@ class _SessionDivider extends StatelessWidget {
   }
 }
 
-class _InsightCards extends StatelessWidget {
+class HavokInsightCards extends StatelessWidget {
   final List<dynamic> insights;
 
-  const _InsightCards({required this.insights});
+  const HavokInsightCards({required this.insights});
 
   @override
   Widget build(BuildContext context) {
     if (insights.isEmpty) return const SizedBox.shrink();
+    // Smoke test BAE: duas colunas pela largura real (antes 150 px fixos) e
+    // textos sem reticências — título, valor, período e variação separados.
     return Padding(
       padding: const EdgeInsets.only(left: 34, bottom: 8),
-      child: Wrap(
+      child: LayoutBuilder(builder: (context, constraints) {
+        final width = ((constraints.maxWidth - 8) / 2).floorToDouble();
+        return Wrap(
         spacing: 8,
         runSpacing: 8,
         children: insights.take(4).whereType<Map>().map((raw) {
           final item = Map<String, dynamic>.from(raw);
           return SizedBox(
-            width: 150,
+            width: width,
             child: BldrGlassCard(
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // QA 01: textos longos quebram em até 2 linhas com
-                  // reticências, sem estourar a largura fixa do card.
                   Text(item['title']?.toString() ?? 'Insight',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: BldrText.description),
                   const SizedBox(height: 4),
                   Text(item['value']?.toString() ?? '--',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: BldrText.cardTitle
                           .copyWith(color: BldrColors.goldBright)),
+                  if (item['delta'] != null)
+                    Text(item['delta'].toString(),
+                        style: BldrText.description),
                   if (item['period'] != null)
                     Text(item['period'].toString(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 10, color: BldrColors.textMuted)),
+                            fontSize: 11, color: BldrColors.textMuted)),
                 ],
               ),
             ),
           );
         }).toList(),
-      ),
+        );
+      }),
     );
   }
 }
