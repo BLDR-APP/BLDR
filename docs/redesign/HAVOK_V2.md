@@ -1,0 +1,121 @@
+# HAVOK v2 — Nutrição no chat, limite grátis e ExerciseDB
+
+Branch `feat/havok-v2-nutrition-exercisedb`. Figma: arquivo HAVOK
+`3Vqg68S8823k08VXwRuQMT`, página "Screens • Baldur" (`53:8`), protótipo a
+partir de `63:29` (Start) → `63:140` (card de receita) → `63:261` (sheet
+de refeição) → `63:418` (limite 3/3).
+
+## 1. Visual (presentation)
+
+- `HavokSheet` (`havok_sheet.dart`) refeito com `bldr_havok_v2_components.dart`
+  e tokens `BldrHavokChatColorsV2` (`bldr_tokens.dart`).
+- Cabeçalho: "HAVOK" + status de contexto, botões Nova conversa
+  (`message-plus`) e Memória (`brain`); `BldrOfficialDivider`. Removidos o
+  selo "BLDR AI", o ícone de marcador e o botão expandir (`HavokHubScreen`
+  deixa de ser aberto pelo chat; o arquivo continua no repositório).
+- Estado inicial: mascote oficial (assets do Figma em
+  `assets/images/havok_v2/`), Live Context Card (kcal restantes, proteína que
+  falta e IQD de hoje, de `GetDailySummary`/`GetNutritionGoals`/
+  `GetIqdWeeklyComparison`) e prompts.
+- CTAs de texto: sempre `HavokV2OutlineCta` (transparente, borda 1 px
+  #D4AF37, pílula, texto dourado).
+
+### Desvios conscientes
+
+- Botão de enviar: círculo dourado sólido, como no mockup 63:115. É botão de
+  ícone, não CTA de texto; a regra de CTA transparente vale para os CTAs.
+- Moldura do chat: `showModalBottomSheet` com a moldura do mockup (fundo
+  #060606, borda #C9A227, raio 42), que difere do `BldrV2Sheet`. Os sheets
+  internos (refeição, foto) usam `BldrV2Sheet`.
+- Fonte do título: o mockup usa Manrope, que não está no app; usa Inter 800
+  no degrau 24.
+
+## 2. Limite do plano grátis (servidor)
+
+- `gerar-resposta-havok` decide antes de gravar a mensagem (`quota.ts`):
+  - assinatura ativa em `user_subscriptions` (Stripe legado + espelho
+    RevenueCat: `active`, `trialing`, `past_due`, dentro do período);
+  - senão, conta o dia local do usuário (`tzOffsetMinutes` do app) em
+    `bldr_club.havok_daily_quota`;
+  - no limite, confirma direto no RevenueCat (API v2) antes de bloquear;
+  - 3/3 → **HTTP 429** `daily_limit_reached` com `quota`.
+- Falha de leitura nunca bloqueia (fail-open).
+- A resposta 200 traz `quota {limit, used, unlimited}`.
+- Contador incrementado após gravar a mensagem do usuário, pela função
+  `bldr_club.havok_usage_increment` (só `service_role`).
+- Migration **053** (`20261227000053_havok_daily_quota.sql`): tabela
+  `havok_daily_quota`, que o usuário só lê e o servidor escreve. A view
+  legada `havok_daily_usage` fica intacta para builds antigos.
+  - Sem a 053 aplicada, o servidor não conta (libera) e o app lê a view
+    legada.
+- Por que não contar `havok_messages`: a política do dono é `ALL`, então o
+  usuário poderia apagar mensagens e zerar o limite.
+- App: contador "Plano grátis · n/3"; em 3/3 o composer é trocado pelo card
+  de limite, cujo CTA abre o `ClubPaywallSheet`.
+
+## 3. Nutrição no chat
+
+- Artifact `recipe` V2 normalizado no servidor (`artifacts_v2.ts`):
+  - título, selo, `mealSlot` (6 chaves), kcal, macros e ingredientes;
+  - sem dados válidos, o artifact é descartado e o texto continua.
+- Card interativo (`HavokV2RecipeCard`) → `BldrV2Sheet` com as 6 refeições
+  (`HavokMealWindow`):
+  - pré-seleção: a refeição indicada pelo HAVOK; senão, o horário;
+  - `LogHavokRecipe` grava no diário de hoje via `LogMeal`, com macros por
+    100 g derivados do total, então o diário bate com o card;
+  - depois de gravar, o card mostra "✓ Registrado em …" (estado da sessão).
+- Foto (câmera do composer e "Foto / IA" da Nutrição):
+  - escolha câmera/galeria;
+  - compressão ≤ 1280 px, JPEG 70 (`flutter_image_compress`);
+  - enviada ao modelo com visão no mesmo endpoint. Comida → card de
+    refeição; outra foto → resposta normal;
+  - conta no mesmo limite diário;
+  - a imagem não é persistida no servidor (só a mensagem de texto/📷).
+- Microfone: `speech_to_text` (pt_BR/en_US/it_IT pelo idioma do app).
+  - Android: `RECORD_AUDIO` + query `RecognitionService`.
+  - iOS: já tinha `NSMicrophone`/`NSSpeechRecognition`.
+
+## 4. ExerciseDB + idioma
+
+- `gerar-plano-havok`, `gerar-treino-havok` e `gerar-resposta-havok`
+  pedem, por exercício, `name_localized` (idioma do app) e `search_en`.
+- Servidor: tenta o catálogo local (`search_en`, depois o nome).
+  - Sem match: `resolution: UNRESOLVED`, sem 422 e sem 500.
+- App (`ResolveHavokExercises` + `HavokExerciseCatalogImpl`):
+  - busca na ExerciseDB pelo `search_en` (catálogo em cache do
+    `ExerciseDbRapidService`);
+  - com match: `upsertToSupabase` em `public.exercises`, mantendo
+    `exercise_db_id`;
+  - sem match: `workout_template_exercises.free_name = name_localized`.
+- Aplicado no onboarding (`GenerateOnboardingPlan`) e no treino do chat
+  (`WorkoutDetailScreen`).
+- A chave RapidAPI segue só no app (decisão do usuário: busca no app).
+
+## 5. Deploy / SQL (não executados — exigem autorização)
+
+1. Migration 053 (SQL Editor ou `supabase db query --remote=<ref> --yes -f`).
+2. `supabase functions deploy gerar-resposta-havok` (importa
+   `../apple-revenuecat-migration/revenuecat_verifier.ts`).
+3. `supabase functions deploy gerar-treino-havok`.
+4. `supabase functions deploy gerar-plano-havok`.
+
+Ordem: 053 antes do deploy do `gerar-resposta-havok`. Sem a 053 o limite
+não é aplicado, mas o chat continua funcionando.
+
+## 6. Testes
+
+- Deno: `quota_artifacts_test.ts` (8 testes); suíte inteira 170/170, com o
+  hash do pós-modelo atualizado e justificado em `legacy_regression_test.ts`.
+- Flutter:
+  - `test/features/club/havok_v2_test.dart`: quota, receita, refeições,
+    `LogHavokRecipe`, ExerciseDB/free_name, onboarding;
+  - `havok_v2_components_test.dart`: 320/440 px, `textScaler` 1,3;
+  - nutrição: "Foto / IA".
+
+## Pendências (BL-47)
+
+- QA físico: microfone, câmera, 429 com conta grátis, paywall.
+- "Registrado em" não persiste entre aberturas do chat.
+- Comparação visual lado a lado com os frames no aparelho.
+- `gerar-plano-havok` tem erros de tipo antigos no `deno check` (já estavam
+  no `HEAD`).

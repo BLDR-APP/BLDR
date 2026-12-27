@@ -4249,5 +4249,148 @@
       }
     }
   },
-  "sport2_mt_new": "Nova partida"
+  "sport2_mt_new": "Nova partida",
+  "havok2_status_context": "Contexto BLDR ativo • {screen}",
+  "@havok2_status_context": {
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_new_chat": "Nova conversa",
+  "havok2_memory": "Memória do HAVOK",
+  "havok2_hero_title": "O que vamos analisar hoje?",
+  "havok2_hero_sub": "Sua nutrição, macros e treinos cruzados em tempo real.",
+  "havok2_ctx_remaining": "Restante",
+  "havok2_ctx_kcal": "{value} kcal",
+  "@havok2_ctx_kcal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_ctx_protein": "Proteína",
+  "havok2_ctx_protein_left": "{grams}g faltam",
+  "@havok2_ctx_protein_left": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_ctx_protein_done": "Meta batida",
+  "havok2_ctx_iqd": "IQD hoje",
+  "havok2_ctx_iqd_value": "{score} · {label}",
+  "@havok2_ctx_iqd_value": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_suggestions": "Sugestões para hoje",
+  "havok2_prompt_nutri_1": "Montar refeição pro que falta hoje",
+  "havok2_prompt_nutri_2": "Lanche rápido com 30g de proteína",
+  "havok2_prompt_nutri_3": "Como melhorar meu IQD hoje?",
+  "havok2_free_counter": "Plano grátis · {remaining}/{limit} {remaining, plural, =1{mensagem restante} other{mensagens restantes}} hoje",
+  "@havok2_free_counter": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "havok2_club_cta": "BLDR CLUB →",
+  "havok2_hint": "Pergunte ao HAVOK...",
+  "havok2_hint_listening": "Ouvindo...",
+  "havok2_camera": "Enviar foto",
+  "havok2_mic": "Falar com o HAVOK",
+  "havok2_send": "Enviar",
+  "havok2_photo_title": "Enviar foto ao HAVOK",
+  "havok2_photo_camera": "Tirar foto",
+  "havok2_photo_gallery": "Escolher da galeria",
+  "havok2_photo_default": "Analise esta foto.",
+  "havok2_photo_meal_default": "Estime os macros desta refeição.",
+  "havok2_image_error": "Não foi possível usar essa imagem.",
+  "havok2_mic_unavailable": "Microfone indisponível. Verifique a permissão.",
+  "havok2_recipe_badge": "Receita sugerida",
+  "havok2_recipe_photo_badge": "Refeição estimada",
+  "havok2_kcal": "kcal",
+  "havok2_protein": "Proteína",
+  "havok2_carbs": "Carbo",
+  "havok2_fat": "Gordura",
+  "havok2_register": "Registrar no diário",
+  "havok2_logged": "Registrado em {meal}",
+  "@havok2_logged": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_meal_title": "Em qual refeição registrar?",
+  "havok2_meal_sub": "{name} · {kcal} kcal · {protein}g P",
+  "@havok2_meal_sub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_meal_hours": "{start}h–{end}h",
+  "@havok2_meal_hours": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_meal_suggested": "Sugerida agora",
+  "havok2_meal_confirm": "Confirmar em {meal}",
+  "@havok2_meal_confirm": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "havok2_save_error": "Não foi possível registrar. Tente de novo.",
+  "havok2_limit_title": "Limite diário atingido ({used}/{limit})",
+  "@havok2_limit_title": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "havok2_limit_body": "Você usou as {limit} mensagens grátis de hoje. Com o BLDR CLUB, o HAVOK fica ilimitado — ou volte amanhã.",
+  "@havok2_limit_body": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "havok2_unlock": "Desbloquear BLDR CLUB",
+  "havok2_error": "O HAVOK não respondeu. Tente de novo."
 }

@@ -10173,4 +10173,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sport2_mt_new => 'New match';
+
+  @override
+  String havok2_status_context(String screen) {
+    return 'BLDR context active • $screen';
+  }
+
+  @override
+  String get havok2_new_chat => 'New chat';
+
+  @override
+  String get havok2_memory => 'HAVOK memory';
+
+  @override
+  String get havok2_hero_title => 'What should we analyze today?';
+
+  @override
+  String get havok2_hero_sub =>
+      'Your nutrition, macros and workouts cross-checked in real time.';
+
+  @override
+  String get havok2_ctx_remaining => 'Remaining';
+
+  @override
+  String havok2_ctx_kcal(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String get havok2_ctx_protein => 'Protein';
+
+  @override
+  String havok2_ctx_protein_left(String grams) {
+    return '${grams}g to go';
+  }
+
+  @override
+  String get havok2_ctx_protein_done => 'Goal hit';
+
+  @override
+  String get havok2_ctx_iqd => 'DQI today';
+
+  @override
+  String havok2_ctx_iqd_value(String score, String label) {
+    return '$score · $label';
+  }
+
+  @override
+  String get havok2_suggestions => 'Suggestions for today';
+
+  @override
+  String get havok2_prompt_nutri_1 => 'Build a meal for what\'s left today';
+
+  @override
+  String get havok2_prompt_nutri_2 => 'Quick snack with 30g of protein';
+
+  @override
+  String get havok2_prompt_nutri_3 => 'How can I improve my DQI today?';
+
+  @override
+  String havok2_free_counter(int remaining, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: 'messages left',
+      one: 'message left',
+    );
+    return 'Free plan · $remaining/$limit $_temp0 today';
+  }
+
+  @override
+  String get havok2_club_cta => 'BLDR CLUB →';
+
+  @override
+  String get havok2_hint => 'Ask HAVOK...';
+
+  @override
+  String get havok2_hint_listening => 'Listening...';
+
+  @override
+  String get havok2_camera => 'Send photo';
+
+  @override
+  String get havok2_mic => 'Talk to HAVOK';
+
+  @override
+  String get havok2_send => 'Send';
+
+  @override
+  String get havok2_photo_title => 'Send a photo to HAVOK';
+
+  @override
+  String get havok2_photo_camera => 'Take photo';
+
+  @override
+  String get havok2_photo_gallery => 'Choose from gallery';
+
+  @override
+  String get havok2_photo_default => 'Analyze this photo.';
+
+  @override
+  String get havok2_photo_meal_default => 'Estimate the macros of this meal.';
+
+  @override
+  String get havok2_image_error => 'Couldn\'t use this image.';
+
+  @override
+  String get havok2_mic_unavailable =>
+      'Microphone unavailable. Check the permission.';
+
+  @override
+  String get havok2_recipe_badge => 'Suggested recipe';
+
+  @override
+  String get havok2_recipe_photo_badge => 'Estimated meal';
+
+  @override
+  String get havok2_kcal => 'kcal';
+
+  @override
+  String get havok2_protein => 'Protein';
+
+  @override
+  String get havok2_carbs => 'Carbs';
+
+  @override
+  String get havok2_fat => 'Fat';
+
+  @override
+  String get havok2_register => 'Log to diary';
+
+  @override
+  String havok2_logged(String meal) {
+    return 'Logged to $meal';
+  }
+
+  @override
+  String get havok2_meal_title => 'Which meal should we log it to?';
+
+  @override
+  String havok2_meal_sub(String name, String kcal, String protein) {
+    return '$name · $kcal kcal · ${protein}g P';
+  }
+
+  @override
+  String havok2_meal_hours(String start, String end) {
+    return '$start–${end}h';
+  }
+
+  @override
+  String get havok2_meal_suggested => 'Suggested now';
+
+  @override
+  String havok2_meal_confirm(String meal) {
+    return 'Confirm in $meal';
+  }
+
+  @override
+  String get havok2_save_error => 'Couldn\'t log it. Try again.';
+
+  @override
+  String havok2_limit_title(int used, int limit) {
+    return 'Daily limit reached ($used/$limit)';
+  }
+
+  @override
+  String havok2_limit_body(int limit) {
+    return 'You\'ve used today\'s $limit free messages. With BLDR CLUB, HAVOK is unlimited — or come back tomorrow.';
+  }
+
+  @override
+  String get havok2_unlock => 'Unlock BLDR CLUB';
+
+  @override
+  String get havok2_error => 'HAVOK didn\'t respond. Try again.';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_sheet.dart';
 import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/core/async/swr_cache.dart';
 import 'package:bldr_fitness/core/app_export.dart';
@@ -259,6 +260,14 @@ class _NutritionScreenState extends State<NutritionScreen> {
     if (pick == null || !mounted) return;
     if (pick.createManual) return _showManualCreate(slot);
     if (pick.savedMeals) return _addSavedMeal(slot);
+    if (pick.photo) {
+      // HAVOK v2: foto da refeição → macros no card do chat (mesmo fluxo e
+      // mesma contagem diária do servidor).
+      await showHavokSheet(context,
+          originScreen: 'nutrition', startWithPhoto: true);
+      if (mounted) _loadData(silent: true);
+      return;
+    }
     await _logFood(pick.food!, slot);
   }
 

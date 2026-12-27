@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:bldr_fitness/core/errors/failure.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_workout.dart';
 import 'package:bldr_fitness/features/club/domain/repositories/havok_repository.dart';
 import 'package:bldr_fitness/core/providers/locale_provider.dart';
@@ -169,14 +170,32 @@ class HavokRepositoryImpl implements HavokRepository {
     required String userMessage,
     required String originScreen,
     required Map<String, dynamic> context,
+    HavokImageAttachment? image,
   }) =>
       _guard(() async {
-        final map = await _invoke('gerar-resposta-havok', body: {
-          'threadId': threadId,
-          'userMessage': userMessage,
-          'originScreen': originScreen,
-          'context': context,
-        });
+        final Map<String, dynamic> map;
+        try {
+          map = await _invoke('gerar-resposta-havok', body: {
+            'threadId': threadId,
+            'userMessage': userMessage,
+            'originScreen': originScreen,
+            'context': context,
+            'locale': GetIt.instance<LocaleProvider>().locale.languageCode,
+            'tzOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+            if (image != null) 'image': image.toMap(),
+          });
+        } on supabase.FunctionException catch (e) {
+          if (e.status == 429) {
+            final details = e.details;
+            throw HavokDailyLimitFailure(HavokQuota.fromMap(
+                    details is Map ? details['quota'] : null) ??
+                const HavokQuota(
+                    limit: HavokQuota.freeLimit,
+                    used: HavokQuota.freeLimit,
+                    unlimited: false));
+          }
+          rethrow;
+        }
         await _client.schema('bldr_club').from('havok_threads').update({
           'last_message_at': DateTime.now().toUtc().toIso8601String()
         }).eq('id', threadId);
@@ -194,6 +213,22 @@ class HavokRepositoryImpl implements HavokRepository {
 
   @override
   Future<Result<int>> getDailyMessageCount() => _guard(() async {
+        // HAVOK v2: contador do servidor (migration 053), no dia local.
+        try {
+          final now = DateTime.now();
+          final day = '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+              '${now.day.toString().padLeft(2, '0')}';
+          final row = await _client
+              .schema('bldr_club')
+              .from('havok_daily_quota')
+              .select('messages')
+              .eq('user_id', _requireUser())
+              .eq('usage_date', day)
+              .maybeSingle();
+          return (row?['messages'] as num?)?.toInt() ?? 0;
+        } on supabase.PostgrestException {
+          // Migration 053 ainda não aplicada: view legada.
+        }
         final rows = await _client
             .schema('bldr_club')
             .from('havok_daily_usage')

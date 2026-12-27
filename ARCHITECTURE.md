@@ -419,3 +419,12 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   animada do Figma (`BldrAnimatedSplash`, ~960 ms, GPU) com splash nativa
   #080808 no mesmo quadro inicial. Bootstrap em paralelo; espera vira
   skeleton da Home (`BldrHomeSkeleton`). Ver `docs/redesign/SPLASH_V2.md`.
+- **HAVOK v2 (2026-12-27):** limite grátis (3/dia) decidido no servidor
+  (429), por contador próprio `bldr_club.havok_daily_quota` escrito só pelo
+  `service_role`. `havok_messages` não serve de contador: o dono pode apagar.
+  Assinante: `user_subscriptions` (Stripe + espelho RevenueCat) e
+  confirmação no RevenueCat antes de bloquear; falhas liberam. Receita do
+  chat vai ao diário via `LogMeal` (alimento em memória com macros por
+  100 g). Exercícios do HAVOK sem match no catálogo não geram mais 422: o
+  app busca na ExerciseDB por `search_en` e cai para `free_name`. Ver
+  `docs/redesign/HAVOK_V2.md`.

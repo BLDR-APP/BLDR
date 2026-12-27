@@ -1,3 +1,5 @@
+import 'package:bldr_fitness/features/workouts/domain/entities/exercise.dart';
+import 'package:bldr_fitness/features/club/domain/usecases/havok_v2_usecases.dart';
 import 'package:flutter/foundation.dart';
 import 'package:postgrest/postgrest.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
@@ -65,15 +67,23 @@ WorkoutTemplate? _templateFromPlanDay(Map<String, dynamic> day) {
 
   final exercises = rawExercises.asMap().entries.map((entry) {
     final e = Map<String, dynamic>.from(entry.value as Map);
+    // HAVOK v2: resolvido na ExerciseDB → exercício canônico; senão
+    // free_name no idioma do app (name_localized).
+    final name = ResolveHavokExercises.displayName(e);
+    final exerciseId = e['exercise_id'] as String?;
     return TemplateExercise(
       orderIndex: entry.key + 1,
       sets: _asInt(e['series']) ?? 3,
       reps: _parseReps(e['repeticoes'] ?? e['reps']),
       restSeconds: _asInt(e['descanso_segundos'] ?? e['descanso']),
       notes: (e['instrucao'] ?? e['notes']) as String?,
-      freeName: ((e['nome'] ?? e['name']) as String?)?.trim().isNotEmpty == true
-          ? (e['nome'] ?? e['name']) as String
-          : 'Exercício',
+      exercise: exerciseId == null
+          ? null
+          : Exercise(
+              id: exerciseId,
+              exerciseDbId: e['exercise_db_id'] as String?,
+              name: name),
+      freeName: exerciseId == null ? name : null,
     );
   }).toList();
 
@@ -94,7 +104,10 @@ WorkoutTemplate? _templateFromPlanDay(Map<String, dynamic> day) {
 class GenerateOnboardingPlan {
   final OnboardingRepository _repo;
   final CreateWorkoutTemplate _createTemplate;
-  const GenerateOnboardingPlan(this._repo, this._createTemplate);
+  final ResolveHavokExercises? _resolveExercises;
+  const GenerateOnboardingPlan(this._repo, this._createTemplate,
+      {ResolveHavokExercises? resolveExercises})
+      : _resolveExercises = resolveExercises;
 
   Future<Result<OnboardingPlan>> call(
       Map<String, dynamic> onboardingData) async {
@@ -110,6 +123,10 @@ class GenerateOnboardingPlan {
     for (final rawDay in rawDays) {
       final map = Map<String, dynamic>.from(rawDay as Map);
       final tipo = (map['tipo'] as String?) ?? 'descanso';
+      final resolver = _resolveExercises;
+      if (resolver != null && tipo == 'treino' && map['exercicios'] is List) {
+        map['exercicios'] = await resolver(map['exercicios'] as List);
+      }
       final template = tipo == 'treino' ? _templateFromPlanDay(map) : null;
 
       WorkoutTemplate? savedTemplate;

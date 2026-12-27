@@ -2437,3 +2437,57 @@ abstract final class BldrSplashColorsV2 {
   static const skeletonBorder = Color(0x0FFFFFFF);
   static const skeletonBorderSoft = Color(0x0DFFFFFF);
 }
+
+/// HAVOK v2 (Figma 3Vqg68S8823k08VXwRuQMT, frames 63:29 / 63:140 / 63:261 /
+/// 63:418). Só telas do HAVOK v2 usam esta seção.
+abstract final class BldrHavokChatColorsV2 {
+  static const sheetBg = Color(0xFF060606);
+  static const sheetBorder = Color(0xFFC9A227);
+  static const statusDot = Color(0xFF4ADE80);
+  static const statusText = Color(0xFFA3A39E);
+  static const headerBtnBg = Color(0xF21A1A18);
+  static const headerBtnBorder = Color(0x57D4AF37);
+  static const heroSub = Color(0xFFA3A39E);
+  static const contextBg = Color(0xFF10100F);
+  static const contextBorder = Color(0x38D4AF37);
+  static const contextLabel = Color(0xFF8A8A84);
+  static const contextHighlight = Color(0xFFEBCC6B);
+  static const contextSep = Color(0x1FFFFFFF);
+  static const sectionLabel = Color(0xFF8A8A84);
+  static const promptBg = Color(0xFF131311);
+  static const promptBorder = Color(0xD92B2A24);
+  static const promptActiveBg = Color(0xFF16140D);
+  static const promptActiveBorder = Color(0x73D4AF37);
+  static const promptIconBg = Color(0x1FD4AF37);
+  static const promptText = Color(0xFFE5E5E0);
+  static const chevron = Color(0xFF6B6B66);
+  static const counterBg = Color(0xFF13120E);
+  static const counterBorder = Color(0x33D4AF37);
+  static const counterText = Color(0xFFA3A39E);
+  static const composerBg = Color(0xFF131311);
+  static const composerBorder = Color(0x47D4AF37);
+  static const composerIcon = Color(0xFFA3A39E);
+  static const hint = Color(0xFF6B6B66);
+  static const disclaimer = Color(0xFF6B6B66);
+  static const userBubbleBg = Color(0xFF19160E);
+  static const userBubbleBorder = Color(0x73D4AF37);
+  static const assistantText = Color(0xFFE5E5E0);
+  static const recipeBg = Color(0xFF111110);
+  static const recipeBorder = Color(0x47D4AF37);
+  static const macroBg = Color(0xFF191917);
+  static const macroKcalBg = Color(0xFF1F1B0E);
+  static const macroKcalBorder = Color(0x59D4AF37);
+  static const macroLabel = Color(0xFF8A8A84);
+  static const ingredient = Color(0xFFB8B8B2);
+  static const loggedBg = Color(0xFF1A1912);
+  static const loggedBorder = Color(0x8CD4AF37);
+  static const limitBg = Color(0xFF14120B);
+  static const limitBorder = Color(0x61D4AF37);
+  static const limitBody = Color(0xFFB5B3AA);
+  static const mealTileBg = Color(0xFF171715);
+  static const mealTileBorder = Color(0x0FFFFFFF);
+  static const mealTileSelBg = Color(0xFF1D190C);
+  static const mealTileSelBorder = Color(0xE6D4AF37);
+  static const mealTileHours = Color(0xFF8A8A84);
+  static const recording = Color(0xFFEF4444);
+}

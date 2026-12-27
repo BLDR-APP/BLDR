@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/club/domain/usecases/havok_v2_usecases.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ List<TemplateExercise> _exercisesFromWorkoutData(Map<String, dynamic> data) {
   final raw = (data['exercicios'] ?? data['exercises'] ?? const []) as List;
   return raw.asMap().entries.map((entry) {
     final e = Map<String, dynamic>.from(entry.value as Map);
-    final name = ((e['nome'] ?? e['name']) as String?)?.trim();
+    final name = ResolveHavokExercises.displayName(e);
     final canonicalId = e['exercise_id'] as String?;
     final exerciseDbId = e['exercise_db_id'] as String?;
     return TemplateExercise(
@@ -42,13 +43,13 @@ List<TemplateExercise> _exercisesFromWorkoutData(Map<String, dynamic> data) {
           : Exercise(
               id: canonicalId,
               exerciseDbId: exerciseDbId,
-              name: name?.isNotEmpty == true ? name! : 'Exercício',
+              name: name,
             ),
       exerciseDbId: canonicalId == null ? exerciseDbId : null,
       // V1 compatibility only. V2 artifacts are rejected by the server unless
       // every exercise has a canonical identity.
       freeName: canonicalId == null && exerciseDbId == null
-          ? (name?.isNotEmpty == true ? name : 'Exercício')
+          ? name
           : null,
     );
   }).toList();
@@ -90,11 +91,17 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           : 'Treino HAVOK';
 
   Future<WorkoutTemplate?> _createTemplate() async {
+    // HAVOK v2: exercícios sem identidade canônica são buscados na
+    // ExerciseDB por search_en; sem match viram free_name (name_localized).
+    final raw = (widget.workoutData['exercicios'] ??
+        widget.workoutData['exercises'] ??
+        const []) as List;
+    final resolved = await getIt<ResolveHavokExercises>()(raw);
     final template = WorkoutTemplate(
       name: _workoutName,
       workoutType: 'força',
       source: 'havok',
-      exercises: _exercisesFromWorkoutData(widget.workoutData),
+      exercises: _exercisesFromWorkoutData({'exercicios': resolved}),
     );
     final result = await getIt<CreateWorkoutTemplate>()(template);
     final failure = result.failureOrNull;

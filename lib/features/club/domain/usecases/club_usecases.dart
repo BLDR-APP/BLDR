@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/paused_workout_summary.dart';
 import 'package:bldr_fitness/features/workouts/domain/entities/workout_session.dart';
@@ -638,12 +639,14 @@ class SendHavokMessage {
     required String userMessage,
     required String originScreen,
     required Map<String, dynamic> context,
+    HavokImageAttachment? image,
   }) =>
       _repo.sendMessage(
         threadId: threadId,
         userMessage: userMessage,
         originScreen: originScreen,
         context: context,
+        image: image,
       );
 }
 

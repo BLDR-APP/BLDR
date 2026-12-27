@@ -227,3 +227,14 @@ Detalhes e status por fase: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `AppLoader` (`lib/main.dart`) mostra `BldrAnimatedSplash` enquanto o
   bootstrap roda; `SplashScreen` resolve o destino com o skeleton da Home.
   Ver `docs/redesign/SPLASH_V2.md`.
+
+## HAVOK v2 (27/12/2026)
+
+- Chat: `features/club/presentation/bldr_club/havok/havok_sheet.dart` com
+  `design_system/bldr_havok_v2_components.dart` (tokens
+  `BldrHavokChatColorsV2`).
+- Domínio: `club/domain/entities/havok_v2.dart` (quota, receita, refeições,
+  foto), `club/domain/usecases/havok_v2_usecases.dart` (`LogHavokRecipe`,
+  `ResolveHavokExercises`), `club/domain/repositories/havok_exercise_catalog.dart`.
+- Servidor: `gerar-resposta-havok/quota.ts` e `artifacts_v2.ts`; migration
+  053. Ver `docs/redesign/HAVOK_V2.md`.

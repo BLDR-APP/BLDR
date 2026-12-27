@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 /// Thread de conversa do HAVOK (bldr_club.havok_threads).
 ///
 /// Uma thread por dia por usuário (HAVOK_SPEC.md §4.4) — na virada do dia
@@ -47,6 +48,9 @@ class HavokMessage {
   final int? responseVersion;
   final Map<String, dynamic>? responseData;
 
+  /// HAVOK v2: uso diário devolvido pelo servidor junto da resposta.
+  final HavokQuota? quota;
+
   const HavokMessage({
     required this.id,
     required this.threadId,
@@ -58,6 +62,7 @@ class HavokMessage {
     this.artifactData,
     this.responseVersion,
     this.responseData,
+    this.quota,
   });
 
   bool get isUser => role == 'user';
@@ -77,6 +82,7 @@ class HavokMessage {
         responseData: map['response_data'] is Map
             ? Map<String, dynamic>.from(map['response_data'] as Map)
             : null,
+        quota: HavokQuota.fromMap(map['quota']),
       );
 }
 

@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Liquid Glass Orb">
+<circle cx="40" cy="40" r="40" fill="url(#paint0_radial_0_4)"/>
+<circle cx="40" cy="40" r="39.375" stroke-width="1.25" stroke="#D4AF37" stroke-opacity="0.5"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(40 40) scale(40)">
+<stop stop-color="#292926"/>
+<stop offset="0.72" stop-color="#141413"/>
+<stop offset="1" stop-color="#0B0B0B"/>
+</radialGradient>
+</defs>
+</svg>
