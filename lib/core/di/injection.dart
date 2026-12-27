@@ -71,6 +71,9 @@ import 'package:bldr_fitness/features/club/domain/repositories/club_community_re
 import 'package:bldr_fitness/features/club/domain/repositories/club_workout_repository.dart';
 import 'package:bldr_fitness/features/club/domain/repositories/havok_repository.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
+import 'package:bldr_fitness/features/club/domain/usecases/havok_v2_usecases.dart';
+import 'package:bldr_fitness/features/club/domain/repositories/havok_exercise_catalog.dart';
+import 'package:bldr_fitness/features/club/data/repositories/havok_exercise_catalog_impl.dart';
 import 'package:bldr_fitness/features/nutrition/data/datasources/firestore_nutrition_datasource.dart';
 import 'package:bldr_fitness/features/nutrition/data/datasources/supabase_nutrition_goals_datasource.dart';
 import 'package:bldr_fitness/features/progress/data/repositories/progress_repository_impl.dart';
@@ -171,6 +174,12 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => GetCurrentUser(getIt<AuthRepository>()));
   // Biblioteca de Treinos (fixtures só em debug; vazio em release).
   registerWorkoutLibrary(getIt);
+  // Push antes do Profile V2: registerProfileV2 resolve
+  // NotificationPreferencesSync → NotificationPreferencesRepository →
+  // PushNotificationService na hora (antes falhava em todo startup).
+  getIt.registerLazySingleton<NotificationService>(() => NotificationService());
+  getIt.registerLazySingleton<PushNotificationService>(
+      () => PushNotificationService());
   registerProfileV2(getIt, () => SupabaseService.instance.client);
   getIt.registerFactory(() => SignIn(getIt<AuthRepository>()));
   getIt.registerFactory(() => SignUp(getIt<AuthRepository>()));
@@ -431,7 +440,8 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
             () => getIt<AuthRepository>().currentUser?.id,
           ));
   getIt.registerFactory(() => GenerateOnboardingPlan(
-      getIt<OnboardingRepository>(), getIt<CreateWorkoutTemplate>()));
+      getIt<OnboardingRepository>(), getIt<CreateWorkoutTemplate>(),
+      resolveExercises: getIt<ResolveHavokExercises>()));
   getIt.registerFactory(
       () => GetOnboardingContext(getIt<OnboardingRepository>()));
 
@@ -615,6 +625,12 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerFactory(() => SendHavokMessage(getIt<HavokRepository>()));
   getIt.registerFactory(() => DismissHavokInsight(getIt<HavokRepository>()));
   getIt.registerFactory(() => GetHavokDailyCount(getIt<HavokRepository>()));
+  getIt.registerFactory(
+      () => LogHavokRecipe(getIt<AuthRepository>(), getIt<LogMeal>()));
+  getIt.registerLazySingleton<HavokExerciseCatalog>(
+      () => HavokExerciseCatalogImpl(ExerciseDbRapidService.instance));
+  getIt.registerFactory(
+      () => ResolveHavokExercises(getIt<HavokExerciseCatalog>()));
   getIt.registerFactory(() => GetHavokMemories(getIt<HavokRepository>()));
   getIt.registerFactory(() => UpdateHavokMemory(getIt<HavokRepository>()));
   getIt.registerFactory(() => ForgetHavokMemory(getIt<HavokRepository>()));
@@ -704,9 +720,6 @@ void setupInjection({Map<String, dynamic> config = const {}}) {
   getIt.registerLazySingleton<OuraApiService>(() => OuraApiService.instance);
   getIt.registerLazySingleton<ExportService>(() => ExportService.instance);
   getIt.registerLazySingleton<FirebaseAuthService>(() => FirebaseAuthService());
-  getIt.registerLazySingleton<NotificationService>(() => NotificationService());
-  getIt.registerLazySingleton<PushNotificationService>(
-      () => PushNotificationService());
 
   // --- Features: Feedback ---
   getIt.registerLazySingleton<FeedbackRepository>(

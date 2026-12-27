@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:bldr_fitness/core/errors/result.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_workout.dart';
@@ -44,11 +45,14 @@ abstract class HavokRepository {
   /// Envia a mensagem do usuário, persiste-a junto com a resposta do
   /// assistente (gerada pela edge function com o histórico da thread + o
   /// contexto do usuário já lido no Flutter) e retorna a mensagem gerada.
+  /// HAVOK v2: [image] opcional (comprimida); falha
+  /// [HavokDailyLimitFailure] quando o servidor responde 429.
   Future<Result<HavokMessage>> sendMessage({
     required String threadId,
     required String userMessage,
     required String originScreen,
     required Map<String, dynamic> context,
+    HavokImageAttachment? image,
   });
 
   /// Memória local (não é dado de servidor) de que o card de insight foi

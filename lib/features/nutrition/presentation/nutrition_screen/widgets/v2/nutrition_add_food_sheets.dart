@@ -47,17 +47,28 @@ class AddFoodPick {
 
   /// Atalho "Refeições salvas" (N7).
   final bool savedMeals;
+
+  /// HAVOK v2: "Foto / IA" abre o HAVOK com a câmera (mesmo limite diário).
+  final bool photo;
   const AddFoodPick.food(FoodItem this.food)
       : createManual = false,
-        savedMeals = false;
+        savedMeals = false,
+        photo = false;
   const AddFoodPick.manual()
       : food = null,
         createManual = true,
-        savedMeals = false;
+        savedMeals = false,
+        photo = false;
   const AddFoodPick.savedMeals()
       : food = null,
         createManual = false,
-        savedMeals = true;
+        savedMeals = true,
+        photo = false;
+  const AddFoodPick.photo()
+      : food = null,
+        createManual = false,
+        savedMeals = false,
+        photo = true;
 }
 
 /// Categorias reais da base `alimentos` (valor gravado + rótulo). O carrossel
@@ -591,7 +602,8 @@ class _AddFoodBodyState extends State<_AddFoodBody> {
                 onTap: () =>
                     Navigator.pop(context, const AddFoodPick.savedMeals())),
             _tile(TablerIcons.barcode, l.nutri2_sc_barcode),
-            _tile(TablerIcons.camera, l.nutri2_sc_photo),
+            _tile(TablerIcons.camera, l.nutri2_sc_photo,
+                onTap: () => Navigator.pop(context, const AddFoodPick.photo())),
           ];
           // Estreito: 2 × 2 para os rótulos não espremerem.
           if (c.maxWidth < 360 * scale) {

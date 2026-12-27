@@ -29,6 +29,9 @@ import {
   rowsForSummary,
 } from "./analytics/garmin.ts";
 import { buildSystemPrompt, buildUserPrompt } from "./system_prompt.ts";
+import { verifyRevenueCatReconciliation } from "../apple-revenuecat-migration/revenuecat_verifier.ts";
+import { decideQuota, localDayStartUtc, sanitizeOffset, type RevenueCatCheck } from "./quota.ts";
+import { ARTIFACTS_V2_PROMPT, exerciseNames, normalizeRecipe, validateImage, type ImageInput } from "./artifacts_v2.ts";
 import {
   composeGarminInsight,
   GARMIN_INTERNAL_MODEL_NOTE,
@@ -82,6 +85,7 @@ async function askClaude(
   prompt: string,
   locale: string,
   extraSystem = "",
+  image?: ImageInput,
 ): Promise<string> {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY não configurada.");
@@ -96,13 +100,38 @@ async function askClaude(
       model,
       max_tokens: 2000,
       system: buildSystemPrompt(locale, extraSystem),
-      messages: [{ role: "user", content: prompt }],
+      messages: [{
+        role: "user",
+        content: image
+          ? [
+            { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
+            { type: "text", text: prompt },
+          ]
+          : prompt,
+      }],
     }),
   });
   if (!response.ok) throw new Error(`Anthropic HTTP ${response.status}`);
   const data = await response.json();
   if (!data.content?.[0]?.text) throw new Error("Resposta vazia.");
   return data.content[0].text;
+}
+
+/** BLDR CLUB direto no RevenueCat (segunda checagem antes de bloquear). */
+async function revenueCatActive(userId: string): Promise<RevenueCatCheck> {
+  const secretApiKey = Deno.env.get("REVENUECAT_SECRET_API_KEY") ?? "";
+  const projectId = Deno.env.get("REVENUECAT_PROJECT_ID") ?? "";
+  const entitlementResourceId = Deno.env.get("REVENUECAT_BLDR_CLUB_ENTITLEMENT_ID") ?? "";
+  if (!secretApiKey || !projectId || !entitlementResourceId) return "unavailable";
+  const result = await verifyRevenueCatReconciliation({
+    secretApiKey,
+    projectId,
+    customerId: userId,
+    entitlementResourceId,
+  });
+  if (result.state === "ACTIVE_ENTITLEMENT") return "active";
+  if (result.state === "INACTIVE_ENTITLEMENT" || result.state === "NO_PURCHASE_EVIDENCE") return "inactive";
+  return "unavailable";
 }
 
 function deviceContext(raw: unknown): Record<string, unknown> {
@@ -375,6 +404,12 @@ async function resolveWorkout(
         ).maybeSingle()
       );
     }
+    const searchEn = typeof entry.search_en === "string" ? entry.search_en.trim() : "";
+    if (!found && searchEn) {
+      found = await optional(() =>
+        client.from("exercises").select("id, name, exercise_db_id").ilike("name", searchEn).limit(2).maybeSingle()
+      );
+    }
     if (!found && name) {
       found = await optional(() =>
         client.from("exercises").select("id, name, exercise_db_id").ilike(
@@ -383,9 +418,23 @@ async function resolveWorkout(
         ).limit(2).maybeSingle()
       );
     }
-    // No free-text workout exercise may cross this persistence boundary.
-    if (!found?.id) return null;
+    const names = exerciseNames(entry);
+    if (!found?.id) {
+      if (!names.nameLocalized) return null;
+      canonical.push({
+        ...entry,
+        nome: names.nameLocalized,
+        name_localized: names.nameLocalized,
+        search_en: names.searchEn,
+        exercise_id: null,
+        exercise_db_id: null,
+        resolution: "UNRESOLVED",
+      });
+      continue;
+    }
     canonical.push({
+      name_localized: names.nameLocalized || found.name,
+      search_en: names.searchEn,
       ...entry,
       nome: found.name,
       exercise_id: found.id,
@@ -558,7 +607,14 @@ serve(async (req) => {
     const message = typeof body.userMessage === "string"
       ? body.userMessage.trim()
       : "";
-    if (!threadId || !message || message.length > 4000) {
+    const image = validateImage(body.image);
+    if (image === null) {
+      return new Response(errorBody("invalid_image", "Imagem inválida ou grande demais.", requestId, stage), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!threadId || (!message && !image) || message.length > 4000) {
       throw new Error("Entrada inválida.");
     }
     const { data: thread } = await client.schema("bldr_club").from(
@@ -570,8 +626,38 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    // HAVOK v2: limite do plano grátis (3/dia), decidido aqui e nunca no app.
+    stage = "daily_quota";
+    const quotaKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const quotaAdmin = quotaKey ? createClient(Deno.env.get("SUPABASE_URL") ?? "", quotaKey) : null;
+    const tzOffset = sanitizeOffset(body.tzOffsetMinutes);
+    const usageDay = localDayStartUtc(new Date(), tzOffset);
+    const usageDate = new Date(usageDay.getTime() + tzOffset * 60000).toISOString().slice(0, 10);
+    const quota = await decideQuota({
+      subscriptions: async () => {
+        if (!quotaAdmin) return null;
+        const { data, error } = await quotaAdmin.from("user_subscriptions")
+          .select("status, current_period_end, trial_end").eq("user_id", user.id);
+        return error ? null : data;
+      },
+      countSince: async () => {
+        if (!quotaAdmin) return null;
+        const { data, error } = await quotaAdmin.schema("bldr_club").from("havok_daily_quota")
+          .select("messages").eq("user_id", user.id).eq("usage_date", usageDate).maybeSingle();
+        return error ? null : (data?.messages ?? 0);
+      },
+      revenueCat: () => revenueCatActive(user.id),
+    }, tzOffset);
+    if (!quota.allowed) {
+      return new Response(JSON.stringify({
+        error: "daily_limit_reached",
+        message: "Limite diário do plano grátis atingido.",
+        quota: { limit: quota.limit, used: quota.used, unlimited: false },
+        requestId,
+      }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     stage = "context";
-    const intent = routeIntent(message);
+    const intent = routeIntent(message || "foto de refeição");
     // Rollout restrito: flag global E allowlist server-side, pela identidade
     // do auth.getUser. Nada no payload do cliente participa da decisão.
     const v3 = analyticsV3EnabledFor((k) => Deno.env.get(k), user.id);
@@ -642,8 +728,16 @@ serve(async (req) => {
     stage = "user_message_persistence";
     const { error: userError } = await client.schema("bldr_club").from(
       "havok_messages",
-    ).insert({ thread_id: threadId, role: "user", content: message });
+    ).insert({ thread_id: threadId, role: "user", content: message || "📷" });
     if (userError) throw new Error("Não foi possível salvar a mensagem.");
+    let usedAfter = quota.used + 1;
+    if (!quota.unlimited && quotaAdmin) {
+      const { data: total } = await quotaAdmin.schema("bldr_club").rpc("havok_usage_increment", {
+        p_user_id: user.id,
+        p_day: usageDate,
+      });
+      if (typeof total === "number") usedAfter = total;
+    }
     // Garmin → BAE → HAVOK contextual: pergunta sobre dados Garmin (citada
     // explicitamente, ou de saúde sem WHOOP conectada) é respondida pelo BAE,
     // SEM chamar o modelo externo. Gravada como garmin_derived.
@@ -705,7 +799,9 @@ serve(async (req) => {
       prompt,
       typeof body.locale === "string" ? body.locale : "pt",
       // QA 01: política de contexto/capacidades em todo turno (+ V3).
-      systemExtras(extraSystem) + (garminInternal === "allowed" ? "\n" + GARMIN_INTERNAL_MODEL_NOTE : ""),
+      systemExtras(extraSystem) + (garminInternal === "allowed" ? "\n" + GARMIN_INTERNAL_MODEL_NOTE : "") +
+        " " + ARTIFACTS_V2_PROMPT,
+      image,
     );
     stage = "v2_response_validation";
     // F2: parsing tolerante + correções seguras de campos acessórios; a
@@ -736,15 +832,12 @@ serve(async (req) => {
       );
     }
     stage = "artifact_resolution";
-    const artifact = await resolveWorkout(client, response.artifact);
-    if (response.artifact?.type === "workout" && !artifact) {
-      return new Response(
-        JSON.stringify({ error: "Não consegui resolver os exercícios. Peça nomes mais específicos." }),
-        {
-          status: 422,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+    // HAVOK v2: exercício sem match no catálogo não gera mais 422; segue com
+    // name_localized/search_en e o app resolve na ExerciseDB ou usa free_name.
+    let artifact = (await resolveWorkout(client, response.artifact)) ?? null;
+    if (artifact?.type === "recipe") {
+      const recipe = normalizeRecipe(artifact.data);
+      artifact = recipe ? { type: "recipe", data: recipe as unknown as Record<string, unknown> } : null;
     }
     stage = "action_resolution";
     const actions = await resolveWorkoutActions(
@@ -834,7 +927,10 @@ serve(async (req) => {
     stage = "thread_summary";
     await refreshThreadSummary(client, threadId, user.id);
     stage = "response";
-    return new Response(JSON.stringify(saved), {
+    return new Response(JSON.stringify({
+      ...saved,
+      quota: { limit: quota.limit, used: quota.unlimited ? 0 : usedAfter, unlimited: quota.unlimited },
+    }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

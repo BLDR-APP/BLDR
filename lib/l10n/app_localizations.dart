@@ -18365,6 +18365,294 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nova partida'**
   String get sport2_mt_new;
+
+  /// No description provided for @havok2_status_context.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contexto BLDR ativo • {screen}'**
+  String havok2_status_context(String screen);
+
+  /// No description provided for @havok2_new_chat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova conversa'**
+  String get havok2_new_chat;
+
+  /// No description provided for @havok2_memory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Memória do HAVOK'**
+  String get havok2_memory;
+
+  /// No description provided for @havok2_hero_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vamos analisar hoje?'**
+  String get havok2_hero_title;
+
+  /// No description provided for @havok2_hero_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua nutrição, macros e treinos cruzados em tempo real.'**
+  String get havok2_hero_sub;
+
+  /// No description provided for @havok2_ctx_remaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restante'**
+  String get havok2_ctx_remaining;
+
+  /// No description provided for @havok2_ctx_kcal.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} kcal'**
+  String havok2_ctx_kcal(String value);
+
+  /// No description provided for @havok2_ctx_protein.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proteína'**
+  String get havok2_ctx_protein;
+
+  /// No description provided for @havok2_ctx_protein_left.
+  ///
+  /// In pt, this message translates to:
+  /// **'{grams}g faltam'**
+  String havok2_ctx_protein_left(String grams);
+
+  /// No description provided for @havok2_ctx_protein_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta batida'**
+  String get havok2_ctx_protein_done;
+
+  /// No description provided for @havok2_ctx_iqd.
+  ///
+  /// In pt, this message translates to:
+  /// **'IQD hoje'**
+  String get havok2_ctx_iqd;
+
+  /// No description provided for @havok2_ctx_iqd_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'{score} · {label}'**
+  String havok2_ctx_iqd_value(String score, String label);
+
+  /// No description provided for @havok2_suggestions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugestões para hoje'**
+  String get havok2_suggestions;
+
+  /// No description provided for @havok2_prompt_nutri_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar refeição pro que falta hoje'**
+  String get havok2_prompt_nutri_1;
+
+  /// No description provided for @havok2_prompt_nutri_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lanche rápido com 30g de proteína'**
+  String get havok2_prompt_nutri_2;
+
+  /// No description provided for @havok2_prompt_nutri_3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como melhorar meu IQD hoje?'**
+  String get havok2_prompt_nutri_3;
+
+  /// No description provided for @havok2_free_counter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano grátis · {remaining}/{limit} {remaining, plural, =1{mensagem restante} other{mensagens restantes}} hoje'**
+  String havok2_free_counter(int remaining, int limit);
+
+  /// No description provided for @havok2_club_cta.
+  ///
+  /// In pt, this message translates to:
+  /// **'BLDR CLUB →'**
+  String get havok2_club_cta;
+
+  /// No description provided for @havok2_hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte ao HAVOK...'**
+  String get havok2_hint;
+
+  /// No description provided for @havok2_hint_listening.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvindo...'**
+  String get havok2_hint_listening;
+
+  /// No description provided for @havok2_camera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar foto'**
+  String get havok2_camera;
+
+  /// No description provided for @havok2_mic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falar com o HAVOK'**
+  String get havok2_mic;
+
+  /// No description provided for @havok2_send.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get havok2_send;
+
+  /// No description provided for @havok2_photo_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar foto ao HAVOK'**
+  String get havok2_photo_title;
+
+  /// No description provided for @havok2_photo_camera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get havok2_photo_camera;
+
+  /// No description provided for @havok2_photo_gallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher da galeria'**
+  String get havok2_photo_gallery;
+
+  /// No description provided for @havok2_photo_default.
+  ///
+  /// In pt, this message translates to:
+  /// **'Analise esta foto.'**
+  String get havok2_photo_default;
+
+  /// No description provided for @havok2_photo_meal_default.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estime os macros desta refeição.'**
+  String get havok2_photo_meal_default;
+
+  /// No description provided for @havok2_image_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível usar essa imagem.'**
+  String get havok2_image_error;
+
+  /// No description provided for @havok2_mic_unavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Microfone indisponível. Verifique a permissão.'**
+  String get havok2_mic_unavailable;
+
+  /// No description provided for @havok2_recipe_badge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita sugerida'**
+  String get havok2_recipe_badge;
+
+  /// No description provided for @havok2_recipe_photo_badge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refeição estimada'**
+  String get havok2_recipe_photo_badge;
+
+  /// No description provided for @havok2_kcal.
+  ///
+  /// In pt, this message translates to:
+  /// **'kcal'**
+  String get havok2_kcal;
+
+  /// No description provided for @havok2_protein.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proteína'**
+  String get havok2_protein;
+
+  /// No description provided for @havok2_carbs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carbo'**
+  String get havok2_carbs;
+
+  /// No description provided for @havok2_fat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gordura'**
+  String get havok2_fat;
+
+  /// No description provided for @havok2_register.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar no diário'**
+  String get havok2_register;
+
+  /// No description provided for @havok2_logged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrado em {meal}'**
+  String havok2_logged(String meal);
+
+  /// No description provided for @havok2_meal_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em qual refeição registrar?'**
+  String get havok2_meal_title;
+
+  /// No description provided for @havok2_meal_sub.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {kcal} kcal · {protein}g P'**
+  String havok2_meal_sub(String name, String kcal, String protein);
+
+  /// No description provided for @havok2_meal_hours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start}h–{end}h'**
+  String havok2_meal_hours(String start, String end);
+
+  /// No description provided for @havok2_meal_suggested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerida agora'**
+  String get havok2_meal_suggested;
+
+  /// No description provided for @havok2_meal_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar em {meal}'**
+  String havok2_meal_confirm(String meal);
+
+  /// No description provided for @havok2_save_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível registrar. Tente de novo.'**
+  String get havok2_save_error;
+
+  /// No description provided for @havok2_limit_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite diário atingido ({used}/{limit})'**
+  String havok2_limit_title(int used, int limit);
+
+  /// No description provided for @havok2_limit_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você usou as {limit} mensagens grátis de hoje. Com o BLDR CLUB, o HAVOK fica ilimitado — ou volte amanhã.'**
+  String havok2_limit_body(int limit);
+
+  /// No description provided for @havok2_unlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desbloquear BLDR CLUB'**
+  String get havok2_unlock;
+
+  /// No description provided for @havok2_error.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK não respondeu. Tente de novo.'**
+  String get havok2_error;
 }
 
 class _AppLocalizationsDelegate

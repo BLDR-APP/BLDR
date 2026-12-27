@@ -64,14 +64,14 @@ Instruções:
 2. Se split específico: gere apenas o DIA 1 desse split.
 3. Adapte ao ambiente — use apenas os equipamentos disponíveis.
 4. Adapte ao objetivo: perda de gordura → 10-15 reps; ganho de massa → 8-12 reps.
-5. Crie um nome poderoso em português.
+5. Crie um nome poderoso no idioma da resposta.
 6. Selecione 5 a 8 exercícios.
 
 Retorne apenas JSON no schema:
 {
   "nome": "Nome do Treino",
   "exercicios": [
-    { "nome": "Exercício", "series": 4, "repeticoes": "8-12" }
+    { "nome": "Nome no idioma da resposta", "name_localized": "Nome no idioma da resposta", "search_en": "technical English name as in ExerciseDB (e.g. barbell bench press)", "series": 4, "repeticoes": "8-12" }
   ]
 }`;
 }
@@ -114,15 +114,25 @@ async function canonicalizeWorkout(client: any, workout: Record<string, unknown>
   const canonical = [];
   for (const raw of exercises) {
     const exercise = raw as Record<string, unknown>;
-    const name = typeof exercise?.nome === 'string' ? exercise.nome.trim() : '';
-    if (!name) throw new Error('Exercício HAVOK sem nome.');
-    const { data, error } = await client.from('exercises')
-      .select('id, name, exercise_db_id').ilike('name', name).limit(2);
-    if (error || !data || data.length !== 1) {
-      throw new Error(`Exercício não resolvido ou ambíguo: ${name}`);
+    const pick = (v: unknown) => typeof v === 'string' ? v.trim() : '';
+    const localized = pick(exercise?.name_localized) || pick(exercise?.nome);
+    const searchEn = pick(exercise?.search_en);
+    if (!localized) throw new Error('Exercício HAVOK sem nome.');
+    // HAVOK v2: tenta o catálogo pelo termo em inglês e pelo nome localizado;
+    // sem match único, segue UNRESOLVED e o app resolve na ExerciseDB ou
+    // grava free_name (nunca falha o treino inteiro por um exercício).
+    let found: any = null;
+    for (const term of [searchEn, localized]) {
+      if (!term || found) continue;
+      const { data, error } = await client.from('exercises')
+        .select('id, name, exercise_db_id').ilike('name', term).limit(2);
+      if (!error && data && data.length === 1) found = data[0];
     }
-    canonical.push({ ...exercise, nome: data[0].name, exercise_id: data[0].id,
-      exercise_db_id: data[0].exercise_db_id ?? null, resolution: 'RESOLVED' });
+    canonical.push(found
+      ? { ...exercise, nome: localized, name_localized: localized, search_en: searchEn || null,
+          exercise_id: found.id, exercise_db_id: found.exercise_db_id ?? null, resolution: 'RESOLVED' }
+      : { ...exercise, nome: localized, name_localized: localized, search_en: searchEn || null,
+          exercise_id: null, exercise_db_id: null, resolution: 'UNRESOLVED' });
   }
   return { ...workout, canonical: true, exercicios: canonical };
 }

@@ -1,3 +1,4 @@
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bldr_fitness/core/errors/failure.dart';
@@ -265,14 +266,18 @@ class FakeHavokRepository implements HavokRepository {
   Future<Result<List<HavokMessage>>> getThreadMessages(String threadId) async =>
       Result.success(threadMessages);
 
+  HavokImageAttachment? lastImage;
+
   @override
   Future<Result<HavokMessage>> sendMessage({
     required String threadId,
     required String userMessage,
     required String originScreen,
     required Map<String, dynamic> context,
+    HavokImageAttachment? image,
   }) async {
     lastContext = context;
+    lastImage = image;
     return sendMessageResult ??
         Result.success(HavokMessage(
           id: 'm1',

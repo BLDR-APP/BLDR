@@ -93,13 +93,15 @@ Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok
   // Garmin interno: `garmin_internal_compose` pós-modelo; insight só em
   // response_data, `content` continua sendo só o texto do modelo.
   // Garmin contextual: resposta do BAE sem modelo, gravada garmin_derived.
+  // HAVOK v2: exercício sem match segue UNRESOLVED (sem 422; o app resolve na
+  // ExerciseDB/free_name), receita normalizada e `quota` no corpo da resposta.
   // Qualquer outra alteração no pós-modelo ou em havok_v2.ts quebra aqui.
   const tail = index.slice(index.indexOf('    stage = "v2_response_validation";'));
   assert(tail.includes("filterMemoryProposals("));
   assert(tail.includes("repairResponseV2(normalized.response, intent)"));
   assert(tail.includes("garminUsed || garminAnswered || !memoryFormationEnabled"));
   assert(tail.includes("garmin_derived: garminUsed || garminAnswered,"));
-  assertEquals(await sha(tail), "fdd92b7db29d287fa82dc1e68ae2a8583cc0fe7445c1ca46cf2c91002772b602");
+  assertEquals(await sha(tail), "c020562a9ef8e4c2b380e037a371b28c3c579338c30c3089db6ddc6d397ccb4c");
   assertEquals(await sha(await Deno.readTextFile(new URL("./havok_v2.ts", import.meta.url))),
     "70a0d40ce70a55d2ab9f7f40525e6fa72056dc9cd9632cfd9c8a4fd463676907");
 });

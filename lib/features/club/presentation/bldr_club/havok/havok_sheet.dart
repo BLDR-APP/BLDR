@@ -1,3 +1,17 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+import 'package:bldr_fitness/core/toast/bldr_toaster.dart';
+import 'package:bldr_fitness/design_system/bldr_havok_v2_components.dart';
+import 'package:bldr_fitness/design_system/bldr_v2_sheet.dart';
+import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
+import 'package:bldr_fitness/features/club/domain/usecases/havok_v2_usecases.dart';
+import 'package:bldr_fitness/features/nutrition/domain/services/iqd_calculator.dart';
+import 'package:bldr_fitness/features/subscription/presentation/paywall/club_paywall_sheet.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted_placeholders.dart';
 import 'package:bldr_fitness/design_system/redacted/bldr_redacted.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +28,6 @@ import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_action.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_thread.dart';
 import 'package:bldr_fitness/features/club/domain/usecases/club_usecases.dart';
-import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_hub.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_memory_sheet.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_action_controller.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/workout_detail_screen.dart';
@@ -41,46 +54,66 @@ const Map<String, String> kHavokOriginLabels = {
   'club_comunidade': 'Club · Comunidade',
 };
 
-/// Abre o hub de conversa do HAVOK como bottom sheet sobre a tela atual.
-/// [originScreen] é uma das chaves de [kHavokOriginLabels].
+/// Abre o HAVOK v2 (Figma 63:29) sobre a tela atual. [startWithPhoto] abre
+/// direto a escolha de foto (botão "Foto / IA" da Nutrição) — mesmo fluxo e
+/// mesma contagem diária do servidor.
 Future<void> showHavokSheet(BuildContext context,
-    {required String originScreen}) {
+    {required String originScreen, bool startWithPhoto = false}) {
+  // Moldura própria do mockup 63:29 (fundo #060606, borda dourada, raio 42),
+  // que diverge do BldrV2Sheet; o mockup vence (CLAUDE.md §Precedência).
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => HavokSheet(originScreen: originScreen),
+    builder: (_) => HavokSheet(
+        originScreen: originScreen, startWithPhoto: startWithPhoto),
   );
 }
 
 class HavokSheet extends StatefulWidget {
   final String originScreen;
+  final bool startWithPhoto;
 
-  const HavokSheet({super.key, required this.originScreen});
+  const HavokSheet(
+      {super.key, required this.originScreen, this.startWithPhoto = false});
 
   @override
   State<HavokSheet> createState() => _HavokSheetState();
 }
 
+/// Foto pronta para envio (já comprimida).
+class _PendingImage {
+  final Uint8List bytes;
+  final String base64;
+  const _PendingImage(this.bytes, this.base64);
+}
+
 class _HavokSheetState extends State<HavokSheet> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  final _speech = SpeechToText();
 
   bool _loading = true;
   bool _sending = false;
   HavokThread? _thread;
   List<HavokMessage> _messages = [];
-  String? _greeting;
   List<String> _suggestions = const [];
   String? _error;
 
-  static const int _dailyLimit = 10;
-  int _dailyCount = 0;
+  /// Servidor decide o limite (429); aqui só refletimos.
   bool _isClub = false;
+  int _dailyCount = 0;
+  int _dailyLimit = HavokQuota.freeLimit;
+
+  List<HavokV2ContextMetric> _metrics = const [];
+  _PendingImage? _pendingImage;
+  final Map<String, Uint8List> _sentImages = {};
+  final Map<String, String> _loggedMeals = {};
+  bool _speechReady = false;
+  bool _listening = false;
 
   bool get _atLimit => !_isClub && _dailyCount >= _dailyLimit;
-  int get _remaining =>
-      _isClub ? _dailyLimit : (_dailyLimit - _dailyCount).clamp(0, _dailyLimit);
+  int get _remaining => (_dailyLimit - _dailyCount).clamp(0, _dailyLimit);
 
   @override
   void initState() {
@@ -91,6 +124,7 @@ class _HavokSheetState extends State<HavokSheet> {
 
   @override
   void dispose() {
+    _speech.cancel();
     _inputController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -142,22 +176,19 @@ class _HavokSheetState extends State<HavokSheet> {
     }
   }
 
+
   Future<void> _startNewConversation() async {
     final result = await getIt<StartNewHavokThread>()(widget.originScreen);
     final thread = result.valueOrNull;
     if (!mounted) return;
     if (thread == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text(AppLocalizations.of(context).havok_new_conversation_error)));
+      context.toast
+          .error(AppLocalizations.of(context).havok_new_conversation_error);
       return;
     }
-    final greeting = await _buildGreeting();
-    if (!mounted) return;
     setState(() {
       _thread = thread;
       _messages = [];
-      _greeting = greeting;
       _suggestions = _suggestionsFor(widget.originScreen);
     });
   }
@@ -175,16 +206,12 @@ class _HavokSheetState extends State<HavokSheet> {
       final count = (results[1] as dynamic).valueOrNull as int? ?? 0;
       final thread = (results[2] as dynamic).valueOrNull;
 
-      if (thread == null)
+      if (thread == null) {
         throw Exception((results[2] as dynamic).failureOrNull?.message);
+      }
 
       final messagesResult = await getIt<GetThreadMessages>()(thread.id);
       final messages = messagesResult.valueOrNull ?? [];
-
-      String? greeting;
-      if (messages.isEmpty) {
-        greeting = await _buildGreeting();
-      }
 
       if (mounted) {
         setState(() {
@@ -192,46 +219,69 @@ class _HavokSheetState extends State<HavokSheet> {
           _dailyCount = count;
           _thread = thread;
           _messages = messages;
-          _greeting = greeting;
           _loading = false;
         });
+        _scrollToEnd();
       }
+      _loadLiveContext();
+      if (widget.startWithPhoto && mounted && !_atLimit) _pickPhoto();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = AppLocalizations.of(context).havok_error_open;
           _loading = false;
         });
+      }
     }
   }
 
-  /// Saudação da thread vazia (HAVOK_SPEC.md §3.1/§7.1): situação da semana +
-  /// um padrão detectado + pergunta aberta. Gerada a partir de dado real já
-  /// lido no app — nunca hardcoded.
-  Future<String> _buildGreeting() async {
-    final ctx = await _buildContext();
-    final workoutsDone = ctx['workouts']?['completedThisWeek'] as int? ?? 0;
-    final workoutsPlanned =
-        ctx['planAdherence']?['plannedThisWeek'] as int? ?? 0;
-    final proteinPct = ctx['nutrition']?['proteinPercentOfGoal'] as int?;
-
-    final buffer = StringBuffer();
-    if (workoutsPlanned > 0) {
-      buffer.write(
-          'Essa semana você fez $workoutsDone de $workoutsPlanned treinos planejados. ');
-    } else if (workoutsDone > 0) {
-      buffer.write(
-          'Essa semana você já fez $workoutsDone treino${workoutsDone == 1 ? '' : 's'}. ');
-    } else {
-      buffer.write('Ainda não vi treino seu essa semana. ');
+  /// Live Context Card (63:68): kcal restantes, proteína que falta e IQD de
+  /// hoje — dados reais já calculados pelos use cases da Nutrição.
+  Future<void> _loadLiveContext() async {
+    try {
+      final l = AppLocalizations.of(context);
+      final now = DateTime.now();
+      final userId = getIt<GetCurrentUser>()()?.id;
+      if (userId == null) return;
+      final results = await Future.wait([
+        getIt<GetDailySummary>()(now),
+        getIt<GetNutritionGoals>()(userId),
+        getIt<GetIqdWeeklyComparison>()(now, userId: userId),
+      ]);
+      final summary = (results[0] as dynamic).valueOrNull;
+      final goals = (results[1] as dynamic).valueOrNull;
+      final iqd = (results[2] as dynamic).valueOrNull as IqdWeeklyComparison?;
+      if (!mounted || summary == null || goals == null) return;
+      final kcalLeft = ((goals.calories as num) - (summary.totals.calories as num))
+          .clamp(0, 99999)
+          .round();
+      final protLeft = ((goals.protein as num) - (summary.totals.protein as num))
+          .clamp(0, 9999)
+          .round();
+      final metrics = <HavokV2ContextMetric>[
+        HavokV2ContextMetric(
+            l.havok2_ctx_remaining, l.havok2_ctx_kcal('$kcalLeft'),
+            highlight: true),
+        HavokV2ContextMetric(
+            l.havok2_ctx_protein,
+            protLeft > 0
+                ? l.havok2_ctx_protein_left('$protLeft')
+                : l.havok2_ctx_protein_done),
+        if (iqd != null)
+          HavokV2ContextMetric(
+              l.havok2_ctx_iqd,
+              l.havok2_ctx_iqd_value(
+                  '${iqd.score.round()}',
+                  switch (iqd.band) {
+                    IqdBand.veryGood => l.nutri2_iqd_very_good,
+                    IqdBand.regular => l.nutri2_iqd_regular,
+                    IqdBand.poor => l.nutri2_iqd_poor,
+                  })),
+      ];
+      setState(() => _metrics = metrics);
+    } catch (_) {
+      // Card é contexto opcional: sem dado, o HAVOK segue sem ele.
     }
-
-    if (proteinPct != null && proteinPct < 80) {
-      buffer.write('Sua proteína hoje está em $proteinPct% da meta. ');
-    }
-
-    buffer.write('Quer que eu olhe algo específico?');
-    return buffer.toString();
   }
 
   /// Contexto real do usuário, montado com use cases já existentes
@@ -361,71 +411,81 @@ class _HavokSheetState extends State<HavokSheet> {
         lastDate.day == today.day);
   }
 
-  Future<void> _send() async {
-    final text = _inputController.text.trim();
-    final thread = _thread;
-    if (text.isEmpty || thread == null || _sending) return;
 
-    if (_atLimit) {
-      setState(() {
-        _messages = [
-          ..._messages,
-          HavokMessage(
-            id: 'local-limit-${DateTime.now().microsecondsSinceEpoch}',
-            threadId: thread.id,
-            role: 'user',
-            content: text,
-            createdAt: DateTime.now(),
-          ),
-          HavokMessage(
-            id: 'limit-reply-${DateTime.now().microsecondsSinceEpoch}',
-            threadId: thread.id,
-            role: 'assistant',
-            content:
-                'Limite diário atingido ($_dailyLimit mensagens). Assine o BLDR Club para conversar sem limite.',
-            createdAt: DateTime.now(),
-          ),
-        ];
-        _greeting = null;
-      });
-      _inputController.clear();
-      _scrollToEnd();
-      return;
+  Future<void> _send({String? preset}) async {
+    final l = AppLocalizations.of(context);
+    final thread = _thread;
+    final image = _pendingImage;
+    var text = (preset ?? _inputController.text).trim();
+    if (thread == null || _sending || _atLimit) return;
+    if (text.isEmpty && image == null) return;
+    if (_listening) await _stopListening();
+    if (text.isEmpty) {
+      text = widget.originScreen == 'nutrition'
+          ? l.havok2_photo_meal_default
+          : l.havok2_photo_default;
     }
 
+    final localId = 'local-${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
       _sending = true;
-      _dailyCount = _dailyCount + 1;
+      _pendingImage = null;
+      if (image != null) _sentImages[localId] = image.bytes;
       _messages = [
         ..._messages,
         HavokMessage(
-          id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+          id: localId,
           threadId: thread.id,
           role: 'user',
           content: text,
           createdAt: DateTime.now(),
         ),
       ];
-      _greeting = null;
     });
     _inputController.clear();
     _scrollToEnd();
 
     try {
-      final context = await _buildContext();
+      final payload = await _buildContext();
       final result = await getIt<SendHavokMessage>()(
         threadId: thread.id,
         userMessage: text,
         originScreen: widget.originScreen,
-        context: context,
+        context: payload,
+        image: image == null
+            ? null
+            : HavokImageAttachment(
+                mediaType: 'image/jpeg', base64: image.base64),
       );
+      final failure = result.failureOrNull;
+      if (failure is HavokDailyLimitFailure) {
+        if (!mounted) return;
+        // O servidor recusou: a mensagem não foi gravada nem contada.
+        setState(() {
+          _messages = _messages.where((m) => m.id != localId).toList();
+          _sentImages.remove(localId);
+          _pendingImage = image;
+          _dailyLimit = failure.quota.limit;
+          _dailyCount = failure.quota.used;
+        });
+        _inputController.text = preset == null ? text : '';
+        return;
+      }
       final reply = result.valueOrNull;
-      if (reply == null) throw Exception(result.failureOrNull?.message);
+      if (reply == null) throw Exception(failure?.message);
 
       if (mounted) {
         final followUps = reply.responseData?['followUpSuggestions'];
+        final quota = reply.quota;
         setState(() {
           _messages = [..._messages, reply];
+          if (quota != null) {
+            _isClub = _isClub || quota.unlimited;
+            _dailyLimit = quota.limit;
+            if (!quota.unlimited) _dailyCount = quota.used;
+          } else {
+            _dailyCount += 1;
+          }
           // QA 01 / HAVOK-06: sempre substitui — resposta sem sugestões
           // limpa as antigas, que não valem para o novo contexto.
           _suggestions = followUps is List
@@ -437,21 +497,151 @@ class _HavokSheetState extends State<HavokSheet> {
               : const <String>[];
         });
         _scrollToEnd();
+        if (reply.artifactType == 'recipe') _loadLiveContext();
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _dailyCount = (_dailyCount - 1).clamp(0, _dailyLimit));
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('O HAVOK não respondeu. Tente de novo.'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
+      if (mounted) context.toast.error(l.havok2_error);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
+
+  // ── Câmera ────────────────────────────────────────────────────────────────
+
+  Future<void> _pickPhoto() async {
+    final l = AppLocalizations.of(context);
+    final source = await BldrV2Sheet.show<ImageSource>(
+      context,
+      title: l.havok2_photo_title,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Builder(
+          builder: (ctx) => BldrV2SheetOption(
+              icon: TablerIcons.camera,
+              label: l.havok2_photo_camera,
+              onTap: () => Navigator.pop(ctx, ImageSource.camera)),
+        ),
+        const SizedBox(height: 10),
+        Builder(
+          builder: (ctx) => BldrV2SheetOption(
+              icon: TablerIcons.photo,
+              label: l.havok2_photo_gallery,
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
+        ),
+      ]),
+    );
+    if (source == null || !mounted) return;
+    try {
+      final file = await ImagePicker().pickImage(
+          source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+      if (file == null) return;
+      final raw = await file.readAsBytes();
+      // Compressão antes do envio: ≤ 1280 px, JPEG 70 (limite do servidor
+      // ~1,5 MB).
+      final bytes = await FlutterImageCompress.compressWithList(raw,
+          minWidth: 1280, minHeight: 1280, quality: 70);
+      if (bytes.isEmpty || bytes.length > 1500000) {
+        throw const FormatException('image');
+      }
+      if (!mounted) return;
+      setState(() => _pendingImage = _PendingImage(bytes, base64Encode(bytes)));
+    } catch (_) {
+      if (mounted) context.toast.error(l.havok2_image_error);
+    }
+  }
+
+  // ── Microfone (speech_to_text) ─────────────────────────────────────────────
+
+  Future<void> _toggleMic() async {
+    if (_listening) return _stopListening();
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    try {
+      _speechReady = _speechReady ||
+          await _speech.initialize(onStatus: (s) {
+            if (!mounted) return;
+            if (s == 'done' || s == 'notListening') {
+              setState(() => _listening = false);
+            }
+          });
+      if (!_speechReady) throw StateError('speech');
+      final base = _inputController.text.trim();
+      await _speech.listen(
+        localeId: switch (lang) { 'en' => 'en_US', 'it' => 'it_IT', _ => 'pt_BR' },
+        listenOptions: SpeechListenOptions(partialResults: true),
+        onResult: (r) {
+          final heard = r.recognizedWords;
+          _inputController.text = base.isEmpty ? heard : '$base $heard';
+          _inputController.selection = TextSelection.collapsed(
+              offset: _inputController.text.length);
+        },
+      );
+      if (mounted) setState(() => _listening = true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _listening = false);
+        context.toast.error(l.havok2_mic_unavailable);
+      }
+    }
+  }
+
+  Future<void> _stopListening() async {
+    await _speech.stop();
+    if (mounted) setState(() => _listening = false);
+  }
+
+  // ── Receita → diário (6 refeições) ─────────────────────────────────────────
+
+  String _mealLabel(AppLocalizations l, String key) => switch (key) {
+        'breakfast' => l.nutrition_breakfast,
+        'snack' => l.nutrition_snack,
+        'lunch' => l.nutrition_lunch,
+        'pre_workout' => l.nutrition_pre_workout,
+        'post_workout' => l.nutrition_post_workout,
+        _ => l.nutrition_dinner,
+      };
+
+  Future<void> _registerRecipe(HavokMessage message, HavokRecipe recipe) async {
+    final l = AppLocalizations.of(context);
+    final suggested =
+        HavokMealWindow.suggested(DateTime.now(), recipeSlot: recipe.mealSlot);
+    String fmt(double v) => v.round().toString();
+    final chosen = await BldrV2Sheet.show<String>(
+      context,
+      title: l.havok2_meal_title,
+      subtitle: l.havok2_meal_sub(
+          recipe.title, fmt(recipe.kcal), fmt(recipe.protein)),
+      child: _MealPicker(
+        initial: suggested,
+        suggested: suggested,
+        labelOf: (k) => _mealLabel(l, k),
+        hoursOf: (k) {
+          final r = HavokMealWindow.range(k);
+          return r == null
+              ? null
+              : l.havok2_meal_hours(
+                  r.start.toString().padLeft(2, '0'),
+                  r.end.toString().padLeft(2, '0'));
+        },
+        suggestedLabel: l.havok2_meal_suggested,
+        confirmLabel: (k) => l.havok2_meal_confirm(_mealLabel(l, k)),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    final result =
+        await getIt<LogHavokRecipe>()(recipe: recipe, mealSlot: chosen);
+    if (!mounted) return;
+    if (result.isFailure) {
+      context.toast.error(l.havok2_save_error);
+      return;
+    }
+    setState(() => _loggedMeals[message.id] = chosen);
+    context.toast.success(l.havok2_logged(_mealLabel(l, chosen)));
+    _loadLiveContext();
+  }
+
+  Future<void> _openPaywall() => ClubPaywallSheet.show(context, onSubscribed: () {
+        if (mounted) setState(() => _isClub = true);
+      });
 
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -464,33 +654,38 @@ class _HavokSheetState extends State<HavokSheet> {
     });
   }
 
-  void _expand() {
-    Navigator.of(context).pop();
-    Navigator.push(
-        context, MaterialPageRoute(builder: (_) => const HavokHubScreen()));
-  }
-
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     return DraggableScrollableSheet(
-      initialChildSize: 0.9,
+      initialChildSize: 0.93,
       minChildSize: 0.5,
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollCtrl) {
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: Container(
-            color: BldrColors.bgBase,
-            padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
+        return Container(
+          decoration: const BoxDecoration(
+            color: BldrHavokChatColorsV2.sheetBg,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(42)),
+            border: Border(
+              top: BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
+              left: BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
+              right:
+                  BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
+            ),
+          ),
+          padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(42)),
             child: Column(
               children: [
                 _buildHandle(),
-                _buildHeader(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                  child: _buildHeader(),
+                ),
                 Expanded(child: _buildBody()),
-                _buildInput(),
-                _buildDisclaimer(),
+                _buildBottom(mediaQuery),
               ],
             ),
           ),
@@ -499,114 +694,101 @@ class _HavokSheetState extends State<HavokSheet> {
     );
   }
 
-  Widget _buildHandle() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Container(
-        width: 38,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.18),
-          borderRadius: BorderRadius.circular(2),
+  Widget _buildHandle() => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Container(
+          width: 38,
+          height: 4,
+          decoration: BoxDecoration(
+            color: BldrHavokChatColorsV2.contextSep,
+            borderRadius: BorderRadius.circular(2),
+          ),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 12, 12),
-      child: Row(
-        children: [
-          ClipOval(
-            child: Image.asset(
-              'assets/images/havoknew.png',
-              width: 34,
-              height: 34,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppLocalizations.of(context).havok_sheet_title,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15)),
-                Text(AppLocalizations.of(context).havok_sheet_subtitle,
-                    style: TextStyle(
-                        color: BldrColors.goldBright,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.0)),
-              ],
-            ),
-          ),
-          // "Histórico" — nesta fase a thread é diária e já está toda
-          // carregada na tela; o ícone rola até o início da conversa.
-          IconButton(
-            icon: const Icon(Icons.bookmark_border,
-                color: BldrColors.textSecondary, size: 20),
-            onPressed: () {
-              if (_scrollController.hasClients) {
-                _scrollController.animateTo(0,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut);
-              }
-            },
-          ),
-          // F1: nova conversa intencional (histórico e memórias preservados).
-          IconButton(
-            tooltip: AppLocalizations.of(context).havok_new_conversation,
-            icon: const Icon(Icons.add_comment_outlined,
-                color: BldrColors.textSecondary, size: 20),
-            onPressed: (_sending || _loading || _messages.isEmpty)
-                ? null
-                : _startNewConversation,
-          ),
-          IconButton(
-            tooltip: 'Memória HAVOK',
-            icon: const Icon(Icons.psychology_outlined,
-                color: BldrColors.textSecondary, size: 20),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HavokMemorySheet()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.open_in_full,
-                color: BldrColors.textSecondary, size: 18),
-            onPressed: _expand,
-          ),
-        ],
+    final l = AppLocalizations.of(context);
+    return HavokV2Header(
+      status: l.havok2_status_context(
+          kHavokOriginLabels[widget.originScreen] ?? widget.originScreen),
+      newChatLabel: l.havok2_new_chat,
+      memoryLabel: l.havok2_memory,
+      // F1: nova conversa intencional (histórico e memórias preservados).
+      onNewChat: (_sending || _loading || _messages.isEmpty)
+          ? null
+          : _startNewConversation,
+      onMemory: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const HavokMemorySheet()),
       ),
     );
   }
 
+  static const _promptIcons = [
+    TablerIcons.barbell,
+    TablerIcons.activity_heartbeat,
+    TablerIcons.trending_up,
+  ];
+
+  List<String> _startPrompts(AppLocalizations l) =>
+      widget.originScreen == 'nutrition'
+          ? [l.havok2_prompt_nutri_1, l.havok2_prompt_nutri_2, l.havok2_prompt_nutri_3]
+          : _suggestionsFor(widget.originScreen);
+
   Widget _buildBody() {
+    final l = AppLocalizations.of(context);
     if (_loading) {
-      return const BldrRedacted(loading: true, child: BldrRedactedRows(count: 5, leading: BldrRedactedLeading.avatar, leadingSize: 40, padding: EdgeInsets.all(20), scrollable: true));
+      return const BldrRedacted(
+          loading: true,
+          child: BldrRedactedRows(
+              count: 5,
+              leading: BldrRedactedLeading.avatar,
+              leadingSize: 40,
+              padding: EdgeInsets.all(24),
+              scrollable: true));
     }
     if (_error != null) {
       return Center(child: Text(_error!, style: BldrText.description));
     }
 
+    if (_messages.isEmpty) {
+      final prompts = _startPrompts(l);
+      return ListView(
+        controller: _scrollController,
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+        children: [
+          HavokV2Hero(title: l.havok2_hero_title, subtitle: l.havok2_hero_sub),
+          if (_metrics.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            HavokV2ContextCard(metrics: _metrics),
+          ],
+          const SizedBox(height: 28),
+          HavokV2SectionLabel(l.havok2_suggestions),
+          const SizedBox(height: 10),
+          for (var i = 0; i < prompts.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            HavokV2PromptCard(
+              icon: _promptIcons[i % _promptIcons.length],
+              text: prompts[i],
+              active: i == 0,
+              onTap: _atLimit ? null : () => _send(preset: prompts[i]),
+            ),
+          ],
+        ],
+      );
+    }
+
     final thread = _thread;
     final showOriginDivider = thread != null &&
         thread.originScreen != null &&
-        thread.originScreen != widget.originScreen &&
-        _messages.isNotEmpty;
+        thread.originScreen != widget.originScreen;
 
     return ListView(
       controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
       children: [
-        if (_greeting != null) _AssistantBubble(text: _greeting!, faded: false),
         for (final m in _messages) ...[
           m.isUser
-              ? _UserBubble(text: m.content)
+              ? HavokV2UserBubble(text: m.content, image: _sentImages[m.id])
               : _AssistantBubble(text: m.content, faded: false),
           // Garmin → BAE → HAVOK interno: resumo determinístico do servidor
           // (nunca passou pelo modelo).
@@ -627,9 +809,10 @@ class _HavokSheetState extends State<HavokSheet> {
               workoutData: m.artifactData!,
               responseData: m.responseData,
             ),
+          if (!m.isUser && m.artifactType == 'recipe' && m.artifactData != null)
+            _recipeCard(l, m),
           if (!m.isUser &&
-              (m.artifactType == 'recipe' ||
-                  m.artifactType == 'nutrition_plan') &&
+              m.artifactType == 'nutrition_plan' &&
               m.artifactData != null)
             _DraftArtifactCard(
               type: m.artifactType!,
@@ -649,107 +832,160 @@ class _HavokSheetState extends State<HavokSheet> {
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: BldrColors.goldBright),
+                    strokeWidth: 2, color: BldrColorsV2.gold),
               ),
             ),
           ),
         const SizedBox(height: 8),
-        if (!_sending) _buildSuggestions(),
+        if (!_sending && !_atLimit)
+          HavokSuggestions(
+            suggestions: _suggestions,
+            onSelected: (s) => _send(preset: s),
+          ),
         const SizedBox(height: 12),
       ],
     );
   }
 
-  Widget _buildSuggestions() {
-    return HavokSuggestions(
-      suggestions: _suggestions,
-      onSelected: (s) {
-        _inputController.text = s;
-        _send();
-      },
+  Widget _recipeCard(AppLocalizations l, HavokMessage m) {
+    final recipe = HavokRecipe.fromArtifact(m.artifactData);
+    // Rascunho antigo sem macros completos: card de rascunho legado.
+    if (recipe == null) {
+      return _DraftArtifactCard(type: 'recipe', data: m.artifactData!);
+    }
+    final logged = _loggedMeals[m.id];
+    return HavokV2RecipeCard(
+      recipe: recipe,
+      labels: HavokV2RecipeLabels(
+        badgePrefix:
+            recipe.fromPhoto ? l.havok2_recipe_photo_badge : l.havok2_recipe_badge,
+        kcal: l.havok2_kcal,
+        protein: l.havok2_protein,
+        carbs: l.havok2_carbs,
+        fat: l.havok2_fat,
+        register: l.havok2_register,
+        loggedIn: logged == null ? null : l.havok2_logged(_mealLabel(l, logged)),
+      ),
+      onRegister: () => _registerRecipe(m, recipe),
     );
   }
 
-  Widget _buildInput() {
+  Widget _buildBottom(MediaQueryData mq) {
+    final l = AppLocalizations.of(context);
+    final bottomPad = mq.viewInsets.bottom > 0 ? 10.0 : mq.padding.bottom + 10;
+    if (_loading) return SizedBox(height: bottomPad);
+    if (_atLimit) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(24, 8, 24, bottomPad),
+        child: HavokV2LimitCard(
+          title: l.havok2_limit_title(_dailyCount.clamp(0, _dailyLimit), _dailyLimit),
+          body: l.havok2_limit_body(_dailyLimit),
+          cta: l.havok2_unlock,
+          onCta: _openPaywall,
+        ),
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Row(
+      padding: EdgeInsets.fromLTRB(24, 8, 24, bottomPad),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Entrada de foto — visual apenas, sem lógica (fora do escopo do L3).
-          IconButton(
-            icon: const Icon(Icons.camera_alt_outlined,
-                color: BldrColors.textMuted, size: 20),
-            onPressed: null,
-          ),
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: BldrColors.surfaceInset,
-                borderRadius: BldrRadius.all(BldrRadius.input),
-                border: Border.all(color: BldrColors.border),
-              ),
-              child: TextField(
-                controller: _inputController,
-                enabled: !_atLimit,
-                style: BldrText.body,
-                cursorColor: BldrColors.goldBright,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _send(),
-                decoration: BldrInputDecoration.bare(InputDecoration(
-                  hintText: _atLimit
-                      ? 'Limite diário atingido'
-                      : AppLocalizations.of(context).havok_input_placeholder,
-                  hintStyle:
-                      BldrText.body.copyWith(color: BldrColors.textMuted),
-                  border: InputBorder.none,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                )),
-              ),
+          if (!_isClub) ...[
+            HavokV2FreeCounter(
+              text: l.havok2_free_counter(_remaining, _dailyLimit),
+              ctaLabel: l.havok2_club_cta,
+              onCta: _openPaywall,
+            ),
+            const SizedBox(height: 12),
+          ],
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _inputController,
+            builder: (_, value, __) => HavokV2Composer(
+              controller: _inputController,
+              hint: _listening ? l.havok2_hint_listening : l.havok2_hint,
+              cameraLabel: l.havok2_camera,
+              micLabel: l.havok2_mic,
+              sendLabel: l.havok2_send,
+              listening: _listening,
+              enabled: !_sending,
+              canSend:
+                  value.text.trim().isNotEmpty || _pendingImage != null,
+              attachment: _pendingImage?.bytes,
+              onRemoveAttachment: () => setState(() => _pendingImage = null),
+              onCamera: _pickPhoto,
+              onMic: _toggleMic,
+              onSend: _send,
             ),
           ),
-          const SizedBox(width: 8),
-          BldrCircleButton(
-            icon: Icons.arrow_upward,
-            size: 40,
-            onPressed: (_sending || _atLimit) ? null : _send,
+          const SizedBox(height: 12),
+          Text(
+            l.havok_disclaimer,
+            textAlign: TextAlign.center,
+            style: BldrTextV2.scale(
+                BldrTextV2.s11, FontWeight.w400, BldrHavokChatColorsV2.disclaimer),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildDisclaimer() {
-    final showUsage = !_loading && !_isClub;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        children: [
-          if (showUsage)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                _atLimit
-                    ? 'Limite diário atingido — assine o Club para continuar'
-                    : '$_remaining/${_dailyLimit} mensagens restantes hoje',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _remaining <= 3
-                      ? BldrColors.goldBright
-                      : BldrColors.textMuted,
-                  fontSize: 10,
-                  fontWeight:
-                      _remaining <= 3 ? FontWeight.w600 : FontWeight.normal,
+/// Grade 2 × 3 das 6 refeições + CTA de confirmação (frame 63:261).
+class _MealPicker extends StatefulWidget {
+  final String initial;
+  final String suggested;
+  final String Function(String) labelOf;
+  final String? Function(String) hoursOf;
+  final String suggestedLabel;
+  final String Function(String) confirmLabel;
+  const _MealPicker({
+    required this.initial,
+    required this.suggested,
+    required this.labelOf,
+    required this.hoursOf,
+    required this.suggestedLabel,
+    required this.confirmLabel,
+  });
+
+  @override
+  State<_MealPicker> createState() => _MealPickerState();
+}
+
+class _MealPickerState extends State<_MealPicker> {
+  late String _selected = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    const keys = HavokMealWindow.keys;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var row = 0; row < 3; row++) ...[
+          if (row > 0) const SizedBox(height: 10),
+          Row(children: [
+            for (var col = 0; col < 2; col++) ...[
+              if (col > 0) const SizedBox(width: 10),
+              Expanded(
+                child: HavokV2MealTile(
+                  label: widget.labelOf(keys[row * 2 + col]),
+                  hours: widget.hoursOf(keys[row * 2 + col]),
+                  selected: _selected == keys[row * 2 + col],
+                  suggestedLabel: keys[row * 2 + col] == widget.suggested
+                      ? widget.suggestedLabel
+                      : widget.hoursOf(keys[row * 2 + col]),
+                  onTap: () => setState(() => _selected = keys[row * 2 + col]),
                 ),
               ),
-            ),
-          Text(
-            AppLocalizations.of(context).havok_disclaimer,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: BldrColors.textMuted, fontSize: 10),
-          ),
+            ],
+          ]),
         ],
-      ),
+        const SizedBox(height: 20),
+        HavokV2OutlineCta(
+          label: widget.confirmLabel(_selected),
+          onTap: () => Navigator.pop(context, _selected),
+        ),
+      ],
     );
   }
 }

@@ -86,7 +86,10 @@ class _BldrAnimatedSplashState extends State<BldrAnimatedSplash>
   void initState() {
     super.initState();
     BldrSplashHandoff.skeletonVisible = false;
-    _intro.forward().whenComplete(_onIntroDone);
+    // Começa depois do primeiro frame pintado (sem disputar o frame 0).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _intro.forward().whenComplete(_onIntroDone);
+    });
   }
 
   @override

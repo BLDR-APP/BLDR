@@ -75,13 +75,23 @@ void main() {
   testWidgets('atalhos Em breve não fecham o sheet', (t) async {
     final r = await _open(t,
         (c) => NutritionAddFoodSheet.show(c, catalog: _catalog), (t) async {
-      expect(find.text('EM BREVE'), findsNWidgets(2));
+      // HAVOK v2: só o código de barras segue "Em breve" (Foto / IA abre o
+      // HAVOK com a câmera).
+      expect(find.text('EM BREVE'), findsOneWidget);
       await t.tap(find.text('CÓD. BARRAS'));
       await t.pumpAndSettle();
       expect(find.text('Adicionar Alimentos'), findsOneWidget);
       await t.tap(find.text('Cadastrar alimento'));
     });
     expect(r?.createManual, isTrue);
+  });
+
+  testWidgets('Foto / IA fecha o sheet pedindo o fluxo do HAVOK', (t) async {
+    final r = await _open(t,
+        (c) => NutritionAddFoodSheet.show(c, catalog: _catalog), (t) async {
+      await t.tap(find.text('FOTO / IA'));
+    });
+    expect(r?.photo, isTrue);
   });
 
   testWidgets('porção: unidade multiplica pelo peso e troca refeição',

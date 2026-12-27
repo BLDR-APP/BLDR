@@ -105,14 +105,16 @@ ${nutritionBlock}
 
 REGRAS PARA OS EXERCÍCIOS:
 - Cada dia de treino deve ter entre 4 e 6 exercícios específicos e reais.
-- Use nomes de exercícios em português do Brasil (ex: "Supino reto com barra",
-  "Agachamento livre", "Rosca direta com halteres").
+- "nome" e "name_localized": nome natural do exercício NO IDIOMA DA RESPOSTA
+  (ex. em pt: "Supino reto com barra"; en: "Barbell bench press"; it: "Panca piana con bilanciere").
+- "search_en": nome técnico em inglês como na ExerciseDB (ex.: "barbell bench press"),
+  sempre em inglês, qualquer que seja o idioma da resposta.
 - Adapte ao ambiente (${environment || 'academia'}), experiência
   (${experience || 'intermediário'}) e lesões (${injuries || 'nenhuma'}).
 - Priorize os grupos musculares: ${muscleFocus || 'todos os grupos'}.
 - Dias de descanso: campo "exercicios" deve ser lista vazia [].
 - NÃO invente exercícios — use apenas exercícios reais e conhecidos.
-- Para cada exercício inclua APENAS: nome, series, repeticoes, descanso_segundos.
+- Para cada exercício inclua APENAS: nome, name_localized, search_en, series, repeticoes, descanso_segundos.
   NÃO incluir instrucao, notas, musculo_principal, observacoes — o app calcula isso.
 - "repeticoes" sempre como string com faixa ou número: "8-12", "10-15", "12", etc.
 - "nome" máximo 40 caracteres.
@@ -127,6 +129,8 @@ Retorne apenas JSON válido no schema abaixo, sem markdown, sem texto extra:
       "exercicios": [
         {
           "nome": "Supino reto com barra",
+          "name_localized": "Supino reto com barra",
+          "search_en": "barbell bench press",
           "series": 4,
           "repeticoes": "8-12",
           "descanso_segundos": 90
