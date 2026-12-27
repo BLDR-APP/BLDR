@@ -67,8 +67,10 @@ Deno.test("isolamento: insight fica fora de content/histórico/resumo", async ()
   // histórico e resumo só selecionam role/content/garmin_derived
   assert(!/select\([^)]*response_data/.test(src));
   assert(src.includes("content: safe.message,"));
-  // o insight só é lido depois da chamada ao modelo
-  assert(src.indexOf("garminInternalReads.days(") > src.indexOf("await askClaude("));
+  // card: dados lidos depois da chamada ao modelo; resposta Garmin: o modelo
+  // não é chamado (internalRaw substitui askClaude).
+  assert(src.lastIndexOf("garminInternalReads.days(") > src.indexOf("await askClaude("));
+  assert(src.includes("const rawResponse = internalRaw ?? await askClaude("));
   assert(!src.slice(0, src.indexOf("await askClaude(")).includes("composeGarminInsight("));
   // linhas com response_data não vazam via historyForTurn/rowsForSummary
   const rows = [{ role: "assistant", content: "ok", response_data: { garminInsight: { x: 1 } } }];
@@ -77,5 +79,5 @@ Deno.test("isolamento: insight fica fora de content/histórico/resumo", async ()
   // deno-lint-ignore no-explicit-any
   assertEquals(rowsForSummary(rows as any), [{ role: "assistant", content: "ok" }]);
   // log sem métricas
-  assert(src.includes('console.log("havok garmin_internal", JSON.stringify({ requestId, reason: garminInternal, attached: garminInsight != null }))'));
+  assert(src.includes('console.log("havok garmin_internal", JSON.stringify({ requestId, reason: garminInternal, attached: garminInsight != null, answered: garminAnswered }))'));
 });

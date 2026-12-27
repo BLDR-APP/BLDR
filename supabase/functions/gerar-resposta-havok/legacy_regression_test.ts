@@ -92,13 +92,14 @@ Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok
   // (correções seguras pré-V2, 422 logado, requestId; havok_v2.ts intacto).
   // Garmin interno: `garmin_internal_compose` pós-modelo; insight só em
   // response_data, `content` continua sendo só o texto do modelo.
+  // Garmin contextual: resposta do BAE sem modelo, gravada garmin_derived.
   // Qualquer outra alteração no pós-modelo ou em havok_v2.ts quebra aqui.
   const tail = index.slice(index.indexOf('    stage = "v2_response_validation";'));
   assert(tail.includes("filterMemoryProposals("));
   assert(tail.includes("repairResponseV2(normalized.response, intent)"));
-  assert(tail.includes("garminUsed || !memoryFormationEnabled"));
-  assert(tail.includes("garmin_derived: garminUsed,"));
-  assertEquals(await sha(tail), "3ab47a578c763966185df663f17e4f6be456908dd6aac653e899f11bc6b14676");
+  assert(tail.includes("garminUsed || garminAnswered || !memoryFormationEnabled"));
+  assert(tail.includes("garmin_derived: garminUsed || garminAnswered,"));
+  assertEquals(await sha(tail), "fdd92b7db29d287fa82dc1e68ae2a8583cc0fe7445c1ca46cf2c91002772b602");
   assertEquals(await sha(await Deno.readTextFile(new URL("./havok_v2.ts", import.meta.url))),
     "70a0d40ce70a55d2ab9f7f40525e6fa72056dc9cd9632cfd9c8a4fd463676907");
 });

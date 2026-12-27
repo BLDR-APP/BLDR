@@ -188,8 +188,8 @@ Deno.test("resumo persistente nunca contém respostas derivadas de Garmin", () =
 
 Deno.test("index.ts: grava a marca, filtra histórico e resumo", async () => {
   const src = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
-  assert(src.includes("garmin_derived: garminUsed,"));
+  assert(src.includes("garmin_derived: garminUsed || garminAnswered,"));
   assert(src.includes("historyForTurn(history as HistoryRow[] | null, garminUsed)"));
   assert(src.includes("compactThreadSummary(summaryRows)"));
-  assert(src.includes("garminUsed || !memoryFormationEnabled"));
+  assert(src.includes("garminUsed || garminAnswered || !memoryFormationEnabled"));
 });

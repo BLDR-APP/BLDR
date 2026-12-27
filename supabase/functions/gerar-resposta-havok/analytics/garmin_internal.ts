@@ -31,6 +31,8 @@ export interface GarminInternalEnv {
   /// Usuário na allowlist interna do BAE.
   internalUser: boolean;
   intent: HavokIntent;
+  /// Pergunta sobre dados de wearable (detectGarminQuestion): vale para qualquer intent.
+  garminQuestion?: boolean;
 }
 
 /// Flags (todas obrigatórias):
@@ -43,7 +45,7 @@ export function garminInternalEnvGate(e: GarminInternalEnv): GarminInternalReaso
   if (!e.baeEnabled) return "bae_off";
   if (e.get("HAVOK_GARMIN_INTERNAL_SCOPE") !== "GLOBAL" && !e.internalUser) return "scope_internal_only";
   if (!(e.get("GARMIN_INTERNAL_POLICY_VERSION") ?? "").trim()) return "policy_version_missing";
-  if (!GARMIN_INTERNAL_INTENTS.includes(e.intent)) return "intent_not_supported";
+  if (!e.garminQuestion && !GARMIN_INTERNAL_INTENTS.includes(e.intent)) return "intent_not_supported";
   return null;
 }
 

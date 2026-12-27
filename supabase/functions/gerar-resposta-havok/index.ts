@@ -37,7 +37,8 @@ import {
   garminInternalGate,
   type GarminInternalReason,
 } from "./analytics/garmin_internal.ts";
-import { garminReads } from "./analytics/readers.ts";
+import { garminReads, workoutPageReader } from "./analytics/readers.ts";
+import { composeGarminAnswer, detectGarminQuestion } from "./analytics/garmin_answer.ts";
 import { parseAllowlist } from "./analytics/havok_v3.ts";
 import {
   contextGuide,
@@ -611,7 +612,9 @@ serve(async (req) => {
     // Garmin → BAE → HAVOK INTERNO: o gate só lê conexão/consentimento; as
     // métricas são lidas DEPOIS da chamada ao modelo e nunca entram no prompt.
     stage = "garmin_internal_gate";
+    const garminQuestion = detectGarminQuestion(message);
     const garminEnv = {
+      garminQuestion: garminQuestion != null,
       get: (k: string) => Deno.env.get(k),
       baeEnabled: v3,
       internalUser: parseAllowlist(Deno.env.get("HAVOK_ANALYTICS_V3_ALLOWLIST")).has(user.id),
@@ -637,8 +640,51 @@ serve(async (req) => {
       "havok_messages",
     ).insert({ thread_id: threadId, role: "user", content: message });
     if (userError) throw new Error("Não foi possível salvar a mensagem.");
-    stage = "anthropic_request";
-    const rawResponse = await askClaude(
+    // Garmin → BAE → HAVOK contextual: pergunta sobre dados Garmin (citada
+    // explicitamente, ou de saúde sem WHOOP conectada) é respondida pelo BAE,
+    // SEM chamar o modelo externo. Gravada como garmin_derived.
+    let garminAnswered = false;
+    let internalRaw: string | null = null;
+    if (garminInternal === "allowed" && garminQuestion) {
+      stage = "garmin_internal_answer";
+      try {
+        const whoop = garminQuestion.explicit ? null : await client.schema("bldr_club").from("whoop_tokens")
+          .select("user_id").eq("user_id", user.id).maybeSingle();
+        if (whoop && whoop.error) throw new Error("whoop_read");
+        if (garminQuestion.explicit || !whoop?.data) {
+          const end = new Date();
+          const range = { start: new Date(end.getTime() - garminQuestion.periodDays * 86400000), end };
+          const readPages = async () => {
+            const read = workoutPageReader(client, user.id, range.start, range.end);
+            const dates: string[] = [];
+            let cursor: string | null = null;
+            for (let i = 0; i < 5; i++) {
+              const page = await read(cursor, 100);
+              for (const s of page.sessions) if (s.completedAt) dates.push(s.completedAt.toISOString().slice(0, 10));
+              if (!page.hasMore) break;
+              cursor = page.nextCursor;
+            }
+            return dates;
+          };
+          const needsTraining = garminQuestion.topics.includes("stress_vs_training");
+          const [days, acts, trainingDates] = await Promise.all([
+            garminInternalReads.days(range), garminInternalReads.activities(range), needsTraining ? readPages() : Promise.resolve([]),
+          ]);
+          // deno-lint-ignore no-explicit-any
+          const today = ((legacyContext as any)?.contextGuide?.today ?? null);
+          const answer = composeGarminAnswer({ question: garminQuestion, range, days, activities: acts, trainingDates, today });
+          internalRaw = JSON.stringify({
+            version: 2, intent, message: answer.message, insights: [], artifact: null, actions: [],
+            followUpSuggestions: answer.followUps, memoryCandidates: [],
+          });
+          garminAnswered = true;
+        }
+      } catch (_) {
+        garminInternal = "read_failure"; // fail-closed: segue o fluxo normal sem Garmin
+      }
+    }
+    stage = garminAnswered ? "garmin_internal_answer" : "anthropic_request";
+    const rawResponse = internalRaw ?? await askClaude(
       prompt,
       typeof body.locale === "string" ? body.locale : "pt",
       // QA 01: política de contexto/capacidades em todo turno (+ V3).
@@ -708,7 +754,7 @@ serve(async (req) => {
     let memoryFilter: ReturnType<typeof filterMemoryProposals> = { accepted: [], rejected: [] };
     try {
       memoryFilter = filterMemoryProposals(
-      garminUsed || !memoryFormationEnabled((k) => Deno.env.get(k))
+      garminUsed || garminAnswered || !memoryFormationEnabled((k) => Deno.env.get(k))
         ? []
         : safe.memoryCandidates as MemoryProposal[],
       message,
@@ -735,7 +781,7 @@ serve(async (req) => {
     stage = "garmin_internal_compose";
     // deno-lint-ignore no-explicit-any
     let garminInsight: any = null;
-    if (garminInternal === "allowed") {
+    if (garminInternal === "allowed" && !garminAnswered) {
       try {
         const end = new Date();
         const range = { start: new Date(end.getTime() - 7 * 86400000), end };
@@ -746,7 +792,7 @@ serve(async (req) => {
       }
     }
     // Telemetria sem dados: só motivo e se houve resumo.
-    console.log("havok garmin_internal", JSON.stringify({ requestId, reason: garminInternal, attached: garminInsight != null }));
+    console.log("havok garmin_internal", JSON.stringify({ requestId, reason: garminInternal, attached: garminInsight != null, answered: garminAnswered }));
     stage = "assistant_message_persistence";
     const { data: saved, error } = await client.schema("bldr_club").from(
       "havok_messages",
@@ -760,7 +806,8 @@ serve(async (req) => {
       // garminInsight fica só em response_data (exibição); `content` — o que
       // volta ao modelo como histórico/resumo — é apenas o texto do modelo.
       response_data: { ...safe, memoryResult: memoryOutcome, ...(garminInsight ? { garminInsight } : {}) },
-      garmin_derived: garminUsed,
+      // Resposta Garmin interna nunca volta ao modelo (historyForTurn/rowsForSummary).
+      garmin_derived: garminUsed || garminAnswered,
     }).select().single();
     if (error) throw new Error("Não foi possível salvar a resposta.");
     stage = "thread_update";
