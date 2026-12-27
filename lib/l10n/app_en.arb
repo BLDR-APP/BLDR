@@ -3713,14 +3713,5 @@
   "garmin_ai_revoke_body": "HAVOK will stop using your Garmin data immediately. Your Garmin connection and Home card stay.",
   "garmin_ai_revoke": "Revoke",
   "garmin_ai_saved": "Permission saved.",
-  "garmin_ai_revoked": "Permission revoked.",
-  "garmin_preview_title": "Garmin card preview (QA)",
-  "garmin_preview_note": "Local synthetic data — this QA build only",
-  "garmin_status_syncing": "Syncing Garmin data…",
-  "garmin_preview_full": "Complete",
-  "garmin_preview_partial": "Partial",
-  "garmin_preview_empty": "No data",
-  "garmin_preview_syncing": "Syncing",
-  "garmin_preview_error": "Temporary error",
-  "garmin_preview_permissions": "Permissions revoked"
+  "garmin_ai_revoked": "Permission revoked."
 }

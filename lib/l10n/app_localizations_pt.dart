@@ -9416,32 +9416,4 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get garmin_ai_revoked => 'Autorização revogada.';
-
-  @override
-  String get garmin_preview_title => 'Preview do card Garmin (QA)';
-
-  @override
-  String get garmin_preview_note =>
-      'Dados sintéticos locais — só neste build de QA';
-
-  @override
-  String get garmin_status_syncing => 'Sincronizando dados Garmin…';
-
-  @override
-  String get garmin_preview_full => 'Completo';
-
-  @override
-  String get garmin_preview_partial => 'Parcial';
-
-  @override
-  String get garmin_preview_empty => 'Sem dados';
-
-  @override
-  String get garmin_preview_syncing => 'Sincronizando';
-
-  @override
-  String get garmin_preview_error => 'Erro temporário';
-
-  @override
-  String get garmin_preview_permissions => 'Permissões revogadas';
 }

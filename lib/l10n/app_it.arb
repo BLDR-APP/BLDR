@@ -3713,14 +3713,5 @@
   "garmin_ai_revoke_body": "HAVOK smetterà subito di usare i tuoi dati Garmin. La connessione Garmin e la card nella Home restano.",
   "garmin_ai_revoke": "Revoca",
   "garmin_ai_saved": "Autorizzazione salvata.",
-  "garmin_ai_revoked": "Autorizzazione revocata.",
-  "garmin_preview_title": "Anteprima card Garmin (QA)",
-  "garmin_preview_note": "Dati sintetici locali — solo in questa build di QA",
-  "garmin_status_syncing": "Sincronizzazione dati Garmin…",
-  "garmin_preview_full": "Completo",
-  "garmin_preview_partial": "Parziale",
-  "garmin_preview_empty": "Nessun dato",
-  "garmin_preview_syncing": "Sincronizzazione",
-  "garmin_preview_error": "Errore temporaneo",
-  "garmin_preview_permissions": "Permessi revocati"
+  "garmin_ai_revoked": "Autorizzazione revocata."
 }

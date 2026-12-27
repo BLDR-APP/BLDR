@@ -9398,32 +9398,4 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get garmin_ai_revoked => 'Autorizzazione revocata.';
-
-  @override
-  String get garmin_preview_title => 'Anteprima card Garmin (QA)';
-
-  @override
-  String get garmin_preview_note =>
-      'Dati sintetici locali — solo in questa build di QA';
-
-  @override
-  String get garmin_status_syncing => 'Sincronizzazione dati Garmin…';
-
-  @override
-  String get garmin_preview_full => 'Completo';
-
-  @override
-  String get garmin_preview_partial => 'Parziale';
-
-  @override
-  String get garmin_preview_empty => 'Nessun dato';
-
-  @override
-  String get garmin_preview_syncing => 'Sincronizzazione';
-
-  @override
-  String get garmin_preview_error => 'Errore temporaneo';
-
-  @override
-  String get garmin_preview_permissions => 'Permessi revocati';
 }

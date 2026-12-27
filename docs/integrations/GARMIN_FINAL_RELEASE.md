@@ -224,7 +224,7 @@ As duas opções são constantes de compilação (`bool.fromEnvironment`): só
 existem no build feito com elas; builds da loja não mudam.
 
 ```bash
-flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true --dart-define=GARMIN_CARD_PREVIEW=true
+flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev.json --dart-define=GARMIN_HOME_CARD=true --dart-define=GARMIN_AI_CONSENT=true
 ```
 
 - `<id-do-iPhone>`: `flutter devices`. `--release` exige assinatura válida
@@ -254,11 +254,12 @@ flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev
   atualizado só por esse texto.
 - **"Sincronização em andamento":** a Garmin entrega por PUSH; o app não
   dispara sincronização, então esse estado não existe no card real (o mais
-  próximo é "aguardando primeira sincronização"). Aparece só no preview.
-- **Preview visual (QA):** `--dart-define=GARMIN_CARD_PREVIEW=true` adiciona
-  em Perfil → Integrações → Garmin a entrada "Preview do card Garmin (QA)",
-  com 6 estados (completo, parcial, sem dados, sincronizando, erro,
-  permissões revogadas). Fixtures locais (`garmin_card_preview_screen.dart`):
-  nada vai ao Supabase, ao HAVOK ou ao BAE; `GARMIN_SIMULATION_MODE`
-  intocado; ausente da versão pública.
+  próximo é "aguardando primeira sincronização").
+- **Correção definitiva da ativação:** `garminHomeCardEnabled = kDebugMode ||
+  GARMIN_HOME_CARD`. Todo build de desenvolvimento (Run pelo Xcode, config
+  Debug) mostra o card sem dart-define, scheme ou ajuste no Xcode. Release
+  (Archive/App Store) continua desligado até o aviso §6.6. Mesmo mecanismo
+  de `workout_library_di.dart`. `GARMIN_AI_CONSENT` não mudou.
+- **Preview removido** (commit seguinte ao 99f2e2c): sem tela, flag, fixtures
+  ou textos de preview no app. Fixtures só nos testes.
 - Testes: `test/shared/dashboard/garmin_home_carousel_test.dart` (12).

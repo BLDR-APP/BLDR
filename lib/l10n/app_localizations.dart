@@ -16876,60 +16876,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Autorização revogada.'**
   String get garmin_ai_revoked;
-
-  /// No description provided for @garmin_preview_title.
-  ///
-  /// In pt, this message translates to:
-  /// **'Preview do card Garmin (QA)'**
-  String get garmin_preview_title;
-
-  /// No description provided for @garmin_preview_note.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dados sintéticos locais — só neste build de QA'**
-  String get garmin_preview_note;
-
-  /// No description provided for @garmin_status_syncing.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sincronizando dados Garmin…'**
-  String get garmin_status_syncing;
-
-  /// No description provided for @garmin_preview_full.
-  ///
-  /// In pt, this message translates to:
-  /// **'Completo'**
-  String get garmin_preview_full;
-
-  /// No description provided for @garmin_preview_partial.
-  ///
-  /// In pt, this message translates to:
-  /// **'Parcial'**
-  String get garmin_preview_partial;
-
-  /// No description provided for @garmin_preview_empty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem dados'**
-  String get garmin_preview_empty;
-
-  /// No description provided for @garmin_preview_syncing.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sincronizando'**
-  String get garmin_preview_syncing;
-
-  /// No description provided for @garmin_preview_error.
-  ///
-  /// In pt, this message translates to:
-  /// **'Erro temporário'**
-  String get garmin_preview_error;
-
-  /// No description provided for @garmin_preview_permissions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Permissões revogadas'**
-  String get garmin_preview_permissions;
 }
 
 class _AppLocalizationsDelegate

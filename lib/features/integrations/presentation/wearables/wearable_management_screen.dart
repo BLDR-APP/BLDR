@@ -14,7 +14,6 @@ import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entiti
 import 'package:bldr_fitness/features/integrations/domain/entities/wearable_integration.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearables/apple_health_expand_sheet.dart';
-import 'package:bldr_fitness/features/integrations/presentation/wearables/garmin_card_preview_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/wearables/wearable_presentation.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
@@ -273,18 +272,6 @@ class _WearableManagementScreenState extends State<WearableManagementScreen>
           const SizedBox(height: 36),
         ],
         ..._aiSection(l, w, interactive: interactive),
-        // Ajuste Pontual 01: preview visual só em build de QA.
-        if (garminCardPreviewEnabled && _isGarmin) ...[
-          const SizedBox(height: 16),
-          BldrV2ActionCard(
-            icon: TablerIcons.eye,
-            label: l.garmin_preview_title,
-            subtitle: l.garmin_preview_note,
-            showChevron: true,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const GarminCardPreviewScreen())),
-          ),
-        ],
         if (w.isLinked && w.canSync) ...[
           BldrV2SectionLabel(l.pv2_int_sync_section),
           BldrV2ActionCard(

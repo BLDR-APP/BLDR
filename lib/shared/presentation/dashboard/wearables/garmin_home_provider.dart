@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:bldr_fitness/core/async/swr_cache.dart';
@@ -8,11 +9,18 @@ import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecas
 import 'package:bldr_fitness/shared/presentation/dashboard/wearables/garmin_home_card_section.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/wearables/home_wearable_registry.dart';
 
-/// Garmin Rev 2.5: card implementado. Ligado por build
-/// (`--dart-define=GARMIN_HOME_CARD=true`) para QA autorizado; a ativação
-/// pública depende do aviso prévio de 30 dias à Garmin (FRM-0952 §6.6).
-/// Desligado → Home de produção idêntica à anterior.
-const garminHomeCardEnabled = bool.fromEnvironment('GARMIN_HOME_CARD');
+/// Garmin Rev 2.5 / Ajuste Pontual 01: card ligado em todo build de
+/// DESENVOLVIMENTO (`kDebugMode`: Run pelo Xcode/flutter run, sem
+/// configuração extra) — mesmo mecanismo de `workout_library_di.dart`.
+/// Release (Archive/App Store) só com `--dart-define=GARMIN_HOME_CARD=true`,
+/// que depende do aviso prévio de 30 dias à Garmin (FRM-0952 §6.6).
+/// Release sem a opção → Home pública idêntica à anterior.
+const garminHomeCardEnabled = kDebugMode || _garminHomeCardDefine;
+const _garminHomeCardDefine = bool.fromEnvironment('GARMIN_HOME_CARD');
+
+/// Regra pura (testável sem depender do modo do teste).
+bool garminHomeCardEnabledFor({required bool debug, required bool define}) =>
+    debug || define;
 
 const garminHomeSwrKey = 'home/wearable/garmin';
 

@@ -13,7 +13,6 @@ import 'package:bldr_fitness/features/integrations/domain/entities/garmin_entiti
 import 'package:bldr_fitness/features/integrations/domain/entities/whoop_entities.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/garmin_usecases.dart';
 import 'package:bldr_fitness/features/integrations/domain/usecases/whoop_usecases.dart';
-import 'package:bldr_fitness/features/integrations/presentation/wearables/garmin_card_preview_screen.dart';
 import 'package:bldr_fitness/features/integrations/presentation/widgets/bldr_connect_wearable_card.dart';
 import 'package:bldr_fitness/features/integrations/presentation/widgets/bldr_garmin_card.dart';
 import 'package:bldr_fitness/features/integrations/presentation/widgets/bldr_whoop_card.dart';
@@ -193,25 +192,9 @@ void main() {
     expect(find.textContaining('WHOOP'), findsNothing);
   });
 
-  test('preview: desligado neste build e fixtures só locais', () {
-    expect(garminCardPreviewEnabled, isFalse);
-    expect(garminHomeCardEnabled, isFalse);
-    expect(garminCardPreviewFixtures.length, 6);
-  });
-
-  testWidgets('preview renderiza os 6 estados sem overflow', (t) async {
-    t.view.physicalSize = const Size(320, 2400);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(Sizer(
-      builder: (_, __, ___) => const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: GarminCardPreviewScreen(),
-      ),
-    ));
-    await t.pumpAndSettle();
-    expect(t.takeException(), isNull);
-    expect(find.byType(BldrGarminCard), findsNWidgets(6));
+  test('ativação: dev sempre; release só com a opção (Home pública intacta)', () {
+    expect(garminHomeCardEnabledFor(debug: true, define: false), isTrue);
+    expect(garminHomeCardEnabledFor(debug: false, define: false), isFalse);
+    expect(garminHomeCardEnabledFor(debug: false, define: true), isTrue);
   });
 }

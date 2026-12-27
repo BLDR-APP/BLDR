@@ -83,8 +83,8 @@ void main() {
       expect(GarminAiConsent.fromRow(null), isNull);
     });
 
-    test('card desligado por padrão (ativação pública só após §6.6)', () {
-      expect(garminHomeCardEnabled, isFalse);
+    test('release sem a opção: card desligado (ativação pública só após §6.6)', () {
+      expect(garminHomeCardEnabledFor(debug: false, define: false), isFalse);
     });
   });
 

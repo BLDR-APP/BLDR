@@ -3879,14 +3879,5 @@
   "garmin_ai_revoked": "Autorização revogada.",
   "@garmin_status_updated_at": {"placeholders": {"time": {"type": "String"}}},
   "@garmin_status_updated_on": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
-  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}},
-  "garmin_preview_title": "Preview do card Garmin (QA)",
-  "garmin_preview_note": "Dados sintéticos locais — só neste build de QA",
-  "garmin_status_syncing": "Sincronizando dados Garmin…",
-  "garmin_preview_full": "Completo",
-  "garmin_preview_partial": "Parcial",
-  "garmin_preview_empty": "Sem dados",
-  "garmin_preview_syncing": "Sincronizando",
-  "garmin_preview_error": "Erro temporário",
-  "garmin_preview_permissions": "Permissões revogadas"
+  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}}
 }

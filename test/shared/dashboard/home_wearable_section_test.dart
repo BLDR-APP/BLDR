@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sizer/sizer.dart';
@@ -230,7 +231,9 @@ void main() {
     expect(order(t), ['whoop', 'connect:true']);
   });
 
-  test('produção: card Garmin da Home desligado até a aprovação visual (HOLD R4.5)', () {
-    expect(garminHomeCardEnabled, isFalse);
+  test('produção (release sem GARMIN_HOME_CARD): card Garmin desligado', () {
+    // Ajuste Pontual 01: em desenvolvimento (kDebugMode) o card é ligado.
+    expect(garminHomeCardEnabledFor(debug: false, define: false), isFalse);
+    expect(garminHomeCardEnabled, kDebugMode || const bool.fromEnvironment('GARMIN_HOME_CARD'));
   });
 }
