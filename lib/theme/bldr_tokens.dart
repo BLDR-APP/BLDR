@@ -2414,3 +2414,26 @@ abstract final class BldrSportsTextV2 {
   static final trackerIntensity =
       _s(BldrTextV2.s15, FontWeight.w600, BldrSportsColorsV2.goldBright);
 }
+
+// ── Splash & Loading V2 (Figma NFtKGYJNapymPMDA2ZgN1e · 44:182–44:243) ──
+abstract final class BldrSplashColorsV2 {
+  /// Obsidian — fundo sólido da splash nativa e animada.
+  static const obsidian = Color(0xFF080808);
+
+  /// Gold Subtle Bloom: #D4AF37 24% → 9% (45%) → 0%.
+  static const bloomInner = Color(0x3DD4AF37);
+  static const bloomMid = Color(0x17D4AF37);
+  static const bloomOuter = Color(0x00D4AF37);
+
+  /// Metallic Shimmer Beam (opacidade da camada 0,92 aplicada por cima).
+  static const beamEdge = Color(0x00FFF5CC);
+  static const beamWarm = Color(0xEBFFFAE0);
+  static const beamCore = Color(0xFAFFFFFF);
+
+  /// Skeleton da Home (44:200).
+  static const skeletonCard = Color(0xFF131312);
+  static const skeletonCardSoft = Color(0xB3131312);
+  static const skeletonHeroBorder = Color(0x24D4AF37);
+  static const skeletonBorder = Color(0x0FFFFFFF);
+  static const skeletonBorderSoft = Color(0x0DFFFFFF);
+}

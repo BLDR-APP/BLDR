@@ -147,7 +147,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/launch/
-    - assets/videos/
+    - assets/images/splash/
     - assets/images/whoop/
     - assets/images/v2/
     - assets/images/v2/icons/
@@ -217,15 +217,16 @@ flutter_launcher_icons:
   # see https://flutter.dev/custom-fonts/#from-packages
 
 # ── Flutter Native Splash ────────────────────────────────────────────────────
-# Preto puro compartilhado pela Launch Screen nativa e pela primeira superfície
-# Flutter. O mesmo PNG também é o fallback até o primeiro frame do vídeo.
-# Rodar após alterar: dart run flutter_native_splash:create
+# Splash & Loading V2 (Figma 44:182): Obsidian #080808 com o monograma no
+# estado inicial da animação (BL/DR separados, 25%), centralizado — a splash
+# Flutter começa exatamente desse quadro, sem flash nem pulo.
+# Imagem em 4x. Rodar após alterar: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#000000"
-  image: assets/images/launch/bldr_launch.png
+  color: "#080808"
+  image: assets/images/splash/bldr_native_splash.png
   android: true
   ios: true
   fullscreen: true
   android_12:
-    color: "#000000"
-    image: assets/images/launch/bldr_launch.png
+    color: "#080808"
+    image: assets/images/splash/bldr_native_splash_android12.png

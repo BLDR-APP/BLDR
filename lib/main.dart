@@ -38,7 +38,8 @@ import 'package:bldr_fitness/firebase_options.dart';
 import 'package:bldr_fitness/core/providers/locale_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:bldr_fitness/shared/providers/workout_session_provider.dart';
-import 'package:bldr_fitness/shared/presentation/splash_screen/startup_video_splash.dart';
+import 'package:bldr_fitness/shared/presentation/splash_screen/bldr_animated_splash.dart';
+import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:flutter_muscle_anatomy/flutter_muscle_anatomy.dart';
 
 // Handler de background — delegado ao PushNotificationService para evitar duplicação
@@ -110,9 +111,19 @@ class AppLoader extends StatefulWidget {
 }
 
 class _AppLoaderState extends State<AppLoader> {
+  /// Sessão persistida (Supabase já inicializado?) — só decide se a espera
+  /// mostra o skeleton da Home; não altera autenticação nem navegação.
+  bool _hasStoredSession() {
+    try {
+      return SupabaseService.instance.currentSession != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   bool _ready = false;
   bool _initializationFailed = false;
-  bool _startupVideoCompleted = false;
+  bool _splashCompleted = false;
   AchievementProvider? _achievementProvider;
   LocaleProvider? _localeProvider;
 
@@ -187,15 +198,24 @@ class _AppLoaderState extends State<AppLoader> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_startupVideoCompleted && !_initializationFailed) {
-      // Mantém a mesma superfície visual até vídeo e bootstrap terminarem.
-      // O vídeo nunca é descartado somente porque o bootstrap foi mais rápido.
+    if (!_splashCompleted && !_initializationFailed) {
+      // Splash animada (Figma 44:182–44:243) até animação e bootstrap
+      // terminarem; o bootstrap corre em paralelo.
       return MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: StartupVideoSplash(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('pt'), Locale('en'), Locale('it')],
+        color: BldrSplashColorsV2.obsidian,
+        home: BldrAnimatedSplash(
           bootstrapReady: _ready,
+          hasSession: _hasStoredSession,
           onCompleted: () {
-            if (mounted) setState(() => _startupVideoCompleted = true);
+            if (mounted) setState(() => _splashCompleted = true);
           },
         ),
       );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,11 +9,15 @@ import 'package:bldr_fitness/features/app_version/domain/app_version_repository.
 import 'package:bldr_fitness/features/auth/presentation/login_screen/login_screen.dart';
 import 'package:bldr_fitness/shared/presentation/dashboard/dashboard.dart';
 import 'package:bldr_fitness/shared/presentation/onboarding_flow/onboarding_flow.dart';
+import 'package:bldr_fitness/shared/presentation/splash_screen/bldr_animated_splash.dart';
+import 'package:bldr_fitness/shared/presentation/splash_screen/bldr_home_skeleton.dart';
+import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/widgets/force_update_dialog.dart';
 
-/// Resolves the first app destination after the startup video has completed
-/// the asynchronous bootstrap. The visual splash itself lives in
-/// [StartupVideoSplash], which is displayed by AppLoader before this route.
+/// Resolves the first app destination after the animated splash
+/// ([BldrAnimatedSplash], shown by AppLoader). While it resolves, a signed-in
+/// user sees the Home skeleton (Figma 44:200): immediately if the splash
+/// already revealed it, otherwise after 150 ms (no flash on fast paths).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -20,10 +26,28 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _skeleton = BldrSplashHandoff.skeletonVisible;
+  Timer? _skeletonTimer;
+
   @override
   void initState() {
     super.initState();
+    if (!_skeleton) {
+      _skeletonTimer = Timer(const Duration(milliseconds: 150), () {
+        if (mounted &&
+            Supabase.instance.client.auth.currentSession != null) {
+          setState(() => _skeleton = true);
+        }
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _openNextScreen());
+  }
+
+  @override
+  void dispose() {
+    _skeletonTimer?.cancel();
+    BldrSplashHandoff.skeletonVisible = false;
+    super.dispose();
   }
 
   Future<void> _openNextScreen() async {
@@ -64,12 +88,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _replaceWith(Widget page) {
+    _skeletonTimer?.cancel();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (_, __, ___) => page,
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 250),
+        transitionDuration: const Duration(milliseconds: 300),
         reverseTransitionDuration: Duration.zero,
       ),
     );
@@ -83,9 +108,10 @@ class _SplashScreenState extends State<SplashScreen> {
       statusBarBrightness: Brightness.dark,
     ));
 
-    // This route can be visible for only a frame while the first destination
-    // resolves. Keeping it pure black prevents a visual interruption after
-    // the video splash and never introduces an intermediate spinner.
-    return const Scaffold(backgroundColor: Colors.black);
+    // Obsidian (same as the splash) or the Home skeleton — never a spinner.
+    return Scaffold(
+      backgroundColor: BldrSplashColorsV2.obsidian,
+      body: _skeleton ? const BldrHomeSkeleton() : null,
+    );
   }
 }

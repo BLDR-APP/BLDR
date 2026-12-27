@@ -221,3 +221,9 @@ Detalhes e status por fase: [ARCHITECTURE.md](ARCHITECTURE.md).
   (Round Timer, Match), com componentes em
   `design_system/bldr_sports_tracker_components.dart`.
 - Detalhes, permissões e desvios: `docs/redesign/ESPORTES_V2.md`.
+
+## Splash & Loading V2 (27/12/2026)
+
+- `AppLoader` (`lib/main.dart`) mostra `BldrAnimatedSplash` enquanto o
+  bootstrap roda; `SplashScreen` resolve o destino com o skeleton da Home.
+  Ver `docs/redesign/SPLASH_V2.md`.

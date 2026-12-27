@@ -415,3 +415,7 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   gating CLUB fica no WorkoutsScreen). Mapas em `flutter_map` + CARTO (sem
   Mapbox). Dívida: mostradores grandes limitados ao degrau 32. Ver
   `docs/redesign/ESPORTES_V2.md`.
+- **Splash V2 (2026-12-27):** vídeo de abertura substituído pela splash
+  animada do Figma (`BldrAnimatedSplash`, ~960 ms, GPU) com splash nativa
+  #080808 no mesmo quadro inicial. Bootstrap em paralelo; espera vira
+  skeleton da Home (`BldrHomeSkeleton`). Ver `docs/redesign/SPLASH_V2.md`.
