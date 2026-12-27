@@ -88,7 +88,7 @@ export function composeGarminAnswer(i: GarminAnswerInput): { message: string; fo
   const has = (k: string) => st(k).count > 0;
   const noData = m.days === 0 && m.activities.count === 0;
   if (noData) {
-    out.push(`Ainda não há dados da Garmin sincronizados nos últimos ${P} dias, então não tenho como analisar isso agora. Assim que o Garmin Connect enviar sono, Body Battery ou atividades, consigo responder com números.`);
+    out.push(`Sua Garmin está conectada e as análises no HAVOK estão autorizadas, mas ainda não chegou nenhum dado sincronizado nos últimos ${P} dias. Os dados aparecem depois que o relógio sincronizar com o app Garmin Connect; o histórico anterior à conexão não é enviado pela Garmin. Assim que chegarem sono, Body Battery ou atividades, consigo analisar com números.`);
   }
   const topics = new Set(i.question.topics);
   const section = (title: string, lines: string[]) => { if (lines.length) out.push(`**${title}**\n${lines.join("\n")}`); };
@@ -176,4 +176,25 @@ export function composeGarminAnswer(i: GarminAnswerInput): { message: string; fo
   const followUps = ["Analise meu sono nos últimos 30 dias", "Como evoluiu minha Body Battery?", "Como devo organizar meu treino de hoje?", "Analise minhas atividades dos últimos 90 dias"]
     .filter((f) => !fold(f).includes(fold(i.question.topics[0] === "sleep" ? "sono" : "@@"))).slice(0, 3);
   return { message: out.join("\n\n"), followUps };
+}
+
+/// Estado da integração quando o gate interno NÃO libera a leitura. Só usa o
+/// motivo do gate (nenhum dado Garmin), e cada estado tem a sua explicação.
+export function composeGarminStatus(reason: string): string | null {
+  const where = "Perfil → Wearables → Garmin";
+  const text: Record<string, string> = {
+    not_connected: `Sua conta Garmin não está conectada ao BLDR. Para eu analisar seus dados, conecte em ${where}.`,
+    connection_not_active: `A conexão com a Garmin está inativa (acesso expirado ou revogado no Garmin Connect). Reconecte em ${where}.`,
+    permissions_missing: `A Garmin está conectada, mas sem permissão para dados de saúde e atividades. Reconecte em ${where} e autorize esses dados.`,
+    consent_missing: `Sua Garmin está conectada, mas você ainda não autorizou as análises no HAVOK. Ative em ${where} → Análises do HAVOK.`,
+    consent_revoked: `Você desativou as análises Garmin no HAVOK, então não uso esses dados. Para voltar, ative em ${where} → Análises do HAVOK.`,
+    consent_outdated: `O texto da autorização das análises Garmin foi atualizado. Confirme de novo em ${where} → Análises do HAVOK.`,
+    read_failure: "Não consegui consultar sua Garmin agora. Tente de novo em alguns instantes.",
+    flag_off: "As análises Garmin no HAVOK ainda não estão liberadas para sua conta.",
+    bae_off: "As análises Garmin no HAVOK ainda não estão liberadas para sua conta.",
+    scope_internal_only: "As análises Garmin no HAVOK ainda não estão liberadas para sua conta.",
+    policy_version_missing: "As análises Garmin no HAVOK ainda não estão liberadas para sua conta.",
+  };
+  const t = text[reason];
+  return t ? `${t}\n\n_Resposta do BLDR Analytics, sem IA externa._` : null;
 }

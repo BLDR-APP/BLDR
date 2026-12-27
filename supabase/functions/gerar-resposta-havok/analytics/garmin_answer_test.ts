@@ -51,7 +51,8 @@ Deno.test("treino de hoje: regra interna por faixas, usa o plano", () => {
 
 Deno.test("sem dados Garmin: diz que não há dados, não inventa", () => {
   const a = composeGarminAnswer({ question: detectGarminQuestion("Como evoluiu minha Body Battery?")!, range: range(30), days: [], activities: [], trainingDates: [], today: null });
-  assert(a.message.startsWith("Ainda não há dados da Garmin"));
+  // QA v66: reconhece a integração conectada/autorizada e explica a ausência.
+  assert(a.message.startsWith("Sua Garmin está conectada e as análises no HAVOK estão autorizadas"));
   assert(!/\d{2,}/.test(a.message.replace(/30 dias/, "")));
 });
 

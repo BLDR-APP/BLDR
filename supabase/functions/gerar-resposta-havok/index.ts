@@ -38,7 +38,7 @@ import {
   type GarminInternalReason,
 } from "./analytics/garmin_internal.ts";
 import { garminReads, workoutPageReader } from "./analytics/readers.ts";
-import { composeGarminAnswer, detectGarminQuestion } from "./analytics/garmin_answer.ts";
+import { composeGarminAnswer, composeGarminStatus, detectGarminQuestion } from "./analytics/garmin_answer.ts";
 import { parseAllowlist } from "./analytics/havok_v3.ts";
 import {
   contextGuide,
@@ -620,7 +620,11 @@ serve(async (req) => {
       internalUser: parseAllowlist(Deno.env.get("HAVOK_ANALYTICS_V3_ALLOWLIST")).has(user.id),
       intent,
     };
-    const garminInternalReads = garminReads(client, user.id, GARMIN_INTERNAL_PURPOSE);
+    // Status da conexão: cliente de serviço só para status/permissões do
+    // usuário autenticado (garmin_tokens não é legível por authenticated).
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const statusClient = serviceKey ? createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey) : undefined;
+    const garminInternalReads = garminReads(client, user.id, GARMIN_INTERNAL_PURPOSE, statusClient);
     let garminInternal: GarminInternalReason = garminInternalEnvGate(garminEnv) ?? "allowed";
     if (garminInternal === "allowed") {
       try {
@@ -681,6 +685,19 @@ serve(async (req) => {
         }
       } catch (_) {
         garminInternal = "read_failure"; // fail-closed: segue o fluxo normal sem Garmin
+      }
+    }
+    // Pergunta que cita a Garmin e o gate não liberou: estado específico
+    // (desconectada, sem consentimento, revogado, falha, rollout), sem modelo
+    // — nunca a frase genérica "indisponível nesta fase".
+    if (!garminAnswered && garminQuestion?.explicit && garminInternal !== "allowed") {
+      const status = composeGarminStatus(garminInternal);
+      if (status) {
+        internalRaw = JSON.stringify({
+          version: 2, intent, message: status, insights: [], artifact: null, actions: [],
+          followUpSuggestions: [], memoryCandidates: [],
+        });
+        garminAnswered = true;
       }
     }
     stage = garminAnswered ? "garmin_internal_answer" : "anthropic_request";

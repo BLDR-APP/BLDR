@@ -12,6 +12,8 @@ export interface CanonicalExercise {
   primaryMuscleGroup: string | null; sets: CanonicalSet[];
   /// Nome do exercício (preenchido pelo leitor; opcional, fora da equivalência).
   name?: string | null;
+  /// Exercício personalizado (`free_name` do registro), quando houver.
+  freeName?: string | null;
 }
 export interface CanonicalSession {
   id: string; // "<source>:<sourceId>" (canonicalWorkoutSessionId)
@@ -70,6 +72,7 @@ export function mapSession(
         exerciseDbId: str(first.exercise_db_id) ?? str(ex?.exercise_db_id),
         templateExerciseId: str(first.workout_template_exercise_id),
         primaryMuscleGroup: str(ex?.primary_muscle_group),
+        freeName: str(first.free_name)?.trim() || null,
         sets: g.map((s) => {
           const skipped = s.is_skipped === true;
           const completedAt = date(s.completed_at);
@@ -207,14 +210,17 @@ export function workoutHistory(range: Period, all: CanonicalSession[]) {
     FREE: { sessions: 0, volumeKg: 0, lastDate: null }, CLUB: { sessions: 0, volumeKg: 0, lastDate: null },
   };
   const prog = new Map<string, { exercise: string; muscleGroup: string | null; points: { date: string; maxKg: number }[] }>();
+  let excludedUnidentified = 0;
   for (const s of done) {
     const b = bySource[SOURCE_LABEL[s.source]];
     b.sessions++; b.volumeKg += volumeOf([s]) ?? 0; b.lastDate = isoDay(s.completedAt!);
     for (const e of s.exercises) {
-      const key = e.internalExerciseId ?? e.exerciseDbId ?? e.templateExerciseId;
       const w = e.sets.filter((x) => x.isCompleted && !x.isSkipped && x.weightKg != null && x.weightKg > 0).map((x) => x.weightKg!);
-      if (!key || !w.length) continue;
-      const p = prog.get(key) ?? { exercise: e.name ?? "exercício sem nome", muscleGroup: e.primaryMuscleGroup, points: [] };
+      if (!w.length) continue;
+      const id = exerciseIdentity(e);
+      if (!id) { excludedUnidentified++; continue; } // sem identidade confiável: fora da progressão
+      const key = id.key;
+      const p = prog.get(key) ?? { exercise: id.name, muscleGroup: e.primaryMuscleGroup, points: [] };
       p.points.push({ date: isoDay(s.completedAt!), maxKg: Math.max(...w) });
       prog.set(key, p);
     }
@@ -233,5 +239,26 @@ export function workoutHistory(range: Period, all: CanonicalSession[]) {
     lastCompletedSession: done.length ? lastSessionFact(done[done.length - 1]) : null,
     sessionDates: done.slice(-60).map((s) => ({ date: isoDay(s.completedAt!), source: SOURCE_LABEL[s.source] })),
     progression,
+    // Ocorrências (exercício × sessão) com carga mas sem identidade/nome
+    // confiável: não entram na progressão individual.
+    progressionExcludedUnidentified: excludedUnidentified,
+    loadCriterion: "maior carga (kg) entre as séries concluídas de cada sessão",
   };
+}
+
+const GENERIC_NAME = /^(exercicio|exercise|sem nome|unnamed|unknown|desconhecido|outro|custom|personalizado|teste|test|x+|-+|\.+|\d+)$/;
+const foldName = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+
+/// Identidade canônica para progressão: id interno ou da biblioteca COM nome
+/// resolvido; exercício personalizado pelo nome digitado. Nome ausente ou
+/// genérico → null (nunca agrupar exercícios distintos sob "sem nome").
+export function exerciseIdentity(e: CanonicalExercise): { key: string; name: string } | null {
+  const named = e.name?.trim();
+  if (named && !GENERIC_NAME.test(foldName(named))) {
+    if (e.internalExerciseId) return { key: `ex:${e.internalExerciseId}`, name: named };
+    if (e.exerciseDbId) return { key: `db:${e.exerciseDbId}`, name: named };
+  }
+  const free = e.freeName?.trim();
+  if (free && !GENERIC_NAME.test(foldName(free))) return { key: `custom:${foldName(free)}`, name: free };
+  return null;
 }

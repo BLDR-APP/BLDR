@@ -105,6 +105,18 @@ export function workoutPageReader(client: Client, userId: string, from: Date, to
       const sets = await allSets(client, source, rows.map((r: any) => String(r.id)));
       // deno-lint-ignore no-explicit-any
       const exIds = [...new Set(sets.map((s: any) => s.exercise_id).filter(Boolean))] as string[];
+      // Registros antigos só com exercise_db_id: nome pela biblioteca do BLDR.
+      // deno-lint-ignore no-explicit-any
+      const dbIds = [...new Set(sets.filter((s: any) => !s.exercise_id && s.exercise_db_id).map((s: any) => String(s.exercise_db_id)))] as string[];
+      const namesByDbId: Record<string, string> = {};
+      for (let c = 0; c < dbIds.length; c += ID_CHUNK) {
+        const { data: ex, error: exErr } = await client.from("exercises")
+          .select("exercise_db_id, name").in("exercise_db_id", dbIds.slice(c, c + ID_CHUNK));
+        if (exErr) throw server("Não foi possível ler os exercícios.");
+        for (const e of (ex ?? []) as { exercise_db_id: string | null; name: string | null }[]) {
+          if (e.exercise_db_id && e.name?.trim()) namesByDbId[String(e.exercise_db_id)] = e.name.trim();
+        }
+      }
       const exercises: Record<string, unknown> = {};
       for (let c = 0; c < exIds.length; c += ID_CHUNK) {
         const { data: ex, error: exErr } = await client.from("exercises")
@@ -120,7 +132,8 @@ export function workoutPageReader(client: Client, userId: string, from: Date, to
         for (const e of mapped.exercises) {
           // deno-lint-ignore no-explicit-any
           const ex = e.internalExerciseId ? (exercises as any)[e.internalExerciseId] : null;
-          e.name = typeof ex?.name === "string" ? ex.name : null;
+          e.name = (typeof ex?.name === "string" && ex.name.trim() ? ex.name.trim() : null) ??
+            (e.exerciseDbId ? namesByDbId[e.exerciseDbId] ?? null : null);
         }
         sessions.push(mapped);
       }
@@ -173,11 +186,15 @@ const GARMIN_ACTIVITY_LIMIT = 200;
 
 /// Leituras Garmin (RLS do usuário + filtro explícito). Só chamadas depois do
 /// gate de ambiente; conexão/consentimento antes de qualquer métrica.
-export function garminReads(client: Client, userId: string, purpose: string = GARMIN_AI_PURPOSE) {
+/// `statusClient`: `bldr_club.garmin_tokens` não é legível por
+/// `authenticated` (guarda tokens). O status da conexão é lido com o cliente
+/// de serviço, filtrado pelo usuário AUTENTICADO e só com status/permissões —
+/// nunca tokens. Sem ele, a leitura falha → gate fail-closed.
+export function garminReads(client: Client, userId: string, purpose: string = GARMIN_AI_PURPOSE, statusClient?: Client) {
   const day = (d: Date) => d.toISOString().split("T")[0];
   return {
     async connection() {
-      const { data, error } = await client.schema("bldr_club").from("garmin_tokens")
+      const { data, error } = await (statusClient ?? client).schema("bldr_club").from("garmin_tokens")
         .select("status, permissions").eq("user_id", userId).maybeSingle();
       if (error) throw server("garmin_connection");
       return data ? { status: data.status ?? null, permissions: Array.isArray(data.permissions) ? data.permissions : [] } : null;
