@@ -344,8 +344,8 @@ nenhuma memória gravada. Desligado em produção. Ver
 
 ### 8.7.2 Garmin interno (2026-12-26)
 
-Resumo determinístico do BAE exibido em um card próprio, sem passar pelo
-modelo. Gate, consentimento e isolamento em
+Resumo determinístico do BAE em card próprio e respostas contextuais a
+perguntas Garmin compostas pelo BAE, sem o modelo (ativo em INTERNAL). Gate, consentimento e isolamento em
 `docs/integrations/GARMIN_HAVOK_INTERNAL.md`.
 
 ### 8.6.1 Formação de memórias (BL-43, 2026-12-26)

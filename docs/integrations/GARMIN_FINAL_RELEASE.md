@@ -267,4 +267,4 @@ flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev
 
 ## 15. Garmin → BAE → HAVOK interno (2026-12-26)
 
-Implementado sem IA externa e inativo em produção. Ver `GARMIN_HAVOK_INTERNAL.md`. Flags `GARMIN_AI_*` não alteradas.
+Ativo em INTERNAL (v65, migration 050 aplicada), sem IA externa. Pendências contratuais consolidadas em `GARMIN_HAVOK_INTERNAL.md` §8. Ver `GARMIN_HAVOK_INTERNAL.md`. Flags `GARMIN_AI_*` não alteradas.

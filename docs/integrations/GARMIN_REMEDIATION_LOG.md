@@ -547,3 +547,10 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - `index.ts`: dados lidos só depois da chamada ao modelo; resumo em `response_data.garminInsight`; log `havok garmin_internal` sem métricas.
 - App: consentimento interno separado na tela universal de wearables e `HavokGarminInsightCard`.
 - Migration 050 criada e **não aplicada**. Nenhuma flag alterada. Nenhum dado real modificado.
+
+
+## 2026-12-26 — Paridade funcional (respostas contextuais)
+
+- `garmin_answer.ts` + `index.ts`: perguntas Garmin respondidas pelo BAE sem o modelo.
+- Migration 050 aplicada; secrets `HAVOK_GARMIN_INTERNAL`, `GARMIN_INTERNAL_POLICY_VERSION` e `HAVOK_GARMIN_INTERNAL_SCOPE=INTERNAL`; v65 publicada.
+- Conta de teste conferida com a allowlist do BAE (digest). Nenhum dado real alterado; conexão Garmin preservada. `GARMIN_AI_*` não criadas.

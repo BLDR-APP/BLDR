@@ -110,7 +110,9 @@ Exceções ao Figma:
 
 ### Garmin no HAVOK — só processamento interno (decisão oficial)
 
-- Garmin → BAE → HAVOK é determinístico e interno (`garmin_internal.ts`).
+- Garmin → BAE → HAVOK é determinístico e interno (`garmin_internal.ts`,
+  `garmin_answer.ts`): perguntas Garmin são respondidas pelo BAE sem o
+  modelo (`garmin_derived`). Escopo INTERNAL até o aviso §6.6.
   O resumo vai em `response_data.garminInsight` e nunca entra em prompt,
   histórico, resumo, memória ou log.
 - Consentimento próprio (`havok_internal_analytics`), separado do de IA

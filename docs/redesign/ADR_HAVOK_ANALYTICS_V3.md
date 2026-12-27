@@ -4,7 +4,8 @@
 > GLOBAL (valor exato). Ver `HAVOK_MEMORY.md` §4 e §7.
 > Estado (2026-12-26, v61): INTERNAL ativo para 1 conta interna; GLOBAL não ativado.
 > Garmin interno respeita o modo efetivo do BAE (`bae_off` bloqueia) e tem
-> kill switch e escopo próprios (`GARMIN_HAVOK_INTERNAL.md`).
+> kill switch e escopo próprios (`GARMIN_HAVOK_INTERNAL.md`). Ativo em
+> INTERNAL desde a v65; responde perguntas Garmin pelo BAE, sem o modelo.
 >
 > QA 01 (2026-12-26): `context_policy.ts` roda ANTES de `prepareHavokContext`
 > e vale para o legado e a V3 (política anexada a `extraSystem`). Não é um
