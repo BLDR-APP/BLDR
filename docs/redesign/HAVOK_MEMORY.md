@@ -317,7 +317,8 @@ Resultado original: **10/19** (8 reprovados, 1 pendente).
 
 ### Rollout
 
-INTERNAL para 1 conta. **GLOBAL: NO-GO** até o novo smoke test.
+Publicado: `gerar-resposta-havok` **v66** (código = `03801ea`, conferido na
+produção; sem JWT 401, OPTIONS 200). INTERNAL para 1 conta. **GLOBAL: NO-GO** até o novo smoke test.
 Rollback: `HAVOK_ANALYTICS_V3=false`.
 
 ### Checklist único (build pelo Xcode; QA 01 não precisa ser repetido)
