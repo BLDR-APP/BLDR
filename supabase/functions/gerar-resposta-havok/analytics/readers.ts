@@ -166,7 +166,7 @@ const GARMIN_ACTIVITY_LIMIT = 200;
 
 /// Leituras Garmin (RLS do usuário + filtro explícito). Só chamadas depois do
 /// gate de ambiente; conexão/consentimento antes de qualquer métrica.
-function garminReads(client: Client, userId: string) {
+export function garminReads(client: Client, userId: string, purpose: string = GARMIN_AI_PURPOSE) {
   const day = (d: Date) => d.toISOString().split("T")[0];
   return {
     async connection() {
@@ -178,7 +178,7 @@ function garminReads(client: Client, userId: string) {
     async consent() {
       const { data, error } = await client.from("wearable_ai_consents")
         .select("policy_version, revoked_at").eq("user_id", userId)
-        .eq("provider", "garmin").eq("purpose", GARMIN_AI_PURPOSE).maybeSingle();
+        .eq("provider", "garmin").eq("purpose", purpose).maybeSingle();
       if (error) throw server("garmin_consent");
       return data ?? null;
     },

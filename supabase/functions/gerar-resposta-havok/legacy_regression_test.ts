@@ -90,13 +90,15 @@ Deno.test("fluxo pós-modelo (validação V2, memória, ações, resumo) e havok
   // Garmin Rev 2.5/2.5.1 (memória bloqueada em turno Garmin, garmin_derived)
   // BL-43 (formação de memórias validada no servidor, memoryResult) e F2
   // (correções seguras pré-V2, 422 logado, requestId; havok_v2.ts intacto).
+  // Garmin interno: `garmin_internal_compose` pós-modelo; insight só em
+  // response_data, `content` continua sendo só o texto do modelo.
   // Qualquer outra alteração no pós-modelo ou em havok_v2.ts quebra aqui.
   const tail = index.slice(index.indexOf('    stage = "v2_response_validation";'));
   assert(tail.includes("filterMemoryProposals("));
   assert(tail.includes("repairResponseV2(normalized.response, intent)"));
   assert(tail.includes("garminUsed || !memoryFormationEnabled"));
   assert(tail.includes("garmin_derived: garminUsed,"));
-  assertEquals(await sha(tail), "adf6806f024dab584263e2a35e12366ef4fa7979cad0eaf031095b68a9c2561b");
+  assertEquals(await sha(tail), "3ab47a578c763966185df663f17e4f6be456908dd6aac653e899f11bc6b14676");
   assertEquals(await sha(await Deno.readTextFile(new URL("./havok_v2.ts", import.meta.url))),
     "70a0d40ce70a55d2ab9f7f40525e6fa72056dc9cd9632cfd9c8a4fd463676907");
 });

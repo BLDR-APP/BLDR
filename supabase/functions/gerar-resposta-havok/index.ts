@@ -30,6 +30,16 @@ import {
 } from "./analytics/garmin.ts";
 import { buildSystemPrompt, buildUserPrompt } from "./system_prompt.ts";
 import {
+  composeGarminInsight,
+  GARMIN_INTERNAL_MODEL_NOTE,
+  GARMIN_INTERNAL_PURPOSE,
+  garminInternalEnvGate,
+  garminInternalGate,
+  type GarminInternalReason,
+} from "./analytics/garmin_internal.ts";
+import { garminReads } from "./analytics/readers.ts";
+import { parseAllowlist } from "./analytics/havok_v3.ts";
+import {
   contextGuide,
   DEFAULT_TIMEZONE,
   systemExtras,
@@ -598,6 +608,25 @@ serve(async (req) => {
     });
     // Só contagens/tempos: nada de métricas, ids ou texto do usuário.
     if (telemetry) console.log("havok analytics_v3", JSON.stringify(telemetry));
+    // Garmin → BAE → HAVOK INTERNO: o gate só lê conexão/consentimento; as
+    // métricas são lidas DEPOIS da chamada ao modelo e nunca entram no prompt.
+    stage = "garmin_internal_gate";
+    const garminEnv = {
+      get: (k: string) => Deno.env.get(k),
+      baeEnabled: v3,
+      internalUser: parseAllowlist(Deno.env.get("HAVOK_ANALYTICS_V3_ALLOWLIST")).has(user.id),
+      intent,
+    };
+    const garminInternalReads = garminReads(client, user.id, GARMIN_INTERNAL_PURPOSE);
+    let garminInternal: GarminInternalReason = garminInternalEnvGate(garminEnv) ?? "allowed";
+    if (garminInternal === "allowed") {
+      try {
+        const [conn, consent] = await Promise.all([garminInternalReads.connection(), garminInternalReads.consent()]);
+        garminInternal = garminInternalGate(garminEnv, conn, consent);
+      } catch (_) {
+        garminInternal = "read_failure"; // fail-closed (ex.: migration 050 ausente)
+      }
+    }
     // Garmin Rev 2.5.1: respostas derivadas de Garmin só voltam ao modelo
     // quando o gate liberou Garmin neste turno (revogado → excluídas).
     const turnHistory = historyForTurn(history as HistoryRow[] | null, garminUsed);
@@ -613,7 +642,7 @@ serve(async (req) => {
       prompt,
       typeof body.locale === "string" ? body.locale : "pt",
       // QA 01: política de contexto/capacidades em todo turno (+ V3).
-      systemExtras(extraSystem),
+      systemExtras(extraSystem) + (garminInternal === "allowed" ? "\n" + GARMIN_INTERNAL_MODEL_NOTE : ""),
     );
     stage = "v2_response_validation";
     // F2: parsing tolerante + correções seguras de campos acessórios; a
@@ -703,6 +732,21 @@ serve(async (req) => {
         reasons: memoryFilter.rejected.map((r) => r.reason),
       }));
     }
+    stage = "garmin_internal_compose";
+    // deno-lint-ignore no-explicit-any
+    let garminInsight: any = null;
+    if (garminInternal === "allowed") {
+      try {
+        const end = new Date();
+        const range = { start: new Date(end.getTime() - 7 * 86400000), end };
+        const [days, acts] = await Promise.all([garminInternalReads.days(range), garminInternalReads.activities(range)]);
+        garminInsight = composeGarminInsight(range, days, acts);
+      } catch (_) {
+        garminInternal = "read_failure";
+      }
+    }
+    // Telemetria sem dados: só motivo e se houve resumo.
+    console.log("havok garmin_internal", JSON.stringify({ requestId, reason: garminInternal, attached: garminInsight != null }));
     stage = "assistant_message_persistence";
     const { data: saved, error } = await client.schema("bldr_club").from(
       "havok_messages",
@@ -713,7 +757,9 @@ serve(async (req) => {
       artifact_type: safe.artifact?.type ?? null,
       artifact_data: safe.artifact?.data ?? null,
       response_version: 2,
-      response_data: { ...safe, memoryResult: memoryOutcome },
+      // garminInsight fica só em response_data (exibição); `content` — o que
+      // volta ao modelo como histórico/resumo — é apenas o texto do modelo.
+      response_data: { ...safe, memoryResult: memoryOutcome, ...(garminInsight ? { garminInsight } : {}) },
       garmin_derived: garminUsed,
     }).select().single();
     if (error) throw new Error("Não foi possível salvar a resposta.");
