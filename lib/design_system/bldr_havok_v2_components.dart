@@ -9,6 +9,9 @@ import 'package:bldr_fitness/design_system/bldr_official_divider.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_v2.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 
+/// Asset oficial do mascote do HAVOK.
+const kHavokV2MascotAsset = 'assets/images/havok_v2/havok_mascot.png';
+
 /// Componentes do HAVOK v2 (Figma 3Vqg68S8823k08VXwRuQMT — 63:29, 63:140,
 /// 63:261, 63:418). CTA sempre transparente com borda 1 px dourada, pílula e
 /// texto dourado (regra de botões do HAVOK v2).
@@ -23,12 +26,16 @@ class HavokV2OutlineCta extends StatelessWidget {
   final VoidCallback? onTap;
   final IconData? icon;
   final bool busy;
+  final bool uppercase;
+  final double height;
   const HavokV2OutlineCta({
     super.key,
     required this.label,
     required this.onTap,
     this.icon,
     this.busy = false,
+    this.uppercase = true,
+    this.height = 46,
   });
 
   @override
@@ -48,7 +55,7 @@ class HavokV2OutlineCta extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: enabled ? onTap : null,
             child: SizedBox(
-              height: 46,
+              height: height,
               width: double.infinity,
               child: Center(
                 child: busy
@@ -63,12 +70,14 @@ class HavokV2OutlineCta extends StatelessWidget {
                           const SizedBox(width: 8),
                         ],
                         Flexible(
-                          child: Text(label.toUpperCase(),
+                          child: Text(uppercase ? label.toUpperCase() : label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: _t(BldrTextV2.s13, FontWeight.w700,
+                              style: _t(
+                                  uppercase ? BldrTextV2.s13 : BldrTextV2.s15,
+                                  FontWeight.w700,
                                   BldrColorsV2.gold,
-                                  ls: 0.8)),
+                                  ls: uppercase ? 0.8 : 0)),
                         ),
                       ]),
               ),
@@ -122,8 +131,12 @@ class HavokV2Header extends StatelessWidget {
   final String memoryLabel;
   final VoidCallback? onNewChat;
   final VoidCallback onMemory;
+
+  /// Pensando (56:22): ponto e texto dourados.
+  final bool busy;
   const HavokV2Header({
     super.key,
+    this.busy = false,
     required this.status,
     required this.newChatLabel,
     required this.memoryLabel,
@@ -149,16 +162,17 @@ class HavokV2Header extends StatelessWidget {
                     Container(
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(
-                          color: _C.statusDot, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                          color: busy ? BldrColorsV2.gold : _C.statusDot,
+                          shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(status,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: _t(
-                              BldrTextV2.s12, FontWeight.w500, _C.statusText)),
+                          style: _t(BldrTextV2.s12, FontWeight.w500,
+                              busy ? _C.thinkingText : _C.statusText)),
                     ),
                   ]),
                 ],
@@ -181,7 +195,10 @@ class HavokV2Header extends StatelessWidget {
 /// Mascote oficial 80 px com brilho dourado e orbe (assets do Figma 63:61).
 class HavokV2Mascot extends StatelessWidget {
   final double size;
-  const HavokV2Mascot({super.key, this.size = 80});
+
+  /// Brilho externo (hero 80 px). Mini mascote de 34 px (53:285) não tem.
+  final bool glow;
+  const HavokV2Mascot({super.key, this.size = 80, this.glow = true});
 
   @override
   Widget build(BuildContext context) {
@@ -190,18 +207,20 @@ class HavokV2Mascot extends StatelessWidget {
       width: size,
       height: size,
       child: Stack(clipBehavior: Clip.none, children: [
-        Positioned(
-          left: -(glow - size) / 2,
-          top: -(glow - size) / 2,
-          child: SvgPicture.asset('assets/images/havok_v2/havok_glow.svg',
-              width: glow, height: glow),
-        ),
+        if (this.glow)
+          Positioned(
+            left: -(glow - size) / 2,
+            top: -(glow - size) / 2,
+            child: SvgPicture.asset('assets/images/havok_v2/havok_glow.svg',
+                width: glow, height: glow),
+          ),
         SvgPicture.asset('assets/images/havok_v2/havok_orb.svg',
             width: size, height: size),
         Positioned(
           left: size * 4 / 80,
           top: size * 4 / 80,
-          child: Image.asset('assets/images/havok_v2/havok_mascot.png',
+          child: Image.asset(kHavokV2MascotAsset,
+              excludeFromSemantics: true,
               width: size * 72 / 80,
               height: size * 72 / 80,
               fit: BoxFit.contain),
@@ -224,7 +243,8 @@ class HavokV2Hero extends StatelessWidget {
           const SizedBox(height: 14),
           Text(title,
               textAlign: TextAlign.center,
-              style: _t(BldrTextV2.s24, FontWeight.w700, BldrColorsV2.textWhite)),
+              style:
+                  _t(BldrTextV2.s24, FontWeight.w700, BldrColorsV2.textWhite)),
           const SizedBox(height: 6),
           Text(subtitle,
               textAlign: TextAlign.center,
@@ -247,13 +267,16 @@ class HavokV2ContextCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Colunas com a mesma largura (flex 1) e divisores sobrepostos em
+    // posições exatas (1/n, 2/n…): o divisor não rouba largura de nenhuma
+    // coluna e a do meio fica centralizada.
+    final n = metrics.length;
     final children = <Widget>[];
-    for (var i = 0; i < metrics.length; i++) {
-      if (i > 0) {
-        children.add(Container(width: 1, height: 28, color: _C.contextSep));
-      }
+    for (var i = 0; i < n; i++) {
       final m = metrics[i];
       children.add(Expanded(
+        flex: 1,
+        key: ValueKey('havok-ctx-col-$i'),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(m.label.toUpperCase(),
               maxLines: 1,
@@ -276,7 +299,20 @@ class HavokV2ContextCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _C.contextBorder),
       ),
-      child: Row(children: children),
+      child: Stack(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: children),
+        for (var i = 1; i < n; i++)
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment(-1 + 2 * i / n, 0),
+              child: Container(
+                  key: ValueKey('havok-ctx-sep-$i'),
+                  width: 1,
+                  height: 28,
+                  color: _C.contextSep),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -333,7 +369,8 @@ class HavokV2PromptCard extends StatelessWidget {
                     style: _t(BldrTextV2.s15, FontWeight.w500, _C.promptText)),
               ),
               const SizedBox(width: 8),
-              const Icon(TablerIcons.chevron_right, size: 16, color: _C.chevron),
+              const Icon(TablerIcons.chevron_right,
+                  size: 16, color: _C.chevron),
             ]),
           ),
         ),
@@ -346,7 +383,10 @@ class HavokV2FreeCounter extends StatelessWidget {
   final String ctaLabel;
   final VoidCallback onCta;
   const HavokV2FreeCounter(
-      {super.key, required this.text, required this.ctaLabel, required this.onCta});
+      {super.key,
+      required this.text,
+      required this.ctaLabel,
+      required this.onCta});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -391,7 +431,13 @@ class HavokV2Composer extends StatelessWidget {
   final VoidCallback? onCamera;
   final VoidCallback? onMic;
   final VoidCallback? onSend;
+
+  /// Pensando/Digitando (56:22, 56:131): troca o envio por "Parar".
+  final VoidCallback? onStop;
+  final String? stopLabel;
   const HavokV2Composer({
+    this.onStop,
+    this.stopLabel,
     super.key,
     required this.controller,
     required this.hint,
@@ -464,7 +510,8 @@ class HavokV2Composer extends StatelessWidget {
               color: _C.composerBg,
               shape: StadiumBorder(
                   side: BorderSide(
-                      color: listening ? BldrColorsV2.gold : _C.composerBorder)),
+                      color:
+                          listening ? BldrColorsV2.gold : _C.composerBorder)),
             ),
             child: Row(children: [
               _icon(TablerIcons.camera, cameraLabel, onCamera),
@@ -497,24 +544,46 @@ class HavokV2Composer extends StatelessWidget {
               const SizedBox(width: 6),
               // Ícone de envio (não é CTA de texto): círculo dourado do
               // mockup 63:115.
-              Semantics(
-                button: true,
-                label: sendLabel,
-                child: GestureDetector(
-                  onTap: enabled && canSend ? onSend : null,
-                  child: Opacity(
-                    opacity: enabled && canSend ? 1 : 0.4,
+              if (onStop != null)
+                Semantics(
+                  button: true,
+                  label: stopLabel,
+                  child: GestureDetector(
+                    key: const ValueKey('havok-stop'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onStop,
                     child: Container(
                       width: 38,
                       height: 38,
-                      decoration: const BoxDecoration(
-                          color: BldrColorsV2.gold, shape: BoxShape.circle),
-                      child: const Icon(TablerIcons.arrow_up,
-                          size: 19, color: BldrHavokChatColorsV2.sheetBg),
+                      decoration: BoxDecoration(
+                        color: _C.stopBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _C.stopBorder, width: 1.2),
+                      ),
+                      child: const Icon(TablerIcons.player_stop,
+                          size: 17, color: BldrColorsV2.gold),
+                    ),
+                  ),
+                )
+              else
+                Semantics(
+                  button: true,
+                  label: sendLabel,
+                  child: GestureDetector(
+                    onTap: enabled && canSend ? onSend : null,
+                    child: Opacity(
+                      opacity: enabled && canSend ? 1 : 0.4,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: const BoxDecoration(
+                            color: BldrColorsV2.gold, shape: BoxShape.circle),
+                        child: const Icon(TablerIcons.arrow_up,
+                            size: 19, color: BldrHavokChatColorsV2.sheetBg),
+                      ),
                     ),
                   ),
                 ),
-              ),
             ]),
           ),
         ],
@@ -651,7 +720,8 @@ class HavokV2RecipeCard extends StatelessWidget {
           ]),
           const SizedBox(height: 10),
           Text(recipe.title,
-              style: _t(BldrTextV2.s17, FontWeight.w700, BldrColorsV2.textWhite)),
+              style:
+                  _t(BldrTextV2.s17, FontWeight.w700, BldrColorsV2.textWhite)),
           const SizedBox(height: 12),
           Row(children: [
             _macro(_n(recipe.kcal), labels.kcal, kcal: true),
@@ -683,7 +753,9 @@ class HavokV2RecipeCard extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                          i.grams == null ? i.name : '${i.name} · ${_n(i.grams!)}g',
+                          i.grams == null
+                              ? i.name
+                              : '${i.name} · ${_n(i.grams!)}g',
                           style: _t(
                               BldrTextV2.s13, FontWeight.w400, _C.ingredient)),
                     ),
@@ -701,15 +773,17 @@ class HavokV2RecipeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: _C.loggedBorder),
               ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(TablerIcons.check, size: 16, color: BldrColorsV2.gold),
+              child:
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(TablerIcons.check,
+                    size: 16, color: BldrColorsV2.gold),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(labels.loggedIn!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _t(BldrTextV2.s13, FontWeight.w600,
-                          BldrColorsV2.gold)),
+                      style: _t(
+                          BldrTextV2.s13, FontWeight.w600, BldrColorsV2.gold)),
                 ),
               ]),
             )
@@ -760,7 +834,8 @@ class HavokV2LimitCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 6),
-            Text(body, style: _t(BldrTextV2.s13, FontWeight.w400, _C.limitBody)),
+            Text(body,
+                style: _t(BldrTextV2.s13, FontWeight.w400, _C.limitBody)),
             const SizedBox(height: 14),
             HavokV2OutlineCta(label: cta, onTap: onCta),
           ],
@@ -840,5 +915,439 @@ class HavokV2MealTile extends StatelessWidget {
             ),
           ),
         ),
+      );
+}
+
+// ── Pensando (56:22) / Digitando (56:131) ──────────────────────────────────
+
+/// Três pontos dourados pulsando (camada "Typing Dots", 23 × 5).
+class HavokV2TypingDots extends StatefulWidget {
+  const HavokV2TypingDots({super.key});
+  @override
+  State<HavokV2TypingDots> createState() => _HavokV2TypingDotsState();
+}
+
+class _HavokV2TypingDotsState extends State<HavokV2TypingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1200))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: BldrColorsV2.gold.withValues(
+                    alpha: 0.25 +
+                        0.75 *
+                            (1 -
+                                ((_c.value * 3 - i) % 3)
+                                    .clamp(0, 1)
+                                    .toDouble())),
+              ),
+            ),
+          ],
+        ]),
+      );
+}
+
+/// "◉ HAVOK · Pensando •••" / "… · Digitando •••".
+class HavokV2AgentHeader extends StatelessWidget {
+  final String state;
+  const HavokV2AgentHeader({super.key, required this.state});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const HavokV2Mascot(size: 34, glow: false),
+        const SizedBox(width: 10),
+        Text('HAVOK',
+            style: _t(BldrTextV2.s13, FontWeight.w700, BldrColorsV2.gold,
+                ls: 0.5)),
+        const SizedBox(width: 10),
+        Text('·', style: _t(BldrTextV2.s13, FontWeight.w500, _C.agentSep)),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(state,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _t(BldrTextV2.s13, FontWeight.w500, _C.thinkingText)),
+        ),
+        const SizedBox(width: 10),
+        const HavokV2TypingDots(),
+      ]);
+}
+
+/// Um sinal real do usuário cruzado pelo HAVOK (ex.: "Treinos desta
+/// semana · 3 de 4"). Só entra na lista se o dado existir.
+class HavokV2Signal {
+  final String label;
+  final String? value;
+  const HavokV2Signal(this.label, [this.value]);
+}
+
+/// Card "CRUZANDO SEU CONTEXTO BLDR" (56:106).
+class HavokV2ThinkingCard extends StatelessWidget {
+  final String title;
+  final List<HavokV2Signal> signals;
+  final String activeLabel;
+  const HavokV2ThinkingCard({
+    super.key,
+    required this.title,
+    required this.signals,
+    required this.activeLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _C.crossBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: _C.crossBorder),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style:
+                  _t(BldrTextV2.s11, FontWeight.w700, _C.crossTitle, ls: 0.9)),
+          for (final s in signals) ...[
+            const SizedBox(height: 12),
+            Row(children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _C.crossBorder, width: 1.2),
+                ),
+                child: const Icon(TablerIcons.check,
+                    size: 12, color: BldrColorsV2.gold),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(s.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(BldrTextV2.s13, FontWeight.w400, _C.crossRow)),
+              ),
+              if (s.value != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(s.value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style:
+                          _t(BldrTextV2.s12, FontWeight.w500, _C.crossValue)),
+                ),
+              ],
+            ]),
+          ],
+          const SizedBox(height: 12),
+          Row(children: [
+            Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: _C.crossActive, width: 1.2),
+              ),
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                    color: _C.crossActive, shape: BoxShape.circle),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(activeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(BldrTextV2.s13, FontWeight.w500, _C.crossActive)),
+            ),
+          ]),
+        ]),
+      );
+}
+
+/// Linhas suaves de carregamento (56:125 / 56:216).
+class HavokV2ShimmerBars extends StatelessWidget {
+  final List<double> widths; // frações da largura
+  final bool gold;
+  final double height;
+  const HavokV2ShimmerBars(
+      {super.key,
+      this.widths = const [0.9, 0.78, 0.54],
+      this.gold = true,
+      this.height = 10});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < widths.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            FractionallySizedBox(
+              widthFactor: widths[i],
+              child: Container(
+                height: height,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(height / 2),
+                  gradient: LinearGradient(
+                    stops: const [0, 0.55, 1],
+                    colors: gold && i == 0
+                        ? const [
+                            _C.shimmerGold,
+                            _C.shimmerGoldMid,
+                            _C.shimmerEnd
+                          ]
+                        : const [
+                            _C.shimmerWhite,
+                            _C.shimmerWhiteMid,
+                            _C.shimmerEnd
+                          ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+}
+
+/// Selo "Contexto analisado · …" (56:209).
+class HavokV2ContextPill extends StatelessWidget {
+  final String text;
+  const HavokV2ContextPill({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+        decoration: ShapeDecoration(
+          color: _C.pillBg,
+          shape: const StadiumBorder(side: BorderSide(color: _C.pillBorder)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+                color: BldrColorsV2.gold, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _t(BldrTextV2.s11, FontWeight.w500, _C.pillText)),
+          ),
+        ]),
+      );
+}
+
+/// Texto revelado progressivamente com cursor dourado (56:213).
+class HavokV2TypedText extends StatelessWidget {
+  final String text;
+  final bool cursor;
+  const HavokV2TypedText({super.key, required this.text, this.cursor = true});
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [
+          TextSpan(text: text),
+          if (cursor)
+            TextSpan(
+                text: ' |',
+                style: _t(BldrTextV2.s15, FontWeight.w700, BldrColorsV2.gold)),
+        ]),
+        style: _t(BldrTextV2.s15, FontWeight.w400, _C.typedText)
+            .copyWith(height: 23 / 15),
+      );
+}
+
+/// "PREPARANDO RESUMO E SUGESTÃO" (56:214).
+class HavokV2PreparingCard extends StatelessWidget {
+  final String title;
+  const HavokV2PreparingCard({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        decoration: BoxDecoration(
+          color: _C.preparingBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: _C.preparingBorder),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(TablerIcons.sparkles,
+                size: 13, color: _C.preparingTitle),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(BldrTextV2.s11, FontWeight.w700, _C.preparingTitle,
+                      ls: 0.9)),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          const HavokV2ShimmerBars(
+              widths: [0.88, 0.69], gold: false, height: 9),
+        ]),
+      );
+}
+
+// ── Memória (53:274) ───────────────────────────────────────────────────────
+
+/// Botão circular "×" 36 px.
+class HavokV2CloseButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const HavokV2CloseButton(
+      {super.key, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: _C.memCardBg,
+          shape: const CircleBorder(side: BorderSide(color: _C.memCloseBorder)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: const SizedBox(
+              width: 36,
+              height: 36,
+              child: Icon(TablerIcons.x, size: 18, color: _C.memTitle),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Item de memória: ícone dourado, rótulo, valor e seta (ou lixeira no
+/// modo de gerenciamento).
+class HavokV2MemoryItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+  final bool managing;
+  final String? deleteLabel;
+  const HavokV2MemoryItem({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.managing = false,
+    this.deleteLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: _C.memCardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _C.memCardBorder),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: _C.memIconBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _C.memIconBorder),
+                ),
+                child: Icon(icon, size: 20, color: BldrColorsV2.gold),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            _t(BldrTextV2.s15, FontWeight.w700, _C.memTitle)),
+                    const SizedBox(height: 4),
+                    Text(value,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: _t(BldrTextV2.s13, FontWeight.w400, _C.memText)
+                            .copyWith(height: 18 / 13)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              managing
+                  ? Semantics(
+                      button: true,
+                      label: deleteLabel,
+                      child: const Icon(TablerIcons.trash,
+                          size: 18, color: _C.recording))
+                  : const Icon(TablerIcons.chevron_right,
+                      size: 16, color: _C.memText),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Card informativo com ícone "i" (53:344) — também o estado vazio.
+class HavokV2InfoCard extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  const HavokV2InfoCard(
+      {super.key, required this.text, this.icon = TablerIcons.info_circle});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: _C.memInfoBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _C.memInfoBorder),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 18, color: _C.memText),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(text,
+                style: _t(BldrTextV2.s12, FontWeight.w400, _C.memText)
+                    .copyWith(height: 18 / 12.5)),
+          ),
+        ]),
       );
 }

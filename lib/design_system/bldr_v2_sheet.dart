@@ -322,7 +322,8 @@ class _BldrV2StepperState extends State<BldrV2Stepper> {
                           style: BldrSheetV2Text.value,
                           cursorColor: BldrSheetV2Colors.border,
                           onSubmitted: (_) => _commitText(),
-                          decoration: BldrInputDecoration.bare(const InputDecoration(
+                          decoration:
+                              BldrInputDecoration.bare(const InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.zero,
@@ -549,4 +550,72 @@ class _DialogButton extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Painel cheio de baixo (HAVOK — 63:29, 53:274, 56:22): fundo escuro, raio
+/// só em cima e a linha dourada fina APENAS na curva/borda superior — ela
+/// some suavemente ao fim das curvas e não desce pelas laterais da tela.
+/// Opcional: os demais sheets continuam com a moldura de [BldrV2SheetFrame].
+class BldrV2TopEdgePanel extends StatelessWidget {
+  final Widget child;
+  final Color color;
+  final Color borderColor;
+  final double radius;
+  final double borderWidth;
+  const BldrV2TopEdgePanel({
+    super.key,
+    required this.child,
+    required this.color,
+    required this.borderColor,
+    this.radius = 42,
+    this.borderWidth = 1.2,
+  });
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        foregroundPainter: BldrV2TopEdgePainter(
+            color: borderColor, radius: radius, width: borderWidth),
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+          child: ColoredBox(color: color, child: child),
+        ),
+      );
+}
+
+/// Desenha só a borda superior com as duas curvas; cada ponta termina em
+/// degradê transparente logo abaixo do fim da curva.
+class BldrV2TopEdgePainter extends CustomPainter {
+  final Color color;
+  final double radius;
+  final double width;
+  const BldrV2TopEdgePainter(
+      {required this.color, required this.radius, required this.width});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = width / 2;
+    final r = radius;
+    final fade = r * 0.6; // trecho reto lateral que esmaece
+    final path = Path()
+      ..moveTo(h, r + fade)
+      ..lineTo(h, r)
+      ..arcToPoint(Offset(r, h), radius: Radius.circular(r - h))
+      ..lineTo(size.width - r, h)
+      ..arcToPoint(Offset(size.width - h, r), radius: Radius.circular(r - h))
+      ..lineTo(size.width - h, r + fade);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [0, r / (r + fade), 1],
+        colors: [color, color, color.withValues(alpha: 0)],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, r + fade));
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(BldrV2TopEdgePainter old) =>
+      old.color != color || old.radius != radius || old.width != width;
 }

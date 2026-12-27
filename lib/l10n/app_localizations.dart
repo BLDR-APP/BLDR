@@ -19721,6 +19721,378 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dom'**
   String get onb2_wd_sun;
+
+  /// No description provided for @havok3_sugg_nutrition_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto falta de proteína hoje?'**
+  String get havok3_sugg_nutrition_1;
+
+  /// No description provided for @havok3_sugg_nutrition_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugere uma refeição dentro da minha meta'**
+  String get havok3_sugg_nutrition_2;
+
+  /// No description provided for @havok3_sugg_progress_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como está minha evolução?'**
+  String get havok3_sugg_progress_1;
+
+  /// No description provided for @havok3_sugg_progress_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha tendência de peso está boa?'**
+  String get havok3_sugg_progress_2;
+
+  /// No description provided for @havok3_sugg_plan_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reorganiza minha semana'**
+  String get havok3_sugg_plan_1;
+
+  /// No description provided for @havok3_sugg_plan_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por que esse treino está hoje?'**
+  String get havok3_sugg_plan_2;
+
+  /// No description provided for @havok3_sugg_workouts_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajusta o volume do meu treino'**
+  String get havok3_sugg_workouts_1;
+
+  /// No description provided for @havok3_sugg_workouts_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual grupo muscular estou negligenciando?'**
+  String get havok3_sugg_workouts_2;
+
+  /// No description provided for @havok3_sugg_club_workouts_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como está minha aderência no Club?'**
+  String get havok3_sugg_club_workouts_1;
+
+  /// No description provided for @havok3_sugg_club_workouts_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugere um ajuste no meu treino de hoje'**
+  String get havok3_sugg_club_workouts_2;
+
+  /// No description provided for @havok3_sugg_club_sports_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Monta um treino pro meu esporte'**
+  String get havok3_sugg_club_sports_1;
+
+  /// No description provided for @havok3_sugg_club_sports_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como ajusto o protocolo ativo?'**
+  String get havok3_sugg_club_sports_2;
+
+  /// No description provided for @havok3_sugg_club_community_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como estou no ranking da semana?'**
+  String get havok3_sugg_club_community_1;
+
+  /// No description provided for @havok3_sugg_club_community_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bora bater uma meta em grupo?'**
+  String get havok3_sugg_club_community_2;
+
+  /// No description provided for @havok3_sugg_dashboard_1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como está minha semana?'**
+  String get havok3_sugg_dashboard_1;
+
+  /// No description provided for @havok3_sugg_dashboard_2.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que eu ajusto no meu plano hoje?'**
+  String get havok3_sugg_dashboard_2;
+
+  /// No description provided for @havok3_sugg_dashboard_3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Monta uma refeição para bater minha proteína'**
+  String get havok3_sugg_dashboard_3;
+
+  /// No description provided for @havok3_status_thinking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Analisando seu contexto BLDR...'**
+  String get havok3_status_thinking;
+
+  /// No description provided for @havok3_status_typing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Respondendo com seu contexto BLDR'**
+  String get havok3_status_typing;
+
+  /// No description provided for @havok3_thinking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pensando'**
+  String get havok3_thinking;
+
+  /// No description provided for @havok3_typing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitando'**
+  String get havok3_typing;
+
+  /// No description provided for @havok3_hint_thinking.
+  ///
+  /// In pt, this message translates to:
+  /// **'HAVOK está analisando...'**
+  String get havok3_hint_thinking;
+
+  /// No description provided for @havok3_hint_typing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando resposta...'**
+  String get havok3_hint_typing;
+
+  /// No description provided for @havok3_stop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar'**
+  String get havok3_stop;
+
+  /// No description provided for @havok3_cross_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'CRUZANDO SEU CONTEXTO BLDR'**
+  String get havok3_cross_title;
+
+  /// No description provided for @havok3_cross_reading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo seu contexto BLDR...'**
+  String get havok3_cross_reading;
+
+  /// No description provided for @havok3_cross_preparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando sua resposta...'**
+  String get havok3_cross_preparing;
+
+  /// No description provided for @havok3_sig_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos desta semana'**
+  String get havok3_sig_workouts;
+
+  /// No description provided for @havok3_sig_workouts_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {planned}'**
+  String havok3_sig_workouts_value(int done, int planned);
+
+  /// No description provided for @havok3_sig_workouts_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} concluídos'**
+  String havok3_sig_workouts_count(int done);
+
+  /// No description provided for @havok3_sig_nutrition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nutrição de hoje'**
+  String get havok3_sig_nutrition;
+
+  /// No description provided for @havok3_sig_nutrition_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'{protein} de {goal} g proteína'**
+  String havok3_sig_nutrition_value(String protein, String goal);
+
+  /// No description provided for @havok3_sig_sleep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sono recente ({source})'**
+  String havok3_sig_sleep(String source);
+
+  /// No description provided for @havok3_sig_streak.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sequência de treinos'**
+  String get havok3_sig_streak;
+
+  /// No description provided for @havok3_sig_streak_value.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days} dias'**
+  String havok3_sig_streak_value(int days);
+
+  /// No description provided for @havok3_short_workouts.
+  ///
+  /// In pt, this message translates to:
+  /// **'treinos'**
+  String get havok3_short_workouts;
+
+  /// No description provided for @havok3_short_nutrition.
+  ///
+  /// In pt, this message translates to:
+  /// **'nutrição'**
+  String get havok3_short_nutrition;
+
+  /// No description provided for @havok3_short_sleep.
+  ///
+  /// In pt, this message translates to:
+  /// **'sono'**
+  String get havok3_short_sleep;
+
+  /// No description provided for @havok3_short_streak.
+  ///
+  /// In pt, this message translates to:
+  /// **'sequência'**
+  String get havok3_short_streak;
+
+  /// No description provided for @havok3_context_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contexto analisado'**
+  String get havok3_context_done;
+
+  /// No description provided for @havok3_context_done_with.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contexto analisado · {list}'**
+  String havok3_context_done_with(String list);
+
+  /// No description provided for @havok3_preparing_cards.
+  ///
+  /// In pt, this message translates to:
+  /// **'PREPARANDO RESUMO E SUGESTÃO'**
+  String get havok3_preparing_cards;
+
+  /// No description provided for @havok3_mem_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Memória do HAVOK'**
+  String get havok3_mem_title;
+
+  /// No description provided for @havok3_mem_subtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contexto que o HAVOK usa para personalizar suas respostas.'**
+  String get havok3_mem_subtitle;
+
+  /// No description provided for @havok3_mem_section.
+  ///
+  /// In pt, this message translates to:
+  /// **'O QUE O HAVOK LEMBRA'**
+  String get havok3_mem_section;
+
+  /// No description provided for @havok3_mem_count.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 itens ativos} =1{1 item ativo} other{{count} itens ativos}}'**
+  String havok3_mem_count(int count);
+
+  /// No description provided for @havok3_mem_empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK ainda não guardou nada. Conforme vocês conversam, ele aprende suas preferências — como horário de treino, equipamentos e dieta — quando você contar.'**
+  String get havok3_mem_empty;
+
+  /// No description provided for @havok3_mem_info.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você controla essa memória. Toque em qualquer item para editar ou limpar — ela é apenas contexto e não substitui seus registros de treino ou saúde.'**
+  String get havok3_mem_info;
+
+  /// No description provided for @havok3_mem_manage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciar memória'**
+  String get havok3_mem_manage;
+
+  /// No description provided for @havok3_mem_manage_done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get havok3_mem_manage_done;
+
+  /// No description provided for @havok3_mem_clear_all.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar toda a memória'**
+  String get havok3_mem_clear_all;
+
+  /// No description provided for @havok3_mem_footer.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK pode interpretar contexto incorretamente. Você pode revisar ou corrigir a qualquer momento.'**
+  String get havok3_mem_footer;
+
+  /// No description provided for @havok3_mem_close.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get havok3_mem_close;
+
+  /// No description provided for @havok3_mem_edit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get havok3_mem_edit;
+
+  /// No description provided for @havok3_mem_forget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esquecer'**
+  String get havok3_mem_forget;
+
+  /// No description provided for @havok3_mem_edit_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar memória'**
+  String get havok3_mem_edit_title;
+
+  /// No description provided for @havok3_mem_save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get havok3_mem_save;
+
+  /// No description provided for @havok3_mem_delete_item.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir {label}'**
+  String havok3_mem_delete_item(String label);
+
+  /// No description provided for @havok3_mem_clear_title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar toda a memória?'**
+  String get havok3_mem_clear_title;
+
+  /// No description provided for @havok3_mem_clear_body.
+  ///
+  /// In pt, this message translates to:
+  /// **'O HAVOK deixará de usar todas as suas preferências e contextos salvos. Isso não pode ser desfeito.'**
+  String get havok3_mem_clear_body;
+
+  /// No description provided for @havok3_mem_clear_confirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get havok3_mem_clear_confirm;
+
+  /// No description provided for @havok3_cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get havok3_cancel;
 }
 
 class _AppLocalizationsDelegate

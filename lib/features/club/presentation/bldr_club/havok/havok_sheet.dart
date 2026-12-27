@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -23,6 +24,7 @@ import 'package:bldr_fitness/design_system/bldr_components.dart';
 import 'package:bldr_fitness/design_system/bldr_markdown.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_garmin_insight_card.dart';
 import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_suggestions.dart';
+import 'package:bldr_fitness/features/club/presentation/bldr_club/havok/havok_thinking_signals.dart';
 import 'package:bldr_fitness/theme/bldr_tokens.dart';
 import 'package:bldr_fitness/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:bldr_fitness/features/club/domain/entities/havok_action.dart';
@@ -39,7 +41,6 @@ import 'package:bldr_fitness/features/workouts/domain/usecases/workout_usecases.
 import 'package:bldr_fitness/core/providers/locale_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:bldr_fitness/l10n/app_localizations.dart';
-import 'package:bldr_fitness/design_system/bldr_input_decoration.dart';
 
 /// Rótulos legíveis por `originScreen` — usados na saudação, nos divisores
 /// de sessão (HAVOK_SPEC.md §4.4) e para escolher as sugestões contextuais.
@@ -54,6 +55,36 @@ const Map<String, String> kHavokOriginLabels = {
   'club_comunidade': 'Club · Comunidade',
 };
 
+/// Sugestões iniciais por `originScreen` (localizadas). O Dashboard tem a
+/// 3ª sugestão, de Nutrição.
+List<String> havokInitialSuggestions(String originScreen, AppLocalizations l) =>
+    switch (originScreen) {
+      'nutrition' => [l.havok3_sugg_nutrition_1, l.havok3_sugg_nutrition_2],
+      'progress' => [l.havok3_sugg_progress_1, l.havok3_sugg_progress_2],
+      'weekly_plan' => [l.havok3_sugg_plan_1, l.havok3_sugg_plan_2],
+      'workouts' => [l.havok3_sugg_workouts_1, l.havok3_sugg_workouts_2],
+      'club_treinos' => [
+          l.havok3_sugg_club_workouts_1,
+          l.havok3_sugg_club_workouts_2
+        ],
+      'club_esportes' => [
+          l.havok3_sugg_club_sports_1,
+          l.havok3_sugg_club_sports_2
+        ],
+      'club_comunidade' => [
+          l.havok3_sugg_club_community_1,
+          l.havok3_sugg_club_community_2
+        ],
+      _ => [
+          l.havok3_sugg_dashboard_1,
+          l.havok3_sugg_dashboard_2,
+          l.havok3_sugg_dashboard_3,
+        ],
+    };
+
+/// Estado da resposta em andamento (56:22 Pensando → 56:131 Digitando).
+enum HavokReplyPhase { idle, thinking, typing }
+
 /// Abre o HAVOK v2 (Figma 63:29) sobre a tela atual. [startWithPhoto] abre
 /// direto a escolha de foto (botão "Foto / IA" da Nutrição) — mesmo fluxo e
 /// mesma contagem diária do servidor.
@@ -65,8 +96,8 @@ Future<void> showHavokSheet(BuildContext context,
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => HavokSheet(
-        originScreen: originScreen, startWithPhoto: startWithPhoto),
+    builder: (_) =>
+        HavokSheet(originScreen: originScreen, startWithPhoto: startWithPhoto),
   );
 }
 
@@ -97,7 +128,21 @@ class _HavokSheetState extends State<HavokSheet> {
   bool _sending = false;
   HavokThread? _thread;
   List<HavokMessage> _messages = [];
-  List<String> _suggestions = const [];
+
+  /// null = sugestões iniciais da tela de origem (localizadas no build).
+  List<String>? _followUps;
+  List<String> get _suggestions =>
+      _followUps ??
+      havokInitialSuggestions(
+          widget.originScreen, AppLocalizations.of(context));
+
+  HavokReplyPhase _phase = HavokReplyPhase.idle;
+  HavokThinkingSignals _signals = HavokThinkingSignals.empty;
+  int _sendRun = 0;
+  String? _revealId;
+  int _revealLen = 0;
+  Timer? _revealTimer;
+  final Map<String, int> _stoppedAt = {};
   String? _error;
 
   /// Servidor decide o limite (429); aqui só refletimos.
@@ -118,64 +163,17 @@ class _HavokSheetState extends State<HavokSheet> {
   @override
   void initState() {
     super.initState();
-    _suggestions = _suggestionsFor(widget.originScreen);
     _init();
   }
 
   @override
   void dispose() {
+    _revealTimer?.cancel();
     _speech.cancel();
     _inputController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
-
-  List<String> _suggestionsFor(String originScreen) {
-    switch (originScreen) {
-      case 'nutrition':
-        return const [
-          'Quanto falta de proteína hoje?',
-          'Sugere uma refeição dentro da minha meta'
-        ];
-      case 'progress':
-        return const [
-          'Como está minha evolução?',
-          'Minha tendência de peso está boa?'
-        ];
-      case 'weekly_plan':
-        return const [
-          'Reorganiza minha semana',
-          'Por que esse treino está hoje?'
-        ];
-      case 'workouts':
-        return const [
-          'Ajusta o volume do meu treino',
-          'Qual grupo muscular estou negligenciando?'
-        ];
-      case 'club_treinos':
-        return const [
-          'Como está minha aderência no Club?',
-          'Sugere um ajuste no meu treino de hoje'
-        ];
-      case 'club_esportes':
-        return const [
-          'Monta um treino pro meu esporte',
-          'Como ajusto o protocolo ativo?'
-        ];
-      case 'club_comunidade':
-        return const [
-          'Como estou no ranking da semana?',
-          'Bora bater uma meta em grupo?'
-        ];
-      case 'dashboard':
-      default:
-        return const [
-          'Como está minha semana?',
-          'O que eu ajusto no meu plano hoje?'
-        ];
-    }
-  }
-
 
   Future<void> _startNewConversation() async {
     final result = await getIt<StartNewHavokThread>()(widget.originScreen);
@@ -189,7 +187,7 @@ class _HavokSheetState extends State<HavokSheet> {
     setState(() {
       _thread = thread;
       _messages = [];
-      _suggestions = _suggestionsFor(widget.originScreen);
+      _followUps = null;
     });
   }
 
@@ -252,12 +250,14 @@ class _HavokSheetState extends State<HavokSheet> {
       final goals = (results[1] as dynamic).valueOrNull;
       final iqd = (results[2] as dynamic).valueOrNull as IqdWeeklyComparison?;
       if (!mounted || summary == null || goals == null) return;
-      final kcalLeft = ((goals.calories as num) - (summary.totals.calories as num))
-          .clamp(0, 99999)
-          .round();
-      final protLeft = ((goals.protein as num) - (summary.totals.protein as num))
-          .clamp(0, 9999)
-          .round();
+      final kcalLeft =
+          ((goals.calories as num) - (summary.totals.calories as num))
+              .clamp(0, 99999)
+              .round();
+      final protLeft =
+          ((goals.protein as num) - (summary.totals.protein as num))
+              .clamp(0, 9999)
+              .round();
       final metrics = <HavokV2ContextMetric>[
         HavokV2ContextMetric(
             l.havok2_ctx_remaining, l.havok2_ctx_kcal('$kcalLeft'),
@@ -411,7 +411,6 @@ class _HavokSheetState extends State<HavokSheet> {
         lastDate.day == today.day);
   }
 
-
   Future<void> _send({String? preset}) async {
     final l = AppLocalizations.of(context);
     final thread = _thread;
@@ -426,9 +425,12 @@ class _HavokSheetState extends State<HavokSheet> {
           : l.havok2_photo_default;
     }
 
+    final run = ++_sendRun;
     final localId = 'local-${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
       _sending = true;
+      _phase = HavokReplyPhase.thinking;
+      _signals = HavokThinkingSignals.empty;
       _pendingImage = null;
       if (image != null) _sentImages[localId] = image.bytes;
       _messages = [
@@ -445,8 +447,13 @@ class _HavokSheetState extends State<HavokSheet> {
     _inputController.clear();
     _scrollToEnd();
 
+    var typing = false;
     try {
       final payload = await _buildContext();
+      if (!mounted || run != _sendRun) return;
+      // Pensando (56:22): só sinais que existem no contexto enviado.
+      setState(() => _signals = havokThinkingSignals(payload, l));
+      _scrollToEnd();
       final result = await getIt<SendHavokMessage>()(
         threadId: thread.id,
         userMessage: text,
@@ -459,7 +466,7 @@ class _HavokSheetState extends State<HavokSheet> {
       );
       final failure = result.failureOrNull;
       if (failure is HavokDailyLimitFailure) {
-        if (!mounted) return;
+        if (!mounted || run != _sendRun) return;
         // O servidor recusou: a mensagem não foi gravada nem contada.
         setState(() {
           _messages = _messages.where((m) => m.id != localId).toList();
@@ -473,36 +480,109 @@ class _HavokSheetState extends State<HavokSheet> {
       }
       final reply = result.valueOrNull;
       if (reply == null) throw Exception(failure?.message);
-
-      if (mounted) {
-        final followUps = reply.responseData?['followUpSuggestions'];
-        final quota = reply.quota;
-        setState(() {
-          _messages = [..._messages, reply];
-          if (quota != null) {
-            _isClub = _isClub || quota.unlimited;
-            _dailyLimit = quota.limit;
-            if (!quota.unlimited) _dailyCount = quota.used;
-          } else {
-            _dailyCount += 1;
-          }
-          // QA 01 / HAVOK-06: sempre substitui — resposta sem sugestões
-          // limpa as antigas, que não valem para o novo contexto.
-          _suggestions = followUps is List
-              ? followUps
-                  .whereType<String>()
-                  .where((item) => item.trim().isNotEmpty)
-                  .take(4)
-                  .toList()
-              : const <String>[];
-        });
-        _scrollToEnd();
-        if (reply.artifactType == 'recipe') _loadLiveContext();
+      if (!mounted) return;
+      final quota = reply.quota;
+      void applyQuota() {
+        if (quota != null) {
+          _isClub = _isClub || quota.unlimited;
+          _dailyLimit = quota.limit;
+          if (!quota.unlimited) _dailyCount = quota.used;
+        } else {
+          _dailyCount += 1;
+        }
       }
+
+      // Parado durante o Pensando: a resposta é descartada nesta tela (o
+      // servidor já a gravou; ela aparece ao reabrir a conversa).
+      if (run != _sendRun) {
+        setState(applyQuota);
+        return;
+      }
+
+      final followUps = reply.responseData?['followUpSuggestions'];
+      typing = true;
+      setState(() {
+        _messages = [..._messages, reply];
+        applyQuota();
+        // QA 01 / HAVOK-06: sempre substitui — resposta sem sugestões
+        // limpa as antigas, que não valem para o novo contexto.
+        _followUps = followUps is List
+            ? followUps
+                .whereType<String>()
+                .where((item) => item.trim().isNotEmpty)
+                .take(4)
+                .toList()
+            : const <String>[];
+      });
+      _startReveal(reply);
+      if (reply.artifactType == 'recipe') _loadLiveContext();
     } catch (e) {
-      if (mounted) context.toast.error(l.havok2_error);
+      if (mounted && run == _sendRun) context.toast.error(l.havok2_error);
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted && run == _sendRun && !typing) {
+        setState(() {
+          _sending = false;
+          _phase = HavokReplyPhase.idle;
+        });
+      }
+    }
+  }
+
+  /// Digitando (56:131): revela a resposta aos poucos (no máx. ~2,5 s).
+  void _startReveal(HavokMessage reply) {
+    _revealTimer?.cancel();
+    final total = reply.content.length;
+    if (total == 0) {
+      _finishReveal();
+      return;
+    }
+    final step = (total / 150).ceil().clamp(1, total);
+    setState(() {
+      _phase = HavokReplyPhase.typing;
+      _revealId = reply.id;
+      _revealLen = 0;
+    });
+    _revealTimer = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return t.cancel();
+      final next = (_revealLen + step).clamp(0, total);
+      if (next >= total) {
+        _finishReveal();
+      } else {
+        setState(() => _revealLen = next);
+        if (next % (step * 20) < step) _scrollToEnd();
+      }
+    });
+  }
+
+  void _finishReveal() {
+    _revealTimer?.cancel();
+    _revealTimer = null;
+    if (!mounted) return;
+    setState(() {
+      _revealId = null;
+      _sending = false;
+      _phase = HavokReplyPhase.idle;
+    });
+    _scrollToEnd();
+  }
+
+  /// "Parar" (□): no Pensando, deixa de esperar a resposta atual; no
+  /// Digitando, mantém só o texto já mostrado. Libera o campo nos dois.
+  void _stop() {
+    switch (_phase) {
+      case HavokReplyPhase.thinking:
+        _sendRun++;
+        setState(() {
+          _sending = false;
+          _phase = HavokReplyPhase.idle;
+          _signals = HavokThinkingSignals.empty;
+        });
+      case HavokReplyPhase.typing:
+        final id = _revealId;
+        if (id != null) _stoppedAt[id] = _revealLen;
+        _finishReveal();
+      case HavokReplyPhase.idle:
+        break;
     }
   }
 
@@ -566,13 +646,17 @@ class _HavokSheetState extends State<HavokSheet> {
       if (!_speechReady) throw StateError('speech');
       final base = _inputController.text.trim();
       await _speech.listen(
-        localeId: switch (lang) { 'en' => 'en_US', 'it' => 'it_IT', _ => 'pt_BR' },
+        localeId: switch (lang) {
+          'en' => 'en_US',
+          'it' => 'it_IT',
+          _ => 'pt_BR'
+        },
         listenOptions: SpeechListenOptions(partialResults: true),
         onResult: (r) {
           final heard = r.recognizedWords;
           _inputController.text = base.isEmpty ? heard : '$base $heard';
-          _inputController.selection = TextSelection.collapsed(
-              offset: _inputController.text.length);
+          _inputController.selection =
+              TextSelection.collapsed(offset: _inputController.text.length);
         },
       );
       if (mounted) setState(() => _listening = true);
@@ -618,8 +702,7 @@ class _HavokSheetState extends State<HavokSheet> {
           final r = HavokMealWindow.range(k);
           return r == null
               ? null
-              : l.havok2_meal_hours(
-                  r.start.toString().padLeft(2, '0'),
+              : l.havok2_meal_hours(r.start.toString().padLeft(2, '0'),
                   r.end.toString().padLeft(2, '0'));
         },
         suggestedLabel: l.havok2_meal_suggested,
@@ -639,7 +722,8 @@ class _HavokSheetState extends State<HavokSheet> {
     _loadLiveContext();
   }
 
-  Future<void> _openPaywall() => ClubPaywallSheet.show(context, onSubscribed: () {
+  Future<void> _openPaywall() =>
+      ClubPaywallSheet.show(context, onSubscribed: () {
         if (mounted) setState(() => _isClub = true);
       });
 
@@ -663,20 +747,12 @@ class _HavokSheetState extends State<HavokSheet> {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollCtrl) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: BldrHavokChatColorsV2.sheetBg,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(42)),
-            border: Border(
-              top: BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
-              left: BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
-              right:
-                  BorderSide(color: BldrHavokChatColorsV2.sheetBorder, width: 1.2),
-            ),
-          ),
-          padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(42)),
+        // Linha dourada só na curva superior (não desce pelas laterais).
+        return BldrV2TopEdgePanel(
+          color: BldrHavokChatColorsV2.sheetBg,
+          borderColor: BldrHavokChatColorsV2.sheetBorder,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
             child: Column(
               children: [
                 _buildHandle(),
@@ -709,17 +785,20 @@ class _HavokSheetState extends State<HavokSheet> {
   Widget _buildHeader() {
     final l = AppLocalizations.of(context);
     return HavokV2Header(
-      status: l.havok2_status_context(
-          kHavokOriginLabels[widget.originScreen] ?? widget.originScreen),
+      busy: _phase == HavokReplyPhase.thinking,
+      status: switch (_phase) {
+        HavokReplyPhase.thinking => l.havok3_status_thinking,
+        HavokReplyPhase.typing => l.havok3_status_typing,
+        HavokReplyPhase.idle => l.havok2_status_context(
+            kHavokOriginLabels[widget.originScreen] ?? widget.originScreen),
+      },
       newChatLabel: l.havok2_new_chat,
       memoryLabel: l.havok2_memory,
       // F1: nova conversa intencional (histórico e memórias preservados).
       onNewChat: (_sending || _loading || _messages.isEmpty)
           ? null
           : _startNewConversation,
-      onMemory: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const HavokMemorySheet()),
-      ),
+      onMemory: () => showHavokMemorySheet(context),
     );
   }
 
@@ -731,8 +810,12 @@ class _HavokSheetState extends State<HavokSheet> {
 
   List<String> _startPrompts(AppLocalizations l) =>
       widget.originScreen == 'nutrition'
-          ? [l.havok2_prompt_nutri_1, l.havok2_prompt_nutri_2, l.havok2_prompt_nutri_3]
-          : _suggestionsFor(widget.originScreen);
+          ? [
+              l.havok2_prompt_nutri_1,
+              l.havok2_prompt_nutri_2,
+              l.havok2_prompt_nutri_3
+            ]
+          : havokInitialSuggestions(widget.originScreen, l);
 
   Widget _buildBody() {
     final l = AppLocalizations.of(context);
@@ -786,56 +869,53 @@ class _HavokSheetState extends State<HavokSheet> {
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
       children: [
-        for (final m in _messages) ...[
-          m.isUser
-              ? HavokV2UserBubble(text: m.content, image: _sentImages[m.id])
-              : _AssistantBubble(text: m.content, faded: false),
-          // Garmin → BAE → HAVOK interno: resumo determinístico do servidor
-          // (nunca passou pelo modelo).
-          if (!m.isUser && m.responseData?['garminInsight'] is Map)
-            HavokGarminInsightCard(
-                data: Map<String, dynamic>.from(
-                    m.responseData!['garminInsight'] as Map)),
-          if (!m.isUser && m.responseData?['insights'] is List)
-            HavokInsightCards(
-                insights:
-                    List<dynamic>.from(m.responseData!['insights'] as List)),
-          // B6 — artifact_data sobrevive a reload da thread; o card abre o
-          // treino gerado na tela com os botões reais (B5 resolvido).
-          if (!m.isUser &&
-              m.artifactType == 'workout' &&
-              m.artifactData != null)
-            _WorkoutArtifactCard(
-              workoutData: m.artifactData!,
-              responseData: m.responseData,
-            ),
-          if (!m.isUser && m.artifactType == 'recipe' && m.artifactData != null)
-            _recipeCard(l, m),
-          if (!m.isUser &&
-              m.artifactType == 'nutrition_plan' &&
-              m.artifactData != null)
-            _DraftArtifactCard(
-              type: m.artifactType!,
-              data: m.artifactData!,
-            ),
-        ],
+        for (final m in _messages)
+          if (!m.isUser && m.id == _revealId)
+            _typingBlock(l, m)
+          else ...[
+            m.isUser
+                ? HavokV2UserBubble(text: m.content, image: _sentImages[m.id])
+                : _AssistantBubble(
+                    text: _stoppedAt.containsKey(m.id)
+                        ? m.content.substring(0, _stoppedAt[m.id]!)
+                        : m.content,
+                    faded: false),
+            // Garmin → BAE → HAVOK interno: resumo determinístico do servidor
+            // (nunca passou pelo modelo).
+            if (!m.isUser && m.responseData?['garminInsight'] is Map)
+              HavokGarminInsightCard(
+                  data: Map<String, dynamic>.from(
+                      m.responseData!['garminInsight'] as Map)),
+            if (!m.isUser && m.responseData?['insights'] is List)
+              HavokInsightCards(
+                  insights:
+                      List<dynamic>.from(m.responseData!['insights'] as List)),
+            // B6 — artifact_data sobrevive a reload da thread; o card abre o
+            // treino gerado na tela com os botões reais (B5 resolvido).
+            if (!m.isUser &&
+                m.artifactType == 'workout' &&
+                m.artifactData != null)
+              _WorkoutArtifactCard(
+                workoutData: m.artifactData!,
+                responseData: m.responseData,
+              ),
+            if (!m.isUser &&
+                m.artifactType == 'recipe' &&
+                m.artifactData != null)
+              _recipeCard(l, m),
+            if (!m.isUser &&
+                m.artifactType == 'nutrition_plan' &&
+                m.artifactData != null)
+              _DraftArtifactCard(
+                type: m.artifactType!,
+                data: m.artifactData!,
+              ),
+          ],
         if (showOriginDivider)
           _SessionDivider(
               label:
                   'Agora em ${kHavokOriginLabels[widget.originScreen] ?? widget.originScreen}'),
-        if (_sending)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: BldrColorsV2.gold),
-              ),
-            ),
-          ),
+        if (_phase == HavokReplyPhase.thinking) _thinkingBlock(l),
         const SizedBox(height: 8),
         if (!_sending && !_atLimit)
           HavokSuggestions(
@@ -844,6 +924,55 @@ class _HavokSheetState extends State<HavokSheet> {
           ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  /// Pensando (56:22): cabeçalho, card de sinais reais e linhas suaves.
+  Widget _thinkingBlock(AppLocalizations l) => Padding(
+        key: const ValueKey('havok-thinking'),
+        padding: const EdgeInsets.only(top: 14, bottom: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HavokV2AgentHeader(state: l.havok3_thinking),
+            const SizedBox(height: 14),
+            HavokV2ThinkingCard(
+              title: l.havok3_cross_title,
+              signals: _signals.rows,
+              activeLabel: _signals.rows.isEmpty
+                  ? l.havok3_cross_reading
+                  : l.havok3_cross_preparing,
+            ),
+            const SizedBox(height: 18),
+            const HavokV2ShimmerBars(),
+          ],
+        ),
+      );
+
+  /// Digitando (56:131): selo de contexto, texto progressivo e cursor.
+  Widget _typingBlock(AppLocalizations l, HavokMessage m) {
+    final hasCards = m.artifactData != null ||
+        m.responseData?['insights'] is List ||
+        m.responseData?['garminInsight'] is Map;
+    return Padding(
+      key: const ValueKey('havok-typing'),
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HavokV2AgentHeader(state: l.havok3_typing),
+          const SizedBox(height: 14),
+          HavokV2ContextPill(text: havokContextPillText(_signals.kinds, l)),
+          const SizedBox(height: 14),
+          HavokV2TypedText(
+              text: m.content
+                  .substring(0, _revealLen.clamp(0, m.content.length))),
+          if (hasCards) ...[
+            const SizedBox(height: 14),
+            HavokV2PreparingCard(title: l.havok3_preparing_cards),
+          ],
+        ],
+      ),
     );
   }
 
@@ -857,14 +986,16 @@ class _HavokSheetState extends State<HavokSheet> {
     return HavokV2RecipeCard(
       recipe: recipe,
       labels: HavokV2RecipeLabels(
-        badgePrefix:
-            recipe.fromPhoto ? l.havok2_recipe_photo_badge : l.havok2_recipe_badge,
+        badgePrefix: recipe.fromPhoto
+            ? l.havok2_recipe_photo_badge
+            : l.havok2_recipe_badge,
         kcal: l.havok2_kcal,
         protein: l.havok2_protein,
         carbs: l.havok2_carbs,
         fat: l.havok2_fat,
         register: l.havok2_register,
-        loggedIn: logged == null ? null : l.havok2_logged(_mealLabel(l, logged)),
+        loggedIn:
+            logged == null ? null : l.havok2_logged(_mealLabel(l, logged)),
       ),
       onRegister: () => _registerRecipe(m, recipe),
     );
@@ -878,7 +1009,8 @@ class _HavokSheetState extends State<HavokSheet> {
       return Padding(
         padding: EdgeInsets.fromLTRB(24, 8, 24, bottomPad),
         child: HavokV2LimitCard(
-          title: l.havok2_limit_title(_dailyCount.clamp(0, _dailyLimit), _dailyLimit),
+          title: l.havok2_limit_title(
+              _dailyCount.clamp(0, _dailyLimit), _dailyLimit),
           body: l.havok2_limit_body(_dailyLimit),
           cta: l.havok2_unlock,
           onCta: _openPaywall,
@@ -902,14 +1034,20 @@ class _HavokSheetState extends State<HavokSheet> {
             valueListenable: _inputController,
             builder: (_, value, __) => HavokV2Composer(
               controller: _inputController,
-              hint: _listening ? l.havok2_hint_listening : l.havok2_hint,
+              hint: switch (_phase) {
+                HavokReplyPhase.thinking => l.havok3_hint_thinking,
+                HavokReplyPhase.typing => l.havok3_hint_typing,
+                HavokReplyPhase.idle =>
+                  _listening ? l.havok2_hint_listening : l.havok2_hint,
+              },
+              onStop: _phase == HavokReplyPhase.idle ? null : _stop,
+              stopLabel: l.havok3_stop,
               cameraLabel: l.havok2_camera,
               micLabel: l.havok2_mic,
               sendLabel: l.havok2_send,
               listening: _listening,
               enabled: !_sending,
-              canSend:
-                  value.text.trim().isNotEmpty || _pendingImage != null,
+              canSend: value.text.trim().isNotEmpty || _pendingImage != null,
               attachment: _pendingImage?.bytes,
               onRemoveAttachment: () => setState(() => _pendingImage = null),
               onCamera: _pickPhoto,
@@ -921,8 +1059,8 @@ class _HavokSheetState extends State<HavokSheet> {
           Text(
             l.havok_disclaimer,
             textAlign: TextAlign.center,
-            style: BldrTextV2.scale(
-                BldrTextV2.s11, FontWeight.w400, BldrHavokChatColorsV2.disclaimer),
+            style: BldrTextV2.scale(BldrTextV2.s11, FontWeight.w400,
+                BldrHavokChatColorsV2.disclaimer),
           ),
         ],
       ),
@@ -1035,40 +1173,6 @@ class _AssistantBubble extends StatelessWidget {
   }
 }
 
-class _UserBubble extends StatelessWidget {
-  final String text;
-
-  const _UserBubble({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-            decoration: BoxDecoration(
-              color: BldrColors.goldTintStrong,
-              border: Border.all(color: BldrColors.goldBorder),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(18),
-                topRight: Radius.circular(6),
-                bottomLeft: Radius.circular(18),
-                bottomRight: Radius.circular(18),
-              ),
-            ),
-            child: Text(text, style: BldrText.body),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SessionDivider extends StatelessWidget {
   final String label;
 
@@ -1109,35 +1213,35 @@ class HavokInsightCards extends StatelessWidget {
       child: LayoutBuilder(builder: (context, constraints) {
         final width = ((constraints.maxWidth - 8) / 2).floorToDouble();
         return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: insights.take(4).whereType<Map>().map((raw) {
-          final item = Map<String, dynamic>.from(raw);
-          return SizedBox(
-            width: width,
-            child: BldrGlassCard(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item['title']?.toString() ?? 'Insight',
-                      style: BldrText.description),
-                  const SizedBox(height: 4),
-                  Text(item['value']?.toString() ?? '--',
-                      style: BldrText.cardTitle
-                          .copyWith(color: BldrColors.goldBright)),
-                  if (item['delta'] != null)
-                    Text(item['delta'].toString(),
+          spacing: 8,
+          runSpacing: 8,
+          children: insights.take(4).whereType<Map>().map((raw) {
+            final item = Map<String, dynamic>.from(raw);
+            return SizedBox(
+              width: width,
+              child: BldrGlassCard(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item['title']?.toString() ?? 'Insight',
                         style: BldrText.description),
-                  if (item['period'] != null)
-                    Text(item['period'].toString(),
-                        style: const TextStyle(
-                            fontSize: 11, color: BldrColors.textMuted)),
-                ],
+                    const SizedBox(height: 4),
+                    Text(item['value']?.toString() ?? '--',
+                        style: BldrText.cardTitle
+                            .copyWith(color: BldrColors.goldBright)),
+                    if (item['delta'] != null)
+                      Text(item['delta'].toString(),
+                          style: BldrText.description),
+                    if (item['period'] != null)
+                      Text(item['period'].toString(),
+                          style: const TextStyle(
+                              fontSize: 11, color: BldrColors.textMuted)),
+                  ],
+                ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
         );
       }),
     );

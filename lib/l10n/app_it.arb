@@ -1978,7 +1978,6 @@
   "dashboard_workout_load_error_title": "Could not load workouts",
   "dashboard_partners_view_all_btn": "View all",
   "onboarding_split_body": "If unsure, let HAVOK decide.",
-
   "feedback_title": "Feedback",
   "@feedback_title": {},
   "feedback_report_bug": "Report a bug",
@@ -2020,7 +2019,9 @@
   "feedback_bldr_protocol": "Protocol: #{protocolo}",
   "@feedback_bldr_protocol": {
     "placeholders": {
-      "protocolo": { "type": "String" }
+      "protocolo": {
+        "type": "String"
+      }
     }
   },
   "feedback_bldr_thanks": "Thank you for your feedback. Our team will review it shortly.",
@@ -2040,7 +2041,9 @@
   "feedback_chars_remaining": "{count} / 500",
   "@feedback_chars_remaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "paywall_club_logo_semantics": "Logo BLDR CLUB",
@@ -2054,7 +2057,13 @@
   "paywall_per_year": "all'anno",
   "paywall_join_cta": "Abbonati a BLDR CLUB",
   "paywall_selected_price_caption": "{price} · Annulla quando vuoi",
-  "@paywall_selected_price_caption": { "placeholders": { "price": { "type": "String" } } },
+  "@paywall_selected_price_caption": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "paywall_load_error_title": "Non è stato possibile caricare i piani.",
   "paywall_load_error_body": "Riprova tra qualche istante.",
   "paywall_feature": "FUNZIONE",
@@ -3460,7 +3469,13 @@
   "pv2_int_sync_now": "Sincronizza ora",
   "pv2_int_sync_never": "Nessuna sincronizzazione registrata",
   "pv2_int_sync_ago": "Ultima sincronizzazione {time}",
-  "@pv2_int_sync_ago": { "placeholders": { "time": { "type": "String" } } },
+  "@pv2_int_sync_ago": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_int_sync_done": "Dati sincronizzati",
   "pv2_int_helper1": "BLDR usa solo i dati che autorizzi.",
   "pv2_int_helper2": "Le autorizzazioni possono essere modificate in qualsiasi momento.",
@@ -3502,13 +3517,37 @@
   "pv2_wear_data_energy": "Calorie attive",
   "pv2_wear_data_energy_sub": "Salvate nell'app Salute",
   "pv2_wear_disconnect": "Disconnetti {name}",
-  "@pv2_wear_disconnect": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_disconnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_reconnect": "Ricollega {name}",
-  "@pv2_wear_reconnect": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_reconnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_connect_name": "Collega {name}",
-  "@pv2_wear_connect_name": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_connect_name": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_disconnect_title": "Disconnettere {name}?",
-  "@pv2_wear_disconnect_title": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_disconnect_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_disconnect_whoop_body": "BLDR smetterà di sincronizzare i dati WHOOP. I dati già sincronizzati restano nello storico.",
   "pv2_wear_push_note": "Garmin invia automaticamente le attività dopo ogni sincronizzazione dell'orologio.",
   "pv2_wear_setup_note": "L'integrazione è pronta in BLDR e attende l'approvazione di Garmin. Potrai collegarti appena disponibile.",
@@ -4187,5 +4226,67 @@
   "onb2_wd_thu": "Gio",
   "onb2_wd_fri": "Ven",
   "onb2_wd_sat": "Sab",
-  "onb2_wd_sun": "Dom"
+  "onb2_wd_sun": "Dom",
+  "havok3_sugg_nutrition_1": "Quante proteine mi mancano oggi?",
+  "havok3_sugg_nutrition_2": "Suggerisci un pasto nel mio obiettivo",
+  "havok3_sugg_progress_1": "Come sta andando la mia evoluzione?",
+  "havok3_sugg_progress_2": "Il mio andamento del peso va bene?",
+  "havok3_sugg_plan_1": "Riorganizza la mia settimana",
+  "havok3_sugg_plan_2": "Perché questo allenamento è oggi?",
+  "havok3_sugg_workouts_1": "Regola il volume del mio allenamento",
+  "havok3_sugg_workouts_2": "Quale gruppo muscolare sto trascurando?",
+  "havok3_sugg_club_workouts_1": "Com'è la mia costanza nel Club?",
+  "havok3_sugg_club_workouts_2": "Suggerisci una modifica all'allenamento di oggi",
+  "havok3_sugg_club_sports_1": "Crea un allenamento per il mio sport",
+  "havok3_sugg_club_sports_2": "Come regolo il protocollo attivo?",
+  "havok3_sugg_club_community_1": "Come sono messo nella classifica della settimana?",
+  "havok3_sugg_club_community_2": "Raggiungiamo un obiettivo di gruppo?",
+  "havok3_sugg_dashboard_1": "Come sta andando la mia settimana?",
+  "havok3_sugg_dashboard_2": "Cosa sistemo nel mio piano oggi?",
+  "havok3_sugg_dashboard_3": "Crea un pasto per raggiungere le proteine",
+  "havok3_status_thinking": "Analisi del tuo contesto BLDR...",
+  "havok3_status_typing": "Rispondo con il tuo contesto BLDR",
+  "havok3_thinking": "Sto pensando",
+  "havok3_typing": "Sto scrivendo",
+  "havok3_hint_thinking": "HAVOK sta analizzando...",
+  "havok3_hint_typing": "Generazione della risposta...",
+  "havok3_stop": "Interrompi",
+  "havok3_cross_title": "INCROCIO DEL TUO CONTESTO BLDR",
+  "havok3_cross_reading": "Lettura del tuo contesto BLDR...",
+  "havok3_cross_preparing": "Preparo la tua risposta...",
+  "havok3_sig_workouts": "Allenamenti di questa settimana",
+  "havok3_sig_workouts_value": "{done} su {planned}",
+  "havok3_sig_workouts_count": "{done} completati",
+  "havok3_sig_nutrition": "Nutrizione di oggi",
+  "havok3_sig_nutrition_value": "{protein} su {goal} g proteine",
+  "havok3_sig_sleep": "Sonno recente ({source})",
+  "havok3_sig_streak": "Serie di allenamenti",
+  "havok3_sig_streak_value": "{days} giorni",
+  "havok3_short_workouts": "allenamenti",
+  "havok3_short_nutrition": "nutrizione",
+  "havok3_short_sleep": "sonno",
+  "havok3_short_streak": "serie",
+  "havok3_context_done": "Contesto analizzato",
+  "havok3_context_done_with": "Contesto analizzato · {list}",
+  "havok3_preparing_cards": "PREPARO RIEPILOGO E SUGGERIMENTO",
+  "havok3_mem_title": "Memoria di HAVOK",
+  "havok3_mem_subtitle": "Contesto che HAVOK usa per personalizzare le risposte.",
+  "havok3_mem_section": "COSA RICORDA HAVOK",
+  "havok3_mem_count": "{count, plural, =0{0 elementi attivi} =1{1 elemento attivo} other{{count} elementi attivi}}",
+  "havok3_mem_empty": "HAVOK non ha ancora salvato nulla. Mentre parlate, impara le tue preferenze — come orario di allenamento, attrezzatura e dieta — quando le condividi.",
+  "havok3_mem_info": "Controlli tu questa memoria. Tocca un elemento per modificarlo o cancellarlo — è solo contesto e non sostituisce i tuoi registri di allenamento o salute.",
+  "havok3_mem_manage": "Gestisci memoria",
+  "havok3_mem_manage_done": "Fine",
+  "havok3_mem_clear_all": "Cancella tutta la memoria",
+  "havok3_mem_footer": "HAVOK può interpretare male il contesto. Puoi rivederlo o correggerlo in qualsiasi momento.",
+  "havok3_mem_close": "Chiudi",
+  "havok3_mem_edit": "Modifica",
+  "havok3_mem_forget": "Dimentica",
+  "havok3_mem_edit_title": "Modifica memoria",
+  "havok3_mem_save": "Salva",
+  "havok3_mem_delete_item": "Elimina {label}",
+  "havok3_mem_clear_title": "Cancellare tutta la memoria?",
+  "havok3_mem_clear_body": "HAVOK smetterà di usare tutte le preferenze e i contesti salvati. Non si può annullare.",
+  "havok3_mem_clear_confirm": "Cancella",
+  "havok3_cancel": "Annulla"
 }

@@ -11001,4 +11001,223 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onb2_wd_sun => 'Dom';
+
+  @override
+  String get havok3_sugg_nutrition_1 => 'Quanto falta de proteína hoje?';
+
+  @override
+  String get havok3_sugg_nutrition_2 =>
+      'Sugere uma refeição dentro da minha meta';
+
+  @override
+  String get havok3_sugg_progress_1 => 'Como está minha evolução?';
+
+  @override
+  String get havok3_sugg_progress_2 => 'Minha tendência de peso está boa?';
+
+  @override
+  String get havok3_sugg_plan_1 => 'Reorganiza minha semana';
+
+  @override
+  String get havok3_sugg_plan_2 => 'Por que esse treino está hoje?';
+
+  @override
+  String get havok3_sugg_workouts_1 => 'Ajusta o volume do meu treino';
+
+  @override
+  String get havok3_sugg_workouts_2 =>
+      'Qual grupo muscular estou negligenciando?';
+
+  @override
+  String get havok3_sugg_club_workouts_1 =>
+      'Como está minha aderência no Club?';
+
+  @override
+  String get havok3_sugg_club_workouts_2 =>
+      'Sugere um ajuste no meu treino de hoje';
+
+  @override
+  String get havok3_sugg_club_sports_1 => 'Monta um treino pro meu esporte';
+
+  @override
+  String get havok3_sugg_club_sports_2 => 'Como ajusto o protocolo ativo?';
+
+  @override
+  String get havok3_sugg_club_community_1 => 'Como estou no ranking da semana?';
+
+  @override
+  String get havok3_sugg_club_community_2 => 'Bora bater uma meta em grupo?';
+
+  @override
+  String get havok3_sugg_dashboard_1 => 'Como está minha semana?';
+
+  @override
+  String get havok3_sugg_dashboard_2 => 'O que eu ajusto no meu plano hoje?';
+
+  @override
+  String get havok3_sugg_dashboard_3 =>
+      'Monta uma refeição para bater minha proteína';
+
+  @override
+  String get havok3_status_thinking => 'Analisando seu contexto BLDR...';
+
+  @override
+  String get havok3_status_typing => 'Respondendo com seu contexto BLDR';
+
+  @override
+  String get havok3_thinking => 'Pensando';
+
+  @override
+  String get havok3_typing => 'Digitando';
+
+  @override
+  String get havok3_hint_thinking => 'HAVOK está analisando...';
+
+  @override
+  String get havok3_hint_typing => 'Gerando resposta...';
+
+  @override
+  String get havok3_stop => 'Parar';
+
+  @override
+  String get havok3_cross_title => 'CRUZANDO SEU CONTEXTO BLDR';
+
+  @override
+  String get havok3_cross_reading => 'Lendo seu contexto BLDR...';
+
+  @override
+  String get havok3_cross_preparing => 'Preparando sua resposta...';
+
+  @override
+  String get havok3_sig_workouts => 'Treinos desta semana';
+
+  @override
+  String havok3_sig_workouts_value(int done, int planned) {
+    return '$done de $planned';
+  }
+
+  @override
+  String havok3_sig_workouts_count(int done) {
+    return '$done concluídos';
+  }
+
+  @override
+  String get havok3_sig_nutrition => 'Nutrição de hoje';
+
+  @override
+  String havok3_sig_nutrition_value(String protein, String goal) {
+    return '$protein de $goal g proteína';
+  }
+
+  @override
+  String havok3_sig_sleep(String source) {
+    return 'Sono recente ($source)';
+  }
+
+  @override
+  String get havok3_sig_streak => 'Sequência de treinos';
+
+  @override
+  String havok3_sig_streak_value(int days) {
+    return '$days dias';
+  }
+
+  @override
+  String get havok3_short_workouts => 'treinos';
+
+  @override
+  String get havok3_short_nutrition => 'nutrição';
+
+  @override
+  String get havok3_short_sleep => 'sono';
+
+  @override
+  String get havok3_short_streak => 'sequência';
+
+  @override
+  String get havok3_context_done => 'Contexto analisado';
+
+  @override
+  String havok3_context_done_with(String list) {
+    return 'Contexto analisado · $list';
+  }
+
+  @override
+  String get havok3_preparing_cards => 'PREPARANDO RESUMO E SUGESTÃO';
+
+  @override
+  String get havok3_mem_title => 'Memória do HAVOK';
+
+  @override
+  String get havok3_mem_subtitle =>
+      'Contexto que o HAVOK usa para personalizar suas respostas.';
+
+  @override
+  String get havok3_mem_section => 'O QUE O HAVOK LEMBRA';
+
+  @override
+  String havok3_mem_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens ativos',
+      one: '1 item ativo',
+      zero: '0 itens ativos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get havok3_mem_empty =>
+      'O HAVOK ainda não guardou nada. Conforme vocês conversam, ele aprende suas preferências — como horário de treino, equipamentos e dieta — quando você contar.';
+
+  @override
+  String get havok3_mem_info =>
+      'Você controla essa memória. Toque em qualquer item para editar ou limpar — ela é apenas contexto e não substitui seus registros de treino ou saúde.';
+
+  @override
+  String get havok3_mem_manage => 'Gerenciar memória';
+
+  @override
+  String get havok3_mem_manage_done => 'Concluir';
+
+  @override
+  String get havok3_mem_clear_all => 'Limpar toda a memória';
+
+  @override
+  String get havok3_mem_footer =>
+      'O HAVOK pode interpretar contexto incorretamente. Você pode revisar ou corrigir a qualquer momento.';
+
+  @override
+  String get havok3_mem_close => 'Fechar';
+
+  @override
+  String get havok3_mem_edit => 'Editar';
+
+  @override
+  String get havok3_mem_forget => 'Esquecer';
+
+  @override
+  String get havok3_mem_edit_title => 'Editar memória';
+
+  @override
+  String get havok3_mem_save => 'Salvar';
+
+  @override
+  String havok3_mem_delete_item(String label) {
+    return 'Excluir $label';
+  }
+
+  @override
+  String get havok3_mem_clear_title => 'Limpar toda a memória?';
+
+  @override
+  String get havok3_mem_clear_body =>
+      'O HAVOK deixará de usar todas as suas preferências e contextos salvos. Isso não pode ser desfeito.';
+
+  @override
+  String get havok3_mem_clear_confirm => 'Limpar';
+
+  @override
+  String get havok3_cancel => 'Cancelar';
 }

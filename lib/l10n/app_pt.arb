@@ -1978,7 +1978,6 @@
       }
     }
   },
-
   "feedback_title": "Feedback",
   "@feedback_title": {},
   "feedback_report_bug": "Reportar bug",
@@ -2020,7 +2019,9 @@
   "feedback_bldr_protocol": "Protocolo: #{protocolo}",
   "@feedback_bldr_protocol": {
     "placeholders": {
-      "protocolo": { "type": "String" }
+      "protocolo": {
+        "type": "String"
+      }
     }
   },
   "feedback_bldr_thanks": "Agradecemos seu feedback. Nossa equipe vai analisá-lo em breve.",
@@ -2040,7 +2041,9 @@
   "feedback_chars_remaining": "{count} / 500",
   "@feedback_chars_remaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "paywall_club_logo_semantics": "Logo do BLDR CLUB",
@@ -2054,7 +2057,13 @@
   "paywall_per_year": "por ano",
   "paywall_join_cta": "Assinar BLDR CLUB",
   "paywall_selected_price_caption": "{price} · Cancele quando quiser",
-  "@paywall_selected_price_caption": { "placeholders": { "price": { "type": "String" } } },
+  "@paywall_selected_price_caption": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "paywall_load_error_title": "Não foi possível carregar os planos agora.",
   "paywall_load_error_body": "Tente novamente em instantes.",
   "paywall_feature": "RECURSO",
@@ -2088,15 +2097,42 @@
   "paywall_restore_after_update": "A restauração estará disponível após a atualização de assinaturas.",
   "havok_entry_semantics": "Abrir HAVOK",
   "dashboard_v2_level_xp": "{current} / {target}",
-  "@dashboard_v2_level_xp": {"placeholders": {"current": {"type": "String"}, "target": {"type": "String"}}},
+  "@dashboard_v2_level_xp": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "dashboard_v2_workout_today_label": "TREINO DE HOJE",
   "dashboard_v2_start_workout_cta": "INICIAR TREINO",
   "dashboard_v2_exercises_count": "{count, plural, one{{count} exercício} other{{count} exercícios}}",
-  "@dashboard_v2_exercises_count": {"placeholders": {"count": {"type": "int"}}},
+  "@dashboard_v2_exercises_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboard_v2_workout_duration": "~{minutes} min",
-  "@dashboard_v2_workout_duration": {"placeholders": {"minutes": {"type": "int"}}},
+  "@dashboard_v2_workout_duration": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dashboard_v2_calories_of_target": "de {target} kcal",
-  "@dashboard_v2_calories_of_target": {"placeholders": {"target": {"type": "String"}}},
+  "@dashboard_v2_calories_of_target": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "whoop_card_today_caps": "HOJE",
   "wearable_connect_label": "SUAS INTEGRAÇÕES",
   "wearable_connect_title_first": "Conecte seu wearable",
@@ -2114,7 +2150,16 @@
   "havok_insight_chat_cta": "CONVERSAR COM HAVOK",
   "havok_insight_dismiss_semantics": "Dispensar insight",
   "wearable_stack_position": "Cartão {index} de {total}",
-  "@wearable_stack_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "@wearable_stack_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "dashboard_rest_title": "Dia de descanso",
   "dashboard_rest_subtitle": "Hoje é dia de recuperar e voltar mais forte.",
   "dashboard_rest_meta": "Recuperação faz parte da evolução",
@@ -2127,7 +2172,16 @@
   "dashboard_v2_done_label": "TREINO CONCLUÍDO",
   "dashboard_v2_resume_cta": "RETOMAR TREINO",
   "dashboard_v2_exercises_progress": "{done} de {total} exercícios",
-  "@dashboard_v2_exercises_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@dashboard_v2_exercises_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "dashboard_v2_done_duration": "DURAÇÃO",
   "dashboard_v2_done_sets": "SÉRIES",
   "dashboard_v2_done_volume": "VOLUME",
@@ -2149,9 +2203,21 @@
   "cw_setup_hint": "Você configura séries, repetições e descanso após selecionar os exercícios.",
   "cw_build_title": "Montar treino",
   "cw_build_eyebrow": "{name} · MUSCULAÇÃO",
-  "@cw_build_eyebrow": {"placeholders": {"name": {"type": "String"}}},
+  "@cw_build_eyebrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cw_selected_count": "{count, plural, one{{count} selecionado} other{{count} selecionados}}",
-  "@cw_selected_count": {"placeholders": {"count": {"type": "int"}}},
+  "@cw_selected_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cw_create": "CRIAR",
   "cw_hud_exercises": "EXERCÍCIOS",
   "cw_hud_sets": "SÉRIES",
@@ -2172,9 +2238,21 @@
   "cw_search_hint": "Buscar exercício",
   "cw_all_exercises": "TODOS OS EXERCÍCIOS",
   "cw_exercise_count": "{count} exercícios",
-  "@cw_exercise_count": {"placeholders": {"count": {"type": "int"}}},
+  "@cw_exercise_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cw_add_n": "{count, plural, one{ADICIONAR {count} EXERCÍCIO} other{ADICIONAR {count} EXERCÍCIOS}}",
-  "@cw_add_n": {"placeholders": {"count": {"type": "int"}}},
+  "@cw_add_n": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cw_filter_all": "Todos",
   "cw_filter_back": "Costas",
   "cw_filter_biceps": "Bíceps",
@@ -2203,7 +2281,16 @@
   "hub_done": "Concluído",
   "hub_done_sub": "Treino concluído",
   "hub_meta": "{count} exercícios • ~{minutes} min",
-  "@hub_meta": {"placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@hub_meta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "hub_week_title": "MINHA SEMANA",
   "hub_week_see": "Ver semana",
   "hub_week_workouts": "Treinos",
@@ -2213,9 +2300,24 @@
   "hub_create": "Criar treino",
   "hub_from_photo": "A partir de foto",
   "hub_count": "{count, plural, =0{0 treinos} one{{count} treino} other{{count} treinos}}",
-  "@hub_count": {"placeholders": {"count": {"type": "int"}}},
+  "@hub_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hub_card_stats": "{count} exercícios · ~{minutes} min",
-  "@hub_card_stats": {"placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@hub_card_stats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "hub_empty_title": "Nenhum treino criado ainda",
   "hub_empty_sub": "Crie seu primeiro treino personalizado",
   "hub_explore": "EXPLORAR",
@@ -2241,8 +2343,20 @@
   "hub_card_options": "Opções do treino",
   "hub_card_edit": "Editar",
   "hub_empty_cta": "CRIAR TREINO",
-  "@hub_card_exercises": {"placeholders": {"count": {"type": "int"}}},
-  "@hub_card_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@hub_card_exercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hub_card_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "ed_eyebrow": "EDITAR TREINO",
   "ed_save": "SALVAR",
   "ed_name_label": "NOME DO TREINO",
@@ -2261,9 +2375,27 @@
   "ed_cat_cardio": "Cardio",
   "ed_cat_mobility": "Mobilidade",
   "ed_cat_mixed": "Misto",
-  "@ed_chip_sets": {"placeholders": {"count": {"type": "int"}}},
-  "@ed_chip_reps": {"placeholders": {"reps": {"type": "String"}}},
-  "@ed_default_rest": {"placeholders": {"rest": {"type": "String"}}},
+  "@ed_chip_sets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ed_chip_reps": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "@ed_default_rest": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
   "aw_hr": "FC",
   "aw_bpm": "BPM",
   "aw_kcal": "KCAL",
@@ -2284,9 +2416,30 @@
   "aw_pause": "Pausar treino",
   "aw_sheet_load": "AJUSTAR CARGA",
   "aw_sheet_reps": "AJUSTAR REPETIÇÕES",
-  "@aw_set_of": {"placeholders": {"total": {"type": "int"}}},
-  "@aw_set_badge": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
-  "@aw_target": {"placeholders": {"reps": {"type": "int"}}},
+  "@aw_set_of": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@aw_set_badge": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@aw_target": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
   "sm_done_badge": "CONCLUÍDO",
   "sm_message": "Boa sessão. Aqui está o que você construiu hoje.",
   "sm_session": "RESUMO DA SESSÃO",
@@ -2310,10 +2463,40 @@
   "sm_level_moderate": "MODERADO",
   "sm_share": "COMPARTILHAR TREINO",
   "sm_finish": "CONCLUIR",
-  "@sm_pr_value": {"placeholders": {"exercise": {"type": "String"}, "kg": {"type": "String"}}},
-  "@sm_pr_delta": {"placeholders": {"kg": {"type": "String"}}},
-  "@sm_phrase_two": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
-  "@sm_phrase_one": {"placeholders": {"a": {"type": "String"}}},
+  "@sm_pr_value": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "@sm_pr_delta": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "@sm_phrase_two": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "@sm_phrase_one": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "sh_title": "COMPARTILHAR",
   "sh_subtitle": "Escolha como seu treino vai para o Story",
   "sh_tab_overlay": "OVERLAY",
@@ -2343,13 +2526,37 @@
   "wk_extra_done": "{name} — concluída.",
   "wk_extra_also": "Atividade extra também registrada.",
   "wk_workout_fallback": "Treino",
-  "@wk_workout_done": {"placeholders": {"name": {"type": "String"}}},
-  "@wk_extra_done": {"placeholders": {"name": {"type": "String"}}},
+  "@wk_workout_done": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@wk_extra_done": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ed_set_title": "SÉRIE {n}",
-  "@ed_set_title": {"placeholders": {"n": {"type": "int"}}},
+  "@ed_set_title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sm_more_prs": "{n, plural, =1{+1 PR} other{+{n} PRs}}",
   "sm_less_prs": "Mostrar menos",
-  "@sm_more_prs": {"placeholders": {"n": {"type": "int"}}},
+  "@sm_more_prs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "wd_eyebrow": "DETALHES DO TREINO",
   "wd_duration": "DURAÇÃO",
   "wd_exercises": "EXERCÍCIOS",
@@ -2377,15 +2584,51 @@
   "ex_how": "COMO EXECUTAR",
   "ex_tip": "DICA DE EXECUÇÃO",
   "ex_back": "VOLTAR AO TREINO",
-  "@wd_minutes": {"placeholders": {"n": {"type": "int"}}},
-  "@wd_ex_count": {"placeholders": {"n": {"type": "int"}}},
-  "@wd_sets_count": {"placeholders": {"n": {"type": "int"}}},
-  "@wd_reps": {"placeholders": {"range": {"type": "String"}}},
-  "@wd_delete_body": {"placeholders": {"name": {"type": "String"}}},
+  "@wd_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@wd_ex_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@wd_sets_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@wd_reps": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "@wd_delete_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "wd_copy_name": "{name} (cópia)",
   "wd_duplicated": "Treino duplicado",
   "wd_duplicate_error": "Não foi possível duplicar o treino.",
-  "@wd_copy_name": {"placeholders": {"name": {"type": "String"}}},
+  "@wd_copy_name": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ms_title": "MINHA SEMANA",
   "ms_subtitle": "TOQUE OU ARRASTE PARA AJUSTAR",
   "ms_workouts_planned": "{n, plural, =0{0 treinos programados} one{1 treino programado} other{{n} treinos programados}}",
@@ -2444,14 +2687,74 @@
   "ms_days_summary": "{t} treinos · {r} descansos",
   "ms_prev_week": "Semana anterior",
   "ms_next_week": "Próxima semana",
-  "@ms_workouts_planned": {"placeholders": {"n": {"type": "int"}}},
-  "@ms_rest_days": {"placeholders": {"n": {"type": "int"}}},
-  "@ms_dest_busy": {"placeholders": {"name": {"type": "String"}}},
-  "@ms_saved_moved": {"placeholders": {"name": {"type": "String"}, "day": {"type": "String"}}},
-  "@ms_saved_swapped": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
-  "@ms_saved_rest": {"placeholders": {"day": {"type": "String"}}},
-  "@ms_saved_set": {"placeholders": {"name": {"type": "String"}, "day": {"type": "String"}}},
-  "@ms_days_summary": {"placeholders": {"t": {"type": "int"}, "r": {"type": "int"}}},
+  "@ms_workouts_planned": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@ms_rest_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@ms_dest_busy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@ms_saved_moved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@ms_saved_swapped": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "@ms_saved_rest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@ms_saved_set": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@ms_days_summary": {
+    "placeholders": {
+      "t": {
+        "type": "int"
+      },
+      "r": {
+        "type": "int"
+      }
+    }
+  },
   "ms_weekdays_short": "SEG,TER,QUA,QUI,SEX,SÁB,DOM",
   "ms_weekdays_long": "segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo",
   "ms_weekdays_letter": "S,T,Q,Q,S,S,D",
@@ -2471,22 +2774,58 @@
   "comm_following_btn": "SEGUINDO",
   "comm_time_now": "agora",
   "comm_time_min": "{n} min",
-  "@comm_time_min": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_time_min": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_time_hour": "{n} h",
-  "@comm_time_hour": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_time_hour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_time_day": "{n} d",
-  "@comm_time_day": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_time_day": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_type_workout": "TREINO CONCLUÍDO",
   "comm_type_pr": "NOVO PR",
   "comm_type_streak": "SEQUÊNCIA",
   "comm_type_activity": "ATIVIDADE",
   "comm_type_imported": "ATIVIDADE IMPORTADA",
   "comm_metric_volume": "{value} kg volume",
-  "@comm_metric_volume": {"placeholders": {"value": {"type": "String"}}},
+  "@comm_metric_volume": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "comm_metric_sets": "{n} séries",
-  "@comm_metric_sets": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_metric_sets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_metric_prs": "{n} PRs",
-  "@comm_metric_prs": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_metric_prs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_view_workout": "Ver treino",
   "comm_label_distance": "DISTÂNCIA",
   "comm_label_duration": "DURAÇÃO",
@@ -2496,7 +2835,13 @@
   "comm_label_reps": "REPS",
   "comm_label_e1rm": "1RM ESTIMADO",
   "comm_streak_title": "{n} dias seguidos",
-  "@comm_streak_title": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_streak_title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_activity_default": "Atividade",
   "comm_empty_title": "Nenhuma publicação ainda",
   "comm_empty_body": "Seja o primeiro a compartilhar!",
@@ -2508,9 +2853,24 @@
   "comm_my_squad": "MEU SQUAD",
   "comm_my_squads": "MEUS SQUADS",
   "comm_squad_meta": "Modo {mode} · {members} membros",
-  "@comm_squad_meta": {"placeholders": {"mode": {"type": "String"}, "members": {"type": "int"}}},
+  "@comm_squad_meta": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
   "comm_squad_week": "Semana {week}",
-  "@comm_squad_week": {"placeholders": {"week": {"type": "int"}}},
+  "@comm_squad_week": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
   "comm_mode_alpha": "Alfa",
   "comm_mode_survivor": "Survivor",
   "comm_mode_roadrunner": "Roadrunner",
@@ -2539,7 +2899,13 @@
   "comm_delete_confirm": "Excluir",
   "comm_cancel": "Cancelar",
   "comm_block_title": "Bloquear {name}?",
-  "@comm_block_title": {"placeholders": {"name": {"type": "String"}}},
+  "@comm_block_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "comm_block_msg": "Vocês deixarão de ver as publicações um do outro na comunidade.",
   "comm_block_confirm": "Bloquear",
   "comm_report_title": "Denunciar publicação",
@@ -2562,9 +2928,24 @@
   "comm_share_label": "Compartilhar",
   "comm_more_label": "Mais ações",
   "comm_share_text": "{name} no BLDR: {detail}",
-  "@comm_share_text": {"placeholders": {"name": {"type": "String"}, "detail": {"type": "String"}}},
+  "@comm_share_text": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "comm_share_text_simple": "Confira a publicação de {name} no BLDR.",
-  "@comm_share_text_simple": {"placeholders": {"name": {"type": "String"}}},
+  "@comm_share_text_simple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "comm_view_activity": "Ver atividade",
   "comm_view_evolution": "Ver evolução",
   "comm_action_edit": "Editar publicação",
@@ -2573,7 +2954,13 @@
   "comm_edit_save": "SALVAR",
   "comm_edited": "Publicação atualizada.",
   "comm_workout_by": "Treino de {handle}",
-  "@comm_workout_by": {"placeholders": {"handle": {"type": "String"}}},
+  "@comm_workout_by": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
   "comm_label_volume": "VOLUME",
   "comm_label_sets": "SÉRIES",
   "comm_section_exercises": "EXERCÍCIOS",
@@ -2584,9 +2971,21 @@
   "comm_copy_done": "Treino adicionado aos Meus Treinos.",
   "comm_copy_limit": "Você atingiu o limite de 3 cópias este mês. Faça upgrade para o Club.",
   "comm_set_line": "Série {n}",
-  "@comm_set_line": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_set_line": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_imported_by": "Importada por {handle}",
-  "@comm_imported_by": {"placeholders": {"handle": {"type": "String"}}},
+  "@comm_imported_by": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
   "comm_label_pace": "RITMO MÉDIO",
   "comm_label_calories": "CALORIAS",
   "comm_label_hr_max": "FC MÁXIMA",
@@ -2595,9 +2994,21 @@
   "comm_detail_start": "Início",
   "comm_activity_note": "Dados compartilhados pelo usuário a partir da atividade importada.",
   "comm_pr_by": "Novo PR de {handle}",
-  "@comm_pr_by": {"placeholders": {"handle": {"type": "String"}}},
+  "@comm_pr_by": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
   "comm_pr_delta": "{value} kg vs. PR anterior",
-  "@comm_pr_delta": {"placeholders": {"value": {"type": "String"}}},
+  "@comm_pr_delta": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "comm_label_prev_pr": "PR ANTERIOR",
   "comm_label_evolution": "EVOLUÇÃO",
   "comm_section_recent": "EVOLUÇÃO RECENTE",
@@ -2621,7 +3032,13 @@
   "comm_change": "ALTERAR",
   "comm_workout_selected": "TREINO SELECIONADO",
   "comm_wearable_selected": "{source} · SELECIONADO",
-  "@comm_wearable_selected": {"placeholders": {"source": {"type": "String"}}},
+  "@comm_wearable_selected": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "comm_workout_fallback": "Treino concluído",
   "comm_include_prs": "Incluir PRs na publicação",
   "comm_add_photo": "Adicionar foto",
@@ -2655,18 +3072,42 @@
   "comm_comment_delete_msg": "Este comentário será removido da publicação.",
   "comm_comment_actions": "Ações do comentário",
   "comm_reply_to": "Respondendo a {handle}",
-  "@comm_reply_to": {"placeholders": {"handle": {"type": "String"}}},
+  "@comm_reply_to": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
   "comm_reply_hint": "Escreva uma resposta...",
   "comm_reply_send": "ENVIAR",
   "comm_label_kg_volume": "KG VOLUME",
   "comm_label_prs": "PRS",
   "comm_view_workout_cta": "VER TREINO",
   "comm_rank_status": "#{n} RANKING",
-  "@comm_rank_status": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_rank_status": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_followers": "{n} seguidores",
-  "@comm_followers": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_followers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_following_count": "{n} seguindo",
-  "@comm_following_count": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_following_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_section_performance": "PERFORMANCE",
   "comm_label_workouts": "TREINOS",
   "comm_section_achievements": "CONQUISTAS",
@@ -2675,7 +3116,13 @@
   "comm_profile_error": "Não foi possível carregar este perfil.",
   "comm_profile_actions": "Ações do perfil",
   "comm_open_profile": "Abrir perfil de {name}",
-  "@comm_open_profile": {"placeholders": {"name": {"type": "String"}}},
+  "@comm_open_profile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "comm_label_active_weeks": "SEMANAS ATIVAS",
   "comm_section_best_prs": "MELHORES PRS",
   "sq_new_title": "Novo Squad",
@@ -2691,7 +3138,13 @@
   "sq_field_validation": "VALIDAÇÃO",
   "sq_field_duration": "DURAÇÃO",
   "sq_duration_days": "{n} DIAS",
-  "@sq_duration_days": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_duration_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_mode_survivor_sub": "Último de pé",
   "sq_mode_alpha_sub": "XP acumulado",
   "sq_mode_roadrunner_sub": "Maior distância",
@@ -2709,13 +3162,43 @@
   "sq_created": "Squad criado. Convide a sua equipe.",
   "sq_create_error": "Não foi possível criar o Squad.",
   "sq_quota_create": "Você tem {left} de {limit} criações restantes este mês.",
-  "@sq_quota_create": {"placeholders": {"left": {"type": "int"}, "limit": {"type": "int"}}},
+  "@sq_quota_create": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "sq_quota_create_full": "Você já usou as {limit} criações gratuitas deste mês. Assine o BLDR Club para criar sem limites.",
-  "@sq_quota_create_full": {"placeholders": {"limit": {"type": "int"}}},
+  "@sq_quota_create_full": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "sq_quota_join": "Você tem {left} de {limit} participações restantes este mês.",
-  "@sq_quota_join": {"placeholders": {"left": {"type": "int"}, "limit": {"type": "int"}}},
+  "@sq_quota_join": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "sq_quota_join_full": "Você já usou as {limit} participações gratuitas deste mês. Assine o BLDR Club para continuar.",
-  "@sq_quota_join_full": {"placeholders": {"limit": {"type": "int"}}},
+  "@sq_quota_join_full": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "sq_subscribe": "ASSINAR BLDR CLUB",
   "sq_join_title": "Entrar com código",
   "sq_join_sub": "Digite o código de convite enviado pelo administrador do Squad.",
@@ -2725,14 +3208,26 @@
   "sq_join_not_found": "Nenhum Squad encontrado com este código.",
   "sq_join_already": "Você já é membro deste Squad.",
   "sq_join_welcome": "Bem-vindo ao Squad {name}.",
-  "@sq_join_welcome": {"placeholders": {"name": {"type": "String"}}},
+  "@sq_join_welcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sq_join_error": "Não foi possível entrar no Squad.",
   "sq_tab_overview": "VISÃO GERAL",
   "sq_tab_feed": "FEED",
   "sq_tab_ranking": "RANKING",
   "sq_label_today": "HOJE",
   "sq_days_left": "{n} dias restantes",
-  "@sq_days_left": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_days_left": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_day_left": "Encerra amanhã",
   "sq_last_day": "Último dia",
   "sq_finished": "Squad encerrado",
@@ -2754,16 +3249,46 @@
   "sq_feed_section": "ATIVIDADE RECENTE",
   "sq_feed_checkin": "CHECK-IN",
   "sq_week": "SEMANA {week}",
-  "@sq_week": {"placeholders": {"week": {"type": "int"}}},
+  "@sq_week": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
   "sq_you": "Você",
   "sq_score_days": "{n} dias",
-  "@sq_score_days": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_score_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_score_points": "{n} pts",
-  "@sq_score_points": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_score_points": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_score_km": "{value} km",
-  "@sq_score_km": {"placeholders": {"value": {"type": "String"}}},
+  "@sq_score_km": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "sq_lives": "{n} vidas",
-  "@sq_lives": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_lives": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_eliminated_section": "ELIMINADOS",
   "sq_chat": "CHAT",
   "sq_checkin": "CHECK-IN",
@@ -2773,7 +3298,13 @@
   "sq_settings_label": "Configurações do Squad",
   "sq_share_label": "Compartilhar Squad",
   "sq_share_sub": "Convide pessoas para {name}",
-  "@sq_share_sub": {"placeholders": {"name": {"type": "String"}}},
+  "@sq_share_sub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sq_share_invite": "Compartilhar convite",
   "sq_share_invite_sub": "Envie pelo seu app preferido.",
   "sq_share_link": "Copiar link",
@@ -2781,7 +3312,19 @@
   "sq_share_code": "Copiar código",
   "sq_copied": "Copiado.",
   "sq_invite_text": "Entre no Squad {name} no BLDR.\n\nLink: {link}\nCódigo: {code}",
-  "@sq_invite_text": {"placeholders": {"name": {"type": "String"}, "link": {"type": "String"}, "code": {"type": "String"}}},
+  "@sq_invite_text": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "sq_chat_title": "Chat do Squad",
   "sq_chat_info": "Mensagens visíveis apenas para membros do Squad.",
   "sq_chat_hint": "Mensagem para o Squad...",
@@ -2796,7 +3339,13 @@
   "sq_info_sheet_sub": "Edite os dados principais do grupo.",
   "sq_members": "Membros",
   "sq_members_count": "{n} membros",
-  "@sq_members_count": {"placeholders": {"n": {"type": "int"}}},
+  "@sq_members_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sq_members_sub": "Gerencie quem participa do Squad.",
   "sq_role_admin": "Administrador",
   "sq_role_member": "Membro",
@@ -2804,9 +3353,21 @@
   "sq_invite_members": "CONVIDAR MEMBROS",
   "sq_kick": "Remover do Squad",
   "sq_kick_sub": "{name} deixa de participar.",
-  "@sq_kick_sub": {"placeholders": {"name": {"type": "String"}}},
+  "@sq_kick_sub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sq_kick_msg": "{name} perde o acesso ao feed, ao chat e ao ranking deste Squad.",
-  "@sq_kick_msg": {"placeholders": {"name": {"type": "String"}}},
+  "@sq_kick_msg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sq_kick_confirm": "Remover",
   "sq_goal": "Meta diária",
   "sq_goal_none": "Nenhuma meta personalizada.",
@@ -2855,35 +3416,125 @@
   "chal_sec_last": "ÚLTIMO RESULTADO",
   "chal_sec_history": "HISTÓRICO",
   "chal_days_left": "{days} dias restantes",
-  "@chal_days_left": {"placeholders": {"days": {"type": "int"}}},
+  "@chal_days_left": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "chal_last_day": "Último dia",
   "chal_participants": "{a} participantes",
-  "@chal_participants": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_participants": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_ends_in": "Termina em {days} dias · {pct}% concluído",
-  "@chal_ends_in": {"placeholders": {"days": {"type": "int"}, "pct": {"type": "int"}}},
+  "@chal_ends_in": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "chal_view": "VER DESAFIO",
   "chal_prog_xp": "{a} / {b} XP",
-  "@chal_prog_xp": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "@chal_prog_xp": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "chal_prog_workouts": "{a} / {b} treinos",
-  "@chal_prog_workouts": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "@chal_prog_workouts": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "chal_prog_streak": "{a} / {b} dias",
-  "@chal_prog_streak": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "@chal_prog_streak": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "chal_goal": "META · {a}",
-  "@chal_goal": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_goal": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_unit_xp": "{a} XP",
-  "@chal_unit_xp": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_unit_xp": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_unit_workouts": "{a} treinos",
-  "@chal_unit_workouts": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_unit_workouts": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_unit_streak": "{a} dias de streak",
-  "@chal_unit_streak": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_unit_streak": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_duration_days": "{days} dias",
-  "@chal_duration_days": {"placeholders": {"days": {"type": "int"}}},
+  "@chal_duration_days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "chal_ended_on": "Encerrado em {a}",
-  "@chal_ended_on": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_ended_on": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_ended": "ENCERRADO",
   "chal_position": "POSIÇÃO",
   "chal_of_total": "de {a}",
-  "@chal_of_total": {"placeholders": {"a": {"type": "String"}}},
+  "@chal_of_total": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "chal_empty_active": "Você ainda não participa de nenhum desafio.",
   "chal_empty_discover": "Nenhum desafio novo por aqui agora.",
   "chal_empty_done": "Seus desafios encerrados aparecem aqui.",
@@ -2927,7 +3578,16 @@
   "chal_metrics_title": "Métricas disponíveis",
   "chal_metrics_list": "Treinos concluídos · Maior streak · XP acumulado",
   "chal_review_meta": "{a} · {days} dias de duração",
-  "@chal_review_meta": {"placeholders": {"a": {"type": "String"}, "days": {"type": "int"}}},
+  "@chal_review_meta": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "chal_before": "ANTES DE PUBLICAR",
   "chal_before_title": "O desafio começa quando você publicar.",
   "chal_before_body": "Depois de publicar, você poderá ajustar a meta na tela do desafio. A métrica principal não muda.",
@@ -2949,7 +3609,13 @@
   "rank_list": "CLASSIFICAÇÃO",
   "rank_you": "Você",
   "rank_workouts": "{a} treinos",
-  "@rank_workouts": {"placeholders": {"a": {"type": "String"}}},
+  "@rank_workouts": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "rank_lock": "Veja o top 50 no Club",
   "rank_empty": "Nenhum dado neste período.",
   "rank_error": "Não foi possível carregar o ranking.",
@@ -2962,7 +3628,13 @@
   "notif_week": "ESTA SEMANA",
   "notif_older": "ANTERIORES",
   "notif_yesterday_at": "ontem, {a}",
-  "@notif_yesterday_at": {"placeholders": {"a": {"type": "String"}}},
+  "@notif_yesterday_at": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
   "notif_empty_tab": "Nada por aqui nesta aba.",
   "notif_confirm_workout": "Confirmar treino",
   "notif_welcome": "Dar boas-vindas",
@@ -2973,7 +3645,13 @@
   "priv_about_body": "Escolha \"Só eu\" ao criar um post para guardá-lo aqui, longe do feed.",
   "priv_empty": "Você ainda não publicou posts privados.",
   "comm_pick_workout_sub": "{n} treinos mais recentes",
-  "@comm_pick_workout_sub": {"placeholders": {"n": {"type": "int"}}},
+  "@comm_pick_workout_sub": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "comm_photo_sheet_sub": "Adicionar uma foto à publicação",
   "comm_photo_gallery_sub": "Escolher uma foto existente",
   "comm_photo_camera_sub": "Abrir a câmera",
@@ -2987,14 +3665,38 @@
   "nutri2_eyebrow": "NUTRIÇÃO",
   "nutri2_title": "Seu dia",
   "nutri2_date_today": "Hoje, {date}",
-  "@nutri2_date_today": {"placeholders": {"date": {"type": "String"}}},
+  "@nutri2_date_today": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_date_yesterday": "Ontem, {date}",
-  "@nutri2_date_yesterday": {"placeholders": {"date": {"type": "String"}}},
+  "@nutri2_date_yesterday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_pill_today": "HOJE",
   "nutri2_kcal_goal": "de {goal} kcal",
-  "@nutri2_kcal_goal": {"placeholders": {"goal": {"type": "String"}}},
+  "@nutri2_kcal_goal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_macro_goal": "de {goal}g",
-  "@nutri2_macro_goal": {"placeholders": {"goal": {"type": "String"}}},
+  "@nutri2_macro_goal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_protein": "Proteína",
   "nutri2_carbs": "Carboidratos",
   "nutri2_fat": "Gorduras",
@@ -3003,14 +3705,32 @@
   "nutri2_iqd_regular": "REGULAR",
   "nutri2_iqd_poor": "RUIM",
   "nutri2_iqd_delta_up": "{n} pontos em relação à média da semana",
-  "@nutri2_iqd_delta_up": {"placeholders": {"n": {"type": "int"}}},
+  "@nutri2_iqd_delta_up": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_iqd_delta_down": "{n} pontos em relação à média da semana",
-  "@nutri2_iqd_delta_down": {"placeholders": {"n": {"type": "int"}}},
+  "@nutri2_iqd_delta_down": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_iqd_delta_same": "Igual à média da semana",
   "nutri2_iqd_locked": "IQD disponível no BLDR CLUB",
   "nutri2_hydration": "HIDRATAÇÃO",
   "nutri2_water_goal": "de {liters} L",
-  "@nutri2_water_goal": {"placeholders": {"liters": {"type": "String"}}},
+  "@nutri2_water_goal": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_water_add": "Adicionar água",
   "nutri2_meals_today": "REFEIÇÕES DE HOJE",
   "nutri2_meals_day": "REFEIÇÕES DO DIA",
@@ -3023,7 +3743,22 @@
   "nutri2_macro_carbs": "CARBOIDRATOS",
   "nutri2_macro_fat": "GORDURAS",
   "nutri2_food_macros": "{kcal} kcal   P {p}g   C {c}g   G {f}g",
-  "@nutri2_food_macros": {"placeholders": {"kcal": {"type": "String"}, "p": {"type": "String"}, "c": {"type": "String"}, "f": {"type": "String"}}},
+  "@nutri2_food_macros": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_edit_food": "Editar alimento",
   "nutri2_remove_food": "Remover alimento",
   "nutri2_date_sheet_title": "Escolher dia",
@@ -3036,21 +3771,48 @@
   "nutri2_water_custom": "PERSONALIZADO",
   "nutri2_water_today": "HOJE",
   "nutri2_water_today_value": "{value} L de {goal} L",
-  "@nutri2_water_today_value": {"placeholders": {"value": {"type": "String"}, "goal": {"type": "String"}}},
+  "@nutri2_water_today_value": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_water_cta": "ADICIONAR ÁGUA",
   "nutri2_water_less": "Diminuir",
   "nutri2_water_more": "Aumentar",
   "nutri2_water_remove_title": "Remover água",
   "nutri2_toast_added": "Alimento adicionado ao {meal}",
-  "@nutri2_toast_added": {"placeholders": {"meal": {"type": "String"}}},
+  "@nutri2_toast_added": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_toast_updated": "Alimento atualizado",
   "nutri2_toast_removed": "Alimento removido",
   "nutri2_toast_remove_error": "Não foi possível remover o alimento",
   "nutri2_toast_save_error": "Não foi possível salvar. Tente novamente.",
   "nutri2_toast_water_added": "+{ml} ml de água",
-  "@nutri2_toast_water_added": {"placeholders": {"ml": {"type": "String"}}},
+  "@nutri2_toast_water_added": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_toast_water_removed": "−{ml} ml de água",
-  "@nutri2_toast_water_removed": {"placeholders": {"ml": {"type": "String"}}},
+  "@nutri2_toast_water_removed": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_toast_water_error": "Não foi possível registrar a água",
   "nutri2_toast_goal_title": "Meta diária atingida!",
   "nutri2_toast_water_goal": "Meta de hidratação atingida!",
@@ -3064,19 +3826,49 @@
   "nutri2_copy_menu": "Copiar refeição",
   "nutri2_copy_dest_title": "Escolher destino",
   "nutri2_copy_desc": "Copiar {meal} · {kcal} kcal · {count} alimentos",
-  "@nutri2_copy_desc": {"placeholders": {"meal": {"type": "String"}, "kcal": {"type": "String"}, "count": {"type": "int"}}},
+  "@nutri2_copy_desc": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_copy_date_label": "DATA DE DESTINO",
   "nutri2_copy_meal_label": "REFEIÇÃO DE DESTINO",
   "nutri2_copy_continue": "CONTINUAR",
   "nutri2_copy_review_title": "Revisar cópia",
   "nutri2_copy_list_label": "ALIMENTOS A COPIAR",
   "nutri2_copy_food_meta": "{grams}g · {kcal} kcal",
-  "@nutri2_copy_food_meta": {"placeholders": {"grams": {"type": "String"}, "kcal": {"type": "String"}}},
+  "@nutri2_copy_food_meta": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_copy_behavior": "Os alimentos serão adicionados à refeição, sem substituir os itens existentes.",
   "nutri2_copy_confirm": "CONFIRMAR CÓPIA",
   "nutri2_copy_done_title": "Refeição copiada",
   "nutri2_copy_done_text": "{count} alimentos adicionados ao {meal}",
-  "@nutri2_copy_done_text": {"placeholders": {"count": {"type": "int"}, "meal": {"type": "String"}}},
+  "@nutri2_copy_done_text": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_copy_done_sub": "Quantidades originais preservadas. Valores nutricionais atualizados.",
   "nutri2_copy_finish": "CONCLUIR",
   "nutri2_close": "Fechar",
@@ -3094,7 +3886,22 @@
   "nutri2_view_all": "VER TODOS",
   "nutri2_results": "RESULTADOS",
   "nutri2_food_meta": "{grams} g  ·  P {p}g  ·  C {c}g  ·  G {f}g",
-  "@nutri2_food_meta": {"placeholders": {"grams": {"type": "String"}, "p": {"type": "String"}, "c": {"type": "String"}, "f": {"type": "String"}}},
+  "@nutri2_food_meta": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_empty_list": "Nenhum alimento encontrado.",
   "nutri2_create_food": "Cadastrar alimento",
   "nutri2_add_food_eyebrow": "ADICIONAR ALIMENTO",
@@ -3111,7 +3918,13 @@
   "nutri2_unit_weight": "PESO DE 1 UNIDADE (g)",
   "nutri2_nutrition_info": "INFORMAÇÃO NUTRICIONAL",
   "nutri2_per_grams": "por {grams} g",
-  "@nutri2_per_grams": {"placeholders": {"grams": {"type": "String"}}},
+  "@nutri2_per_grams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_p_short": "PROTEÍNA",
   "nutri2_c_short": "CARBO",
   "nutri2_f_short": "GORDURA",
@@ -3119,18 +3932,39 @@
   "nutri2_add_in_hint": "Pós-treino e outras refeições disponíveis ao deslizar",
   "nutri2_add_cta": "ADICIONAR ALIMENTO",
   "nutri2_edit_subtitle": "{meal} · alimento registrado",
-  "@nutri2_edit_subtitle": {"placeholders": {"meal": {"type": "String"}}},
+  "@nutri2_edit_subtitle": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_save_changes": "SALVAR ALTERAÇÕES",
   "nutri2_remove_cta": "REMOVER ALIMENTO",
   "nutri2_remove_title": "Remover alimento?",
   "nutri2_remove_subtitle": "{food} será removido do {meal}",
-  "@nutri2_remove_subtitle": {"placeholders": {"food": {"type": "String"}, "meal": {"type": "String"}}},
+  "@nutri2_remove_subtitle": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_remove_warning": "Essa ação atualizará calorias, macros e IQD do dia.",
   "nutri2_cancel": "CANCELAR",
   "nutri2_create_title": "Cadastrar alimento",
   "nutri2_create_basic": "Dados básicos",
   "nutri2_step": "{n} DE 2",
-  "@nutri2_step": {"placeholders": {"n": {"type": "int"}}},
+  "@nutri2_step": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_create_name": "NOME DO ALIMENTO",
   "nutri2_create_name_hint": "Ex: Iogurte natural integral",
   "nutri2_create_brand": "MARCA · OPCIONAL",
@@ -3146,7 +3980,13 @@
   "nutri2_create_continue": "CONTINUAR",
   "nutri2_create_info_title": "Informação nutricional",
   "nutri2_create_info_sub": "{name} · base de 100 g",
-  "@nutri2_create_info_sub": {"placeholders": {"name": {"type": "String"}}},
+  "@nutri2_create_info_sub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_create_kcal": "CALORIAS",
   "nutri2_create_protein": "PROTEÍNAS",
   "nutri2_create_carbs": "CARBOIDRATOS",
@@ -3174,7 +4014,16 @@
   "nutri2_save_meal_hint": "Ex: Almoço completo",
   "nutri2_save_meal_cta": "SALVAR REFEIÇÃO",
   "nutri2_save_meal_desc": "{count} alimentos · {kcal} kcal",
-  "@nutri2_save_meal_desc": {"placeholders": {"count": {"type": "int"}, "kcal": {"type": "String"}}},
+  "@nutri2_save_meal_desc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_toast_meal_saved": "Refeição salva",
   "nutri2_saved_eyebrow": "MINHA NUTRIÇÃO",
   "nutri2_saved_title": "Refeições Salvas",
@@ -3182,20 +4031,56 @@
   "nutri2_saved_list": "REFEIÇÕES CADASTRADAS",
   "nutri2_saved_empty": "Nenhuma refeição salva. Use \"⋯\" numa refeição do dia e \"Salvar como refeição\".",
   "nutri2_saved_macros": "P {p}g  ·  C {c}g  ·  G {f}g",
-  "@nutri2_saved_macros": {"placeholders": {"p": {"type": "String"}, "c": {"type": "String"}, "f": {"type": "String"}}},
+  "@nutri2_saved_macros": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_saved_detail_eyebrow": "REFEIÇÃO SALVA",
   "nutri2_saved_detail_sub": "{desc}  ·  {count} alimentos",
-  "@nutri2_saved_detail_sub": {"placeholders": {"desc": {"type": "String"}, "count": {"type": "int"}}},
+  "@nutri2_saved_detail_sub": {
+    "placeholders": {
+      "desc": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_saved_items": "ALIMENTOS DA REFEIÇÃO",
   "nutri2_saved_add": "ADICIONAR AO DIÁRIO",
   "nutri2_saved_confirm_eyebrow": "CONFIRMAR ADIÇÃO",
   "nutri2_saved_confirm_title": "Adicionar refeição",
   "nutri2_saved_confirm_note": "Os {count} alimentos serão adicionados ao diário.",
-  "@nutri2_saved_confirm_note": {"placeholders": {"count": {"type": "int"}}},
+  "@nutri2_saved_confirm_note": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutri2_saved_confirm_cta": "CONFIRMAR ADIÇÃO",
   "nutri2_back": "Voltar",
   "nutri2_toast_saved_added": "{count} alimentos adicionados ao {meal}",
-  "@nutri2_toast_saved_added": {"placeholders": {"count": {"type": "int"}, "meal": {"type": "String"}}},
+  "@nutri2_toast_saved_added": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_create_unit_weight": "PESO DE 1 UNIDADE",
   "nutri2_create_unit_measure": "UNIDADE DE MEDIDA",
   "nutri2_create_unit_help": "Informe o peso de 1 unidade. O BLDR usa esse valor para calcular automaticamente qualquer quantidade consumida.",
@@ -3204,21 +4089,63 @@
   "nutri2_create_need_unit": "Informe o peso de 1 unidade",
   "nutri2_create_base_value_ml": "100 ml   ·   FIXO",
   "nutri2_create_info_sub_ml": "{name} · base de 100 ml",
-  "@nutri2_create_info_sub_ml": {"placeholders": {"name": {"type": "String"}}},
+  "@nutri2_create_info_sub_ml": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_per_ml": "por {ml} ml",
-  "@nutri2_per_ml": {"placeholders": {"ml": {"type": "String"}}},
+  "@nutri2_per_ml": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_unit_weight_ml": "VOLUME DE 1 UNIDADE (ml)",
   "nutri2_food_meta_ml": "{ml} ml  ·  P {p}g  ·  C {c}g  ·  G {f}g",
-  "@nutri2_food_meta_ml": {"placeholders": {"ml": {"type": "String"}, "p": {"type": "String"}, "c": {"type": "String"}, "f": {"type": "String"}}},
+  "@nutri2_food_meta_ml": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_qty_kcal": "{qty} · {kcal} kcal",
-  "@nutri2_qty_kcal": {"placeholders": {"qty": {"type": "String"}, "kcal": {"type": "String"}}},
+  "@nutri2_qty_kcal": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_country_title": "BANCO DE ALIMENTOS",
   "nutri2_country_br": "Brasil",
   "nutri2_country_us": "Estados Unidos",
   "nutri2_country_ca": "Canadá",
   "nutri2_country_it": "Itália",
   "nutri2_country_a11y": "Banco de alimentos: {country}",
-  "@nutri2_country_a11y": {"placeholders": {"country": {"type": "String"}}},
+  "@nutri2_country_a11y": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
   "cat_int_baked": "Panificados",
   "cat_int_beef": "Carne bovina",
   "cat_int_beverages": "Bebidas",
@@ -3245,14 +4172,26 @@
   "nutri2_saved_delete": "EXCLUIR REFEIÇÃO",
   "nutri2_saved_delete_title": "Excluir refeição salva?",
   "nutri2_saved_delete_msg": "\"{name}\" sairá das suas refeições salvas. O diário não muda.",
-  "@nutri2_saved_delete_msg": {"placeholders": {"name": {"type": "String"}}},
+  "@nutri2_saved_delete_msg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "nutri2_saved_delete_confirm": "Excluir",
   "nutri2_toast_saved_deleted": "Refeição salva excluída",
   "nutri2_toast_saved_delete_error": "Não foi possível excluir a refeição",
   "nutri2_ml_note": "1 ml ≈ 1 g (cálculo aproximado)",
   "nutri2_unit_weight_g": "PESO DE 1 UNIDADE (g)",
   "nav_minimized_semantics": "Navegação, aba atual: {tab}",
-  "@nav_minimized_semantics": {"placeholders": {"tab": {"type": "String"}}},
+  "@nav_minimized_semantics": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  },
   "nav_expand_hint": "Toque duas vezes para expandir a navegação",
   "home_load_error": "Não foi possível carregar a Home. Puxe para atualizar.",
   "nutri2_refresh_error": "Não foi possível atualizar. Mostrando os últimos dados.",
@@ -3260,9 +4199,24 @@
   "wlib_title": "BIBLIOTECA DE TREINOS",
   "wlib_subtitle": "Encontre seu próximo treino",
   "wlib_count_available": "{count, plural, =1{1 ficha disponível} other{{count} fichas disponíveis}}",
-  "@wlib_count_available": {"placeholders": {"count": {"type": "int"}}},
+  "@wlib_count_available": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_count_filtered": "{visible} de {total} fichas",
-  "@wlib_count_filtered": {"placeholders": {"visible": {"type": "int"}, "total": {"type": "int"}}},
+  "@wlib_count_filtered": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_section_classic": "Clássicos",
   "wlib_section_goat": "GOAT",
   "wlib_section_home": "Em casa",
@@ -3274,13 +4228,37 @@
   "wlib_level_intermediate": "Intermediário",
   "wlib_level_advanced": "Avançado",
   "wlib_days_per_week": "{count, plural, =1{1 dia na semana} other{{count} dias na semana}}",
-  "@wlib_days_per_week": {"placeholders": {"count": {"type": "int"}}},
+  "@wlib_days_per_week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_cycle_days": "Ciclo de {count} dias",
-  "@wlib_cycle_days": {"placeholders": {"count": {"type": "int"}}},
+  "@wlib_cycle_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_split": "Divisão {label}",
-  "@wlib_split": {"placeholders": {"label": {"type": "String"}}},
+  "@wlib_split": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "wlib_minutes": "~{minutes}min",
-  "@wlib_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@wlib_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_filter_button": "Filtrar fichas",
   "wlib_filter_active": "Filtros ativos",
   "wlib_back": "Voltar",
@@ -3320,7 +4298,13 @@
   "wlib_muscle_core": "Core",
   "wlib_muscle_adductors": "Adutores",
   "wlib_exercise_count": "{count, plural, =1{1 exercício} other{{count} exercícios}}",
-  "@wlib_exercise_count": {"placeholders": {"count": {"type": "int"}}},
+  "@wlib_exercise_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_how_to_use": "Como usar essa ficha",
   "wlib_add_to_my_workouts": "Adicionar a Meus Treinos",
   "wlib_gif": "GIF",
@@ -3328,13 +4312,37 @@
   "wlib_or": "ou",
   "wlib_per_side": "/lado",
   "wlib_rir": "RIR {value}",
-  "@wlib_rir": {"placeholders": {"value": {"type": "String"}}},
+  "@wlib_rir": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "wlib_warmup_sets": "+{count} aquec.",
-  "@wlib_warmup_sets": {"placeholders": {"count": {"type": "int"}}},
+  "@wlib_warmup_sets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_seconds": "{value}s",
-  "@wlib_seconds": {"placeholders": {"value": {"type": "int"}}},
+  "@wlib_seconds": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_minutes_short": "{value}min",
-  "@wlib_minutes_short": {"placeholders": {"value": {"type": "int"}}},
+  "@wlib_minutes_short": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "wlib_muscles_worked": "Músculos trabalhados",
   "wlib_primary": "Primários",
   "wlib_secondary": "Secundários",
@@ -3381,31 +4389,88 @@
   "pv2_unit_days": "dias",
   "pv2_unit_achievements": "conquistas",
   "pv2_hours": "{n}h",
-  "@pv2_hours": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_hours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_progress": "SEU PROGRESSO",
   "pv2_see_all": "Ver tudo →",
   "pv2_weight_30d": "PESO · ÚLTIMOS 30 DIAS",
   "pv2_weight_value": "{v} kg",
-  "@pv2_weight_value": {"placeholders": {"v": {"type": "String"}}},
+  "@pv2_weight_value": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_weight_empty": "Registre seu peso para ver a evolução.",
   "pv2_bldr_progression": "PROGRESSÃO BLDR",
   "pv2_level": "Nível {n}",
-  "@pv2_level": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_level": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_rank": "#{n} no ranking",
-  "@pv2_rank": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_rank": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_xp": "{xp} XP",
-  "@pv2_xp": {"placeholders": {"xp": {"type": "String"}}},
+  "@pv2_xp": {
+    "placeholders": {
+      "xp": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_achievements": "CONQUISTAS",
   "pv2_achievements_count": "{a}/{b} →",
-  "@pv2_achievements_count": {"placeholders": {"a": {"type": "int"}, "b": {"type": "int"}}},
+  "@pv2_achievements_count": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_achievements_empty": "Suas conquistas aparecem aqui.",
   "pv2_consistency": "CONSISTÊNCIA",
   "pv2_streak_days": "{n, plural, =0{0 dias} =1{1 dia} other{{n} dias}}",
-  "@pv2_streak_days": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_streak_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_best": "Melhor {n}",
-  "@pv2_best": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_best": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_best_lower": "Melhor {n}+",
-  "@pv2_best_lower": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_best_lower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_wd_1": "S",
   "pv2_wd_2": "T",
   "pv2_wd_3": "Q",
@@ -3414,9 +4479,21 @@
   "pv2_wd_6": "S",
   "pv2_wd_7": "D",
   "pv2_day_done": "{day}: treinou",
-  "@pv2_day_done": {"placeholders": {"day": {"type": "String"}}},
+  "@pv2_day_done": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_day_missed": "{day}: sem treino",
-  "@pv2_day_missed": {"placeholders": {"day": {"type": "String"}}},
+  "@pv2_day_missed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_edit_label": "Editar perfil",
   "pv2_settings_label": "Configurações",
   "pv2_share_label": "Compartilhar perfil",
@@ -3434,12 +4511,24 @@
   "pv2_share_text_sub": "Mensagem para chamar amigos",
   "pv2_share_message": "Confira meu perfil do BLDR!\n\nJunte-se à comunidade BLDR CLUB!",
   "pv2_share_subject": "Perfil BLDR de {name}",
-  "@pv2_share_subject": {"placeholders": {"name": {"type": "String"}}},
+  "@pv2_share_subject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_share_error": "Não foi possível gerar o card.",
   "pv2_share_preview": "Prévia do card",
   "pv2_share_send": "COMPARTILHAR",
   "pv2_card_level": "NÍVEL {n}",
-  "@pv2_card_level": {"placeholders": {"n": {"type": "int"}}},
+  "@pv2_card_level": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_card_footer": "bldrapp.com.br",
   "pv2_edit_title": "Editar perfil",
   "pv2_edit_subtitle": "Atualize como seu perfil aparece no BLDR",
@@ -3454,7 +4543,16 @@
   "pv2_edit_bio_hint": "Conte em poucas palavras quem você é",
   "pv2_edit_bio_unavailable": "A bio fica disponível após a próxima atualização do servidor.",
   "pv2_edit_counter": "{n} / {max}",
-  "@pv2_edit_counter": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
+  "@pv2_edit_counter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "pv2_edit_username_taken": "Username já em uso",
   "pv2_edit_username_ok": "Username disponível",
   "pv2_edit_username_checking": "Verificando…",
@@ -3500,7 +4598,13 @@
   "pv2_settings_sign_out": "Sair",
   "pv2_settings_delete": "Excluir conta",
   "pv2_settings_version": "versão {v}",
-  "@pv2_settings_version": {"placeholders": {"v": {"type": "String"}}},
+  "@pv2_settings_version": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_settings_free": "Gratuito",
   "pv2_settings_sign_out_title": "Sair da conta?",
   "pv2_settings_sign_out_msg": "Você poderá entrar de novo quando quiser.",
@@ -3570,7 +4674,13 @@
   "pv2_goals_edit_cal_help": "Ao definir uma meta manual, a recomendação do HAVOK será substituída.",
   "pv2_goals_use_havok": "Usar recomendação do HAVOK",
   "pv2_goals_edit_macro_title": "Editar {macro}",
-  "@pv2_goals_edit_macro_title": {"placeholders": {"macro": {"type": "String"}}},
+  "@pv2_goals_edit_macro_title": {
+    "placeholders": {
+      "macro": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_goals_edit_macro_sub": "Quantidade diária em gramas.",
   "pv2_goals_edit_macro_label": "GRAMAS POR DIA",
   "pv2_goals_update": "Atualizar meta",
@@ -3620,7 +4730,13 @@
   "pv2_int_sync_now": "Sincronizar agora",
   "pv2_int_sync_never": "Nenhuma sincronização registrada",
   "pv2_int_sync_ago": "Última sincronização {time}",
-  "@pv2_int_sync_ago": { "placeholders": { "time": { "type": "String" } } },
+  "@pv2_int_sync_ago": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_int_sync_done": "Dados sincronizados",
   "pv2_int_helper1": "O BLDR usa somente os dados autorizados por você.",
   "pv2_int_helper2": "Permissões podem ser alteradas a qualquer momento.",
@@ -3662,13 +4778,37 @@
   "pv2_wear_data_energy": "Calorias ativas",
   "pv2_wear_data_energy_sub": "Gravadas no app Saúde",
   "pv2_wear_disconnect": "Desconectar {name}",
-  "@pv2_wear_disconnect": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_disconnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_reconnect": "Reconectar {name}",
-  "@pv2_wear_reconnect": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_reconnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_connect_name": "Conectar {name}",
-  "@pv2_wear_connect_name": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_connect_name": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_disconnect_title": "Desconectar {name}?",
-  "@pv2_wear_disconnect_title": { "placeholders": { "name": { "type": "String" } } },
+  "@pv2_wear_disconnect_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pv2_wear_disconnect_whoop_body": "O BLDR deixa de sincronizar seus dados do WHOOP. Dados já sincronizados continuam no seu histórico.",
   "pv2_wear_push_note": "A Garmin envia suas atividades automaticamente após cada sincronização do relógio.",
   "pv2_wear_setup_note": "A integração está pronta no BLDR e aguarda a liberação da Garmin. Você poderá conectar assim que estiver disponível.",
@@ -3757,7 +4897,13 @@
   "pv2_report_sending": "Enviando…",
   "pv2_report_error": "Não foi possível enviar agora. Tente novamente.",
   "pv2_report_sent": "Recebemos sua mensagem. Protocolo {protocolo}.",
-  "@pv2_report_sent": {"placeholders": {"protocolo": {"type": "String"}}},
+  "@pv2_report_sent": {
+    "placeholders": {
+      "protocolo": {
+        "type": "String"
+      }
+    }
+  },
   "auth2_back": "Voltar",
   "auth2_login_title": "Bem-vindo de volta",
   "auth2_login_subtitle": "Entre para continuar sua jornada.",
@@ -3834,7 +4980,13 @@
   "auth2_newpass_success": "Senha alterada.",
   "auth2_recovery_expired": "Sua sessão de recuperação expirou. Solicite um novo código.",
   "auth2_resend_in": "Reenviar em {time}",
-  "@auth2_resend_in": {"placeholders": {"time": {"type": "String"}}},
+  "@auth2_resend_in": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "auth2_username_not_applied": "Não foi possível usar o username escolhido. Você pode definir um no seu perfil.",
   "auth2_apple_manual_title": "Desconecte o BLDR da Apple",
   "auth2_apple_manual_body": "Sua conta foi excluída. Para remover também o acesso do BLDR ao seu Apple ID, abra Ajustes > [seu nome] > Iniciar Sessão com a Apple > BLDR e toque em Parar de usar o ID Apple.",
@@ -3850,7 +5002,13 @@
   "workout_delete_linked_title": "Excluir treino?",
   "workout_delete_linked_body": "Este treino está em {count, plural, =1{1 dia} other{{count} dias}} do seu planejamento semanal. Ao excluí-lo, esses dias ficarão como “Treino indisponível” até você ajustar o planejamento. Seu histórico não é alterado.",
   "workout_delete_linked_confirm": "Excluir treino",
-  "@workout_delete_linked_body": {"placeholders": {"count": {"type": "int"}}},
+  "@workout_delete_linked_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "garmin_connect_name": "Garmin Connect™",
   "garmin_status_updated_at": "Dados Garmin · atualizado às {time}",
   "garmin_status_updated_on": "Dados Garmin · atualizado em {date}, {time}",
@@ -3877,9 +5035,30 @@
   "garmin_ai_revoke": "Revogar",
   "garmin_ai_saved": "Autorização salva.",
   "garmin_ai_revoked": "Autorização revogada.",
-  "@garmin_status_updated_at": {"placeholders": {"time": {"type": "String"}}},
-  "@garmin_status_updated_on": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
-  "@garmin_status_stale": {"placeholders": {"date": {"type": "String"}}},
+  "@garmin_status_updated_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@garmin_status_updated_on": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@garmin_status_stale": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "havok_memory_load_error": "Não foi possível carregar as memórias.",
   "havok_memory_retry": "Tentar de novo",
   "havok_memory_write_error": "Não foi possível salvar a alteração. Tente de novo.",
@@ -3918,8 +5097,23 @@
   "havok_garmin_corr_sleep_battery": "Sono e Body Battery variaram juntos no período (correlação, não causa).",
   "havok_garmin_corr_stress_sleep": "Estresse e Sleep Score variaram em sentidos opostos no período (correlação, não causa).",
   "havok_garmin_computed_by": "Calculado pelo BLDR Analytics · sem IA externa",
-  "@havok_garmin_period": {"placeholders": {"days": {"type": "int"}}},
-  "@havok_garmin_activities": {"placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@havok_garmin_period": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@havok_garmin_activities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "sport2_tagline": "SEU ESPORTE. SEU RITMO.",
   "sport2_hub_subtitle": "Tudo pronto para sua próxima atividade.",
   "sport2_outdoor_label": "ATIVIDADE AO AR LIVRE",
@@ -4695,5 +5889,129 @@
   "onb2_wd_thu": "Qui",
   "onb2_wd_fri": "Sex",
   "onb2_wd_sat": "Sáb",
-  "onb2_wd_sun": "Dom"
+  "onb2_wd_sun": "Dom",
+  "havok3_sugg_nutrition_1": "Quanto falta de proteína hoje?",
+  "havok3_sugg_nutrition_2": "Sugere uma refeição dentro da minha meta",
+  "havok3_sugg_progress_1": "Como está minha evolução?",
+  "havok3_sugg_progress_2": "Minha tendência de peso está boa?",
+  "havok3_sugg_plan_1": "Reorganiza minha semana",
+  "havok3_sugg_plan_2": "Por que esse treino está hoje?",
+  "havok3_sugg_workouts_1": "Ajusta o volume do meu treino",
+  "havok3_sugg_workouts_2": "Qual grupo muscular estou negligenciando?",
+  "havok3_sugg_club_workouts_1": "Como está minha aderência no Club?",
+  "havok3_sugg_club_workouts_2": "Sugere um ajuste no meu treino de hoje",
+  "havok3_sugg_club_sports_1": "Monta um treino pro meu esporte",
+  "havok3_sugg_club_sports_2": "Como ajusto o protocolo ativo?",
+  "havok3_sugg_club_community_1": "Como estou no ranking da semana?",
+  "havok3_sugg_club_community_2": "Bora bater uma meta em grupo?",
+  "havok3_sugg_dashboard_1": "Como está minha semana?",
+  "havok3_sugg_dashboard_2": "O que eu ajusto no meu plano hoje?",
+  "havok3_sugg_dashboard_3": "Monta uma refeição para bater minha proteína",
+  "havok3_status_thinking": "Analisando seu contexto BLDR...",
+  "havok3_status_typing": "Respondendo com seu contexto BLDR",
+  "havok3_thinking": "Pensando",
+  "havok3_typing": "Digitando",
+  "havok3_hint_thinking": "HAVOK está analisando...",
+  "havok3_hint_typing": "Gerando resposta...",
+  "havok3_stop": "Parar",
+  "havok3_cross_title": "CRUZANDO SEU CONTEXTO BLDR",
+  "havok3_cross_reading": "Lendo seu contexto BLDR...",
+  "havok3_cross_preparing": "Preparando sua resposta...",
+  "havok3_sig_workouts": "Treinos desta semana",
+  "havok3_sig_workouts_value": "{done} de {planned}",
+  "@havok3_sig_workouts_value": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "havok3_sig_workouts_count": "{done} concluídos",
+  "@havok3_sig_workouts_count": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "havok3_sig_nutrition": "Nutrição de hoje",
+  "havok3_sig_nutrition_value": "{protein} de {goal} g proteína",
+  "@havok3_sig_nutrition_value": {
+    "placeholders": {
+      "protein": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "havok3_sig_sleep": "Sono recente ({source})",
+  "@havok3_sig_sleep": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "havok3_sig_streak": "Sequência de treinos",
+  "havok3_sig_streak_value": "{days} dias",
+  "@havok3_sig_streak_value": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "havok3_short_workouts": "treinos",
+  "havok3_short_nutrition": "nutrição",
+  "havok3_short_sleep": "sono",
+  "havok3_short_streak": "sequência",
+  "havok3_context_done": "Contexto analisado",
+  "havok3_context_done_with": "Contexto analisado · {list}",
+  "@havok3_context_done_with": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "havok3_preparing_cards": "PREPARANDO RESUMO E SUGESTÃO",
+  "havok3_mem_title": "Memória do HAVOK",
+  "havok3_mem_subtitle": "Contexto que o HAVOK usa para personalizar suas respostas.",
+  "havok3_mem_section": "O QUE O HAVOK LEMBRA",
+  "havok3_mem_count": "{count, plural, =0{0 itens ativos} =1{1 item ativo} other{{count} itens ativos}}",
+  "@havok3_mem_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "havok3_mem_empty": "O HAVOK ainda não guardou nada. Conforme vocês conversam, ele aprende suas preferências — como horário de treino, equipamentos e dieta — quando você contar.",
+  "havok3_mem_info": "Você controla essa memória. Toque em qualquer item para editar ou limpar — ela é apenas contexto e não substitui seus registros de treino ou saúde.",
+  "havok3_mem_manage": "Gerenciar memória",
+  "havok3_mem_manage_done": "Concluir",
+  "havok3_mem_clear_all": "Limpar toda a memória",
+  "havok3_mem_footer": "O HAVOK pode interpretar contexto incorretamente. Você pode revisar ou corrigir a qualquer momento.",
+  "havok3_mem_close": "Fechar",
+  "havok3_mem_edit": "Editar",
+  "havok3_mem_forget": "Esquecer",
+  "havok3_mem_edit_title": "Editar memória",
+  "havok3_mem_save": "Salvar",
+  "havok3_mem_delete_item": "Excluir {label}",
+  "@havok3_mem_delete_item": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "havok3_mem_clear_title": "Limpar toda a memória?",
+  "havok3_mem_clear_body": "O HAVOK deixará de usar todas as suas preferências e contextos salvos. Isso não pode ser desfeito.",
+  "havok3_mem_clear_confirm": "Limpar",
+  "havok3_cancel": "Cancelar"
 }

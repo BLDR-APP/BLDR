@@ -2490,6 +2490,40 @@ abstract final class BldrHavokChatColorsV2 {
   static const mealTileSelBorder = Color(0xE6D4AF37);
   static const mealTileHours = Color(0xFF8A8A84);
   static const recording = Color(0xFFEF4444);
+  // Pensando / Digitando (56:22, 56:131)
+  static const thinkingText = Color(0xEBE8C96B);
+  static const agentSep = Color(0xFF70706B);
+  static const crossBg = Color(0xF5161615);
+  static const crossBorder = Color(0x42D4AF37);
+  static const crossTitle = Color(0xE6D4AF37);
+  static const crossRow = Color(0xE0F5F5F2);
+  static const crossValue = Color(0xE69E9E99);
+  static const crossActive = Color(0xFFE8C96B);
+  static const shimmerGold = Color(0x21D4B038);
+  static const shimmerGoldMid = Color(0x0DD4B038);
+  static const shimmerWhite = Color(0x12FFFFFF);
+  static const shimmerWhiteMid = Color(0x08FFFFFF);
+  static const shimmerEnd = Color(0x03FFFFFF);
+  static const pillBg = Color(0xF21D1D1C);
+  static const pillBorder = Color(0x40D4AF37);
+  static const pillText = Color(0xF29E9E99);
+  static const preparingBg = Color(0xA6161615);
+  static const preparingBorder = Color(0x0FFFFFFF);
+  static const preparingTitle = Color(0xB8D4AF37);
+  static const stopBg = Color(0x24D4AF37);
+  static const stopBorder = Color(0xBFD4AF37);
+  static const typedText = Color(0xF5F5F5F2);
+  // Memória (53:274)
+  static const memTitle = Color(0xFFF5F5F2);
+  static const memText = Color(0xFFA3A39E);
+  static const memMuted = Color(0xFF7A7A75);
+  static const memCardBg = Color(0xFF131311);
+  static const memCardBorder = Color(0xE62B2A24);
+  static const memIconBg = Color(0x1AD4AF37);
+  static const memIconBorder = Color(0x40D4AF37);
+  static const memInfoBg = Color(0xFF10100F);
+  static const memInfoBorder = Color(0xB32B2A24);
+  static const memCloseBorder = Color(0xFF2B2A24);
 }
 
 /// Onboarding V2 (Figma mkRHTqXTGtkkmrhiTD2ZQz, frames 2:80…3:323).
