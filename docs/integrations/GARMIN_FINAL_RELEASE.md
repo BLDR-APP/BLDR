@@ -263,3 +263,8 @@ flutter run --release -d <id-do-iPhone> --dart-define-from-file=dart_defines.dev
 - **Preview removido** (commit seguinte ao 99f2e2c): sem tela, flag, fixtures
   ou textos de preview no app. Fixtures só nos testes.
 - Testes: `test/shared/dashboard/garmin_home_carousel_test.dart` (12).
+
+
+## 15. Garmin → BAE → HAVOK interno (2026-12-26)
+
+Implementado sem IA externa e inativo em produção. Ver `GARMIN_HAVOK_INTERNAL.md`. Flags `GARMIN_AI_*` não alteradas.

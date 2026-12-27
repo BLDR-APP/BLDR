@@ -342,6 +342,12 @@ Garmin no turno: prompt de atribuição (sem equiparar WHOOP, sem diagnóstico) 
 nenhuma memória gravada. Desligado em produção. Ver
 `docs/integrations/GARMIN_FINAL_RELEASE.md` §5.
 
+### 8.7.2 Garmin interno (2026-12-26)
+
+Resumo determinístico do BAE exibido em um card próprio, sem passar pelo
+modelo. Gate, consentimento e isolamento em
+`docs/integrations/GARMIN_HAVOK_INTERNAL.md`.
+
 ### 8.6.1 Formação de memórias (BL-43, 2026-12-26)
 
 Proposta do modelo com evidência literal da mensagem atual, validada no

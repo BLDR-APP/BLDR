@@ -228,3 +228,10 @@ negrito seletivo, sem encerramento motivacional genérico; Markdown simples.
 
 Rollback imediato: `HAVOK_ANALYTICS_V3=false` (legado no próximo request,
 sem deploy; memórias intactas).
+
+
+### Garmin interno (2026-12-26)
+
+O card `garminInsight` não gera memória e não volta ao modelo: a memória só se forma
+da mensagem do usuário, e o histórico lê só `content`. Ver
+`docs/integrations/GARMIN_HAVOK_INTERNAL.md`.

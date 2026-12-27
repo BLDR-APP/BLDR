@@ -52,3 +52,8 @@ Nenhuma vulnerabilidade P0 encontrada.
 | Reconectar | upsert por `user_id`; mesmo `garmin_user_id` permitido | OK |
 
 Authentication V2, `delete-user-account`, BL-18/19/38 não foram alterados.
+
+
+## HAVOK interno (2026-12-26)
+
+Os dados Garmin não vão a fornecedores de IA: o resumo é calculado no servidor do BLDR e enviado só ao app do próprio usuário (RLS + filtro `user_id`). Consentimento específico e revogável. Detalhes em `GARMIN_HAVOK_INTERNAL.md`.

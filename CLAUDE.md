@@ -108,6 +108,15 @@ Exceções ao Figma:
   persistência, sincronização ou compartilhamento desses dados sem
   aprovação. Catálogo: `docs/profile/APPLE_HEALTH_DATA_CATALOG.md`.
 
+### Garmin no HAVOK — só processamento interno (decisão oficial)
+
+- Garmin → BAE → HAVOK é determinístico e interno (`garmin_internal.ts`).
+  O resumo vai em `response_data.garminInsight` e nunca entra em prompt,
+  histórico, resumo, memória ou log.
+- Consentimento próprio (`havok_internal_analytics`), separado do de IA
+  externa. `GARMIN_AI_*` seguem desligadas.
+- Kill switch `HAVOK_GARMIN_INTERNAL`. Ver `docs/integrations/GARMIN_HAVOK_INTERNAL.md`.
+
 ### HAVOK — memória e rollout (decisão oficial)
 
 - Memória persistente só a partir de declaração explícita na mensagem atual

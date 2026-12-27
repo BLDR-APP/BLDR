@@ -390,6 +390,10 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   valida no servidor as propostas de memória (evidência da mensagem atual,
   dedupe, sensível, prazo) sobre a mesma `havok_memories`; V3 com modos
   OFF/INTERNAL/GLOBAL. Ver `docs/redesign/HAVOK_MEMORY.md`.
+- **Garmin → BAE → HAVOK interno (2026-12-26):** composição determinística
+  no servidor (`garmin_internal.ts`), exibida em `HavokGarminInsightCard`.
+  O modelo nunca recebe dados Garmin. Consentimento interno separado, que
+  depende da migration 050 (não aplicada).
 - **HAVOK refinamento final (2026-12-26):** `response_repair.ts` evita que
   campos acessórios derrubem a resposta (422 agora logado com `requestId`);
   `BldrMarkdownText` próprio (sem dependência/WebView, sem HTML).

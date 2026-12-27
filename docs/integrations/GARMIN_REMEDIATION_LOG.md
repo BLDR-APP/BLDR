@@ -539,3 +539,11 @@ sinais documentados são as faixas de IP (§4) e o header `garmin-client-id`
 - Validação: 1º dreno agendado (16:40 UTC) `succeeded`, HTTP 200 `{processed:0, errors:0}`; dreno sem secret 401; webhook de fora 403; delete sem JWT 401, GET 405.
 - Preservação: 226 atividades (todas WHOOP), 0 atividades Garmin, 0 resumos, conexão `connected`.
 - Antes de usuários reais: desligar `GARMIN_SIMULATION_MODE` junto com a ativação da normalização (após contrato).
+
+
+## 2026-12-26 — Garmin → BAE → HAVOK interno
+
+- `garmin_internal.ts`: gate interno fail-closed e `composeGarminInsight`, sobre o `garminMetrics` existente.
+- `index.ts`: dados lidos só depois da chamada ao modelo; resumo em `response_data.garminInsight`; log `havok garmin_internal` sem métricas.
+- App: consentimento interno separado na tela universal de wearables e `HavokGarminInsightCard`.
+- Migration 050 criada e **não aplicada**. Nenhuma flag alterada. Nenhum dado real modificado.

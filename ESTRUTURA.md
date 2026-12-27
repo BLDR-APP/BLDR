@@ -166,7 +166,7 @@ dos repositories** (estratégia "strangler"). Para o seu dia a dia:
 `supabase/functions/_shared/` (cron com segredo, FCM, Garmin, exclusão de
 conta, preferências de notificação). Deploy uma por vez — ver `CLAUDE.md`.
 
-HAVOK: `gerar-resposta-havok` (`index.ts` + `havok_v2.ts` + `context_policy.ts`, contexto temporal/precedência — QA 01; `memory_policy.ts`, formação de memórias — BL-43; `response_repair.ts`, correções seguras pré-V2). App: `havok_memory_labels.dart`, `design_system/bldr_markdown.dart`. Sugestões no app: `havok/havok_suggestions.dart`. Analytics V3
+HAVOK: `gerar-resposta-havok` (`index.ts` + `havok_v2.ts` + `context_policy.ts`, contexto temporal/precedência — QA 01; `memory_policy.ts`, formação de memórias — BL-43; `response_repair.ts`, correções seguras pré-V2; `analytics/garmin_internal.ts`, Garmin interno). App: `havok_garmin_insight_card.dart`. App: `havok_memory_labels.dart`, `design_system/bldr_markdown.dart`. Sugestões no app: `havok/havok_suggestions.dart`. Analytics V3
 (espelho TS do BAE, flag `HAVOK_ANALYTICS_V3`, OFF) em
 `gerar-resposta-havok/analytics/`. As fixtures compartilhadas com o Dart
 ficam em `test/fixtures/analytics_equivalence/`. Ver
