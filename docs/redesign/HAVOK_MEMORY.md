@@ -401,6 +401,9 @@ nutricional.
 Sem refeições: "0 kcal registradas" (nunca "consumidas"), em
 `HAVOK_CONTEXT_POLICY`.
 
+Publicado: `gerar-resposta-havok` **v67** (código = `b6c2ceb`, conferido na
+produção; sem JWT 401, OPTIONS 200). BAE e Garmin seguem em INTERNAL.
+
 ### Checklist reduzido (não precisa de build novo; só o servidor mudou)
 
 1. "Garmin não há dados para você me informar né?" → reconhece a conexão
