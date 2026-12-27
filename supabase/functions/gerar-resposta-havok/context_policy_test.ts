@@ -84,3 +84,8 @@ Deno.test("index.ts: guia em todo turno, cobertura de treinos e política no sis
   assert(src.includes("systemExtras(extraSystem)"));
   assert(src.includes('lastCompleted(client, "club_user_workouts", userId)'));
 });
+
+Deno.test("F5: estilo do HAVOK no sistema (legado e V3)", () => {
+  for (const s of ["Comece pela resposta", "Negrito só no que importa", "sem tabelas, HTML"]) assert(HAVOK_CONTEXT_POLICY.includes(s), s);
+  assert(systemExtras("V3").includes("Estilo do HAVOK"));
+});

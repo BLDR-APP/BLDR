@@ -130,3 +130,10 @@ Deno.test("V2 aceita os campos novos; prompt pede evidência e proíbe afirmar q
 Deno.test("chave canônica", () => {
   assertEquals(normalizeMemoryKey("  Horário Preferido! "), "horario_preferido");
 });
+
+Deno.test("F1: memórias são lidas por usuário, independentemente da thread", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const block = src.slice(src.indexOf('from("havok_memories").select('), src.indexOf("context.memories ="));
+  assert(block.includes('.eq("user_id", userId)'));
+  assert(!block.includes("thread_id"));
+});

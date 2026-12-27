@@ -43,6 +43,12 @@ import {
   memoryFormationEnabled,
   persistMemories,
 } from "./memory_policy.ts";
+import {
+  errorBody,
+  parseModelJson,
+  repairResponseV2,
+  v2FailureField,
+} from "./response_repair.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,10 +56,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 const model = "claude-haiku-4-5-20251001";
-function json(text: string): unknown {
-  return JSON.parse(text.replace(/```json/gi, "").replace(/```/g, "").trim());
-}
-
 async function optional<T>(
   work: () => PromiseLike<{ data: T | null; error: unknown }>,
 ): Promise<T | null> {
@@ -81,7 +83,7 @@ async function askClaude(
     },
     body: JSON.stringify({
       model,
-      max_tokens: 1400,
+      max_tokens: 2000,
       system: buildSystemPrompt(locale, extraSystem),
       messages: [{ role: "user", content: prompt }],
     }),
@@ -510,6 +512,8 @@ serve(async (req) => {
   // A short, sanitized stage marker makes an authenticated production trace
   // diagnosable without recording a JWT, user identity, prompt or model output.
   let stage = "request";
+  // F2: id por request nos logs e no corpo de erro (sem dados do usuário).
+  const requestId = crypto.randomUUID();
   try {
     stage = "auth";
     const authorization = req.headers.get("Authorization");
@@ -612,11 +616,27 @@ serve(async (req) => {
       systemExtras(extraSystem),
     );
     stage = "v2_response_validation";
-    const normalized = normalizeOptionalResponseFields(json(rawResponse));
-    const response = validateResponseV2(normalized.response, intent);
+    // F2: parsing tolerante + correções seguras de campos acessórios; a
+    // validação V2 é a mesma. Falha → 422 estruturado e LOGADO (antes era
+    // silencioso), sem conteúdo da mensagem/resposta.
+    const normalized = normalizeOptionalResponseFields(parseModelJson(rawResponse));
+    const repaired = repairResponseV2(normalized.response, intent);
+    let response = validateResponseV2(repaired.response, intent);
+    if (!response && (repaired.response as any)?.artifact != null) {
+      response = validateResponseV2({ ...(repaired.response as any), artifact: null }, intent);
+      if (response) repaired.repairs.push("artifact_dropped");
+    }
+    if (repaired.repairs.length || normalized.memoryCandidatesDropped) {
+      console.log("havok response_repaired", JSON.stringify({
+        requestId, repairs: repaired.repairs, memoryCandidatesDropped: normalized.memoryCandidatesDropped,
+      }));
+    }
     if (!response) {
+      console.error("havok invalid_model_response", JSON.stringify({
+        requestId, intent, field: v2FailureField(repaired.response, intent),
+      }));
       return new Response(
-        JSON.stringify({ error: "Resposta HAVOK inválida." }),
+        errorBody("invalid_model_response", "Resposta HAVOK inválida.", requestId, stage),
         {
           status: 422,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -655,14 +675,20 @@ serve(async (req) => {
     // memória persistente — nada derivado de Garmin sobrevive à revogação.
     // BL-43: o servidor valida cada proposta contra a mensagem ATUAL do
     // usuário e confirma cada escrita; kill switch HAVOK_MEMORY_FORMATION.
-    const memoryFilter = filterMemoryProposals(
+    // F2: falha na memória nunca derruba a resposta conversacional.
+    let memoryFilter: ReturnType<typeof filterMemoryProposals> = { accepted: [], rejected: [] };
+    try {
+      memoryFilter = filterMemoryProposals(
       garminUsed || !memoryFormationEnabled((k) => Deno.env.get(k))
         ? []
         : safe.memoryCandidates as MemoryProposal[],
       message,
       ((legacyContext as any)?.contextGuide?.now?.localDate as string) ??
         new Date().toISOString().slice(0, 10),
-    );
+      );
+    } catch (_) {
+      console.error("havok memory_filter_failed", JSON.stringify({ requestId }));
+    }
     const memoryOutcome = await persistMemories(
       client,
       user.id,
@@ -672,6 +698,7 @@ serve(async (req) => {
     // Só contagens e motivos: nada do conteúdo da memória.
     if (safe.memoryCandidates.length) {
       console.log("havok memory", JSON.stringify({
+        requestId,
         ...memoryOutcome,
         reasons: memoryFilter.rejected.map((r) => r.reason),
       }));
@@ -703,11 +730,12 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error("gerar-resposta-havok failed", {
+      requestId,
       stage,
       message: (error as Error).message,
     });
     return new Response(
-      JSON.stringify({ error: "HAVOK indisponível no momento." }),
+      errorBody("internal_error", "HAVOK indisponível no momento.", requestId, stage),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
