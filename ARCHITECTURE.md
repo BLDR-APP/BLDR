@@ -441,3 +441,11 @@ Pendente: teste ponta a ponta autenticado e exibição na Central (BL-02).
   (`preferred_units`, `target_weight`, `muscle_focus_all`).
 - `ClubPaywallSheet` ganhou `continueFreeLabel` (opcional; demais chamadas
   inalteradas). Dívida: trocar pelo Paywall V2 quando chegar à `main`.
+
+## HAVOK — polimento pós-QA (27/12/2026)
+
+- Estados Pensando/Digitando no `HavokSheet` (`HavokReplyPhase`); "Parar"
+  descarta a resposta só na tela (o servidor já gravou e contou).
+- Sinais do card "Cruzando seu contexto" saem do mesmo contexto enviado à
+  edge function (`havok_thinking_signals.dart`) — nada inventado.
+- `BldrV2TopEdgePanel`: painel com borda dourada só na curva superior.

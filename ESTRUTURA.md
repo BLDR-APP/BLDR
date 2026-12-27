@@ -232,7 +232,10 @@ Detalhes e status por fase: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - Chat: `features/club/presentation/bldr_club/havok/havok_sheet.dart` com
   `design_system/bldr_havok_v2_components.dart` (tokens
-  `BldrHavokChatColorsV2`).
+  `BldrHavokChatColorsV2`). Estados Pensando/Digitando e sinais reais em
+  `havok_thinking_signals.dart`; Memória em `havok_memory_sheet.dart`
+  (`showHavokMemorySheet`); painel com borda só no topo:
+  `BldrV2TopEdgePanel` (`bldr_v2_sheet.dart`).
 - Domínio: `club/domain/entities/havok_v2.dart` (quota, receita, refeições,
   foto), `club/domain/usecases/havok_v2_usecases.dart` (`LogHavokRecipe`,
   `ResolveHavokExercises`), `club/domain/repositories/havok_exercise_catalog.dart`.

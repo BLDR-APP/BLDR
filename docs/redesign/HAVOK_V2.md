@@ -119,3 +119,36 @@ não é aplicado, mas o chat continua funcionando.
 - Comparação visual lado a lado com os frames no aparelho.
 - `gerar-plano-havok` tem erros de tipo antigos no `deno check` (já estavam
   no `HEAD`).
+
+## 7. Polimento pós-QA (27/12/2026) — frames 53:274, 56:22, 56:131
+
+Só app (sem Edge Functions nem migrations).
+
+| Ajuste | Onde |
+|---|---|
+| Memória como painel escuro (mini mascote, `×`, divisória oficial, contador, estado vazio, itens com ícone Tabler e `>`, card de transparência, "Gerenciar memória") | `havok_memory_sheet.dart` (`showHavokMemorySheet`) |
+| Gerenciar: toque no item exclui na hora; "Limpar toda a memória" com `BldrV2ConfirmDialog`; fora do modo, toque abre Editar/Esquecer | idem |
+| Pensando: status dourado, `HAVOK · Pensando •••`, card CRUZANDO SEU CONTEXTO BLDR, linhas suaves, hint "HAVOK está analisando...", Parar | `havok_sheet.dart` + `bldr_havok_v2_components.dart` |
+| Sinais reais: treinos, nutrição (com meta de proteína), sono (só WHOOP com dado de hoje), sequência (≥ 1 dia) | `havok_thinking_signals.dart` |
+| Digitando: revelação progressiva (≤ ~2,5 s), selo "Contexto analisado · …", cursor dourado, hint "Gerando resposta...", Parar | `havok_sheet.dart` |
+| 3ª sugestão do Dashboard (Nutrição) e todas as sugestões iniciais em `AppLocalizations` | `havokInitialSuggestions` |
+| Card de métricas em terços exatos (divisores sobrepostos) | `HavokV2ContextCard` |
+| Linha dourada só na curva superior | `BldrV2TopEdgePanel` (opcional; demais sheets inalterados) |
+
+Decisões e limites:
+
+- **Parar no Pensando** só deixa de esperar nesta tela: o servidor já
+  recebeu a pergunta, grava a resposta e conta no limite diário. Ela
+  aparece ao reabrir a conversa.
+- **Parar no Digitando** mantém só o texto já mostrado nesta sessão; o texto
+  completo continua salvo e volta ao reabrir.
+- **Sono/wearable:** o app só tem dado local de WHOOP. Garmin é processado
+  no servidor (`garmin_internal.ts`) e Apple Health não é lido para o HAVOK
+  (regra do CLAUDE.md), então nunca aparecem no card.
+- "Gerenciar memória": fundo transparente, borda e texto `#D4AF37` (pedido
+  explícito; o mockup usa preenchimento dourado sutil). Título 22 → 24 (escala v2).
+- Durante a revelação o texto é simples; ao terminar vira Markdown.
+- Plural "0 itens ativos" usa `=0` explícito (o CLDR do português trata 0
+  como "one").
+
+Testes: `test/features/club/havok_v3_polish_test.dart`.
