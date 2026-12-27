@@ -18,12 +18,30 @@ export function parseAllowlist(raw: string | undefined): Set<string> {
 /// Flag global (só "true" liga). Sozinha NÃO ativa ninguém.
 export const analyticsV3Enabled = (get: (k: string) => string | undefined) => get("HAVOK_ANALYTICS_V3") === "true";
 
-/// Ativação efetiva: flag global ligada E usuário autenticado (auth.getUser)
-/// na allowlist. Nunca recebe nada do payload do cliente.
+/// Modos de rollout (BL-41 global). `HAVOK_ANALYTICS_V3` continua sendo o
+/// kill switch: diferente de "true" → OFF, qualquer que seja o modo.
+/// `HAVOK_ANALYTICS_V3_ROLLOUT_MODE`: só o valor exato "GLOBAL" libera todos;
+/// "OFF" desliga; ausente ou inválido → INTERNAL (allowlist) — nunca global
+/// por acidente.
+export type V3RolloutMode = "OFF" | "INTERNAL" | "GLOBAL";
+export function v3RolloutMode(get: (k: string) => string | undefined): V3RolloutMode {
+  if (!analyticsV3Enabled(get)) return "OFF";
+  const mode = (get("HAVOK_ANALYTICS_V3_ROLLOUT_MODE") ?? "").trim();
+  if (mode === "GLOBAL") return "GLOBAL";
+  if (mode === "OFF") return "OFF";
+  return "INTERNAL";
+}
+
+/// Ativação efetiva para o usuário autenticado (auth.getUser). Nunca recebe
+/// nada do payload do cliente. Elegibilidade ao HAVOK (paywall/limites) é
+/// decidida antes, no index.ts, e não muda com o modo.
 export function analyticsV3EnabledFor(get: (k: string) => string | undefined, authenticatedUserId: string): boolean {
-  if (!analyticsV3Enabled(get)) return false;
+  const mode = v3RolloutMode(get);
+  if (mode === "OFF") return false;
   const id = (authenticatedUserId ?? "").trim().toLowerCase();
-  return UUID.test(id) && parseAllowlist(get("HAVOK_ANALYTICS_V3_ALLOWLIST")).has(id);
+  if (!UUID.test(id)) return false;
+  if (mode === "GLOBAL") return true;
+  return parseAllowlist(get("HAVOK_ANALYTICS_V3_ALLOWLIST")).has(id);
 }
 
 /// Limite do payload de contexto do aparelho (antes da validação de schema).
